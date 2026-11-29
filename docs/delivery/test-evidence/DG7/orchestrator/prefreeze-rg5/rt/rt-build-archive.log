@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: T-A1 two builds of the same inputs are byte-identical (.tar and .tar.gz)
+ok 1 - T-A1 two builds of the same inputs are byte-identical (.tar and .tar.gz)
+  ---
+  duration_ms: 7.376171
+  type: 'test'
+  ...
+# Subtest: layout, manifest and README: four role directories, copies, exclusions, no wall clock
+ok 2 - layout, manifest and README: four role directories, copies, exclusions, no wall clock
+  ---
+  duration_ms: 3.886636
+  type: 'test'
+  ...
+# Subtest: T-A2 --verify passes a fresh archive (CLI exit 0, 7 checks)
+ok 3 - T-A2 --verify passes a fresh archive (CLI exit 0, 7 checks)
+  ---
+  duration_ms: 30.965457
+  type: 'test'
+  ...
+# Subtest: T-A2 tamper: one changed byte in a source/ file fails sha256sums and candidate-id
+ok 4 - T-A2 tamper: one changed byte in a source/ file fails sha256sums and candidate-id
+  ---
+  duration_ms: 8.655934
+  type: 'test'
+  ...
+# Subtest: T-A2 tamper: a removed file fails sha256sums
+ok 5 - T-A2 tamper: a removed file fails sha256sums
+  ---
+  duration_ms: 6.25397
+  type: 'test'
+  ...
+# Subtest: T-A2 tamper: an added top-level directory fails layout
+ok 6 - T-A2 tamper: an added top-level directory fails layout
+  ---
+  duration_ms: 79.206695
+  type: 'test'
+  ...
+# Subtest: T-A2 tamper: a missing role directory fails layout
+ok 7 - T-A2 tamper: a missing role directory fails layout
+  ---
+  duration_ms: 71.497637
+  type: 'test'
+  ...
+# Subtest: T-A2 tamper: a wrong --expect-sha256 fails archive-checksum (CLI exit 1)
+ok 8 - T-A2 tamper: a wrong --expect-sha256 fails archive-checksum (CLI exit 1)
+  ---
+  duration_ms: 34.243084
+  type: 'test'
+  ...
+# Subtest: T-A2 tamper: a wrong --candidate fails candidate-id
+ok 9 - T-A2 tamper: a wrong --candidate fails candidate-id
+  ---
+  duration_ms: 1.355736
+  type: 'test'
+  ...
+# Subtest: T-A2 tamper: an infra/ copy differing from source/ fails copies
+ok 10 - T-A2 tamper: an infra/ copy differing from source/ fails copies
+  ---
+  duration_ms: 84.491561
+  type: 'test'
+  ...
+# Subtest: --verify is BLOCKED (exit 2) for a missing argument, an unreadable file or a non-gzip file
+ok 11 - --verify is BLOCKED (exit 2) for a missing argument, an unreadable file or a non-gzip file
+  ---
+  duration_ms: 102.481437
+  type: 'test'
+  ...
+# Subtest: refusals: demo-data without manifest (2), fixture in a release build (1), wrong marker (1)
+ok 12 - refusals: demo-data without manifest (2), fixture in a release build (1), wrong marker (1)
+  ---
+  duration_ms: 186.874073
+  type: 'test'
+  ...
+# Subtest: refusals: a wrong --candidate (1), a symlink in the commit (1)
+ok 13 - refusals: a wrong --candidate (1), a symlink in the commit (1)
+  ---
+  duration_ms: 173.204885
+  type: 'test'
+  ...
+# Subtest: refusal: a path with a control character in the commit (1)
+ok 14 - refusal: a path with a control character in the commit (1)
+  ---
+  duration_ms: 101.544117
+  type: 'test'
+  ...
+# Subtest: T-A4 source/ hashes to `node tools/gates/candidate.mjs --stage DG7` on a disposable clone
+ok 15 - T-A4 source/ hashes to `node tools/gates/candidate.mjs --stage DG7` on a disposable clone
+  ---
+  duration_ms: 184917.841086
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 187218.553298

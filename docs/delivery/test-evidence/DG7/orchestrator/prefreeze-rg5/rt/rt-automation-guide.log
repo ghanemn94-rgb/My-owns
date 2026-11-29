@@ -1,0 +1,71 @@
+TAP version 13
+# Subtest: T-H6 automation job table
+    # Subtest: --check exits 0: the generated table equals the worker registry
+    ok 1 - --check exits 0: the generated table equals the worker registry
+      ---
+      duration_ms: 5387.381752
+      type: 'test'
+      ...
+    # Subtest: every DOMAIN_HANDLERS queue and every platform handler appears, and no other name
+    ok 2 - every DOMAIN_HANDLERS queue and every platform handler appears, and no other name
+      ---
+      duration_ms: 596.834497
+      type: 'test'
+      ...
+    # Subtest: the platform handlers pinned here are exactly the ones worker.ts registers
+    ok 3 - the platform handlers pinned here are exactly the ones worker.ts registers
+      ---
+      duration_ms: 0.386573
+      type: 'test'
+      ...
+    # Subtest: a guide missing a registered job, or listing a job the worker does not register, fails --check (exit 1)
+    ok 4 - a guide missing a registered job, or listing a job the worker does not register, fails --check (exit 1)
+      ---
+      duration_ms: 2015.578004
+      type: 'test'
+      ...
+    # Subtest: --write restores a damaged copy; a guide without the markers is BLOCKED (exit 2)
+    ok 5 - --write restores a damaged copy; a guide without the markers is BLOCKED (exit 2)
+      ---
+      duration_ms: 1327.565142
+      type: 'test'
+      ...
+    # Subtest: without an installed workspace the tool is BLOCKED (exit 3), never a pass
+    ok 6 - without an installed workspace the tool is BLOCKED (exit 3), never a pass
+      ---
+      duration_ms: 121.580821
+      type: 'test'
+      ...
+    # Subtest: each seeded schedule is shown with its cron and state; retention.archive ships disabled; transfer.export is unscheduled
+    ok 7 - each seeded schedule is shown with its cron and state; retention.archive ships disabled; transfer.export is unscheduled
+      ---
+      duration_ms: 10.262186
+      type: 'test'
+      ...
+    # Subtest: the guide covers the retention job, the transfer export, the failure queue and the heartbeat
+    ok 8 - the guide covers the retention job, the transfer export, the failure queue and the heartbeat
+      ---
+      duration_ms: 0.422886
+      type: 'test'
+      ...
+    # Subtest: the Arabic summary carries the provisional marker under its first heading, RTL, and the §H.3 texts
+    ok 9 - the Arabic summary carries the provisional marker under its first heading, RTL, and the §H.3 texts
+      ---
+      duration_ms: 0.759781
+      type: 'test'
+      ...
+    1..9
+ok 1 - T-H6 automation job table
+  ---
+  duration_ms: 9461.862626
+  type: 'suite'
+  ...
+1..1
+# tests 9
+# suites 1
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10082.955018

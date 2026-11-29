@@ -1,0 +1,314 @@
+TAP version 13
+# Subtest: T-E34: every migration file has exactly one entry; the committed output equals a fresh generation
+    # Subtest: one entry per file 0001–last, in order, with its id and SHA-256 (computed independently here)
+    ok 1 - one entry per file 0001–last, in order, with its id and SHA-256 (computed independently here)
+      ---
+      duration_ms: 5.901824
+      type: 'test'
+      ...
+    # Subtest: --check exits 0 on the repository (the JSON and the guide's table are a fresh generation)
+    ok 2 - --check exits 0 on the repository (the JSON and the guide's table are a fresh generation)
+      ---
+      duration_ms: 128.606003
+      type: 'test'
+      ...
+    # Subtest: --check exits 1 when a file has no entry, an entry names no file, or a SHA-256 differs; 0 after regeneration
+    ok 3 - --check exits 1 when a file has no entry, an entry names no file, or a SHA-256 differs; 0 after regeneration
+      ---
+      duration_ms: 308.714107
+      type: 'test'
+      ...
+    # Subtest: BLOCKED (exit 2) on a file name that is not NNNN_snake_case.sql, on missing guide markers, and on a usage error
+    ok 4 - BLOCKED (exit 2) on a file name that is not NNNN_snake_case.sql, on missing guide markers, and on a usage error
+      ---
+      duration_ms: 91.137061
+      type: 'test'
+      ...
+    1..4
+ok 1 - T-E34: every migration file has exactly one entry; the committed output equals a fresh generation
+  ---
+  duration_ms: 535.067137
+  type: 'suite'
+  ...
+# Subtest: T-E35: the scanner classifies each pattern, and ignores the bodies of functions
+    # Subtest: destructive: DROP TABLE
+    ok 1 - destructive: DROP TABLE
+      ---
+      duration_ms: 1.714115
+      type: 'test'
+      ...
+    # Subtest: destructive: DROP COLUMN
+    ok 2 - destructive: DROP COLUMN
+      ---
+      duration_ms: 0.613379
+      type: 'test'
+      ...
+    # Subtest: destructive: DROP FUNCTION
+    ok 3 - destructive: DROP FUNCTION
+      ---
+      duration_ms: 0.120793
+      type: 'test'
+      ...
+    # Subtest: destructive: DROP TRIGGER
+    ok 4 - destructive: DROP TRIGGER
+      ---
+      duration_ms: 0.153423
+      type: 'test'
+      ...
+    # Subtest: destructive: DROP CONSTRAINT
+    ok 5 - destructive: DROP CONSTRAINT
+      ---
+      duration_ms: 0.194013
+      type: 'test'
+      ...
+    # Subtest: destructive: DROP NOT NULL
+    ok 6 - destructive: DROP NOT NULL
+      ---
+      duration_ms: 0.160711
+      type: 'test'
+      ...
+    # Subtest: destructive: TRUNCATE
+    ok 7 - destructive: TRUNCATE
+      ---
+      duration_ms: 0.074594
+      type: 'test'
+      ...
+    # Subtest: destructive: ALTER … TYPE
+    ok 8 - destructive: ALTER … TYPE
+      ---
+      duration_ms: 0.044433
+      type: 'test'
+      ...
+    # Subtest: destructive: ALTER … SET DATA TYPE
+    ok 9 - destructive: ALTER … SET DATA TYPE
+      ---
+      duration_ms: 0.062105
+      type: 'test'
+      ...
+    # Subtest: destructive: RENAME
+    ok 10 - destructive: RENAME
+      ---
+      duration_ms: 0.038871
+      type: 'test'
+      ...
+    # Subtest: destructive: REVOKE (existing object)
+    ok 11 - destructive: REVOKE (existing object)
+      ---
+      duration_ms: 0.213184
+      type: 'test'
+      ...
+    # Subtest: destructive: DROP in a DO block
+    ok 12 - destructive: DROP in a DO block
+      ---
+      duration_ms: 0.458063
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: UPDATE
+    ok 13 - data_rewrite: UPDATE
+      ---
+      duration_ms: 0.138347
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: UPDATE ONLY
+    ok 14 - data_rewrite: UPDATE ONLY
+      ---
+      duration_ms: 0.042987
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: DELETE FROM
+    ok 15 - data_rewrite: DELETE FROM
+      ---
+      duration_ms: 0.039048
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: INSERT … SELECT
+    ok 16 - data_rewrite: INSERT … SELECT
+      ---
+      duration_ms: 0.063461
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: INSERT (cols) … SELECT
+    ok 17 - data_rewrite: INSERT (cols) … SELECT
+      ---
+      duration_ms: 0.054959
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: WITH … UPDATE
+    ok 18 - data_rewrite: WITH … UPDATE
+      ---
+      duration_ms: 0.068962
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: backfill: SELECT f(…) FROM t
+    ok 19 - data_rewrite: backfill: SELECT f(…) FROM t
+      ---
+      duration_ms: 0.040427
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: UPDATE in a DO block (runs at migration time)
+    ok 20 - data_rewrite: UPDATE in a DO block (runs at migration time)
+      ---
+      duration_ms: 0.224278
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: dynamic SQL in a DO block
+    ok 21 - data_rewrite: dynamic SQL in a DO block
+      ---
+      duration_ms: 0.057831
+      type: 'test'
+      ...
+    # Subtest: data_rewrite: CREATE OR REPLACE FUNCTION of a function an earlier file created; additive when it is new
+    ok 22 - data_rewrite: CREATE OR REPLACE FUNCTION of a function an earlier file created; additive when it is new
+      ---
+      duration_ms: 0.136695
+      type: 'test'
+      ...
+    # Subtest: additive: CREATE TABLE with ON DELETE/ON UPDATE
+    ok 23 - additive: CREATE TABLE with ON DELETE/ON UPDATE
+      ---
+      duration_ms: 0.058237
+      type: 'test'
+      ...
+    # Subtest: additive: CREATE INDEX
+    ok 24 - additive: CREATE INDEX
+      ---
+      duration_ms: 0.051191
+      type: 'test'
+      ...
+    # Subtest: additive: GRANT SELECT, UPDATE
+    ok 25 - additive: GRANT SELECT, UPDATE
+      ---
+      duration_ms: 0.043857
+      type: 'test'
+      ...
+    # Subtest: additive: seed INSERT … VALUES
+    ok 26 - additive: seed INSERT … VALUES
+      ---
+      duration_ms: 0.041403
+      type: 'test'
+      ...
+    # Subtest: additive: ALTER TABLE ADD COLUMN
+    ok 27 - additive: ALTER TABLE ADD COLUMN
+      ---
+      duration_ms: 0.039491
+      type: 'test'
+      ...
+    # Subtest: additive: UPDATE inside a $$ function body
+    ok 28 - additive: UPDATE inside a $$ function body
+      ---
+      duration_ms: 0.043506
+      type: 'test'
+      ...
+    # Subtest: additive: UPDATE inside a tagged $body$ body
+    ok 29 - additive: UPDATE inside a tagged $body$ body
+      ---
+      duration_ms: 0.040322
+      type: 'test'
+      ...
+    # Subtest: additive: UPDATE in a line comment
+    ok 30 - additive: UPDATE in a line comment
+      ---
+      duration_ms: 0.038909
+      type: 'test'
+      ...
+    # Subtest: additive: DROP in a block comment
+    ok 31 - additive: DROP in a block comment
+      ---
+      duration_ms: 0.076228
+      type: 'test'
+      ...
+    # Subtest: additive: keywords in a string literal
+    ok 32 - additive: keywords in a string literal
+      ---
+      duration_ms: 0.047901
+      type: 'test'
+      ...
+    # Subtest: additive: a read-only DO guard
+    ok 33 - additive: a read-only DO guard
+      ---
+      duration_ms: 0.055006
+      type: 'test'
+      ...
+    # Subtest: additive: REVOKE on a function the same file creates
+    ok 34 - additive: REVOKE on a function the same file creates
+      ---
+      duration_ms: 0.210888
+      type: 'test'
+      ...
+    # Subtest: additive: SELECT helper call without FROM
+    ok 35 - additive: SELECT helper call without FROM
+      ---
+      duration_ms: 0.059348
+      type: 'test'
+      ...
+    # Subtest: additive: CREATE TRIGGER (new)
+    ok 36 - additive: CREATE TRIGGER (new)
+      ---
+      duration_ms: 0.121804
+      type: 'test'
+      ...
+    # Subtest: the strongest class wins and every reason is listed once
+    ok 37 - the strongest class wins and every reason is listed once
+      ---
+      duration_ms: 0.118136
+      type: 'test'
+      ...
+    1..37
+ok 2 - T-E35: the scanner classifies each pattern, and ignores the bodies of functions
+  ---
+  duration_ms: 6.372771
+  type: 'suite'
+  ...
+# Subtest: T-E36: overrides have a reason of at least 20 characters and never lower a class
+    # Subtest: the committed overrides file is valid: schema version, known ids, classes, reasons ≥ 20 characters
+    ok 1 - the committed overrides file is valid: schema version, known ids, classes, reasons ≥ 20 characters
+      ---
+      duration_ms: 59.151323
+      type: 'test'
+      ...
+    # Subtest: refuses a reason shorter than 20 characters, or none
+    ok 2 - refuses a reason shorter than 20 characters, or none
+      ---
+      duration_ms: 0.405574
+      type: 'test'
+      ...
+    # Subtest: refuses an unknown class, a stale id, a duplicate and an unknown key
+    ok 3 - refuses an unknown class, a stale id, a duplicate and an unknown key
+      ---
+      duration_ms: 0.219458
+      type: 'test'
+      ...
+    # Subtest: an override never lowers a class (BLOCKED, exit 2), and may raise one with a recovery note
+    ok 4 - an override never lowers a class (BLOCKED, exit 2), and may raise one with a recovery note
+      ---
+      duration_ms: 68.671054
+      type: 'test'
+      ...
+    1..4
+ok 3 - T-E36: overrides have a reason of at least 20 characters and never lower a class
+  ---
+  duration_ms: 128.587338
+  type: 'suite'
+  ...
+# Subtest: the catalogue of the shipped migrations (spot checks a reviewer can repeat)
+    # Subtest: names the known data rewrites and destructive files with their reasons
+    ok 1 - names the known data rewrites and destructive files with their reasons
+      ---
+      duration_ms: 77.173835
+      type: 'test'
+      ...
+    1..1
+ok 4 - the catalogue of the shipped migrations (spot checks a reviewer can repeat)
+  ---
+  duration_ms: 77.258635
+  type: 'suite'
+  ...
+1..4
+# tests 46
+# suites 4
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 822.318915

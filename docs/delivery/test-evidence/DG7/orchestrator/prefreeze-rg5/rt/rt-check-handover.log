@@ -1,0 +1,372 @@
+TAP version 13
+# Subtest: T-H1: the handover index
+    # Subtest: on the real tree: no FAIL; anything BLOCKED is a file written later in this release
+    ok 1 - on the real tree: no FAIL; anything BLOCKED is a file written later in this release
+      ---
+      duration_ms: 3.995882
+      type: 'test'
+      ...
+    # Subtest: maps each of the seven REQ-S19-015 items, and has the security-controls.md line (D-247 O3)
+    ok 2 - maps each of the seven REQ-S19-015 items, and has the security-controls.md line (D-247 O3)
+      ---
+      duration_ms: 0.186711
+      type: 'test'
+      ...
+    # Subtest: passes on a fixture once the pending files exist
+    ok 3 - passes on a fixture once the pending files exist
+      ---
+      duration_ms: 223.096355
+      type: 'test'
+      ...
+    # Subtest: fails for a file the index does not list
+    ok 4 - fails for a file the index does not list
+      ---
+      duration_ms: 2.93714
+      type: 'test'
+      ...
+    # Subtest: fails for an index line whose file does not exist
+    ok 5 - fails for an index line whose file does not exist
+      ---
+      duration_ms: 3.151731
+      type: 'test'
+      ...
+    # Subtest: fails without the security-controls.md line, and for an unmapped item
+    ok 6 - fails without the security-controls.md line, and for an unmapped item
+      ---
+      duration_ms: 4.079801
+      type: 'test'
+      ...
+    # Subtest: reports a missing release-notes.md as BLOCKED, never as a pass
+    ok 7 - reports a missing release-notes.md as BLOCKED, never as a pass
+      ---
+      duration_ms: 5.435038
+      type: 'test'
+      ...
+    # Subtest: refuses an unknown archive path
+    ok 8 - refuses an unknown archive path
+      ---
+      duration_ms: 6.438303
+      type: 'test'
+      ...
+    1..8
+ok 1 - T-H1: the handover index
+  ---
+  duration_ms: 250.219115
+  type: 'suite'
+  ...
+# Subtest: T-H2 and T-B14: the deployment guide
+    # Subtest: on the real tree: no FAIL; only guide-keys.json may be BLOCKED (DO-D has not written it yet)
+    ok 1 - on the real tree: no FAIL; only guide-keys.json may be BLOCKED (DO-D has not written it yet)
+      ---
+      duration_ms: 45.120185
+      type: 'test'
+      ...
+    # Subtest: holds the seven anchors, the B.5 texts, the redirect URI, the service map and the orchestration target
+    ok 2 - holds the seven anchors, the B.5 texts, the redirect URI, the service map and the orchestration target
+      ---
+      duration_ms: 0.477234
+      type: 'test'
+      ...
+    # Subtest: fails when the section \#domains-and-tls is missing
+    ok 3 - fails when the section \#domains-and-tls is missing
+      ---
+      duration_ms: 6.488016
+      type: 'test'
+      ...
+    # Subtest: fails when the section \#corporate-sso-mapping is missing
+    ok 4 - fails when the section \#corporate-sso-mapping is missing
+      ---
+      duration_ms: 6.041389
+      type: 'test'
+      ...
+    # Subtest: fails when the section \#service-accounts is missing
+    ok 5 - fails when the section \#service-accounts is missing
+      ---
+      duration_ms: 6.036719
+      type: 'test'
+      ...
+    # Subtest: fails when the section \#secrets is missing
+    ok 6 - fails when the section \#secrets is missing
+      ---
+      duration_ms: 5.936608
+      type: 'test'
+      ...
+    # Subtest: fails when the section \#network-boundaries is missing
+    ok 7 - fails when the section \#network-boundaries is missing
+      ---
+      duration_ms: 6.159159
+      type: 'test'
+      ...
+    # Subtest: fails when the section \#logging is missing
+    ok 8 - fails when the section \#logging is missing
+      ---
+      duration_ms: 6.086541
+      type: 'test'
+      ...
+    # Subtest: fails when the section \#monitoring is missing
+    ok 9 - fails when the section \#monitoring is missing
+      ---
+      duration_ms: 5.931111
+      type: 'test'
+      ...
+    # Subtest: fails for an empty section and for a section that names no source
+    ok 10 - fails for an empty section and for a section that names no source
+      ---
+      duration_ms: 9.865698
+      type: 'test'
+      ...
+    # Subtest: fails without the HA statement or the sub-path text
+    ok 11 - fails without the HA statement or the sub-path text
+      ---
+      duration_ms: 5.960026
+      type: 'test'
+      ...
+    # Subtest: fails for a template key the guide does not index, and for a Compose service the map does not name
+    ok 12 - fails for a template key the guide does not index, and for a Compose service the map does not name
+      ---
+      duration_ms: 6.071314
+      type: 'test'
+      ...
+    # Subtest: checks every anchor guide-keys.json cites: present → PASS, absent → FAIL
+    ok 13 - checks every anchor guide-keys.json cites: present → PASS, absent → FAIL
+      ---
+      duration_ms: 7.330404
+      type: 'test'
+      ...
+    # Subtest: indexes every .env.example key with an existing anchor
+    ok 14 - indexes every .env.example key with an existing anchor
+      ---
+      duration_ms: 0.275169
+      type: 'test'
+      ...
+    1..14
+ok 2 - T-H2 and T-B14: the deployment guide
+  ---
+  duration_ms: 118.1778
+  type: 'suite'
+  ...
+# Subtest: T-H4: known limitations
+    # Subtest: the report the shipped file names (by SHA-256) is in the delivery records
+    ok 1 - the report the shipped file names (by SHA-256) is in the delivery records
+      ---
+      duration_ms: 0.083708
+      type: 'test'
+      ...
+    # Subtest: known-limitations.mjs --check exits 0 on the tree with the report the shipped file was generated from
+    ok 2 - known-limitations.mjs --check exits 0 on the tree with the report the shipped file was generated from
+      ---
+      duration_ms: 743.78143
+      type: 'test'
+      ...
+    # Subtest: names every carried row id of p7-plan §1.4 and every P7 ADR (ADR-0062 to ADR-0073)
+    ok 3 - names every carried row id of p7-plan §1.4 and every P7 ADR (ADR-0062 to ADR-0073)
+      ---
+      duration_ms: 0.681484
+      type: 'test'
+      ...
+    # Subtest: the protocol-audit block equals the one generated from the report, with the D-249 statement
+    ok 4 - the protocol-audit block equals the one generated from the report, with the D-249 statement
+      ---
+      duration_ms: 3.066774
+      type: 'test'
+      ...
+    # Subtest: a changed report fails --check (exit 1)
+    ok 5 - a changed report fails --check (exit 1)
+      ---
+      duration_ms: 61.071592
+      type: 'test'
+      ...
+    # Subtest: --write on a fixture copy regenerates a hand-damaged block, and --check then passes
+    ok 6 - --write on a fixture copy regenerates a hand-damaged block, and --check then passes
+      ---
+      duration_ms: 144.395208
+      type: 'test'
+      ...
+    # Subtest: refuses an environment table row it does not know, or a known row that is missing (exit 2)
+    ok 7 - refuses an environment table row it does not know, or a known row that is missing (exit 2)
+      ---
+      duration_ms: 46.664599
+      type: 'test'
+      ...
+    # Subtest: refuses a report that is not a protocol-audit report, and runs without one only as BLOCKED
+    ok 8 - refuses a report that is not a protocol-audit report, and runs without one only as BLOCKED
+      ---
+      duration_ms: 1085.007495
+      type: 'test'
+      ...
+    # Subtest: external-dependencies.json is the contract's ExternalDependency array, and the guide block lists the same keys
+    ok 9 - external-dependencies.json is the contract's ExternalDependency array, and the guide block lists the same keys
+      ---
+      duration_ms: 0.863757
+      type: 'test'
+      ...
+    # Subtest: keycloak-e2e records the D-267 host run: not_verified (not blocked, not Mobily's IdP), and §4 no longer says it never ran
+    ok 10 - keycloak-e2e records the D-267 host run: not_verified (not blocked, not Mobily's IdP), and §4 no longer says it never ran
+      ---
+      duration_ms: 0.234072
+      type: 'test'
+      ...
+    # Subtest: arabic-review.json ships empty, and the provisional block lists every Arabic handover file
+    ok 11 - arabic-review.json ships empty, and the provisional block lists every Arabic handover file
+      ---
+      duration_ms: 2.287591
+      type: 'test'
+      ...
+    1..11
+ok 3 - T-H4: known limitations
+  ---
+  duration_ms: 2088.606637
+  type: 'suite'
+  ...
+# Subtest: T-H7: Arabic summaries of the IT and operator documents
+    # Subtest: on the real tree: PASS
+    ok 1 - on the real tree: PASS
+      ---
+      duration_ms: 2.273003
+      type: 'test'
+      ...
+    # Subtest: fails without the provisional line under the first heading
+    ok 2 - fails without the provisional line under the first heading
+      ---
+      duration_ms: 6.421653
+      type: 'test'
+      ...
+    # Subtest: does not require the line for a file arabic-review.json lists
+    ok 3 - does not require the line for a file arabic-review.json lists
+      ---
+      duration_ms: 7.589045
+      type: 'test'
+      ...
+    # Subtest: fails for a missing summary page, a missing section, or an operator summary without the upgrade guide
+    ok 4 - fails for a missing summary page, a missing section, or an operator summary without the upgrade guide
+      ---
+      duration_ms: 6.692014
+      type: 'test'
+      ...
+    # Subtest: fails when an Arabic B.5 text of the deployment summary is not verbatim
+    ok 5 - fails when an Arabic B.5 text of the deployment summary is not verbatim
+      ---
+      duration_ms: 6.053361
+      type: 'test'
+      ...
+    1..5
+ok 4 - T-H7: Arabic summaries of the IT and operator documents
+  ---
+  duration_ms: 29.241857
+  type: 'suite'
+  ...
+# Subtest: T-H8: security-controls guide links (D-247 O5)
+    # Subtest: HR-01, HR-02, HR-04 and HR-06 link existing deployment.md anchors, and HR-04 the backup guide
+    ok 1 - HR-01, HR-02, HR-04 and HR-06 link existing deployment.md anchors, and HR-04 the backup guide
+      ---
+      duration_ms: 0.496186
+      type: 'test'
+      ...
+    # Subtest: fails for a link to a missing anchor, and for HR-04 without the backup guide
+    ok 2 - fails for a link to a missing anchor, and for HR-04 without the backup guide
+      ---
+      duration_ms: 5.393595
+      type: 'test'
+      ...
+    # Subtest: DO-B's matrix test (T-G7) still passes
+    ok 3 - DO-B's matrix test (T-G7) still passes
+      ---
+      duration_ms: 31.052384
+      type: 'test'
+      ...
+    1..3
+ok 5 - T-H8: security-controls guide links (D-247 O5)
+  ---
+  duration_ms: 37.078046
+  type: 'suite'
+  ...
+# Subtest: T-H9 and T-I14: scans over the handover, and the candidate manifest
+    # Subtest: the secret scan over docs/handover reports nothing
+    ok 1 - the secret scan over docs/handover reports nothing
+      ---
+      duration_ms: 109.937292
+      type: 'test'
+      ...
+    # Subtest: the claims scan (docs/handover/** in its scope) reports nothing
+    ok 2 - the claims scan (docs/handover/** in its scope) reports nothing
+      ---
+      duration_ms: 4666.317328
+      type: 'test'
+      ...
+    # Subtest: every file under docs/handover/ is in the candidate manifest, so the payload scan covers it (T-I14)
+    ok 3 - every file under docs/handover/ is in the candidate manifest, so the payload scan covers it (T-I14)
+      ---
+      duration_ms: 1731.102784
+      type: 'test'
+      ...
+    1..3
+ok 6 - T-H9 and T-I14: scans over the handover, and the candidate manifest
+  ---
+  duration_ms: 6507.534836
+  type: 'suite'
+  ...
+# Subtest: T-H5 checker logic (DOC-A runs it on the real guides)
+    # Subtest: no guides yet → BLOCKED (exit 2), never a pass
+    ok 1 - no guides yet → BLOCKED (exit 2), never a pass
+      ---
+      duration_ms: 36.92607
+      type: 'test'
+      ...
+    # Subtest: matching en/ar pairs with known screen paths pass
+    ok 2 - matching en/ar pairs with known screen paths pass
+      ---
+      duration_ms: 6.304409
+      type: 'test'
+      ...
+    # Subtest: fails for a missing ar file, a heading or anchor mismatch, a missing marker and an unknown screen path
+    ok 3 - fails for a missing ar file, a heading or anchor mismatch, a missing marker and an unknown screen path
+      ---
+      duration_ms: 5.66921
+      type: 'test'
+      ...
+    # Subtest: route matching: parameters match one segment; API paths are not screens
+    ok 4 - route matching: parameters match one segment; API paths are not screens
+      ---
+      duration_ms: 0.421446
+      type: 'test'
+      ...
+    1..4
+ok 7 - T-H5 checker logic (DOC-A runs it on the real guides)
+  ---
+  duration_ms: 49.473471
+  type: 'suite'
+  ...
+# Subtest: check-handover exit codes
+    # Subtest: FAIL wins over BLOCKED, BLOCKED over PASS
+    ok 1 - FAIL wins over BLOCKED, BLOCKED over PASS
+      ---
+      duration_ms: 0.185079
+      type: 'test'
+      ...
+    # Subtest: a usage error is BLOCKED (exit 2)
+    ok 2 - a usage error is BLOCKED (exit 2)
+      ---
+      duration_ms: 57.167568
+      type: 'test'
+      ...
+    # Subtest: the full check on the real tree never FAILs; with MTH_STRICT_HANDOVER=1 (the freeze) it must PASS
+    ok 3 - the full check on the real tree never FAILs; with MTH_STRICT_HANDOVER=1 (the freeze) it must PASS
+      ---
+      duration_ms: 764.744777
+      type: 'test'
+      ...
+    1..3
+ok 8 - check-handover exit codes
+  ---
+  duration_ms: 822.239014
+  type: 'suite'
+  ...
+1..8
+# tests 51
+# suites 8
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11125.01047

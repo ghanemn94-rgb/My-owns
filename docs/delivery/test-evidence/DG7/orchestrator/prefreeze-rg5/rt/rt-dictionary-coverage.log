@@ -1,0 +1,102 @@
+TAP version 13
+# Subtest: dictionary-coverage against a disposable PostgreSQL (T-F1, T-F2, T-F3)
+    # Subtest: T-F1: a complete fixture passes; nullability is not compared where a section has no Null column
+    ok 1 - T-F1: a complete fixture passes; nullability is not compared where a section has no Null column
+      ---
+      duration_ms: 65.31377
+      type: 'test'
+      ...
+    # Subtest: T-F1: a missing table fails and is listed
+    ok 2 - T-F1: a missing table fails and is listed
+      ---
+      duration_ms: 72.150945
+      type: 'test'
+      ...
+    # Subtest: T-F1: a missing pgboss table fails and is listed
+    ok 3 - T-F1: a missing pgboss table fails and is listed
+      ---
+      duration_ms: 81.513911
+      type: 'test'
+      ...
+    # Subtest: T-F1: a missing column fails with its type
+    ok 4 - T-F1: a missing column fails with its type
+      ---
+      duration_ms: 66.060967
+      type: 'test'
+      ...
+    # Subtest: T-F1: a wrong type fails
+    ok 5 - T-F1: a wrong type fails
+      ---
+      duration_ms: 61.548426
+      type: 'test'
+      ...
+    # Subtest: T-F1: a wrong nullability fails where the section has a Null column
+    ok 6 - T-F1: a wrong nullability fails where the section has a Null column
+      ---
+      duration_ms: 82.12768
+      type: 'test'
+      ...
+    # Subtest: T-F1: a duplicated heading fails
+    ok 7 - T-F1: a duplicated heading fails
+      ---
+      duration_ms: 84.669223
+      type: 'test'
+      ...
+    # Subtest: T-F1: a documented table or column that does not exist fails as stale
+    ok 8 - T-F1: a documented table or column that does not exist fails as stale
+      ---
+      duration_ms: 75.711301
+      type: 'test'
+      ...
+    # Subtest: T-F2: a database that is not fully migrated is BLOCKED (exit 2) with the F.3 line
+    ok 9 - T-F2: a database that is not fully migrated is BLOCKED (exit 2) with the F.3 line
+      ---
+      duration_ms: 47.913736
+      type: 'test'
+      ...
+    # Subtest: T-F2: an unreachable database is BLOCKED (exit 2)
+    ok 10 - T-F2: an unreachable database is BLOCKED (exit 2)
+      ---
+      duration_ms: 46.805475
+      type: 'test'
+      ...
+    # Subtest: T-F3: an ERD table name that does not exist fails; a table in no ERD section is reported, not failed
+    ok 11 - T-F3: an ERD table name that does not exist fails; a table in no ERD section is reported, not failed
+      ---
+      duration_ms: 58.81065
+      type: 'test'
+      ...
+    # Subtest: --write-pgboss renders the queue schema from the catalogue, and the rendering passes coverage
+    ok 12 - --write-pgboss renders the queue schema from the catalogue, and the rendering passes coverage
+      ---
+      duration_ms: 115.205906
+      type: 'test'
+      ...
+    1..12
+ok 1 - dictionary-coverage against a disposable PostgreSQL (T-F1, T-F2, T-F3)
+  ---
+  duration_ms: 3990.030968
+  type: 'suite'
+  ...
+# Subtest: dictionary-coverage usage
+    # Subtest: no --database-url is BLOCKED (exit 2)
+    ok 1 - no --database-url is BLOCKED (exit 2)
+      ---
+      duration_ms: 35.209952
+      type: 'test'
+      ...
+    1..1
+ok 2 - dictionary-coverage usage
+  ---
+  duration_ms: 35.317691
+  type: 'suite'
+  ...
+1..2
+# tests 13
+# suites 2
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4070.481504

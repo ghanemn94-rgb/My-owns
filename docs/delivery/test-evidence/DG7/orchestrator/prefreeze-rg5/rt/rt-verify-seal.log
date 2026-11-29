@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: T-M9 L1–L4 on the real DG0–DG6 gate records: the hit set is exactly the reported one
+ok 1 - T-M9 L1–L4 on the real DG0–DG6 gate records: the hit set is exactly the reported one
+  ---
+  duration_ms: 1998.298013
+  type: 'test'
+  ...
+# Subtest: T-M9 (DO-J2) the shipped acknowledgement list clears exactly the reported hits, and no gate record is edited
+ok 2 - T-M9 (DO-J2) the shipped acknowledgement list clears exactly the reported hits, and no gate record is edited
+  ---
+  duration_ms: 3.021832
+  type: 'test'
+  ...
+# Subtest: T-M9 (DO-J2) an acknowledgement matches only the exact sentence: an edited sentence is a hit again and the entry is stale
+ok 3 - T-M9 (DO-J2) an acknowledgement matches only the exact sentence: an edited sentence is a hit again and the entry is stale
+  ---
+  duration_ms: 2.491016
+  type: 'test'
+  ...
+# Subtest: T-M9 (DO-J2) acknowledgements cover gate-record L3/L4 only: never DG7, a field rule, the README or the final report
+ok 4 - T-M9 (DO-J2) acknowledgements cover gate-record L3/L4 only: never DG7, a field rule, the README or the final report
+  ---
+  duration_ms: 0.774428
+  type: 'test'
+  ...
+# Subtest: T-M9 each rule fails on its SYNTHETIC case and passes the separation wording
+ok 5 - T-M9 each rule fails on its SYNTHETIC case and passes the separation wording
+  ---
+  duration_ms: 0.389677
+  type: 'test'
+  ...
+# Subtest: T-M10 the untampered envelope passes archive mode; R10 a release-mode verify of it fails V14 only
+ok 6 - T-M10 the untampered envelope passes archive mode; R10 a release-mode verify of it fails V14 only
+  ---
+  duration_ms: 5535.659138
+  type: 'test'
+  ...
+# Subtest: T-M10 R1: a source/ entry rewritten inside the payload archive fails V4 and V1; recomputed: V4 alone
+ok 7 - T-M10 R1: a source/ entry rewritten inside the payload archive fails V4 and V1; recomputed: V4 alone
+  ---
+  duration_ms: 10716.53998
+  type: 'test'
+  ...
+# Subtest: T-M10 R2: gates/DG3.json removed from the envelope fails V3 and V6 (and V1)
+ok 8 - T-M10 R2: gates/DG3.json removed from the envelope fails V3 and V6 (and V1)
+  ---
+  duration_ms: 6462.320209
+  type: 'test'
+  ...
+# Subtest: T-M10 R3: an agent definition altered in evidence/ fails V3 and V8 (and V1)
+ok 9 - T-M10 R3: an agent definition altered in evidence/ fails V3 and V8 (and V1)
+  ---
+  duration_ms: 6712.418535
+  type: 'test'
+  ...
+# Subtest: T-M10 R4: the register in evidence/ differing by one byte fails V3 and V9 (and V1)
+ok 10 - T-M10 R4: the register in evidence/ differing by one byte fails V3 and V9 (and V1)
+  ---
+  duration_ms: 6906.611572
+  type: 'test'
+  ...
+# Subtest: T-M10 R5 and R6: DG7 stage_id G6, and a product_gate key, fail V12 (with V3 for the changed bytes)
+ok 11 - T-M10 R5 and R6: DG7 stage_id G6, and a product_gate key, fail V12 (with V3 for the changed bytes)
+  ---
+  duration_ms: 6423.896159
+  type: 'test'
+  ...
+# Subtest: T-M10 (DO-J2) V12 takes the acknowledgement list from the sealed payload: untampered it acknowledges DG3's sentence; emptied, the L3 hit fails V12
+ok 12 - T-M10 (DO-J2) V12 takes the acknowledgement list from the sealed payload: untampered it acknowledges DG3's sentence; emptied, the L3 hit fails V12
+  ---
+  duration_ms: 13868.895853
+  type: 'test'
+  ...
+# Subtest: T-M10 R7: a demo-data row with gate_code DG7 fails V12 L5 (the tamperer covers every checksum)
+ok 13 - T-M10 R7: a demo-data row with gate_code DG7 fails V12 L5 (the tamperer covers every checksum)
+  ---
+  duration_ms: 5374.403219
+  type: 'test'
+  ...
+# Subtest: T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256
+ok 14 - T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256
+  ---
+  duration_ms: 13.511956
+  type: 'test'
+  ...
+# Subtest: T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run
+ok 15 - T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run
+  ---
+  duration_ms: 685.079961
+  type: 'test'
+  ...
+# Subtest: T-M12 the filled SYNTHETIC report passes V18; the template's section 2 is M0074 verbatim
+ok 16 - T-M12 the filled SYNTHETIC report passes V18; the template's section 2 is M0074 verbatim
+  ---
+  duration_ms: 18415.253342
+  type: 'test'
+  ...
+# Subtest: T-M12 every §7.3 rule has a failing fixture
+ok 17 - T-M12 every §7.3 rule has a failing fixture
+  ---
+  duration_ms: 3.858512
+  type: 'test'
+  ...
+# Subtest: T-M12 R12 through verify-seal: V18 fails for a missing evidence path and for an altered section 2
+ok 18 - T-M12 R12 through verify-seal: V18 fails for a missing evidence path and for an altered section 2
+  ---
+  duration_ms: 8943.311198
+  type: 'test'
+  ...
+# Subtest: T-M12 the template's section 8 guides exist in the tree (DOC-B's guides: strict with MTH_STRICT_GUIDES=1)
+ok 19 - T-M12 the template's section 8 guides exist in the tree (DOC-B's guides: strict with MTH_STRICT_GUIDES=1)
+  ---
+  duration_ms: 0.634969
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163033.795695

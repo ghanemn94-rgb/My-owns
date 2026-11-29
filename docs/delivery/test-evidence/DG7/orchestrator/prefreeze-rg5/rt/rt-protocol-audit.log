@@ -1,0 +1,195 @@
+TAP version 13
+# Subtest: protocol-audit: contract lists
+    # Subtest: names the ten assignment contract elements of agent-protocol.md
+    ok 1 - names the ten assignment contract elements of agent-protocol.md
+      ---
+      duration_ms: 1.080485
+      type: 'test'
+      ...
+    # Subtest: names the five handback sections and the six gate-update elements
+    ok 2 - names the five handback sections and the six gate-update elements
+      ---
+      duration_ms: 0.171299
+      type: 'test'
+      ...
+    # Subtest: maps every check to a requirement and an acceptance clause
+    ok 3 - maps every check to a requirement and an acceptance clause
+      ---
+      duration_ms: 0.397537
+      type: 'test'
+      ...
+    1..3
+ok 1 - protocol-audit: contract lists
+  ---
+  duration_ms: 2.304281
+  type: 'suite'
+  ...
+# Subtest: protocol-audit: unit rules
+    # Subtest: counts the maximum overlap, an end freeing its slot before a start at the same instant
+    ok 1 - counts the maximum overlap, an end freeing its slot before a start at the same instant
+      ---
+      duration_ms: 0.641194
+      type: 'test'
+      ...
+    # Subtest: finds a missing element and the full set
+    ok 2 - finds a missing element and the full set
+      ---
+      duration_ms: 0.977704
+      type: 'test'
+      ...
+    # Subtest: reads handback sections from headings
+    ok 3 - reads handback sections from headings
+      ---
+      duration_ms: 1.409138
+      type: 'test'
+      ...
+    # Subtest: counts failed fix verifications as FIXED_PENDING_VERIFICATION followed by OPEN
+    ok 4 - counts failed fix verifications as FIXED_PENDING_VERIFICATION followed by OPEN
+      ---
+      duration_ms: 0.182929
+      type: 'test'
+      ...
+    # Subtest: overlaps exact paths and globs, not siblings
+    ok 5 - overlaps exact paths and globs, not siblings
+      ---
+      duration_ms: 0.347804
+      type: 'test'
+      ...
+    # Subtest: classifies approval claims and G6/DG7 equivalence, and allows negated disclaimers
+    ok 6 - classifies approval claims and G6/DG7 equivalence, and allows negated disclaimers
+      ---
+      duration_ms: 1.97413
+      type: 'test'
+      ...
+    1..6
+ok 2 - protocol-audit: unit rules
+  ---
+  duration_ms: 5.878892
+  type: 'suite'
+  ...
+# Subtest: protocol-audit: base fixture passes every check
+    # Subtest: module: all checks PASS on DG0 and DG1
+    ok 1 - module: all checks PASS on DG0 and DG1
+      ---
+      duration_ms: 23.443686
+      type: 'test'
+      ...
+    # Subtest: CLI: exit 0 and the PASS summary
+    ok 2 - CLI: exit 0 and the PASS summary
+      ---
+      duration_ms: 61.948056
+      type: 'test'
+      ...
+    1..2
+ok 3 - protocol-audit: base fixture passes every check
+  ---
+  duration_ms: 85.595855
+  type: 'suite'
+  ...
+# Subtest: protocol-audit: each seeded violation is caught by its check
+    # Subtest: C1: C1 reports overlap-above-limit; every other check passes
+    ok 1 - C1: C1 reports overlap-above-limit; every other check passes
+      ---
+      duration_ms: 21.268704
+      type: 'test'
+      ...
+    # Subtest: C2: C2 reports assignment-missing-elements; every other check passes
+    ok 2 - C2: C2 reports assignment-missing-elements; every other check passes
+      ---
+      duration_ms: 17.696355
+      type: 'test'
+      ...
+    # Subtest: C3: C3 reports handback-missing-sections; every other check passes
+    ok 3 - C3: C3 reports handback-missing-sections; every other check passes
+      ---
+      duration_ms: 13.411393
+      type: 'test'
+      ...
+    # Subtest: C4: C4 reports concurrent-assignments-declare-same-file; every other check passes
+    ok 4 - C4: C4 reports concurrent-assignments-declare-same-file; every other check passes
+      ---
+      duration_ms: 22.316018
+      type: 'test'
+      ...
+    # Subtest: C5: C5 reports historical-evidence-not-before-first-implementation; every other check passes
+    ok 5 - C5: C5 reports historical-evidence-not-before-first-implementation; every other check passes
+      ---
+      duration_ms: 11.954513
+      type: 'test'
+      ...
+    # Subtest: C6-update: C6 reports gate-update-missing-elements; every other check passes
+    ok 6 - C6-update: C6 reports gate-update-missing-elements; every other check passes
+      ---
+      duration_ms: 11.096761
+      type: 'test'
+      ...
+    # Subtest: C6-gaps: C6 reports task-with-open-gaps-reported-complete; every other check passes
+    ok 7 - C6-gaps: C6 reports task-with-open-gaps-reported-complete; every other check passes
+      ---
+      duration_ms: 11.164284
+      type: 'test'
+      ...
+    # Subtest: C7: C7 reports three-failed-fixes-without-blocker; every other check passes
+    ok 8 - C7: C7 reports three-failed-fixes-without-blocker; every other check passes
+      ---
+      duration_ms: 11.050652
+      type: 'test'
+      ...
+    # Subtest: C8-approval: C8 reports agent-claims-business-approval; every other check passes
+    ok 9 - C8-approval: C8 reports agent-claims-business-approval; every other check passes
+      ---
+      duration_ms: 11.355134
+      type: 'test'
+      ...
+    # Subtest: C8-g6: C8 reports g6-equated-with-dg7; every other check passes
+    ok 10 - C8-g6: C8 reports g6-equated-with-dg7; every other check passes
+      ---
+      duration_ms: 10.921385
+      type: 'test'
+      ...
+    # Subtest: C9: C9 reports building-before-previous-gate-approved; every other check passes
+    ok 11 - C9: C9 reports building-before-previous-gate-approved; every other check passes
+      ---
+      duration_ms: 11.083408
+      type: 'test'
+      ...
+    # Subtest: CLI: a seeded violation exits 1 with the FAIL summary
+    ok 12 - CLI: a seeded violation exits 1 with the FAIL summary
+      ---
+      duration_ms: 56.788164
+      type: 'test'
+      ...
+    1..12
+ok 4 - protocol-audit: each seeded violation is caught by its check
+  ---
+  duration_ms: 210.646824
+  type: 'suite'
+  ...
+# Subtest: protocol-audit: accepted observations and BLOCKED
+    # Subtest: out-of-order history covered by an ACCEPTED_OBSERVATION finding is reported as that observation, not a hit
+    ok 1 - out-of-order history covered by an ACCEPTED_OBSERVATION finding is reported as that observation, not a hit
+      ---
+      duration_ms: 16.753109
+      type: 'test'
+      ...
+    # Subtest: exits 2 (BLOCKED) without docs/delivery, and on a usage error
+    ok 2 - exits 2 (BLOCKED) without docs/delivery, and on a usage error
+      ---
+      duration_ms: 95.328404
+      type: 'test'
+      ...
+    1..2
+ok 5 - protocol-audit: accepted observations and BLOCKED
+  ---
+  duration_ms: 112.233491
+  type: 'suite'
+  ...
+1..5
+# tests 25
+# suites 5
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 541.557883

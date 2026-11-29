@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: T-A3 GNU tar extracts the archive and sha256sum -c SHA256SUMS passes
+ok 1 - T-A3 GNU tar extracts the archive and sha256sum -c SHA256SUMS passes
+  ---
+  duration_ms: 11.877393
+  type: 'test'
+  ...
+# Subtest: T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed)
+ok 2 - T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed) # SKIP bsdtar not installed
+  ---
+  duration_ms: 1.75445
+  type: 'test'
+  ...
+# Subtest: writer: byte-order sort, explicit directories first, fixed metadata, 10240-byte record
+ok 3 - writer: byte-order sort, explicit directories first, fixed metadata, 10240-byte record
+  ---
+  duration_ms: 1.034466
+  type: 'test'
+  ...
+# Subtest: writer: a pax header only for long or non-ASCII paths, with exactly one path record
+ok 4 - writer: a pax header only for long or non-ASCII paths, with exactly one path record
+  ---
+  duration_ms: 0.578678
+  type: 'test'
+  ...
+# Subtest: writer refuses absolute, '..', control-character and empty-segment paths
+ok 5 - writer refuses absolute, '..', control-character and empty-segment paths
+  ---
+  duration_ms: 0.612753
+  type: 'test'
+  ...
+# Subtest: gzip header: OS byte 255 and mtime 0
+ok 6 - gzip header: OS byte 255 and mtime 0
+  ---
+  duration_ms: 0.456287
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 208.406328
