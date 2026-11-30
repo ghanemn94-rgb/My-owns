@@ -1,0 +1,64 @@
+# DG7 round 17 domain acceptance check of F-DG7-1281; run 0e8a7234; 2026-11-30T23:42:01Z
+## env: Linux 6.18.44-fc-v880; node v22.23.5; Bash sandbox active (bubblewrap); socat: /usr/bin/socat; 'socat not installed' message seen: no
+## C1 HEAD / shallow
+0bb3c989766c888df3f9e196cebded351673a3c6
+false
+## C2 candidate --diff
+{
+  "frozen": "sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b",
+  "working_tree": "sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+## C3 source commit ancestor of HEAD
+exit=0
+## C4 progress.md history
+0bb3c9897 2026-11-30T23:40:46+00:00 DG7: import round-16 findings; checkpoint corrected; round 17 acceptance assignment (F-DG7-1281)
+4f0e8fc27 2026-11-30T16:44:52+00:00 DG7: D-287 to D-289 into decisions.md, environment record, corrected checkpoint; import round-9 and round-13 findings
+6a1708987 2026-11-30T16:33:09+00:00 DG7: round 12 qa PASS record; progress checkpoint corrected; round 13 acceptance assignment (F-DG7-1191)
+23f6195c89ccfeed866d1e07de99140799b8025a6cba8b2ab79b225f623ddfcc  docs/delivery/progress.md
+## C5 progress.md line 7 (corrected checkpoint)
+- **DG7 (P7 "Independent transfer and release") is being re-gated on a clean base** (2026-11-16, D-281). The release audit on the old branch BLOCKED on four record defects (F-DG7-996..999; product and reviews sound); the user chose a clean re-gate. Branch `claude/mobily-transformation-platform-dg7-regate` from `944aaf810` carries the product of `1612f85fc` unchanged. **Status (2026-12-01):** candidate `sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b` (source `ea6fe3899`, 3160 files; frozen in round 16, D-291) has PASS full reviews from domain, code-security and qa, all from runs that exited 0 under the restored Bash sandbox. The product tree outside `tools/` and `docs/delivery` is byte-identical to the one reviewed since round 5. Closed by reviewers: F-DG7-1151 to 1154, 1191, 1211, 1212, 1221 to 1223, 1231, 1232. Accepted as Low observations: F-DG7-1121, 1141, 1155 (and 1271 by code-security). Open: F-DG7-1281 (Low, a stale checkpoint; this text corrects it). **Next action:** a short domain acceptance (round 17) of F-DG7-1281, then the release re-audit (round 18, D-140 option 1 part 2), then the `findings.json` acceptance blocks, then, only if the gate is APPROVED, the A28 seal. DG7 is NOT approved until the release-auditor records APPROVED in `docs/delivery/gates/DG7.json`.
+## C6 findings.json DG7 status groups
+{"CLOSED_VERIFIED":["F-DG7-1001(Medium)","F-DG7-1002(Low)","F-DG7-1011(Medium)","F-DG7-1012(Medium)","F-DG7-1013(Low)","F-DG7-1021(Low)","F-DG7-1022(Low)","F-DG7-1031(Medium)","F-DG7-1032(Low)","F-DG7-1041(Low)","F-DG7-1051(Medium)","F-DG7-1052(Low)","F-DG7-1053(Low)","F-DG7-1061(Medium)","F-DG7-1071(Medium)","F-DG7-1072(Medium)","F-DG7-1073(Low)","F-DG7-1081(Medium)","F-DG7-1082(Medium)","F-DG7-1083(Low)","F-DG7-1091(Low)","F-DG7-1092(Low)","F-DG7-1101(Medium)","F-DG7-1102(Low)","F-DG7-1111(Low)","F-DG7-1191(Low)","F-DG7-1151(High,M)","F-DG7-1152(Medium,M)","F-DG7-1153(Medium,M)","F-DG7-1154(Medium,M)","F-DG7-1211(Medium,M)","F-DG7-1212(Medium)","F-DG7-1221(Medium,M)","F-DG7-1222(Medium)","F-DG7-1223(Low)","F-DG7-1231(Medium)","F-DG7-1232(Medium)"],"ACCEPTED_OBSERVATION":["F-DG7-1121(Low)","F-DG7-1141(Low)","F-DG7-1155(Low)","F-DG7-1271(Low)"],"OPEN":["F-DG7-1281(Low)"]}
+closed F-DG7-1151 CLOSED_VERIFIED OK
+closed F-DG7-1152 CLOSED_VERIFIED OK
+closed F-DG7-1153 CLOSED_VERIFIED OK
+closed F-DG7-1154 CLOSED_VERIFIED OK
+closed F-DG7-1191 CLOSED_VERIFIED OK
+closed F-DG7-1211 CLOSED_VERIFIED OK
+closed F-DG7-1212 CLOSED_VERIFIED OK
+closed F-DG7-1221 CLOSED_VERIFIED OK
+closed F-DG7-1222 CLOSED_VERIFIED OK
+closed F-DG7-1223 CLOSED_VERIFIED OK
+closed F-DG7-1231 CLOSED_VERIFIED OK
+closed F-DG7-1232 CLOSED_VERIFIED OK
+accepted F-DG7-1121 ACCEPTED_OBSERVATION OK
+accepted F-DG7-1141 ACCEPTED_OBSERVATION OK
+accepted F-DG7-1155 ACCEPTED_OBSERVATION OK
+accepted F-DG7-1271 ACCEPTED_OBSERVATION OK
+open F-DG7-1281 OPEN OK
+unresolved: F-DG7-1281 Low mand=false
+F-DG7-1271 history statuses: OPEN@2026-11-30T22:52:00Z Raised by code-security-reviewer in DG7 round 16 (T-DG7-REV- | ACCEPTED_OBSERVATION@2026-11-30T22:55:00Z verified by code-security-reviewer round 16: PASS
+mismatches: 0
+## C7 stages.json DG7 state/candidate and gate record
+REVIEWING sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b ea6fe389926320adae778cad6fc9afc20144d7b9 2026-11-30T21:17:31Z
+gates/DG7.json decision: BLOCKED candidate: sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4
+## C8 round-16 verdicts
+docs/delivery/reviews/DG7/round-16/domain-reviewer.json PASS sha256:eac196a1 []
+docs/delivery/reviews/DG7/round-16/code-security-reviewer.json PASS sha256:eac196a1 ["F-DG7-1271"]
+docs/delivery/reviews/DG7/round-16/qa-verifier.json PASS sha256:eac196a1 ["F-DG7-1281"]
+## C9 round-16 run meta (exit, sandbox)
+DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb exit_code=0 bash_sandbox=true runtime=active
+DG7-T-DG7-REV-DOM-RG16-domain-reviewer-20261130T211829Z-7418cad8 exit_code=0 bash_sandbox=true runtime=active
+DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6 exit_code=0 bash_sandbox=true runtime=active
+## C10 manifest count and product-tree identity vs round-5 candidate 21b50574
+entries 3160 product files 2972 vs 2972 differing 0
+## C11 D-291 present in decisions.md
+1
+## C12 approval-claim scan of line 7
+APPROVED, the A28 seal.
+APPROVED in `docs/delivery/gates/DG7.
