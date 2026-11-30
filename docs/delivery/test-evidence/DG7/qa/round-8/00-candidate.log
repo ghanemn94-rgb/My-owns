@@ -1,0 +1,24 @@
+## 2026-11-30T12:09:46Z candidate check
+$ git rev-parse HEAD
+5d0792da4d03a706f64dd93f1ee0d5ab863bd55d
+$ git rev-parse --is-shallow-repository
+false
+$ git merge-base --is-ancestor 453af0ead2314312445b7ffb570a9256364f1462 HEAD
+exit=0
+$ git diff --name-only 453af0ead HEAD | grep -v ^docs/delivery/ 
+(end; grep exit=1)
+$ node tools/gates/candidate.mjs --stage DG7 --diff
+{
+  "frozen": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "working_tree": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref 453af0ead2314312445b7ffb570a9256364f1462
+{"stage":"DG7","source":"453af0ead2314312445b7ffb570a9256364f1462","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit=0
+$ sha256sum assignment
+58987703107cd1ef3bbe7c3528bf22124015cdb60615269bf5e613d02758bb5a  docs/delivery/assignments/DG7/round-8/qa-verifier.md

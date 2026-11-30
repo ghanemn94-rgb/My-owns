@@ -1,0 +1,83 @@
+## 2026-11-30T12:11:19Z F-DG7-1121 and disclosure checks (read-only, main tree = candidate per 00-candidate.log)
+$ grep -c "Amendment 4" ADR-0066
+0
+$ sed -n 483p;520p;528p;530p ADR-0066 (stale DO-D15 sentences)
+**Verification status.** None of this is built or tested at this amendment's base. DO-D15 is assigned to build it with a test (T-E15 of `backup-restore.test.mjs`) that fails on the code of this base. The exact messages, and whether a dangling link is refused by its own message or by the existing step-3 refusals, are recorded as built by the next amendment if they differ from items 1 to 3. **If DO-D15 is not merged, A3.3 is the open rule F-DG7-1101 requires, and the code does not meet it.** The documented Compose path (a named volume, not a link) is not affected (rg4c, A3.4).
+2. **Restored evidence ownership:** behaviour, A3.2 (T-E14, T-E14b; T-E14c where uid `10001` exists; rg4c C8 and C9). A Compose restore that follows `backup-restore.md` §5 leaves the evidence owned by uid `10001` with `0700`/`0600`, and the drill has no `chown`. The one exception, a symbolic-link target root, is F-DG7-1101, open until DO-D15 is merged (A3.3).
+    - A symbolic-link evidence root fails R7 the same way, until DO-D15 is merged (A3.3).
+    Either leaves a target that is no longer fresh, so a second restore needs a new one; the backup set is untouched and nothing is lost. **The architect's answer to DO-D14 Q3:** a precondition the script can test before step 4 should be refused there, with exit 2 and an empty target, the same rule as §7 step 3. A3.3 applies it to the symbolic-link root. For the non-root case the rule is: refuse before step 4 when the running account is not root and the evidence owner differs from it. That check is **not built** at this amendment's base. When this amendment was finished, the concurrent T-DG7-DO-D15 run had an uncommitted change in the shared tree. It resolves a symbolic-link root before step 4 (A3.3), and without root it refuses an evidence owner other than the runner's account, or a root the runner cannot write, before step 4 (exit 2; its tests T-E15a to T-E15d). This amendment claims no result for that change. If it is merged and its tests pass, both cases of this residual are refused before step 4, and the next amendment records the messages as built. Until then, `backup-restore.md` §5 tells the operator to run `restore.sh` as root when the API's account differs.
+$ sed -n 141,169p deploy/scripts/restore.sh (DO-D15 as built: link resolved before step 4, dangling/non-dir refusals, non-root owner and writability refusals)
+  # F-DG7-1101: an evidence root given as a symbolic link (or below one) is the directory it resolves to, as backup.sh
+  # treats a symlinked backup root (F-DG7-1053). It is resolved once, here, and every later step (the default owner,
+  # copy-in, chown, chmod and the R7 counts) works on the resolved directory: stat, chown -R and find never follow a
+  # symlinked argument by default, so on the link itself they would see the link (mode 0777) and leave the tree as
+  # copied. A dangling link or a link to a non-directory is refused here, before the database is touched.
+  if [ -L "$store" ]; then
+    local resolved=""
+    resolved="$(readlink -e -- "$store")" ||
+      refuse "the target evidence path $store is a symbolic link whose target does not exist ($(readlink -- "$store")); create the target directory or pass it directly"
+    [ -d "$resolved" ] || refuse "the target evidence path $store is a symbolic link to $resolved, which is not a directory"
+    store="$resolved"
+  fi
+  if [ -e "$store" ]; then
+    [ -d "$store" ] && [ -z "$(ls -A "$store")" ] || refuse "the target evidence store is not empty"
+    store="$(readlink -e -- "$store")" || refuse "the target evidence path $store cannot be resolved"
+    # F-DG7-1072/1082: the existing (empty) root names the account of the API and the worker (the directory's
+    # owner, never a link's).
+    [ -n "$eowner" ] || eowner="$(stat -L -c '%u:%g' "$store")"
+  fi
+  [ -n "$eowner" ] || eowner="$(id -u):$(id -g)"
+  # F-DG7-1101 (DO-D14 Q3): preconditions step 5 needs are checked while the target is still empty. Without root,
+  # chown can give the evidence only to the runner's own uid and one of its groups, and an existing root must be
+  # writable by the runner; otherwise the restore would fail at R7 after the database is committed.
+  if [ "$(id -u)" != 0 ]; then
+    [ "${eowner%%:*}" = "$(id -u)" ] && [[ " $(id -G) " == *" ${eowner##*:} "* ]] ||
+      refuse "the evidence owner $eowner is not the account running restore.sh ($(id -u):$(id -g)); run the restore as that account or as root"
+    [ ! -e "$store" ] || [ -w "$store" ] ||
+      refuse "the target evidence store $store is not writable by the account running restore.sh ($(id -u):$(id -g))"
+  fi
+$ grep -n "^test(\"T-E15" deploy/scripts/tests/backup-restore.test.mjs
+707:test("T-E15a (F-DG7-1101): a symbolic link to an empty 0700 directory is restored like that directory; R7 passes", () => {
+735:test("T-E15b (F-DG7-1101): the default owner is the link target's owner, not the link's (uid 10001 as in Compose)", (t) => {
+760:test("T-E15c (F-DG7-1101): a dangling link or a link to a regular file is refused (exit 2); the database stays empty", () => {
+785:test("T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched", (t) => {
+$ grep -n symbolic/root lines docs/handover/backup-restore.md
+- **Target evidence root.** An **empty** evidence root. When it already exists, its owner is taken as the account of the API and the worker (see "Ownership of the restored evidence" below). A symbolic link to an existing directory (for example `/var/lib/mth/evidence` pointing at a data disk) is accepted. It is resolved once, and the restore, the owner, the modes and R7 then apply to the directory it points to, never to the link itself. A link whose target does not exist, or points at something other than a directory, is refused before the database is touched (exit 2): `restore: refused: the target evidence path <path> is a symbolic link whose target does not exist (<target>); …` / `… is a symbolic link to <target>, which is not a directory`.
+- **Who runs it.** Handing files to another account needs root. Run `restore.sh` as root when the API's account differs from yours, as in the Compose restore below. Without root, an evidence owner other than your own uid (and one of your groups), or an existing evidence root you cannot write, is refused at step 3, before the database is touched (exit 2): `restore: refused: the evidence owner <uid>:<gid> is not the account running restore.sh (<uid>:<gid>); run the restore as that account or as root`. If the change of owner still fails, the restore stops: `restore: check R7 failed: expected the evidence owned by <uid>:<gid>, got: <error>` (exit 1).
+| 3 Fresh target | No table in `public`, no `pgboss` schema and an empty evidence root (a symbolic link is resolved to its directory). Without root, the evidence owner must be the runner's account. A restore never overwrites. | exit 2: `restore: refused: the target database is not empty` / `restore: refused: the target evidence store is not empty` / `restore: refused: the target evidence path <path> is a symbolic link …` / `restore: refused: the evidence owner <uid>:<gid> is not the account running restore.sh …` |
+The rg4c run measures one local Compose drill on synthetic data. It is not proof of high-availability production readiness, and it is not a recovery objective (§9). It predates the change of `restore.sh` for a symlinked evidence root (T-DG7-DO-D15, F-DG7-1101). The Compose sequence passes a named volume, never a link, so that change does not alter its path. A re-run on the release candidate is the orchestrator's.
+- **Permissions in Compose.** The owner-only modes, the refused shared root and the split-phase repair are tested with the scripts on a disposable PostgreSQL (T-E10 to T-E12; the `config.files` of the split sequence and no standard-error output: T-E11 and T-E11b; a root given as a symbolic link: T-E13). The owner and modes of the restored evidence are tested for the account that runs the test (T-E14), also through a target evidence root given as a symbolic link, and a dangling link or a link to a file is refused before the database is touched (T-E15a, T-E15c). The hand-over to uid `10001` as root (T-E14c), and the default owner taken from a link's target rather than the link (T-E15b), need a mapped uid `10001` and are skipped, with their reason, in a user namespace without one. The refusal of another owner by a non-root runner (T-E15d) needs a non-root runner and is skipped when the test runs as root. The Compose sequence of §3.2 and §5 (root `backup` service, `--user 0:0` copy-out, `create_host_path: false`, the root restore to uid `10001`) cannot run in the agent sandbox, because it has no Docker daemon (D-243 Q1). The orchestrator ran it on its host: run `compose-backup-rg4c` passed (§8).
+$ grep -n ADR-0066 docs/handover/known-limitations.md
+166:| ADR-0066 | Recovery objectives (RPO, RTO) are not set; only measured drill timings exist; after a restore the backup list shows only the sets known when the restored set was taken; scale unproven; secrets are not backed up; no point-in-time recovery; the S3 path is proven only against a local fake. |
+$ grep -nE "1121|1141|deps:verify|verify-dependency|DO-D15|Amendment 3" docs/handover/known-limitations.md
+grep exit=1 (1 = not mentioned)
+$ grep -n "Accepted observations" -A3 tools/release/known-limitations.mjs (generator only lists protocol-audit C9 accepted observations)
+20://                          accepted observations (F-DG6-952).
+330:            `- ${cell(c.id)} ${cell(c.name)}, ${cell(it.stage ?? c.stage)}: ${cell(it.kind ?? "observation")}, reported as the accepted observation ${cell((it.accepted_observation ?? []).join(", "))} (not a new hit; the approved history is not rewritten).`,
+$ sed -n 70,95p tools/release/build-archive.mjs (archive ships source/ = candidate incl. scripts/ and docs/architecture; not docs/delivery/findings.json)
+/** Paths of source/ copied under infra/ at their repository path (ADR-0062 §2). */
+export function infraTarget(path) {
+  if (path.startsWith("deploy/") || path === ".env.example") return `infra/${path}`;
+  if (["licenses/sbom.cdx.json", "licenses/inventory.csv", "licenses/README.md"].includes(path)) return `infra/${path}`;
+  return null;
+}
+
+/** Workspace dependency manifests copied under infra/manifests/ (root, apps/*, packages/* per pnpm-workspace.yaml). */
+export function manifestTarget(path) {
+  return /^(?:(?:apps|packages)\/[^/]+\/)?(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc)$/.test(path)
+    ? `infra/manifests/${path}`
+    : null;
+}
+
+/** Paths of source/ copied under docs/ (the archive's docs/ stands for the repository's docs/). */
+export function docsTarget(path) {
+  return /^docs\/(?:handover|operations|api|architecture)\//.test(path) || path === "docs/delivery/requirements.csv"
+    ? path
+    : null;
+}
+$ grep -n "deps" docs/delivery/stages.json docs/delivery/assignments/DG7/round-5/qa-verifier.md
+docs/delivery/stages.json:721:          "note": "Clean re-gate round 1 on candidate 25c97340: domain PASS (3 Low doc findings), code-security FAIL (7 findings incl. 2 Medium mandatory product bugs F-DG1-140 BU re-parent cycle-under-concurrency and F-DG1-141 destination-parent authz, plus 142 rate-limit cookie bypass, 143 ajv deps/lint, 144 flaky web test, 145 views docs, 146 D-057 count), qa PASS (2 Low: 230 views, 231 register; 2 environmental checks BLOCKED — live-registry per D-057 and live-CI A24 per D-058). All 12 findings imported and repaired for round 2."
+docs/delivery/stages.json:780:          "note": "Round 1 (clean re-gate): 12 findings (2 Medium mandatory product bugs F-DG1-140/141, rate-limit 142; Low docs/deps/test/register/decision). Repaired: migration 0009 DB hierarchy guard + advisory lock (140), destination-parent authz (141), token-hash/IP rate-limit keying (142), ajv/ajv-formats/yaml -> devDeps + lint scope (143), deterministic web test (144), three views documented + schema.ts comment (145/001/230), clean-start migration count (002), register notes/evidence de-referenced from dev-history candidate 991d3241 (003/231), D-057->13/14 + D-058 CI-live residual (146). All 12 FIXED_PENDING_VERIFICATION at 12bf33f. Verified: typecheck/lint/prettier clean, unit 326/326 Node 22+24, integration 209/209."
+docs/delivery/stages.json:815:          "note": "DG1 APPROVED. Clean re-gate (D-056 path C): a fresh base preceding any DG1 review evidence, driven through a single mechanically-valid gate in 4 rounds, with the 16-round dev history preserved in git (branch claude/mobily-transformation-platform-kwcc4i; tag dg1-dev-history-d1cb245). Round-4 gate: 3x PASS (domain, code-security, qa) + release-auditor PASS on candidate sha256:6e0c0db1 (395 files, source 642e6bfb). Genuine bugs found and fixed across the re-gate: F-DG1-140/141 (Medium mandatory product bugs — BU re-parent cycle-under-concurrency via migration 0009 DB guard + advisory lock, and destination-parent authz), F-DG1-142 (rate-limit cookie bypass → token-hash/IP keying), plus Low docs/deps/flaky-test/typecheck-coverage items; all 14 findings CLOSED_VERIFIED by non-authors. Zero unresolved Critical/High; zero unresolved mandatory. All 12 DG1-final requirements IMPLEMENTED and verified. Live-registry install effect (REQ-DLV-042 AC-1, D-057), live GitHub-Actions run (REQ-DLV-025 A24, D-058) and keycloak pinning (D-049) are documented environmental residuals with verified offline surfaces, never BLOCKED gate checks. validate.mjs --stage DG1 exit 0. This engineering gate grants no business, Finance or IT approval and implies nothing about product gates G1-G6. DG2 is now unblocked."
+docs/delivery/stages.json:1237:          "note": "Round 17 on candidate ddaab3cc: domain, code-security and qa all PASS with no new findings. code-security closed F-DG2-530, domain closed F-DG2-570, qa closed F-DG2-580. All 40 DG2 findings CLOSED_VERIFIED. qa's only e2e failures (its own round-15 R15-04 last step) are diagnosed by measurement (R17-10) as FE15's intended same-person CSRF refresh, not a regression; deps:verify exit 124 is the D-057 residual. Orchestrator ran validate --stage DG2 (only round-10 gate-record errors remain) and a simulated gate over the round-17 records (only placeholder errors). Release audit T-DG2-AUDIT-R17 launched."
+grep exit=0

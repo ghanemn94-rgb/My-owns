@@ -1,0 +1,32 @@
+## 2026-11-30T12:10:50Z F-DG7-1141 offline probe (Node v22.23.5); disposable clone /var/tmp/mth-run.QDkgVp/review-rg8
+$ git -C $R show 453af0ead2314312445b7ffb570a9256364f1462:scripts/verify-dependency-pins.mjs | sha256sum ; sha256sum $R/scripts/verify-dependency-pins.mjs scripts/verify-dependency-pins.mjs
+4e5b191113b77f713f6c83bc29afc21218ae794f80c580bce1f113aa312d2356  -
+4e5b191113b77f713f6c83bc29afc21218ae794f80c580bce1f113aa312d2356  $TMPDIR/review-rg8/scripts/verify-dependency-pins.mjs
+4e5b191113b77f713f6c83bc29afc21218ae794f80c580bce1f113aa312d2356  scripts/verify-dependency-pins.mjs
+$ node probe-semver.mjs $R/scripts/verify-dependency-pins.mjs
+DISAGREE semverSatisfies("6.0.2", ">=4.8.4 <6.1.0") = false; full semver = true
+DISAGREE semverSatisfies("6.0.9", ">=4.8.4 <6.1.0") = false; full semver = true
+agree    semverSatisfies("6.1.0", ">=4.8.4 <6.1.0") = false; full semver = false
+agree    semverSatisfies("5.9.3", ">=4.8.4 <6.1.0") = true; full semver = true
+DISAGREE semverSatisfies("4.8.3", ">=4.8.4 <6.1.0") = true; full semver = false
+agree    semverSatisfies("7.0.0", ">=4.8.4 <6.1.0") = false; full semver = false
+agree    semverSatisfies("10.0.0", "^9.0.0 || ^10.0.0") = true; full semver = true
+ALLOWED_LICENCES.has("MIT") = true
+ALLOWED_LICENCES.has("MIT-0") = false
+ALLOWED_LICENCES.has("(MIT OR GPL-3.0-or-later)") = false
+disagreements: 3
+exit=0
+$ git show 453af0ead:package.json | grep -n "typescript\b\|typescript-eslint\|deps:verify"
+24:    "deps:verify": "node scripts/verify-dependency-pins.mjs"
+35:    "typescript": "6.0.2",
+36:    "typescript-eslint": "8.71.0",
+$ grep jszip/nodemailer licenses/inventory.csv
+name,version,license,scope,direct_dependency_of,integrity,procurement,procurement_reason
+jszip,3.10.2,(MIT OR GPL-3.0-or-later),runtime,packages/reporting,sha512-3l+rb15IOWtUhU0H5MFqES/T6Kh7abYwjosBey/vD6hDt8zoEffkSC5Ws5SGtgVw3gBx2NEbhTeSW1+kWkpyTQ==,not_required,
+nodemailer,10.2.1,MIT-0,runtime,apps/api; apps/worker,sha512-ZrDNsPFoDMwefNs7sJwrYiEJ/CG4ClJWDZv05iNJsEBWa8GRDry1QJHTJxsuTAY9eDDKjX4k+q3SxslXJOao7w==,not_required,
+$ grep -rln "deps:verify|verify-dependency-pins" docs/handover tools/release .github deploy (references in IT-facing docs / CI / release tooling)
+grep exit=1 (1 = none)
+$ grep -n verify-dependency-pins ADR-0062
+36:3. **Licences.** `licenses/inventory.csv` has the header `name,version,license,scope,direct_dependency_of,integrity` and 483 package rows (171 runtime, 15 bundled, 297 development). `generate-sbom.mjs --check` fails a stale file and a shipped package without a licence id. Container images come from `deploy/images.lock.json` (4 images: `node-runtime` and `postgres` with scope `production`, `keyc
+303:The registry half of M0314 (current versions, support windows, deprecation) is `scripts/verify-dependency-pins.mjs`, which needs network. It is not re-run in P7 (D-057; §10 residual 5). The ADR evidence of each pinned version stays where ADR-0001 and later recorded it.
+392:5. **The registry half of M0314** (support windows, deprecation, latest versions) needs network (`verify-dependency-pins.mjs`). It was recorded per ADR when each version was chosen and is not re-verified in P7.
