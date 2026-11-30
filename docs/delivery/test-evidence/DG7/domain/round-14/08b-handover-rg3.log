@@ -1,0 +1,41 @@
+=== $ node tools/release/check-handover.mjs --protocol-audit docs/delivery/test-evidence/DG7/orchestrator/protocol-audit/protocol-audit-rg3.json
+check-handover: index: PASS
+check-handover: deployment: PASS
+  note: guide-keys.json: 10 anchors checked
+check-handover: summaries: PASS
+  warning: docs/handover/backup-restore.md l.256: the Arabic section 'ملخص باللغة العربية (Arabic summary)' lacks the H.3 provisional line under its heading (§2.3)
+  warning: docs/handover/release-notes.md l.110: the Arabic section 'هوية الإصدار' lacks the H.3 provisional line under its heading (§2.3)
+  warning: docs/handover/release-notes.md l.116: the Arabic section 'المتطلبات حسب الحالة' lacks the H.3 provisional line under its heading (§2.3)
+  warning: docs/handover/release-notes.md l.125: the Arabic section 'البنود غير المكتملة وعوائق الإصدار' lacks the H.3 provisional line under its heading (§2.3)
+  warning: docs/handover/release-notes.md l.129: the Arabic section 'بنود تكتمل بعد البوابة الهندسية' lacks the H.3 provisional line under its heading (§2.3)
+  warning: docs/handover/release-notes.md l.133: the Arabic section 'تبعيات الإعداد الخارجية المتبقية' lacks the H.3 provisional line under its heading (§2.3)
+  warning: docs/handover/release-notes.md l.154: the Arabic section 'النصوص العربية المؤقتة' lacks the H.3 provisional line under its heading (§2.3)
+  warning: docs/handover/upgrades.md l.227: the Arabic section '6. Arabic summary (provisional, D-243 Q7)' lacks the H.3 provisional line under its heading (§2.3)
+check-handover: security-links: PASS
+check-handover: guides: PASS
+check-handover: generated: PASS
+  note: role-matrix.mjs: role-matrix: PASS (/var/tmp/mth-run.zQYWDn/claude-0/review-dom14/docs/handover/role-matrix.md is current)
+  note: automation-jobs.mjs: automation-jobs: PASS (the job table of /var/tmp/mth-run.zQYWDn/claude-0/review-dom14/docs/handover/automation-operations.md is current)
+  note: known-limitations: PASS (docs/handover/known-limitations.md and docs/handover/external-dependencies.json are current)
+check-handover: PASS (index PASS, deployment PASS, summaries PASS, security-links PASS, guides PASS, generated PASS; root .)
+exit=0
+=== $ node tools/release/known-limitations.mjs --protocol-audit docs/delivery/test-evidence/DG7/orchestrator/protocol-audit/protocol-audit-rg3.json --check
+known-limitations: PASS (docs/handover/known-limitations.md and docs/handover/external-dependencies.json are current)
+exit=0
+=== same with environment.md of 453af0ead (pre-D-289)
+known-limitations: PASS (docs/handover/known-limitations.md and docs/handover/external-dependencies.json are current)
+exit=0
+=== diff of a --write against rg4 (scratch, reverted):
+diff --git a/docs/handover/known-limitations.md b/docs/handover/known-limitations.md
+index 740b6d0f2..5593941cd 100644
+--- a/docs/handover/known-limitations.md
++++ b/docs/handover/known-limitations.md
+@@ -38,7 +38,7 @@ Sign-in has been tested only with a synthetic identity provider. Connecting the
+ ## 2. Protocol-audit disclosure {#protocol-audit}
+ 
+ <!-- generated:protocol-audit begin -->
+-Report: `tools/release/protocol-audit.mjs` 1.0.0, repository head `ea51148120426af6cbb5a557d4568152e7a8787b`, SHA-256 `0215b172568324fdb3feba00e2e9519c177af6376f7b94272bebdc4b8fecdc7d`, stages DG0, DG1, DG2, DG3, DG4, DG5, DG6, DG7.
++Report: `tools/release/protocol-audit.mjs` 1.0.0, repository head `2fd69c3753ffb1f96aaf787f8526daa0bf59abe7`, SHA-256 `73efc3952ba59ca1ec1aa73a285085690708b2a9c3f84b0397faeb4d97cc7662`, stages DG0, DG1, DG2, DG3, DG4, DG5, DG6, DG7.
+ 
+ The delivery records of gates DG0–DG6 contain the historic protocol observations listed below, found by the protocol audit. None changed product behaviour. They are disclosed here, and no gate was reopened (decision D-249).
+ 

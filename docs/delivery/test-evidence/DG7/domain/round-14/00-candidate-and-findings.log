@@ -1,0 +1,86 @@
+# domain-reviewer DG7 round 14: candidate, sandbox and finding-verification facts (2026-11-30T17:36:29Z), Node v22.23.5, /home/user/My-owns (read-only)
+$ sha256sum docs/delivery/assignments/DG7/round-14/domain-reviewer.md
+1e5f214bb78f4a34ea297cca24876dc3911f94815e505ecdfcba07648e815ebd  docs/delivery/assignments/DG7/round-14/domain-reviewer.md
+$ git rev-parse HEAD; git rev-parse --is-shallow-repository
+4b01473b2e70fe5fca8fce56807fe0d416d93add
+false
+$ git log --oneline c2c2b35bd..HEAD; git diff --stat c2c2b35bd HEAD
+4b01473b2 DG7 round 14: freeze candidate 663e5084 (delivery records only) and assignments
+ .../DG7/round-14/code-security-reviewer.md         |   144 +
+ .../assignments/DG7/round-14/domain-reviewer.md    |   144 +
+ .../assignments/DG7/round-14/qa-verifier.md        |   144 +
+ .../candidates/DG7/663e50842a0abac7.manifest.json  | 15818 +++++++++++++++++++
+ docs/delivery/stages.json                          |    32 +-
+ 5 files changed, 16277 insertions(+), 5 deletions(-)
+$ node tools/gates/candidate.mjs --stage DG7
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref c2c2b35bd...
+{"stage":"DG7","source":"c2c2b35bdcf767db1384df88804b543356cc0ab4","candidate_id":"sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --diff | head
+{
+  "frozen": "sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f",
+  "working_tree": "sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+$ git diff 453af0ead c2c2b35bd -- . ':!docs/delivery' | wc -c
+0
+$ git diff --stat 453af0ead c2c2b35bd | tail -1   (all of docs/delivery incl. excluded review/assignment metadata)
+ 724 files changed, 118035 insertions(+), 95 deletions(-)
+$ manifest entry diff 21b505749cd1db68 vs 663e50842a0abac7
+3160 3160 [ 'docs/delivery/decisions.md', 'docs/delivery/environment.md' ]
+$ which socat bwrap; socat -V | sed -n 2p; shell network probe
+/usr/bin/socat
+/usr/bin/bwrap
+socat version 1.8.0.0 on 03 Jul 2026 12:45:49
+err EAI_AGAIN
+net exit=3
+$ df -h /
+/dev/vda        252G   33G   37G  47% /
+# F-DG7-1151/1152/1153 facts
+F-DG7-1151 High mandatory=true FIXED_PENDING_VERIFICATION 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 ancestor-of-c2c2b35bd
+F-DG7-1152 Medium mandatory=true FIXED_PENDING_VERIFICATION 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 ancestor-of-c2c2b35bd
+F-DG7-1153 Medium mandatory=true FIXED_PENDING_VERIFICATION 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 ancestor-of-c2c2b35bd
+F-DG7-1155 Low mandatory=false OPEN - 
+F-DG7-1191 Low mandatory=false FIXED_PENDING_VERIFICATION 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 ancestor-of-c2c2b35bd
+DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit_code=0 bash_sandbox=true stderr ENOSPC=false stderr socat-missing=false
+DG7-T-DG7-REV-CS-RG11-code-security-reviewer-20261130T131121Z-945fb384 exit_code=0 bash_sandbox=true stderr ENOSPC=false stderr socat-missing=false
+DG7-T-DG7-REV-QA-RG12-qa-verifier-20261130T131121Z-d0e5cf5c exit_code=0 bash_sandbox=true stderr ENOSPC=false stderr socat-missing=false
+DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88 exit_code=1 bash_sandbox=true stderr ENOSPC=true stderr socat-missing=true
+F-DG7-1022 CLOSED_VERIFIED 2a346b8649b9aeb57ec2e896eef16be7e3bf6d85 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1031 CLOSED_VERIFIED 2a346b8649b9aeb57ec2e896eef16be7e3bf6d85 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1032 CLOSED_VERIFIED 2a346b8649b9aeb57ec2e896eef16be7e3bf6d85 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1041 CLOSED_VERIFIED 2a346b8649b9aeb57ec2e896eef16be7e3bf6d85 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1051 CLOSED_VERIFIED 2a346b8649b9aeb57ec2e896eef16be7e3bf6d85 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1052 CLOSED_VERIFIED 2a346b8649b9aeb57ec2e896eef16be7e3bf6d85 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1053 CLOSED_VERIFIED 2a346b8649b9aeb57ec2e896eef16be7e3bf6d85 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1091 CLOSED_VERIFIED 16d961d03c0f58065564ac692d4df3466e91f9ba 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1092 CLOSED_VERIFIED 16d961d03c0f58065564ac692d4df3466e91f9ba 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1061 CLOSED_VERIFIED b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-DOM-RG4-domain-reviewer-20261125T081722Z-13c7b7f7 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1071 CLOSED_VERIFIED b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-CS-RG4-code-security-reviewer-20261125T081722Z-b527b36d exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1072 CLOSED_VERIFIED b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-CS-RG4-code-security-reviewer-20261125T081722Z-b527b36d exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1073 CLOSED_VERIFIED b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-CS-RG4-code-security-reviewer-20261125T081722Z-b527b36d exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1081 CLOSED_VERIFIED b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-QA-RG4-qa-verifier-20261125T081722Z-5a0e04f9 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1082 CLOSED_VERIFIED b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-QA-RG4-qa-verifier-20261125T081722Z-5a0e04f9 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1083 CLOSED_VERIFIED b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-QA-RG4-qa-verifier-20261125T081722Z-5a0e04f9 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1101 CLOSED_VERIFIED 16d961d03c0f58065564ac692d4df3466e91f9ba 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-CS-RG11-code-security-reviewer-20261130T131121Z-945fb384 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1102 CLOSED_VERIFIED 16d961d03c0f58065564ac692d4df3466e91f9ba 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-CS-RG11-code-security-reviewer-20261130T131121Z-945fb384 exit=0 bash_sandbox=true socat-missing=false PASS
+F-DG7-1111 CLOSED_VERIFIED 16d961d03c0f58065564ac692d4df3466e91f9ba 40hex anc-c2c2b35bd anc-run-head DG7-T-DG7-REV-QA-RG12-qa-verifier-20261130T131121Z-d0e5cf5c exit=0 bash_sandbox=true socat-missing=false PASS
+# progress.md checkpoint (F-DG7-1191) and F-DG7-1155 disclosure
+- **DG7 (P7 "Independent transfer and release") is being re-gated on a clean base** (2026-11-16, D-281). The release audit on the old branch BLOCKED on four record defects (F-DG7-996..999; product and reviews sound); the user chose a clean re-gate. Branch `claude/mobily-transformation-platform-dg7-regate` from `944aaf810` carries the product of `1612f85fc` unchanged. **Status (2026-11-30):** candidate `sha256:21b505749cd1db68` (source `453af0ead`, 3160 files), frozen in round 5 after four repair rounds (D-282 to D-286), has PASS full reviews from domain (round 10), code-security (round 11) and qa (round 12), run under the restored Bash sandbox (D-288). The round-9 release audit BLOCKED on record and environment defects F-DG7-1151 to 1155; F-DG7-1191 (Low) is also open and the domain acceptance of it (round 13) FAILED. Those findings cannot close on that candidate because their fixes were committed after its freeze (D-289). **Next action:** freeze a NEW candidate (round 14) whose delivery records carry the fixes (product tree unchanged), all three reviewers review it in full and verify F-DG7-1151 to 1154 and 1191; a specialist and the auditor accept F-DG7-1155 (Low, unrepairable) as an observation; then the release re-audit; then, only if the gate is APPROVED, the A28 seal. DG7 is NOT approved until the release-auditor records APPROVED in `docs/delivery/gates/DG7.json`.
+- **F-DG7-1151 and F-DG7-1152:** a new round (10) of the domain-reviewer, a full review of the same candidate, that also re-verifies, from a run that must exit 0, F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053, 1091 and 1092. Then a re-audit (superseded by D-289: a new candidate and a re-audit after it).
+7:| D-287 | 2026-11-30 | delivery-orchestrator | **Round 5 on `21b50574`: domain PASS (its run later found to have exite
+8:| D-288 | 2026-11-30 | delivery-orchestrator | **Round-9 release audit BLOCKED; repairs.** The audit (`T-DG7-AUDIT-RG-
+# stages.json DG7 history ordering (observation)
+DG0 57 REVIEWING 2026-09-30T15:45:00Z -> FIXING 2026-09-30T15:16:00Z
+DG5 6 VERIFYING 2026-10-26T12:00:00Z -> APPROVED 2026-10-26T06:30:00Z
+DG7 13 FIXING 2026-11-30T16:50:00Z -> REVIEWING 2026-11-30T16:45:18Z
+4b01473b2 2026-11-30T16:45:54+00:00 DG7 round 14: freeze candidate 663e5084 (delivery records only) and assignments
+# DG7 run concurrency (REQ-DLV-009)
+runs 123 max concurrent 3
+# note on 12-handover-generators.log: its 'node scripts/verify-dependency-pins.mjs' step needs live registry access (REQ-DLV-042 residual, D-057); it hung without network and was abandoned (the scratch clone was removed, so any lines appended after it are from a deleted tree and are not evidence). The four steps before it completed with exit=0.

@@ -1,0 +1,26 @@
+port-policy: PostgreSQL listening on port 32350 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+
+ RUN  v3.2.7 /var/tmp/mth-run.zQYWDn/claude-0/review-dom14
+
+[integration] PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1); database mth_test_mx3j0evj_afce49a4 (server_encoding UTF8); applied 135 migrations to a fresh database
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (package parity): every financial row survives the package exactly > every financial table travels in the package (none excluded) and the demo exercises each case 4ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (package parity): every financial row survives the package exactly > no numeric value is a JSON number in any financial table file (decimal strings only) 54ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (package parity): every financial row survives the package exactly > each row decoded on the target equals its source row, column for column as text 14ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (recomputation): the financial results recompute identically from the decoded rows > benefit totals: plan, measured and validated realized value are equal as exact decimal strings 0ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (recomputation): the financial results recompute identically from the decoded rows > allocations: each set's allocated share is equal, at most 100%, with the unallocated share shown 3ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (recomputation): the financial results recompute identically from the decoded rows > formula versions: expression hashes match the stored hash and every calculation re-evaluates to its stored result 0ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (recomputation): the financial results recompute identically from the decoded rows > Finance validations: statuses, counts and approved amounts are equal; approvals equal the validated amount 0ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (recomputation): the financial results recompute identically from the decoded rows > KPI calculation runs: evaluations, variances and recomputed RAG are equal and match the stored ones 1ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (recomputation): the financial results recompute identically from the decoded rows > Unknown and Stale stay Unknown and Stale after the move, never 0 and never green 7ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (negative control): the parity is not vacuous > one plan amount changed by 0.0001 in a package copy is caught by the rows and by the recomputed totals 135ms
+ ✓ |integration| tests/integration/transfer/financial-parity.test.ts > T-C17 (loaded target) = T-R11: the financial rows and results after import-migration (T-DG7-BE-R2) > after import-migration exits 0: recompute(financialRowsOf(target.db)) equals recompute(financialRowsOf(source.db)), and the target's benefit_counting and benefit_value_line views equal the source's 8112ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  17:12:37
+   Duration  26.74s (transform 1.61s, setup 0ms, collect 2.68s, tests 20.17s, environment 0ms, prepare 118ms)
+
+exit=0
+=== git diff --name-only d8868b2a5 HEAD -- docs/source packages/calc apps/api/src/modules/{benefits,kpi,governance,sustainment,adoption,transformations}
+diff-exit=0 (empty list = no change)

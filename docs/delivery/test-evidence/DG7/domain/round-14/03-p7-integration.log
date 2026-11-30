@@ -1,0 +1,44 @@
+port-policy: PostgreSQL listening on port 32320 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+
+ RUN  v3.2.7 /var/tmp/mth-run.zQYWDn/claude-0/review-dom14
+
+[integration] PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1); database mth_test_mx3iry7f_e7978a31 (server_encoding UTF8); applied 135 migrations to a fresh database
+ ✓ |integration| apps/api/test/integration/transfer/config-bundle.test.ts (23 tests) 9143ms
+   ✓ T-D4 commit writes drafts, never publishes; job schedules arrive disabled > writes each item through its kind's path with its own audit event  557ms
+stdout | tests/qa/integration/a19-backup-restore-drill.test.ts
+A19-TIMINGS {"backup.total":6.793374717999999,"backup.dump":1.017,"backup.config":0.371,"backup.verify":2,"backup.evidence":2.093,"backup.snapshot":0.423,"restore.total":12.238,"restore.packageChecks":0.524,"restore.targetChecks":0.334,"restore.database":4.157,"restore.evidence":1.473,"restore.checks":5.743,"check.timeToReady":0.6428569970000099}
+
+ ✓ |integration| tests/qa/integration/a19-backup-restore-drill.test.ts (13 tests) 33590ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > backup.sh writes a set with the mth-backup/1 manifest, five timings, and records it audited  7008ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > restore.sh restores into a fresh database and an empty evidence store, passing R1–R8 with timings  13173ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > evidence (R7) and readiness (R8): every file downloads from the restored installation with its SHA-256  746ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a non-empty target database is refused (exit 2) and left unchanged  1215ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a non-empty target evidence store is refused (exit 2); nothing is written to the database  992ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a changed byte in a set file is refused (exit 2) naming the file; the target stays empty  468ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > an unsupported schema version is refused (exit 2) with the exact line  435ms
+ ✓ |integration| apps/api/test/integration/transfer/attachments.test.ts (15 tests) 8823ms
+   ✓ T-C16: evidence bytes through the s3 (in-process SigV4-verifying fake) adapter > copy-in writes every object under the same name with equal size and SHA-256; verify finds nothing; no temporary is left  486ms
+   ✓ T-C16: evidence bytes through the s3 (in-process SigV4-verifying fake) adapter > copy-out then copy-in into a second store round-trips every object under its name; a missing or altered source object is reported  1060ms
+   ✓ T-C16: copy-out reads the rows that name objects from PostgreSQL (scratch database) > the plan's storage_key columns are evidence_content and export_job; their rows are listed and copy-out exits 0 with their manifest  6425ms
+ ✓ |integration| apps/api/test/integration/transfer/config-bundle-roundtrip.test.ts (2 tests) 30875ms
+   ✓ T-D6 demo -> clean installation round trip > imports as drafts, publishes through the existing pipeline, and the published hashes equal the source's  1211ms
+   ✓ T-D7 an imported draft is published, and migrated to, exactly as a hand-made one > the pin is unchanged by the commit and the publish; the publish and migration records equal a hand-made publish's  1026ms
+ ✓ |integration| apps/api/test/integration/release/register.test.ts (9 tests) 1679ms
+ ✓ |integration| apps/api/test/integration/transfer/export.test.ts (10 tests) 7701ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition  2437ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > the same Idempotency-Key returns the existing request with 200; a failed export is 422 on both manifests  594ms
+ ✓ |integration| apps/api/test/integration/retention/runs.test.ts (7 tests) 6454ms
+   ✓ the run request (createRetentionRun, createRetentionDryRun) > 403 on both requests for every role but ADM_TECH (AUD and ADM_ACCESS included); reads for ADM_TECH, ADM_ACCESS, AUD  399ms
+ ✓ |integration| apps/api/test/integration/retention/classes.test.ts (8 tests) 5202ms
+ ✓ |integration| apps/api/test/integration/transfer/import-routes.test.ts (5 tests) 4973ms
+ ✓ |integration| apps/api/test/integration/transfer/export-scope.test.ts (4 tests) 6111ms
+ ✓ |integration| apps/api/test/integration/release/about.test.ts (4 tests) 765ms
+ ✓ |integration| apps/api/test/integration/retention/backups.test.ts (2 tests) 7387ms
+
+ Test Files  12 passed (12)
+      Tests  102 passed (102)
+   Start at  17:06:02
+   Duration  186.39s (transform 11.05s, setup 0ms, collect 54.15s, tests 122.70s, environment 0ms, prepare 117ms)
+
+exit=0

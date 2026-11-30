@@ -1,0 +1,32 @@
+=== $ node tools/release/migration-catalogue.mjs --check
+PASS: migration catalogue up to date: 135 migrations (73 additive, 38 data_rewrite, 24 destructive)
+exit=0
+=== $ node tools/release/service-list.mjs --check
+service-list: OK deploy/service-list.json matches the Compose files
+exit=0
+=== $ node tools/release/connector-handover.mjs --check
+connector-handover: PASS: docs/handover/api/connectors.md equals a fresh generation
+exit=0
+=== $ node scripts/check-no-cdn.mjs
+PASS no-cdn: scanned apps, packages
+exit=0
+=== $ node scripts/verify-dependency-pins.mjs
+    "  code: 'ENOENT',\n" +
+    "  syscall: 'uv_cwd'\n" +
+    '}\n' +
+    '\n' +
+    'Node.js v22.23.5\n'
+}
+
+Node.js v22.23.5
+exit=1
+=== $ node tools/release/scan-assets.mjs --web apps/web/dist --config .
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:163:20)
+    at node:internal/main/run_main_module:36:49 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'uv_cwd'
+}
+
+Node.js v22.23.5
+exit=1
