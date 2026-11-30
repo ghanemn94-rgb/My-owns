@@ -1,0 +1,107 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1022",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 (run DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead), fix 2a346b864 (an ancestor of 453af0ead). I am not the owner (transformation-analyst) or the reporter. Read and ran f1022.log. (1) grep for F-DG7 ids below 1001 in docs/handover finds 0, so release-notes.md no longer cites F-DG7-913…971. (2) docs/delivery/findings.json holds no DG7 id below 1001. (3) A csv reader over requirements.csv finds 104 old-branch id mentions in notes. 101 carry an adjacent '[old-branch record: branch claude/mobily-transformation-platform-dg6-regate at 1612f85fc, D-281/D-282]' tag. The other 3 (REQ-S16-024, S17-004, S20-026) are qualified in their own sentence: '… F-DG7-913 \"stays OPEN until\" … is old-branch history: it was verified closed there and is not an op[en finding]'. (4) The REQ-DLV-014 later clause in release-notes.md l.36 now names 'every DG7 finding in this branch's docs/delivery/findings.json (the re-gate rounds' findings, F-DG7-1001 onward) … shown by validate.mjs --stage DG7 at the DG7 gate on this branch', a condition the gate can show. The finding's expected result holds.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-10/f1022.log",
+        "docs/handover/release-notes.md",
+        "docs/delivery/requirements.csv"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1031",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 on candidate sha256:21b50574…3bdc4 (source 453af0ead), fix 2a346b864, later completed by the orchestrator's Compose runs. I reported this finding; the owner is devops-engineer, and I authored no fix. The defect was that the handover said the Compose backup and restore 'is recorded there', while no Compose run existed. Now: the orchestrator evidence holds compose-backup-rg3b, rg4, rg4b (failed, kept, cause D-285), rg4c (PASS C0-C11, 65.95 s) and rg5 (PASS C0-C11, 49.12 s, source 16d961d03, with no product difference from 453af0ead). I read run.txt, 02-stdout.log, restore-report.json, finish.err and readyz.json for rg5 (DOM-RG10-06): R1-R8 PASS, R7 owner 10001:10001 with 2 verified, 1 queued job kept, /readyz ready. The run covers the backup profile on postgres:18, the --user 0:0 copy-out under DAC_READ_SEARCH, --phase finish with only Compose progress on stderr, and a restore into a second project. backup-restore.md §8 'Compose runs' now names each run with its result and points to docs/delivery/test-evidence/DG7/orchestrator/compose-backup-<run>/. §10 says the agent sandbox cannot run it and the orchestrator ran it (rg4c passed). So the 'recorded there' statements (l.83, l.219) are now true. I did not re-run the drill: there is no Docker daemon in my sandbox. I judged the logs.",
+      "evidence": [
+        "docs/handover/backup-restore.md",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-stdout.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restore/restore-report.json",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-stdout.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1032",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 on candidate sha256:21b50574…3bdc4 (source 453af0ead), fix 2a346b864. I reported this finding; the owner is solution-architect, and I authored no fix. ADR-0063: the S3 cell (l.82) now reads that the i18n-key exception is isI18nKey, amended by Amendment 2 (A2.2; it was [a-z0-9_.]+), with pointers to A2.1 and A2.3. A2.2 states the rule exactly as tools/release/secret-scan.mjs l.82-85 builds it: ^[a-z][a-z0-9]*(?:[._]+[a-z0-9]+)+$, every segment ≤20 characters and ≤3 digits. ADR-0066: Amendment 1 adds the seventh backup-time check ownerOnly (backup.sh l.580), umask 077 (l.215), the refusal of a group- or other-writable root, a symlinked root judged by its readlink -e target (l.240-254), and the required MTH_BACKUP_ROOT with create_host_path: false and no /tmp fallback (compose.yaml l.283-289). The pinning tests pass in my runs: secret-scan 32/32, including F-DG7-1011; service-list 7/7; backup-restore T-E10 to T-E13 pass.",
+      "evidence": [
+        "docs/architecture/adr/ADR-0063-p7-secret-hygiene-claims-scan-security-controls-evidence.md",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "docs/delivery/test-evidence/DG7/domain/round-10/pinning-tests-gitclone.log",
+        "docs/delivery/test-evidence/DG7/domain/round-10/backup-restore-suite.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1041",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 on candidate sha256:21b50574…3bdc4 (source 453af0ead), fix 2a346b864. I am not the owner (solution-architect) or the reporter. Required: dated amendments recording the narrowed S3 i18n-key rule and the 64-hex trade-off in ADR-0063, and ownerOnly, the refused group- or world-writable root and the required MTH_BACKUP_ROOT with create_host_path: false in ADR-0066. Read: ADR-0063 Amendment 2 (2026-11-17). A2.2 is the narrowed rule. A2.3 records the 64-hex exemption as built, which matches secret-scan.mjs l.99 (/^[0-9a-f]{64}$/i), with the openssl rand -hex 32 consequence, and A2.3's recommended narrowing is marked 'not built'. Residual 9 discloses that a 64-hex secret is not reported by S3. ADR-0066 Amendment 1 (2026-11-17): A1.1/A1.2 ownerOnly; A1.3 the owner-only set, the refused shared root and a symbolic link judged by its target; A1.4 MTH_BACKUP_ROOT with create_host_path: false. Each matches the code I read (backup.sh l.215, l.240-254, l.580; compose.yaml l.283-289) and the tests that pass in my runs (secret-scan 32/32, service-list 7/7, T-E10 to T-E13).",
+      "evidence": [
+        "docs/architecture/adr/ADR-0063-p7-secret-hygiene-claims-scan-security-controls-evidence.md",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "tools/release/secret-scan.mjs",
+        "docs/delivery/test-evidence/DG7/domain/round-10/pinning-tests-gitclone.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1051",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 on candidate sha256:21b50574…3bdc4 (source 453af0ead), fix 2a346b864 plus the orchestrator's later Compose runs. I am not the owner (devops-engineer) or the reporter. The finding's option (a) now holds: the orchestrator ran the backup-restore.md §3.2 Compose sequence, with the backup profile on postgres:18, the app-image copy-out with --user 0:0 and --phase finish, and a restore into a second Compose project with /readyz, and committed the logs. rg4c (source 389482803) and rg5 (source 16d961d03, product-identical to 453af0ead: git diff outside docs/delivery is empty) both PASS C0-C11. I read the rg5 restore-report (R1-R8 PASS, R6 pg-boss created 1 completed 2, R7 owner 10001:10001 with 2 verified) and readyz.json (ready). backup-restore.md §8 points to those logs and lists every run, the failed rg4/rg4b included, with their cause. §10 states plainly that no agent ran it and the orchestrator did. The handover no longer claims a record that does not exist. Judged from logs: there is no Docker daemon in my sandbox.",
+      "evidence": [
+        "docs/handover/backup-restore.md",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/run.txt",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restore/restore-report.json",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/readyz.json"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1052",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 on candidate sha256:21b50574…3bdc4 (source 453af0ead), fix 2a346b864. I am not the owner (solution-architect) or the reporter. Required: ADR-0063 §1.2 names the narrowed i18n-key rule and §5 the 64-hex trade-off; ADR-0066 §4 lists ownerOnly, and §5 states the owner-only modes, the refused shared root and the required MTH_BACKUP_ROOT. Read: ADR-0063 l.82 (S3 cell pointing to A2.2/A2.3) and Amendment 2, whose A2.3 and residual 9 cover the 64-hex trade-off. ADR-0066 §4 l.79 carries 'Amended by Amendment 1 (A1.1, A1.2) … the new seventh check ownerOnly', and A1.3/A1.4 give umask 077, the 0700/0600 modes, the refused group- or other-writable root, the symlink rule and MTH_BACKUP_ROOT with create_host_path: false. The answers to DO-D11 Q1/Q2 are recorded in A1 ('Unchanged … restore checks do not gain an ownerOnly check' answers Q2's second half). The code matches (backup.sh l.215, l.240-254, l.580), and the tests pass in my runs.",
+      "evidence": [
+        "docs/architecture/adr/ADR-0063-p7-secret-hygiene-claims-scan-security-controls-evidence.md",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "deploy/scripts/backup.sh"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1053",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 on candidate sha256:21b50574…3bdc4 (source 453af0ead), fix 2a346b864. I am not the owner (devops-engineer) or the reporter. backup.sh now resolves a symbolic-link root with 'readlink -e' (l.240) and applies the -perm /022 test to the resolved target (l.246), not to the link's own lrwxrwxrwx mode. A refused target gets its own message, naming the link and its target. Ran the unmodified backup-restore.test.mjs on a disposable PostgreSQL 16.15 in my export of 453af0ea: T-E13a (a symlink, and a chain of two, to a 0700 directory is accepted), T-E13b (symlinks to 1777 and 0770 directories are refused, naming the target), T-E13c (a dangling link is refused, exit 2, nothing created) and T-E13d (a link to a regular file is refused as not a directory) all pass. The suite: 23 pass, 0 fail, 3 skips explained (chown/root cases, unrelated to this finding), exit 0. backup-restore.md §3.3 l.92 documents the rule with the /srv/mth-backups -> /data/backups example.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-10/backup-restore-suite.log",
+        "deploy/scripts/backup.sh",
+        "docs/handover/backup-restore.md"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1091",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 (a successful run, replacing my round-5 verification whose run exited 1 with ENOSPC) on candidate sha256:21b50574…3bdc4 (source 453af0ead), fix 16d961d03 (an ancestor of 453af0ead). I reported this finding; the owner is solution-architect, and I authored no fix. ADR-0066 Amendment 3 (2026-11-25, SA-ADR74) records as built: A3.1, the .backup-state config listing and the finish-phase refusals (T-E11/T-E11b pass in my run); A3.2, --evidence-owner with its <uid>:<gid> refusal (restore.sh l.73, T-E14b passes), the default owner from the empty root, the step-5 hand-over with 0700/0600, and R7's owner/otherOwner/groupOrOtherBits (T-E14 passes; T-E14c skipped where uid 10001 cannot be mapped, as A3.2 says, and shown by rg4c/rg5 C9 with R7 owner 10001:10001); A3.4, A2.6 restated from the rg4/rg4b/rg4c logs; A3.6, residual 9 replaced. Pointers sit at every replaced place: §7 step 5 l.109, the R7 row l.124, A2.6 l.369, A2.7 l.400 ('Superseded by Amendment 3 (A3.5)') and residual 9 l.404. Observation, not a defect: A3.3 and residual 11 are worded 'not built at this amendment's base' and 'until DO-D15 is merged'. DO-D15 is merged on the candidate and T-E15a/c and the non-root T-E15d pass in my runs, so those conditional statements are true, and backup-restore.md §5 describes the behaviour as built.",
+      "evidence": [
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "docs/delivery/test-evidence/DG7/domain/round-10/backup-restore-suite.log",
+        "docs/delivery/test-evidence/DG7/domain/round-10/t15d-nonroot.log",
+        "deploy/scripts/restore.sh"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1092",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified in round 10 (a successful run, replacing my round-5 verification whose run exited 1 with ENOSPC) on candidate sha256:21b50574…3bdc4 (source 453af0ead), fix 16d961d03. I reported this finding; the owner is devops-engineer, and I authored no fix. backup-restore.md §8 no longer says the extended Compose drill 'has not been run'. The timings table has a compose-backup-rg4c row: 2026-11-24 11:56 UTC, source 389482803, postgres:18 digest, Docker 29.9.2 and Compose v5.6.1; backup 7.1 s (C3 3.02, C4 1.81, C5 2.24); restore 9.8 s (restore.sh 9.1 with its step split); C9 1.24; C10 8.11; whole drill 65.95 s; 2 evidence files and 1 queued job; owner 10001:10001. 'Compose runs' lists rg3b (0 objects, 0 jobs), rg4/rg4b (FAILED at C2b, drill seeding, D-285, not counted as passes) and rg4c (PASS, C4 2 files, C5 config.files 3 entries and no stderr, C8 R1-R8 9.1 s, C9 R7 owner 10001:10001, 2 verified, C10 readyz 200), with a pointer to the evidence folders. §10 'Permissions in Compose' ends 'The orchestrator ran it on its host: run compose-backup-rg4c passed (§8)', and the Arabic summary states the rg4c result. I checked these values against compose-backup-rg4c/02-stdout.log ('PASS in 65.95s').",
+      "evidence": [
+        "docs/handover/backup-restore.md",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-stdout.log"
+      ]
+    }
+  ]
+}
