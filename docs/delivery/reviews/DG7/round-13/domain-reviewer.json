@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "stage_id": "DG7",
+  "round": 13,
+  "candidate_id": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "source_commit": "453af0ead2314312445b7ffb570a9256364f1462",
+  "reviewer_role": "domain-reviewer",
+  "invocation_reference": {
+    "kind": "claude-code-cli-session",
+    "run_id": "DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc",
+    "session_id": "6fea10bc-1bdf-417c-8fe6-5c626685d51e"
+  },
+  "implementation_author": [
+    "devops-engineer",
+    "backend-workflow-engineer",
+    "frontend-ux-engineer",
+    "kpi-benefits-engineer",
+    "solution-architect",
+    "transformation-analyst",
+    "qa-verifier",
+    "delivery-orchestrator"
+  ],
+  "independence_declaration": {
+    "reviewer_authored_reviewed_scope": false,
+    "statement": "domain-reviewer authored nothing in the DG7 candidate, and nothing in docs/delivery/progress.md, the file finding F-DG7-1191 is about (the delivery-orchestrator maintains it). I am neither the reporter (qa-verifier) nor the owner of F-DG7-1191. This verdict rests on my own checks in run DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc: I read the frozen tree read-only, and I ran the validator in a disposable clone under $TMPDIR, which I removed afterwards. Before forming this verdict I read no other reviewer's round-13 record, and none was visible to me. For context I read the round-9 to round-12 records' verdicts and finding lists, the round-10 domain record's shape, and the qa-verifier's F-DG7-1191 finding text."
+  },
+  "assignment": "docs/delivery/assignments/DG7/round-13/domain-reviewer.md",
+  "requirements_checked": [
+    "REQ-DLV-030",
+    "REQ-DLV-017"
+  ],
+  "checks_run": [
+    {
+      "id": "DOM-RG13-00-candidate",
+      "procedure": "Verify the assignment hash, HEAD, that the clone is not shallow, that nothing outside docs/delivery changed since source_commit, and recompute the candidate id against the frozen manifest.",
+      "command": "sha256sum docs/delivery/assignments/DG7/round-13/domain-reviewer.md; git rev-parse HEAD; git rev-parse --is-shallow-repository; git diff --name-only 453af0ead HEAD | grep -v '^docs/delivery/'; node tools/gates/candidate.mjs --stage DG7 --diff",
+      "environment": "/home/user/My-owns (frozen tree, read-only), Node 22.23.5, Claude Code Bash sandbox active",
+      "expected": "Assignment sha256 07134f8e…ff5e9; not shallow; no non-delivery change; --diff matches: true for sha256:21b50574…3bdc4.",
+      "actual": "The assignment hash matches and the clone is not shallow (false). HEAD is 6a17089875e9 rather than 453af0ead, which is expected because this is an acceptance round on the same candidate. 453af0ead is an ancestor of HEAD, and no file outside docs/delivery/ changed between them. candidate.mjs --diff reports frozen = working_tree = sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4, matches: true, with nothing added, removed or changed. The manifest lists 3160 files.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log",
+        "docs/delivery/candidates/DG7/21b505749cd1db68.manifest.json"
+      ]
+    },
+    {
+      "id": "DOM-RG13-01-sandbox",
+      "procedure": "Check whether this run printed 'socat not installed'.",
+      "command": "grep -c 'socat not installed' docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc/stderr.log",
+      "environment": "This run's own stderr.log (259 bytes at check time); the session reported the Bash sandbox (bubblewrap) as active",
+      "expected": "0 occurrences.",
+      "actual": "0 occurrences: I did not see the text 'socat not installed' anywhere in this run. Shell writes were confined to my evidence area and $TMPDIR. I ran no separate live sandbox probe: an extra write and network probe I attempted was refused by the permission classifier before it ran, so I make no further sandbox claim. grep exits 1 when its count is 0, which is the expected result here.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log"
+      ]
+    },
+    {
+      "id": "DOM-RG13-02-checkpoint-accuracy",
+      "procedure": "Compare each claim of the corrected DG7 'Current checkpoint' line (progress.md l.7, the only line changed between 0d8f5b610 and HEAD) with stages.json, findings.json, gates/DG7.json, the review records of rounds 9 to 12 and their run meta.json files.",
+      "command": "git diff 0d8f5b610 HEAD -- docs/delivery/progress.md; node -e (stages.json DG7 state/rounds; gates/DG7.json decision; round 9-12 verdicts/findings; runs meta exit_code/bash_sandbox; findings.json statuses)",
+      "environment": "/home/user/My-owns, read-only, Node 22.23.5",
+      "expected": "Every status claim matches the records, no approval is claimed, and the 'Open' list and next action are complete.",
+      "actual": "Matches the records: the 3160-file candidate frozen in round 5 from source 453af0ead; domain r10, code-security r11 and qa r12 all PASS, each run with exit_code 0 and bash_sandbox true; F-DG7-1121 and 1141 ACCEPTED_OBSERVATION; the round-9 auditor verdict FAIL and gates/DG7.json decision BLOCKED; stages.json DG7 VERIFYING, with round 13 = domain-reviewer. The line claims no approval and says that DG7 is NOT approved until the release-auditor records APPROVED. Does not match the records: (a) 'Open: F-DG7-1191' and 'F-DG7-1151 to 1155 … repaired in D-288'. Those five findings are absent from findings.json (0 at d48d59368, 0d8f5b610 and HEAD), they have no verification, and D-288 says 1155 was 'noted, no repair possible'. (b) The next action leaves out importing them. (c) The D-288 section l.178 still says 'Then a re-audit (round 11)'.",
+      "exit_status": 0,
+      "result": "FAIL",
+      "requirements": [
+        "REQ-DLV-030"
+      ],
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log",
+        "docs/delivery/progress.md"
+      ]
+    },
+    {
+      "id": "DOM-RG13-03-validator",
+      "procedure": "Run the stage validator at HEAD in a disposable clone to see the register state the checkpoint describes.",
+      "command": "git clone -q /home/user/My-owns $TMPDIR/review-rg13 && cd $TMPDIR/review-rg13 && git checkout -q 6a17089875e9cd7b4b6296f0007fa07c393820cc && node tools/gates/validate.mjs --stage DG7",
+      "environment": "Disposable full clone under $TMPDIR (removed afterwards), Node 22.23.5",
+      "expected": "Failures only from the in-flight gate state (the round-9 BLOCKED gate record, F-DG7-1191 OPEN), and every raised finding present in findings.json.",
+      "actual": "Exit 1 with 32 problems. Most are expected for the in-flight state: the round-9 audit FAIL, its blocking conditions, and F-DG7-1191 OPEN. Not expected: F-DG7-1151, 1152, 1153, 1154 and 1155, raised in round-9/release-auditor.findings.json, each 'missing from findings.json (dropped)'. 1151 is High and mandatory. The validator also reports that findings.json accepted_by for F-DG7-1121 and 1141 does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor), an orchestrator import detail I record as an observation.",
+      "exit_status": 1,
+      "result": "FAIL",
+      "requirements": [
+        "REQ-DLV-017",
+        "REQ-DLV-030"
+      ],
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-13/10-validate-stage-DG7.log"
+      ]
+    },
+    {
+      "id": "DOM-RG13-04-f1191-disposition",
+      "procedure": "Decide whether F-DG7-1191 can be accepted as an observation (D-140 option 1 part 1), and record the decision in domain-reviewer.verifications.json.",
+      "environment": "Judgement on the checks DOM-RG13-00 to 03",
+      "expected": "Accept only if the corrected record is accurate and not overstated.",
+      "actual": "Not accepted: FAIL, OPEN. The finding is real, Low and non-mandatory, and the corrected line claims no approval. But it still misstates what is open (only 1191) and calls F-DG7-1151 to 1155 'repaired', while they are unregistered in findings.json, unverified, and in 1155's case unrepairable. Accepting a record-accuracy finding whose correction is itself inaccurate would not be honest. The fix is a record edit and needs no re-freeze: run import-findings for round 9, correct the 'Open' list and the next action, and correct D-288's 'round 11' line.",
+      "exit_status": null,
+      "result": "FAIL",
+      "requirements": [
+        "REQ-DLV-030"
+      ],
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log",
+        "docs/delivery/test-evidence/DG7/domain/round-13/10-validate-stage-DG7.log"
+      ]
+    }
+  ],
+  "findings": [
+    "F-DG7-1191"
+  ],
+  "verdict": "FAIL",
+  "evidence_paths": [
+    "docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log",
+    "docs/delivery/test-evidence/DG7/domain/round-13/10-validate-stage-DG7.log",
+    "docs/delivery/reviews/DG7/round-13/domain-reviewer.verifications.json"
+  ],
+  "reviewed_at": "2026-11-30T16:41:54Z",
+  "summary": "FAIL. Candidate sha256:21b50574…3bdc4 is unchanged (--diff matches true; not shallow), and this run saw no 'socat not installed'. F-DG7-1191 (Low, not mandatory) is NOT accepted and stays OPEN. The corrected checkpoint claims no approval, and most of its facts are right. But it lists only F-DG7-1191 as open and calls F-DG7-1151 to 1155 'repaired in D-288'. Those five round-9 audit findings, including 1151, which is High and mandatory, were never imported into findings.json; validate.mjs reports them 'dropped'. They are unverified, and D-288 itself calls 1155 unrepairable. The next action also omits the import, and D-288 l.178 still says 're-audit (round 11)'. No new finding id was assigned to me in this round, so I raise no separately numbered finding; I record the dropped import under F-DG7-1191 and in check DOM-RG13-03 for the orchestrator to register. Observation: findings.json accepted_by for F-DG7-1121/1141 does not mirror the accepting sidecars (validator). The fix is records only and needs no re-freeze. I grant no business, Finance or IT approval; product G6 never implies DG7."
+}
