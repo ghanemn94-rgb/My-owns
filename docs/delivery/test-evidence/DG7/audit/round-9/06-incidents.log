@@ -1,0 +1,207 @@
+# 06 incidents and orchestrator decisions, judged from history
+
+## decisions.md after the freeze (D-287 row)
+833cc1449e7e5d3ab3027a9b4e4afdd4c714a2ea 2026-11-30 09:14:52 +0000 DG7: restore decisions.md to the frozen candidate; D-287 note in progress.md; round 7 (code-security, same candidate)
+c9a6cfad5dfb90e349e7eda6c66a464a300e7484 2026-11-30 09:03:39 +0000 DG7: round 6 (code-security only, same candidate) and D-287
+round-6 code-security record verdict: BLOCKED
+net diff c9a6cfad5^..833cc1449 decisions.md lines: 0
+
+## orchestrator edits to gate tooling on this branch
+3e8f5bce2 2026-11-24 DG7 re-gate: round-3 pre-freeze evidence; history allow-list entry for the SA-ADR72 scan-log quote
+90cbc1c3b 2026-11-17 DG7 re-gate: D-283 round-2 outcome; import round-2 findings (REOPENED recorded as OPEN); repair assignments DO-D12, SA-ADR72, AN-P7J
+3127835cf 2026-11-17 DG7 re-gate: import round-1 findings; finding ids may have 4 digits; repair assignments DO-D11, SA-ADR71
+ddf42ccd2 2026-11-17 DG7 re-gate: pre-freeze evidence; drop two history allowlist entries stale on the clean branch
+e44dcd90e 2026-11-16 DG7 clean re-gate (D-281): product of 1612f85fc on base 944aaf810
+-            "pattern": "^F-DG[0-7]-[0-9]{3}$"
++            "pattern": "^F-DG[0-7]-[0-9]{3,4}$"
+-          f.status = v.status_after;
++          // A failed verification may say REOPENED (D-283, the DG7 round-2 assignment wording); the finding is OPEN again.
++          f.status = v.result === "FAIL" && v.status_after === "REOPENED" ? "OPEN" : v.status_after;
+
+## history allow-list changes
+3e8f5bce2 2026-11-24 DG7 re-gate: round-3 pre-freeze evidence; history allow-list entry for the SA-ADR72 scan-log quote
+ddf42ccd2 2026-11-17 DG7 re-gate: pre-freeze evidence; drop two history allowlist entries stale on the clean branch
+e44dcd90e 2026-11-16 DG7 clean re-gate (D-281): product of 1612f85fc on base 944aaf810
+--- a/tools/release/secret-allowlist.json
++++ b/tools/release/secret-allowlist.json
++    },
++    {
++      "rule": "S2",
++      "path": "docs/delivery/handbacks/DG7/T-DG7-SA-ADR72-evidence/06-secret-scan-added-lines.log",
++      "valueSha256": "be9da0855ec384797d36061f3966e34e61c7846c0141d7c1d8bc7341cb2c78b9",
++      "reason": "history only: a scan log written by SA-ADR72 that quotes, in masked form, the fixture connection string 'postgres://mth_app:...@' already used in apps/worker/src/exception-redaction.test.ts; documentation of a scan result, not a credential. A delivery record (write-once), so it is 
++      "scopes": [
++        "history"
++      ]
+
+## orchestrator edits to deploy/scripts/drill/compose-backup-drill.sh
+9b3547113 Claude 2026-11-24 DG7: Compose drill fix (smoke first), rg4/rg4b/rg4c evidence, D-285
+389482803 Claude 2026-11-24 DG7: compose drill seeds demo data without AUTH_MODE=dev (orchestrator repair after rg4 C2b failure)
+b2864f2ab Claude 2026-11-24 DG7 repairs: DO-D14 (phased manifest, Compose restore ownership, evidence drill) and SA-ADR73 (ADR-0066 amendment)
+ebe11c378 Claude 2026-11-17 DG7 re-gate: DO-D13 Compose backup profile path/mount repair (F-DG7-1031/1051)
+bf5bf82a7 Claude 2026-11-17 DG7 re-gate: DO-D12 (F-DG7-1053, Compose drill script), SA-ADR72 (F-DG7-1032/1041/1052), AN-P7J (F-DG7-1022)
+--- a/deploy/scripts/drill/compose-backup-drill.sh
++++ b/deploy/scripts/drill/compose-backup-drill.sh
++# seed-demo runs WITHOUT AUTH_MODE=dev (as deploy/scripts/transfer-drill.sh D1 does): with it every demo user is also bound to
++# the dev issuer and dev.office then sees no transformation (orchestrator repair of the DO-D14 drill, D-285).
+-    AUTH_MODE=dev MTH_ENV=demo node --conditions=@mth/source src/cli.ts seed-demo &&
++    MTH_ENV=demo node --conditions=@mth/source src/cli.ts seed-demo &&
+--- a/deploy/scripts/drill/compose-backup-drill.sh
++++ b/deploy/scripts/drill/compose-backup-drill.sh
++    # smoke.mjs (dev auth) creates the SYNTHETIC transformation dev.office can read, as transfer-drill.sh D1 does; the
++    # seed-dev users sit in their own organization and see none of the demo data (orchestrator repair, D-285).
++    MTH_SMOKE_API_URL="http://127.0.0.1:$SEED_PORT" APP_BASE_URL="http://127.0.0.1:$SEED_PORT" MTH_SMOKE_AUTH=dev \
++      "$NODE" "$REPO/deploy/scripts/smoke.mjs" || rc=$?
++    [ "$rc" -eq 0 ] || { docker logs "$name" >"$OUT/seed-api.log" 2>&1 || true; docker rm -f "$name" >/dev/null 2>&1 || true; return 1; }
+
+## Compose drill runs (run.txt + final lines)
+-- rg3
+source_commit bf5bf82a736dbdafffa89551158ef835b3ccf108
+build exit=0
+drill exit=1
+DONE
+C0 PASS exit=0;C1 PASS exit=0;C2 PASS exit=0;C3 FAIL exit=1;C11 PASS exit=0;C0 PASS 0.35s;C1 PASS 25.15s;C2 PASS 3.16s;C3 FAIL exit=1;C11 PASS 1.21s;
+2026-11-17T17:45:53Z compose-backup-drill: FAIL in 32.50s (label rg3; restore report /home/user/My-owns/docs/delivery/te
+-- rg3b
+source_commit ebe11c378687f3ff48ee269e5bfa4971d6addcbc
+build exit=0
+drill exit=0
+DONE
+C0 PASS exit=0;C1 PASS exit=0;C2 PASS exit=0;C3 PASS exit=0;C4 PASS exit=0;C5 PASS exit=0;C6 PASS exit=0;C7 PASS exit=0;C8 PASS exit=0;C9 PASS exit=0;C10 PASS exit=0;C11 PASS exit=0;C0 PASS 0.31s;C1 PASS 15.42s;C2 PASS 2.90s;C3 PASS 2.10s;C4 PASS 1.26s;C5 PASS 1.66s;C6 PASS 0.01s;C7 PASS 6.46s;C8 PASS 6.40s;C9 PASS 0.32s;C10 PASS 7.40s;C11 PASS 2.02s;
+2026-11-17T18:14:53Z compose-backup-drill: PASS in 46.34s (label rg3b; restore report /home/user/My-owns/docs/delivery/t
+-- rg4
+source_commit b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b
+build exit=0
+drill exit=1
+DONE
+C0 PASS exit=0;C1 PASS exit=0;C2 PASS exit=0;C2b FAIL exit=1;C11 PASS exit=0;C0 PASS 0.47s;C1 PASS 27.16s;C2 PASS 5.36s;C2b FAIL exit=1;C11 PASS 3.24s;
+2026-11-24T11:40:41Z compose-backup-drill: FAIL in 41.58s (label rg4; restore report /home/user/My-owns/docs/delivery/te
+-- rg4b
+source_commit b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b
+build exit=0
+drill exit=1
+DONE
+C0 PASS exit=0;C1 PASS exit=0;C2 PASS exit=0;C2b FAIL exit=1;C11 PASS exit=0;C0 PASS 0.53s;C1 PASS 17.45s;C2 PASS 5.24s;C2b FAIL exit=1;C11 PASS 2.52s;
+2026-11-24T11:50:49Z compose-backup-drill: FAIL in 31.38s (label rg4b; restore report /home/user/My-owns/docs/delivery/t
+-- rg4c
+source_commit 389482803fd5e338bb83e9078cfc944bda1890ed
+build exit=0
+drill exit=0
+DONE
+C0 PASS exit=0;C1 PASS exit=0;C2 PASS exit=0;C2b PASS exit=0;C3 PASS exit=0;C4 PASS exit=0;C5 PASS exit=0;C6 PASS exit=0;C7 PASS exit=0;C8 PASS exit=0;C9 PASS exit=0;C10 PASS exit=0;C11 PASS exit=0;C0 PASS 0.45s;C1 PASS 16.89s;C2 PASS 5.43s;C2b PASS 5.21s;C3 PASS 3.02s;C4 PASS 1.81s;C5 PASS 2.24s;C6 PASS 0.01s;C7 PASS 6.85s;C8 PASS 9.78s;C9 PASS 1.24s;C10 PASS 8.11s;C11 PASS 4.73s;
+2026-11-24T11:57:34Z compose-backup-drill: PASS in 65.95s (label rg4c; restore report /home/user/My-owns/docs/delivery/t
+-- rg5
+source_commit 16d961d03c0f58065564ac692d4df3466e91f9ba
+build exit=0
+drill exit=0
+DONE
+C0 PASS exit=0;C1 PASS exit=0;C2 PASS exit=0;C2b PASS exit=0;C3 PASS exit=0;C4 PASS exit=0;C5 PASS exit=0;C6 PASS exit=0;C7 PASS exit=0;C8 PASS exit=0;C9 PASS exit=0;C10 PASS exit=0;C11 PASS exit=0;C0 PASS 0.35s;C1 PASS 15.51s;C2 PASS 3.05s;C2b PASS 4.18s;C3 PASS 1.55s;C4 PASS 1.24s;C5 PASS 1.21s;C6 PASS 0.01s;C7 PASS 6.39s;C8 PASS 5.35s;C9 PASS 1.01s;C10 PASS 6.85s;C11 PASS 2.31s;
+2026-11-26T08:07:43Z compose-backup-drill: PASS in 49.12s (label rg5; restore report /home/user/My-owns/docs/delivery/te
+product tree 16d961d03 (rg5) vs 453af0ead outside docs/delivery: 0 changed lines of stat (0 = identical)
+
+## pre-freeze evidence of rounds 4/5
+docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg4c:
+checks.log
+prettier.log
+release-tool-tests.log
+secret-history.log
+secret-payload.log
+
+docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg5:
+checks.log
+prettier.log
+release-tool-tests.log
+rt
+run.txt
+secret-history.log
+secret-payload.log
+
+## run directory stderr: container condition since 2026-11-30 (see 03-provenance-sandbox.log)
+
+## user choices in progress.md on this branch
+7:- **DG7 (P7 "Independent transfer and release") is being re-gated on a clean base** (2026-11-16, D-281). The release audit on the old branch BLOCKED on four record defects (F-DG7-996..999; product and reviews sound); the user chose a clean re-gate. Branch `claude/mobily-transformation-platform-dg7
+98:The audit T-DG6-AUDIT-R13 BLOCKED (B1–B5). The user chose a clean re-gate. D-237 and D-238 are now recorded in `decisions.md` on branch `claude/mobily-transformation-platform-dg6-regate`, before its first freeze. **Next:** verify the carried tree (V16), then freeze round 1 and run three full re
+141:- **User decision (2026-11-12):** asked whether to accept F-DG6-952 (Low: out-of-order history timestamps in the approved DG0 and DG5 entries of `stages.json`) as an observation or fix it by rewriting approved history plus a new round, the user chose **accept as an observation**. Recorded here, 
+153:- User decision: the DO-I historic hits are disclosed, no gate is reopened (D-249).
+F-DG7-973 in progress.md/decisions.md/findings.json on this branch: docs/delivery/progress.md:0 docs/delivery/decisions.md:1 docs/delivery/findings.json:4 
+
+## allow-list diffs in full
+commit 3e8f5bce2b76320613bb25751675d02c1f89d185
+Author: Claude <noreply@anthropic.com>
+Date:   Tue Nov 24 08:07:55 2026 +0000
+
+    DG7 re-gate: round-3 pre-freeze evidence; history allow-list entry for the SA-ADR72 scan-log quote
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01BRvdRig4zy9C74ui8P4WXU
+
+diff --git a/tools/release/secret-allowlist.json b/tools/release/secret-allowlist.json
+index 125a28cda..2dcbdc4b4 100644
+--- a/tools/release/secret-allowlist.json
++++ b/tools/release/secret-allowlist.json
+@@ -354,6 +354,15 @@
+         "history"
+       ],
+       "firstSeen": "docs/delivery/handbacks/DG7/T-DG7-DO-E5-devops-engineer.md"
++    },
++    {
++      "rule": "S2",
++      "path": "docs/delivery/handbacks/DG7/T-DG7-SA-ADR72-evidence/06-secret-scan-added-lines.log",
++      "valueSha256": "be9da0855ec384797d36061f3966e34e61c7846c0141d7c1d8bc7341cb2c78b9",
++      "reason": "history only: a scan log written by SA-ADR72 that quotes, in masked form, the fixture connection string 'postgres://mth_app:...@' already used in apps/worker/src/exception-redaction.test.ts; documentation of a scan result, not a credential. A delivery record (write-once), so it is allow-listed here and not reworded (T-DG7-SA-ADR72, D-285)",
++      "scopes": [
++        "history"
++      ]
+     }
+   ]
+ }
+commit ddf42ccd2630f3d62f6aaf360ff401bbc2bde025
+Author: Claude <noreply@anthropic.com>
+Date:   Tue Nov 17 00:50:47 2026 +0000
+
+    DG7 re-gate: pre-freeze evidence; drop two history allowlist entries stale on the clean branch
+    
+    Entries for deploy/scripts/drill/guide-keys.json and
+    deploy/scripts/tests/dockerfile-context.test.mjs covered blobs that are
+    no longer reachable from HEAD after the clean re-gate (D-281). Re-run
+    (prefreeze-rg1b): secret payload/history and release tool tests pass.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01BRvdRig4zy9C74ui8P4WXU
+
+diff --git a/tools/release/secret-allowlist.json b/tools/release/secret-allowlist.json
+index 57e2701e7..125a28cda 100644
+--- a/tools/release/secret-allowlist.json
++++ b/tools/release/secret-allowlist.json
+@@ -336,15 +336,6 @@
+         "envelope"
+       ]
+     },
+-    {
+-      "rule": "S3",
+-      "path": "deploy/scripts/drill/guide-keys.json",
+-      "valueSha256": "1f7532986affac2441260d1e2dce11a738ab4e0bdaa2bebe98905d98c329612b",
+-      "reason": "history only: the guide anchor 'docs/handover/deployment.md#secrets' under OIDC_CLIENT_SECRET and SECRETS_DIR in earlier blobs of the drill's key-to-guide map (DO-D); not a credential. The current file is reworded to '#secrets' (T-DG7-DO-J2), so no payload entry is needed",
+-      "scopes": [
+-        "history"
+-      ]
+-    },
+     {
+       "rule": "S2",
+       "path": "packages/db/test/integration/transfer-load.test.ts",
+@@ -354,15 +345,6 @@
+         "history"
+       ]
+     },
+-    {
+-      "rule": "S2",
+-      "path": "deploy/scripts/tests/dockerfile-context.test.mjs",
+-      "valueSha256": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+-      "reason": "history only: the generic placeholder word in a comment that described the shape of the test's assembled proxy URL (scheme, user, password, host, port) in earlier blobs of this test (DO-E5); documentation text, not a credential. The current comment is reworded so S2 no longer matches (T-DG7-DO-E6), so no payload entry is needed",
+-      "scopes": [
+-        "history"
+-      ]
+-    },
+     {
+       "rule": "S2",
+       "path": "docs/delivery/**",

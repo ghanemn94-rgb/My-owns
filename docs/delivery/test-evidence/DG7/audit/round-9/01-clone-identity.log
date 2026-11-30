@@ -1,0 +1,44 @@
+# 01 clone and candidate identity (2026-11-30T12:31:16Z)
+$ git clone --no-local -q /home/user/My-owns $TMPDIR/c
+HEAD d64f1215c42631c3dcae0cec977496445096388c
+is-shallow: false
+fsck:
+fsck exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --diff (clone)
+{
+  "frozen": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "working_tree": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref 453af0ead2314312445b7ffb570a9256364f1462 (clone)
+{"stage":"DG7","source":"453af0ead2314312445b7ffb570a9256364f1462","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit=0
+source_commit type: commit
+
+# post-freeze diff 453af0ead..HEAD by top-level delivery area
+      8 docs/delivery/assignments
+      1 docs/delivery/candidates
+      1 docs/delivery/findings.json
+      1 docs/delivery/progress.md
+     16 docs/delivery/reviews
+     42 docs/delivery/runs
+      1 docs/delivery/stages.json
+    336 docs/delivery/test-evidence
+non-meta paths changed since freeze:
+(none)
+$ git diff --quiet 453af0ead HEAD -- docs/delivery/decisions.md
+decisions.md identical to the frozen content (exit 0)
+decisions.md history after the freeze:
+833cc1449 2026-11-30 09:14:52 +0000 DG7: restore decisions.md to the frozen candidate; D-287 note in progress.md; round 7 (code-security, same candidate)
+c9a6cfad5 2026-11-30 09:03:39 +0000 DG7: round 6 (code-security only, same candidate) and D-287
+c9a6cfad5 added the D-287 row; 833cc1449 reverted it:
+(empty stat = net zero change)
+
+# Node on this host
+/opt/node22/bin/node v22.23.5
+/opt/node24/bin/node v24.22.3
+NOTE: the assignment says Node 24 is absent; /opt/node24 (v24.22.3) exists. This audit ran its tools with Node 22.23.5 (/opt/node22/bin).

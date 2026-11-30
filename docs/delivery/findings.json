@@ -15455,6 +15455,21 @@
           "at": "2026-11-25T09:12:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by domain-reviewer round 4: PASS"
+        },
+        {
+          "at": "2026-11-30T12:42:51Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2ab5cf1df8ecfc16ee8e6d7a6b1ba6af7b"
+        },
+        {
+          "at": "2026-11-30T12:43:03Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b"
+        },
+        {
+          "at": "2026-11-25T09:12:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 4: PASS"
         }
       ],
       "verification": {
@@ -15478,7 +15493,9 @@
           "docs/delivery/test-evidence/DG7/domain/round-4/candidate-check.txt"
         ],
         "note": "Verified on candidate sha256:9d3d5f62c921eb8f07ffb323b57d500a04e0608cbea2ed1ab0ebddec7b625403 (source 2fd69c3753ffb1f96aaf787f8526daa0bf59abe7). The defect: the split-phase (Compose) backup kept the config/ listing in the per-process $WORK, so --phase finish wrote config.files [] and printed 'cat: …/config.sha: No such file or directory'. (1) Code: deploy/scripts/backup.sh now writes the listing to the set's .backup-state/config.sha (on the shared backup root) through backup_config_listing(); --phase finish refuses a missing listing, a listing that does not match config_sha256, and a config/ that changed between phases, and builds config.files from .backup-state/config.sha. (2) Tests, run by me in a disposable export of 2fd69c37 on a disposable PostgreSQL (port 32310): backup-restore.test.mjs 22 tests, 21 pass, 0 fail, 1 skipped (T-E14c: chown to 10001 impossible in a user namespace without a mapped uid 10001; unrelated to this finding). T-E11 now asserts empty stderr in both phases, config.files non-empty and equal to every config/ file with its SHA-256, and config.sha256 = digest of that listing; T-E11b covers the two refusals. (3) Mutation: I reverted the repair in the disposable copy (listing back in $WORK, finish reading $WORK/config.sha, finish checks removed; diff kept). T-E11 then FAILED on 'stderr of --phase finish' with the exact 'cat: …/config.sha: No such file or directory' line, and T-E11b failed; T-E1 (--phase all) passed. So the test kills the original defect. The file was restored byte-identical (cmp). (4) Compose: the orchestrator's compose-backup-rg4c run (drill exit 0) shows at C5 'stderr lines other than Compose progress: none' and 'config.files [config/compose.yaml, config/environment.env, config/images.lock.json]'; finish.err holds only five Compose progress lines (Container … Running/Waiting/Healthy/Creating/Created). That run used the same backup.sh/restore.sh/image inputs as the candidate (only the drill harness differs by the 5-line smoke step, whose output is visible in the run). I did not re-run the Compose drill myself (no Docker daemon in the reviewer sandbox)."
-      }
+      },
+      "fix_revision": "b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b",
+      "fix_summary": "DO-D14 (b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b): split-phase backup keeps the config listing in .backup-state and finish checks it; restore.sh --evidence-owner hands restored evidence to the API account; the Compose drill moves real evidence and a job; with SA-ADR73 (ADR-0066 amendment)."
     },
     {
       "id": "F-DG7-1071",
@@ -15512,6 +15529,21 @@
           "at": "2026-11-25T09:40:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by code-security-reviewer round 4: PASS"
+        },
+        {
+          "at": "2026-11-30T12:42:51Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2ab5cf1df8ecfc16ee8e6d7a6b1ba6af7b"
+        },
+        {
+          "at": "2026-11-30T12:43:03Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b"
+        },
+        {
+          "at": "2026-11-25T09:40:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 4: PASS"
         }
       ],
       "verification": {
@@ -15532,7 +15564,9 @@
           "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-compose-backup-drill.d/finish.err"
         ],
         "note": "Verified by its originating reviewer role (code-security-reviewer, session b527b36d, T-DG7-REV-CS-RG4) on candidate sha256:9d3d5f62c921eb8f07ffb323b57d500a04e0608cbea2ed1ab0ebddec7b625403 (source 2fd69c375). The repair is T-DG7-DO-D14 (devops-engineer, b2864f2ab); I authored none of it.\n\nCode (deploy/scripts/backup.sh):\n- The database phase now writes the config/ listing to the set's own .backup-state/config.sha (l.446-449, through backup_config_listing l.459-462) instead of the per-process $WORK, and hashes it into config_sha256.\n- --phase finish (l.557-564) refuses the set if the listing is missing, if it no longer matches its recorded SHA-256, or if config/ changed since the database phase. It then feeds the listing from .backup-state into the manifest (l.602).\n- .backup-state is still pruned from the manifest's file list (l.567) and removed after success (l.645).\n- xargs -r avoids running sha256sum with no arguments on an empty config/.\n\nBehaviour, re-run on this candidate in a disposable clone (03 log, 21 pass, 1 skipped, 0 fail):\n- T-E11 runs the three-step phased sequence with DATABASE_URL_FILE. It asserts empty stderr in both phases, a non-empty config.files equal to the on-disk config/ listing, config.sha256 equal to the digest of that listing, and .backup-state removed.\n- T-E11b asserts exit 1 and no manifest for a missing listing and for a changed config/.\n\nCompose evidence (orchestrator run compose-backup-rg4c, C5):\n- finish.err holds only Compose progress lines (the drill's noise filter reports 'none');\n- the manifest lists config.files [config/compose.yaml, config/environment.env, config/images.lock.json].\n\nThis was the 'cat: …/config.sha' line and the empty config.files I reproduced in round 3. Both are gone."
-      }
+      },
+      "fix_revision": "b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b",
+      "fix_summary": "DO-D14 (b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b): split-phase backup keeps the config listing in .backup-state and finish checks it; restore.sh --evidence-owner hands restored evidence to the API account; the Compose drill moves real evidence and a job; with SA-ADR73 (ADR-0066 amendment)."
     },
     {
       "id": "F-DG7-1072",
@@ -15566,6 +15600,21 @@
           "at": "2026-11-25T09:40:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by code-security-reviewer round 4: PASS"
+        },
+        {
+          "at": "2026-11-30T12:42:51Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2ab5cf1df8ecfc16ee8e6d7a6b1ba6af7b"
+        },
+        {
+          "at": "2026-11-30T12:43:03Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b"
+        },
+        {
+          "at": "2026-11-25T09:40:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 4: PASS"
         }
       ],
       "verification": {
@@ -15591,7 +15640,9 @@
           "docs/delivery/decisions.md"
         ],
         "note": "Verified by its originating reviewer role (code-security-reviewer, session b527b36d, T-DG7-REV-CS-RG4) on candidate sha256:9d3d5f62 (source 2fd69c375). The repairs are T-DG7-DO-D14 (devops-engineer) and the orchestrator's drill edits disclosed in D-285; I authored none of it.\n\nThe finding said that the only Compose A19 drill moved 0 evidence objects and 0 jobs, so the DAC_READ_SEARCH copy-out read path and the evidence and job legs of the Compose restore were undemonstrated, and that D-284 did not disclose this.\n\nDrill script (deploy/scripts/drill/compose-backup-drill.sh):\n- C2b uploads 2 synthetic files through a loopback-only one-off dev-auth API of the app image (uid 10001, cap_drop ALL) and queues 1 pg-boss job on a queue no worker consumes.\n- C4 fails on fewer than 2 distinct files copied out.\n- C5 fails on stderr noise, an empty config.files, too few objects or no created job.\n- C9 no longer chowns. It only verifies: R6 and R7, then reads and hashes every object as uid 10001 in the app image, diffs (SHA-256, path) against the source listing, requires 10001:10001 with 0700/0600, and checks that the job is still 'created'.\n- backup-compose-layout.vitest.mjs pins 'no chown in the drill code' and these checks (14/14 in my re-run, 04b log).\n\nEvidence, run compose-backup-rg4c (exit 0, C0-C11 PASS):\n- C2b stored 2 objects, all 10001:10001 0600, directories 0700.\n- C4, run as root with only DAC_READ_SEARCH, copied 2 objects (2 distinct files, 146 bytes) out of the uid-10001 0700 store. That is the read path the finding said was untested.\n- C8 restore.sh passed R1-R8. R7 = {verified 2, mismatches 0, owner 10001:10001, otherOwner 0, groupOrOtherBits 0}, and R6 carried the created jobs.\n- C9: the target listing equals the source's (same 2 files, same SHA-256), and 1 queued synthetic job remains.\n- C10: GET /readyz returned 200 ready over HTTP.\n- restore-report.json in the evidence matches.\n\nDisclosure: D-285 now records the two failed runs, rg4 and rg4b (both C2b 'no transformation readable by the signed-in user', caused by the drill's own seeding and explained), and the fix.\n\nProvenance caveats, which I judged acceptable:\n(1) run.txt of rg4c names source_commit 389482803, but the run executed the smoke.mjs insertion that was committed only later, in 9b3547113. That is the only product-path difference to the candidate: git diff 389482803..2fd69c375 outside docs/delivery is exactly those 5 drill lines, and the log shows the smoke step running. The image therefore has the candidate's content.\n(2) rg4 and rg4b both name b2864f2ab, although rg4b already carried the uncommitted seeding change.\nNeither changes the result. The restore leg for a symlinked target root is a separate defect, raised as F-DG7-1101; it does not affect the Compose volume path this finding covered."
-      }
+      },
+      "fix_revision": "b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b",
+      "fix_summary": "DO-D14 (b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b): split-phase backup keeps the config listing in .backup-state and finish checks it; restore.sh --evidence-owner hands restored evidence to the API account; the Compose drill moves real evidence and a job; with SA-ADR73 (ADR-0066 amendment)."
     },
     {
       "id": "F-DG7-1073",
@@ -15624,6 +15675,21 @@
           "at": "2026-11-25T09:40:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by code-security-reviewer round 4: PASS"
+        },
+        {
+          "at": "2026-11-30T12:42:51Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2ab5cf1df8ecfc16ee8e6d7a6b1ba6af7b"
+        },
+        {
+          "at": "2026-11-30T12:43:03Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b"
+        },
+        {
+          "at": "2026-11-25T09:40:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 4: PASS"
         }
       ],
       "verification": {
@@ -15644,7 +15710,9 @@
           "docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg4c/checks.log"
         ],
         "note": "Verified by its originating reviewer role (code-security-reviewer, session b527b36d, T-DG7-REV-CS-RG4) on candidate sha256:9d3d5f62 (source 2fd69c375). The repair is T-DG7-SA-ADR73 (solution-architect) plus D-285 (orchestrator); I authored none of it.\n\nThe finding had three parts, and each is now true.\n\n(1) ADR-0066 Amendment 2 (2026-11-24) records DO-D13 as built:\n- A2.1: the /mth/deploy bind layout of the backup service and the preflight. I checked these against compose.yaml and backup.sh.\n- A2.2: step 2 with --user 0:0, --cap-add DAC_READ_SEARCH and DATABASE_URL_FILE. This matches drill C4 and backup-restore.md §3.2 verbatim.\n- A2.3: the copy-out URL rule.\n- The replaced A1.4 bullets and residual 9 carry pointers.\n\n(2) DO-D13 Q2 is answered in A2.4: the least-privilege decision, with six alternatives judged. The open_by_handle_at ('shocker') residual is disclosed as residual 10, and the ADR says plainly that its facts were not re-checked online. That is honest.\n\n(3) D-285 now exists in decisions.md and states that it supplies the citation used by the secret-allowlist.json history entry (l.362).\n\nThe prettier check of the allow-list and the secret-scan payload and history scans exit 0 (06 log; orchestrator prefreeze-rg4c).\n\nResidual, not part of this finding: Amendment 2 (A2.7) itself requires a further amendment once DO-D14 merges, and none was written. That is the same class of drift for the newer change, raised separately as F-DG7-1102 (Low)."
-      }
+      },
+      "fix_revision": "b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b",
+      "fix_summary": "DO-D14 (b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b): split-phase backup keeps the config listing in .backup-state and finish checks it; restore.sh --evidence-owner hands restored evidence to the API account; the Compose drill moves real evidence and a job; with SA-ADR73 (ADR-0066 amendment)."
     },
     {
       "id": "F-DG7-1081",
@@ -15680,6 +15748,21 @@
           "at": "2026-11-25T11:20:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by qa-verifier round 4: PASS"
+        },
+        {
+          "at": "2026-11-30T12:42:51Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2ab5cf1df8ecfc16ee8e6d7a6b1ba6af7b"
+        },
+        {
+          "at": "2026-11-30T12:43:03Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b"
+        },
+        {
+          "at": "2026-11-25T11:20:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 4: PASS"
         }
       ],
       "verification": {
@@ -15702,7 +15785,9 @@
           "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-compose-backup-drill.d/finish.err"
         ],
         "note": "Verified as the reporter on candidate sha256:9d3d5f62 (source 2fd69c375). (1) My round-3 test that reproduced the defect (qa-dg7-rg3-backup-split-phase-config.test.mjs, unchanged) now passes 2/2: the split sequence (--phase database, copy-out in another process, --phase finish) writes config.files = every config/ file with its SHA-256, config.sha256 is the digest of exactly that listing, and --phase finish prints no 'No such file or directory' (log 82). (2) My new independent test (qa-dg7-rg4-backup-split-phase-and-owner.test.mjs, 6/6, log 83): QA-RG4-a runs the three steps as three processes each with its OWN TMPDIR (as separate containers) - config section exact, stderr empty in both phases, .backup-state removed and not in files[]; QA-RG4-b a config/ file added between the phases is refused 'config/ changed after the database phase' (exit 1, no manifest); QA-RG4-c a tampered .backup-state listing is refused 'the config/ listing does not match its recorded SHA-256' (exit 1, no manifest). (3) The repair's own T-E11 (empty stderr, exact config.files, digest, .backup-state removed) and T-E11b pass (backup-restore tests 21 pass, 1 skip T-E14c by design, log 73b). (4) The expected Compose re-run exists: compose-backup-rg4c C5 'stderr lines other than Compose progress: none', manifest config.files [compose.yaml, environment.env, images.lock.json], 2 evidence files, a created job; finish.err holds only Compose progress lines. Judged from the orchestrator's logs, not re-run (no Docker daemon here). rg4c recorded HEAD 389482803 while the candidate's drill script adds 5 lines (smoke.mjs first) from 9b3547113; the log shows those lines executed, and no product or backup/restore file differs between 389482803 and the candidate (log 02)."
-      }
+      },
+      "fix_revision": "b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b",
+      "fix_summary": "DO-D14 (b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b): split-phase backup keeps the config listing in .backup-state and finish checks it; restore.sh --evidence-owner hands restored evidence to the API account; the Compose drill moves real evidence and a job; with SA-ADR73 (ADR-0066 amendment)."
     },
     {
       "id": "F-DG7-1082",
@@ -15739,6 +15824,21 @@
           "at": "2026-11-25T11:20:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by qa-verifier round 4: PASS"
+        },
+        {
+          "at": "2026-11-30T12:42:52Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2ab5cf1df8ecfc16ee8e6d7a6b1ba6af7b"
+        },
+        {
+          "at": "2026-11-30T12:43:03Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b"
+        },
+        {
+          "at": "2026-11-25T11:20:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 4: PASS"
         }
       ],
       "verification": {
@@ -15762,7 +15862,9 @@
           "docs/handover/backup-restore.md"
         ],
         "note": "Verified as the reporter on candidate sha256:9d3d5f62 against the finding's expected text. (a) The documented restore sets ownership itself: restore.sh step 5 hands the restored evidence to the existing empty root's owner (or --evidence-owner <uid>:<gid>), directories 0700, files 0600, and R7 fails on any other owner or a group/other bit; backup-restore.md §5 documents the rule, the option, that root is needed, and the Compose sequence (initialise the volume from the app image so it belongs to 10001, then restore.sh as root). The drill has no chown left (layout test 'no chown' passes, 14/14, log 73c). (b) Tests: T-E14/T-E14b pass, T-E14c is skipped here by design (this sandbox maps only uid 0: 'chown 10001:10001 ... Invalid argument'). My QA-RG4-d: an existing 0755 root becomes owner-only 0700/0600 with R7 PASS and owner/otherOwner/groupOrOtherBits present; QA-RG4-e: an owner that cannot be set fails exit 1 with 'restore: check R7 failed: expected the evidence owned by 10001:10001' (observed: the database is already restored, 350 public tables - the guide's step-6 'target left for inspection' rule and DO-D14 Q3, disclosed; not a defect of this finding); QA-RG4-f: six malformed --evidence-owner forms are BLOCKED exit 2 with nothing written (log 83). (c) The Compose drill was re-run with real data: compose-backup-rg4c C2b uploaded 2 evidence files through the app image's API as uid 10001 and queued 1 job; C4 copied 2 distinct files under DAC_READ_SEARCH; C8 ran restore.sh with the default owner; C9 (no owner change) found R7 owner 10001:10001, verified 2, otherOwner 0, groupOrOtherBits 0, read and hashed every restored object as uid 10001 with cap_drop ALL in the app image (same 2 files, same SHA-256), and the job still created; C10 /readyz ready. The finding asked for 'an API read of the restored object (for example a download through the API)': C9 reads with exactly the API's account and capabilities in the API image rather than over HTTP (the target runs OIDC with no test IdP; DO-D14 gap 5, disclosed). I accept that as meeting the expectation, because the defect was file ownership and permissions, not the HTTP route. Judged from the orchestrator's logs, not re-run (no Docker daemon here)."
-      }
+      },
+      "fix_revision": "b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b",
+      "fix_summary": "DO-D14 (b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b): split-phase backup keeps the config listing in .backup-state and finish checks it; restore.sh --evidence-owner hands restored evidence to the API account; the Compose drill moves real evidence and a job; with SA-ADR73 (ADR-0066 amendment)."
     },
     {
       "id": "F-DG7-1083",
@@ -15795,6 +15897,21 @@
           "at": "2026-11-25T11:20:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by qa-verifier round 4: PASS"
+        },
+        {
+          "at": "2026-11-30T12:42:52Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2ab5cf1df8ecfc16ee8e6d7a6b1ba6af7b"
+        },
+        {
+          "at": "2026-11-30T12:43:03Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b"
+        },
+        {
+          "at": "2026-11-25T11:20:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 4: PASS"
         }
       ],
       "verification": {
@@ -15813,7 +15930,9 @@
           "docs/delivery/decisions.md"
         ],
         "note": "Verified as the reporter: ADR-0066 Amendment 2 (2026-11-24, T-DG7-SA-ADR73) records exactly what the finding asked for - A2.1 the /mth/deploy mount layout of the backup service and its preflight refusal, A2.2 step 2 with --user 0:0, --cap-add DAC_READ_SEARCH and DATABASE_URL_FILE, A2.3 the copy-out DATABASE_URL/_FILE rule, A2.4 the answer to DO-D13 Q2 (accepted as least privilege, six alternatives judged, the open_by_handle_at residual disclosed as residual 10) - and each matches the candidate's compose.yaml, guide §3.2, drill C4 and transfer-attachments.ts; D-285 now exists. Closed. The ADR now lags the NEXT change (DO-D14: restore ownership rule, R7 fields, rg4c), which A2.7 itself says must be recorded by a further amendment; that is a new drift, raised separately as F-DG7-1111 (Low), and does not reopen this one."
-      }
+      },
+      "fix_revision": "b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b",
+      "fix_summary": "DO-D14 (b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b): split-phase backup keeps the config listing in .backup-state and finish checks it; restore.sh --evidence-owner hands restored evidence to the API account; the Compose drill moves real evidence and a job; with SA-ADR73 (ADR-0066 amendment)."
     },
     {
       "id": "F-DG7-1091",
@@ -15847,6 +15966,16 @@
           "at": "2026-11-30T07:05:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by domain-reviewer round 5: PASS"
+        },
+        {
+          "at": "2026-11-30T12:43:03Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 16d961d03c0f58065564ac692d4df3466e91f9ba"
+        },
+        {
+          "at": "2026-11-30T07:05:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 5: PASS"
         }
       ],
       "verification": {
@@ -15868,7 +15997,9 @@
           "docs/delivery/handbacks/DG7/T-DG7-SA-ADR74-solution-architect.md"
         ],
         "note": "Verified on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462). The defect: ADR-0066 was not amended for DO-D14's rules. Amendment 2 called §7/§8 unchanged, said restored ownership depended on an undocumented drill step, and required a further §7 amendment that did not exist. The repair: SA-ADR74 appended Amendment 3 and put pointers at every replaced place. §7 step 5 and the R7 row of §8 now carry 'Amended by Amendment 3 (A3.2)'. A2.6 carries 'Restated by Amendment 3 (A3.4)', the last paragraph of A2.7 'Superseded by Amendment 3 (A3.5)', and residual 9 'Replaced by residual 9 of Amendment 3 (A3.6)'. I checked each element against the candidate's code and evidence. A3.1, the .backup-state listing and the four finish-phase refusals, matches backup.sh l.436-448 and T-E11/T-E11b, which pass in my run. A3.2 matches restore.sh: --evidence-owner and its regex refusal (l.62, l.73), the default owner from the empty root, the step-5 chown/chmod 0700/0600, and R7 with owner, otherOwner and groupOrOtherBits. It also matches T-E14 and T-E14b (pass in my run) and T-E14c (skipped, as the ADR says, where uid 10001 cannot be mapped). A3.4 matches the rg4/rg4b/rg4c logs I judged in round 4: rg4c R7 owner 10001:10001, 2 verified, 1 queued job, readyz 200. Its 'does not show' list is accurate. A3.6 residual 9 is accurate. So everything F-DG7-1091 asked for is in the ADR. A remaining, different drift: Amendment 3 predates DO-D15's merge, and no follow-up records DO-D15 as built. That is raised separately as F-DG7-1121 (Low). It is not a failure of this repair, because F-DG7-1091 concerned DO-D14."
-      }
+      },
+      "fix_revision": "16d961d03c0f58065564ac692d4df3466e91f9ba",
+      "fix_summary": "DO-D15 and SA-ADR74 (16d961d03c0f58065564ac692d4df3466e91f9ba): restore.sh resolves a symlinked evidence root to its target (test T-E15); ADR-0066 Amendment 3 and backup-restore.md section 8 updated."
     },
     {
       "id": "F-DG7-1092",
@@ -15901,6 +16032,16 @@
           "at": "2026-11-30T07:05:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by domain-reviewer round 5: PASS"
+        },
+        {
+          "at": "2026-11-30T12:43:04Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 16d961d03c0f58065564ac692d4df3466e91f9ba"
+        },
+        {
+          "at": "2026-11-30T07:05:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 5: PASS"
         }
       ],
       "verification": {
@@ -15920,7 +16061,9 @@
           "docs/delivery/decisions.md"
         ],
         "note": "Verified on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462). The defect: backup-restore.md §8 said the extended Compose drill 'has not been run' while the candidate held rg4c (PASS). The repair (DO-D15) rewrites the guide in five places. (a) The §8 'Compose runs' paragraph now names who ran the drill (the orchestrator, on a host with Docker, synthetic data only) and states that no agent ran it. It lists rg3b (0 objects, 0 jobs), rg4 and rg4b (FAILED at C2b because of the drill's own seeding, D-285, not counted as passes) and rg4c (PASS C0-C11, 65.95 s, C4 2 files/146 bytes, C5 no error line and config.files, C8 R1-R8 in 9.1 s, C9 R7 owner 10001:10001 with 0/0 counts and the same SHA-256, 1 queued job, C10 /readyz 200). It points to the evidence directory. (b) The §8 timings table has a new rg4c row whose figures match the rg4c log and report. (c) The §10 'Permissions in Compose' line no longer says the sequence has not run. (d) The Arabic summary records rg4c and the rg4/rg4b failures. (e) The guide states the limit: rg4c predates DO-D15, and a re-run on the release candidate is the orchestrator's. I checked these figures against the orchestrator's rg4c log in round 4. Observation, not a defect: the guide does not yet mention the later rg5 run (PASS C0-C11 on 16d961d03, product-identical to the candidate). Its words 'A re-run on the release candidate is the orchestrator's' remain true, and its pointer pattern compose-backup-<run>/ covers rg5. The assignment's phrase 'DO-D15 updated it to record rg4c (and now rg5)' is therefore only half true for the guide. D-286 says 'guide §8 records rg4c', which is accurate."
-      }
+      },
+      "fix_revision": "16d961d03c0f58065564ac692d4df3466e91f9ba",
+      "fix_summary": "DO-D15 and SA-ADR74 (16d961d03c0f58065564ac692d4df3466e91f9ba): restore.sh resolves a symlinked evidence root to its target (test T-E15); ADR-0066 Amendment 3 and backup-restore.md section 8 updated."
     },
     {
       "id": "F-DG7-1101",
@@ -15959,6 +16102,21 @@
           "at": "2026-11-30T10:15:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by code-security-reviewer round 7: PASS"
+        },
+        {
+          "at": "2026-11-30T12:43:04Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 16d961d03c0f58065564ac692d4df3466e91f9ba"
+        },
+        {
+          "at": "2026-11-30T07:10:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 5: PASS"
+        },
+        {
+          "at": "2026-11-30T10:15:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 7: PASS"
         }
       ],
       "verification": {
@@ -15982,7 +16140,9 @@
           "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restore/restore-report.json"
         ],
         "note": "Re-verified by its originating reviewer role (code-security-reviewer, session ef56b33b, T-DG7-REV-CS-RG7) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead; --diff matches true). The repair is T-DG7-DO-D15 (devops-engineer); I authored none of it.\n\nCode (deploy/scripts/restore.sh, step 3, before pg_restore):\n- A symbolic-link --target-evidence-path is resolved once with readlink -e (a chain of links too). A dangling link or a link to a non-directory is refused with exit 2.\n- An existing root is re-resolved, and the default owner is read with stat -L from the resolved directory.\n- Every later use (mkdir, copy-in, chown -R, find -exec chmod, the R7 counts and the owner stat) works on the resolved path.\n- Without root, another evidence owner, or an existing root the runner cannot write, is refused with exit 2 before the database is touched.\n\nBehaviour, re-run this round in a full disposable clone on a disposable PostgreSQL 16:\n- Suite: 26 tests, 23 pass, 0 fail, 3 skipped with stated reasons (uid 10001 unmappable; runner is root). T-E15a and T-E15c pass.\n- My probes: 10/10 pass.\n  - P1: a relative chain of two links to an empty 0755 directory restores with R7 PASS and groupOrOtherBits 0, which is the round-4 failure case.\n  - P2: a missing root below a symlinked parent passes R7.\n  - P3: a link to a non-empty directory is refused (exit 2) with 0 tables.\n  - P4-P7 run as non-root uid 1000 in a user namespace. Another owner is refused (exit 2, 0 tables). A 0500 root is refused (exit 2, 0 tables). A symlinked root restores with R7 PASS and owner 1000:1000. A dangling link is refused (exit 2, nothing created).\n  - New P9: a trailing-slash link to a directory whose name contains spaces passes R7.\n  - New P10: a sibling of the link target is untouched.\n- Control: the candidate's T-E15 run against the round-4 restore.sh (2fd69c37) fails T-E15a with the exact R7 'groupOrOtherBits': 1 failure, and fails T-E15c. So the test detects the defect, and the fix removes it.\n- Compose: rg5 (source 16d961d03, code identical to the candidate's) passes C0-C11, with R7 owner 10001:10001, 2 verified, otherOwner 0 and groupOrOtherBits 0. It shows no regression on the named-volume path.\n\nResidual, an observation and not a reopening: probe P8 (a non-root runner, a missing root, and a parent it cannot write) still exits 1 after the database commit. That is the step-5 case ADR-0066 A3.2 item 4 and backup-restore.md §5 document, and it is not one of the two cases this finding names."
-      }
+      },
+      "fix_revision": "16d961d03c0f58065564ac692d4df3466e91f9ba",
+      "fix_summary": "DO-D15 and SA-ADR74 (16d961d03c0f58065564ac692d4df3466e91f9ba): restore.sh resolves a symlinked evidence root to its target (test T-E15); ADR-0066 Amendment 3 and backup-restore.md section 8 updated."
     },
     {
       "id": "F-DG7-1102",
@@ -16021,6 +16181,21 @@
           "at": "2026-11-30T10:15:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by code-security-reviewer round 7: PASS"
+        },
+        {
+          "at": "2026-11-30T12:43:04Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 16d961d03c0f58065564ac692d4df3466e91f9ba"
+        },
+        {
+          "at": "2026-11-30T07:10:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 5: PASS"
+        },
+        {
+          "at": "2026-11-30T10:15:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 7: PASS"
         }
       ],
       "verification": {
@@ -16042,7 +16217,9 @@
           "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-compose-backup-drill.log"
         ],
         "note": "Re-verified by its originating reviewer role (code-security-reviewer, session ef56b33b, T-DG7-REV-CS-RG7) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4. The repairs are SA-ADR74 (solution-architect: ADR-0066 Amendment 3) and DO-D15 (devops-engineer: backup-restore.md); I authored none of it.\n\nWhat the finding required, and what is there now:\n- A dated ADR-0066 amendment recording DO-D14 as built. Amendment 3 (2026-11-25):\n  - A3.1 covers the .backup-state config listing and the four finish-phase refusal reasons.\n  - A3.2 covers --evidence-owner and its validation message, the default owner, the step-5 chown, 0700/0600, and the R7 row with owner, otherOwner and groupOrOtherBits. Re-read against restore.sh on this candidate, it matches.\n  - §7 step 5, the R7 row of §8, A2.6, A2.7 and residual 9 point to it.\n- A2.6 restated from rg4c: A3.4 records rg4, rg4b (FAIL at C2b, cause given) and rg4c (PASS).\n- backup-restore.md §8 records rg4c (PASS, C0-C11, timings row) and no longer says the extended drill has not been run. §10 and the Arabic summary are updated too.\n\nTwo remaining drifts make no claim false, so this is not a reopening. A3.2 item 1 quotes `stat -c` for the default owner, but A3.3 item 1 states the resolved-target rule for a link, and the code (stat -L) follows A3.3. The 'next amendment' recording DO-D15's exact messages is explicitly deferred by A3.3."
-      }
+      },
+      "fix_revision": "16d961d03c0f58065564ac692d4df3466e91f9ba",
+      "fix_summary": "DO-D15 and SA-ADR74 (16d961d03c0f58065564ac692d4df3466e91f9ba): restore.sh resolves a symlinked evidence root to its target (test T-E15); ADR-0066 Amendment 3 and backup-restore.md section 8 updated."
     },
     {
       "id": "F-DG7-1111",
@@ -16076,6 +16253,16 @@
           "at": "2026-11-30T12:15:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by qa-verifier round 5: PASS"
+        },
+        {
+          "at": "2026-11-30T12:43:04Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 16d961d03c0f58065564ac692d4df3466e91f9ba"
+        },
+        {
+          "at": "2026-11-30T12:15:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 5: PASS"
         }
       ],
       "verification": {
@@ -16099,7 +16286,9 @@
           "docs/handover/backup-restore.md"
         ],
         "note": "Verified as the reporter on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead), reading ADR-0066 from the frozen commit's git objects (log 85). My round-4 reproduction (grep for evidence-owner|otherOwner|groupOrOtherBits|rg4c found nothing) now finds them all. Against the finding's expected text: (1) a dated amendment exists - Amendment 3 (2026-11-25, T-DG7-SA-ADR74); (2) A3.2 records the restore ownership rule as built: --evidence-owner <uid>:<gid> with its exit-2 refusal, the default owner = the existing empty root's owner else the running account, step 5 chown -R then 0700/0600, a failed chown as an R7 failure with exit 1 after step 4 has committed the database (A3.2 item 4), and the extended R7 row (owner, otherOwner, groupOrOtherBits) replacing the §8 row; (3) A3.1 records the phased config listing in .backup-state with the four finish-phase refusals and the no-stderr rule; (4) A3.4 restates A2.6 from the rg4, rg4b and rg4c logs, and A3.6 replaces residual 9; (5) the replaced places carry pointers (§7 step 5 l.109, the R7 row l.124, A2.6 l.369); (6) backup-restore.md §8 records rg4c (the related F-DG7-1092 part). Each statement matches the candidate's restore.sh and backup.sh and my runs: the repair's T-E11/T-E11b/T-E14/T-E14b pass (73b), my round-3 and round-4 tests pass 2/2 and 6/6 (82, 83), A19 R7 carries the owner fields (76). Closed. One remaining drift is not this finding: Amendment 3 was written before DO-D15 merged, so A3.3 ('not built at this amendment's base'), A3.5 item 2 ('open until DO-D15 is merged') and residual 11 still describe the DO-D15 symlink rule and non-root pre-check as unbuilt, although the candidate's restore.sh has them (my QA-RG5-a..g pass 8/8, log 84). That is the next lag of the same kind, already raised in this round by the domain reviewer as F-DG7-1121 (which I saw by accident at the start of my run, disclosed in my record); I concur with it as Low and raise no duplicate."
-      }
+      },
+      "fix_revision": "16d961d03c0f58065564ac692d4df3466e91f9ba",
+      "fix_summary": "DO-D15 and SA-ADR74 (16d961d03c0f58065564ac692d4df3466e91f9ba): restore.sh resolves a symlinked evidence root to its target (test T-E15); ADR-0066 Amendment 3 and backup-restore.md section 8 updated."
     },
     {
       "id": "F-DG7-1121",

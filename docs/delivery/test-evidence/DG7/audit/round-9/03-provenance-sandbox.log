@@ -1,0 +1,77 @@
+# 03 provenance of DG7 review runs: meta.json, sandbox.json hash, stderr markers
+# run | role | exit_code | subtype | is_error | ext_cfg_changed | process_sandbox | bash_sandbox(meta) | sandbox.json sha == meta | discarded | stderr 'Sandbox disabled' | stderr ENOSPC | head_commit_at_start
+DG7-T-DG7-REV-CS-RG1-code-security-reviewer-20261117T091006Z-b5b4d929 code-security-reviewer 0 success False [] True True True [] False True 2561ce969b01d9b03be5a416999193056f68d36a
+DG7-T-DG7-REV-CS-RG2-code-security-reviewer-20261117T144530Z-da744e37 code-security-reviewer 0 success False [] True True True [] False True 1c119c031340108dde053083e80e6336f7c00691
+DG7-T-DG7-REV-CS-RG3-code-security-reviewer-20261124T080848Z-5764bad1 code-security-reviewer 1 success False [] True True True [] False True 557a95133f4825e77d930500c1298df17549029e
+DG7-T-DG7-REV-CS-RG4-code-security-reviewer-20261125T081722Z-b527b36d code-security-reviewer 0 success False [] True True True [] False False 08a9eb4188c3c5a16e4e01b416f3ed96c7829196
+DG7-T-DG7-REV-CS-RG5-code-security-reviewer-20261130T062323Z-05293c2d code-security-reviewer 0 success False [] True True True [] True False 828139fe153b184076acd7293c5e87532bd17b15
+DG7-T-DG7-REV-CS-RG6-code-security-reviewer-20261130T090344Z-3e71bf90 code-security-reviewer 0 success False [] True True True [] True False c9a6cfad5dfb90e349e7eda6c66a464a300e7484
+DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b code-security-reviewer 0 success False [] True True True [] True False 833cc1449e7e5d3ab3027a9b4e4afdd4c714a2ea
+DG7-T-DG7-REV-DOM-RG1-domain-reviewer-20261117T091006Z-137c96e9 domain-reviewer 0 success False [] True True True [] False True 2561ce969b01d9b03be5a416999193056f68d36a
+DG7-T-DG7-REV-DOM-RG2-domain-reviewer-20261117T144530Z-9f75337d domain-reviewer 0 success False [] True True True [] False False 1c119c031340108dde053083e80e6336f7c00691
+DG7-T-DG7-REV-DOM-RG3-domain-reviewer-20261124T080848Z-358ba01f domain-reviewer 1 success False [] True True True [] False True 557a95133f4825e77d930500c1298df17549029e
+DG7-T-DG7-REV-DOM-RG4-domain-reviewer-20261125T081722Z-13c7b7f7 domain-reviewer 0 success False [] True True True [] False False 08a9eb4188c3c5a16e4e01b416f3ed96c7829196
+DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88 domain-reviewer 1 success False [] True True True [] True True 828139fe153b184076acd7293c5e87532bd17b15
+DG7-T-DG7-REV-DOM-RG8-domain-reviewer-20261130T120922Z-c5c146f1 domain-reviewer 0 success False [] True True True [] True False 5d0792da4d03a706f64dd93f1ee0d5ab863bd55d
+DG7-T-DG7-REV-QA-RG1-qa-verifier-20261117T091006Z-4ade8556 qa-verifier 0 success False [] True True True [] False False 2561ce969b01d9b03be5a416999193056f68d36a
+DG7-T-DG7-REV-QA-RG2-qa-verifier-20261117T144530Z-0fbf419f qa-verifier 0 success False [] True True True [] False False 1c119c031340108dde053083e80e6336f7c00691
+DG7-T-DG7-REV-QA-RG3-qa-verifier-20261124T080848Z-8ee644b7 qa-verifier 1 success False [] True True True [] False True 557a95133f4825e77d930500c1298df17549029e
+DG7-T-DG7-REV-QA-RG4-qa-verifier-20261125T081722Z-5a0e04f9 qa-verifier 0 success False [] True True True [] False False 08a9eb4188c3c5a16e4e01b416f3ed96c7829196
+DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603 qa-verifier 0 success False [] True True True [] True False 833cc1449e7e5d3ab3027a9b4e4afdd4c714a2ea
+DG7-T-DG7-REV-QA-RG8-qa-verifier-20261130T120922Z-2fb03774 qa-verifier 0 success False [] True True True [] True False 5d0792da4d03a706f64dd93f1ee0d5ab863bd55d
+
+# distinct session ids of the gate records:
+round-5/domain-reviewer.json 85862c88-f00d-4941-8d1f-23d18c80a8f3 DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88
+round-7/code-security-reviewer.json ef56b33b-f76d-4ffe-ba73-43fceb7573f2 DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b
+round-5/qa-verifier.json 7d503603-9afe-49b0-b804-3cf2a448793b DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603
+round-8/domain-reviewer.json c5c146f1-c970-4871-add5-a9d5e08fcbbe DG7-T-DG7-REV-DOM-RG8-domain-reviewer-20261130T120922Z-c5c146f1
+round-8/qa-verifier.json 2fb03774-9e9f-4dc3-bbbb-0fe3ced1ce8d DG7-T-DG7-REV-QA-RG8-qa-verifier-20261130T120922Z-2fb03774
+
+# DG6 approved-gate runs for comparison: any 'Sandbox disabled'?
+  count: 0
+
+## stderr.log of DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+
+⚠ Sandbox disabled: sandbox is enabled but dependencies are missing: socat not installed · see https://code.claude.com/docs/en/sandboxing
+  Commands will run WITHOUT sandboxing. Network and filesystem restrictions will NOT be enforced.
+  sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox and isolates the session itself, so it starts anyway.
+
+Error: Claude Code could not save all of the output sent to a file because the disk is full (ENOSPC). Free up space on that disk before the next run.
+
+## stderr.log of DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+
+⚠ Sandbox disabled: sandbox is enabled but dependencies are missing: socat not installed · see https://code.claude.com/docs/en/sandboxing
+  Commands will run WITHOUT sandboxing. Network and filesystem restrictions will NOT be enforced.
+  sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox and isolates the session itself, so it starts anyway.
+
+
+## stderr.log of DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+
+⚠ Sandbox disabled: sandbox is enabled but dependencies are missing: socat not installed · see https://code.claude.com/docs/en/sandboxing
+  Commands will run WITHOUT sandboxing. Network and filesystem restrictions will NOT be enforced.
+  sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox and isolates the session itself, so it starts anyway.
+
+
+
+# this audit run's own shell (same container): socat / network namespace
+which socat: not found
+which bwrap: /usr/bin/bwrap
+interfaces: eth0 ifb0 ifb1 lo 
+default route present: yes via eth0
+net ns: net:[4026531833]
+kernel write confinement (D-030) probe: touch: cannot touch 'docs/delivery/zz-probe': Read-only file system / touch: cannot touch 'tools/gates/zz-probe': Read-only file system
+
+# D-025 text (decisions.md), reopen condition
+| D-025 | 2026-09-28 | delivery-orchestrator | **Agent shells run in an OS sandbox.** Root-cause response to F-DG0-137, F-DG0-226 and the recurring findings that the agent shell was unguarded. The runner generates each run's settings with `tools/agents/agent_settings.py`: the role's guard hook plus a Claude Code Bash sandbox (bubblewrap) with `enabled`, `failIfUnavailable` and `allowUnsandboxedCommands: false`. Its `denyWrite` list covers `.git`, `.claude`, `.mcp.json`, `CLAUDE*.md`, `.gitignore`, `.gitattributes`, `.github`, `tools/{gates,agents,source}`, `docs/source`, `trading_agent` and the delivery records, in the repository and every worktree. Reviewers and the analyst are also confined to their own areas. The settings file is kept as run evidence, hashed in meta as `settings_sha256`, and summarised as `bash_sandbox`. Agents start with `--setting-sources project`, so local settings
+...Reopen if:  The sandbox becomes unavailable (the runner exits 65; `failIfUnavailable` stops the agent). 
+
+# environment.md entries mentioning socat (no entry after the 2026-11 container rebuild):
+74:| 2026-09-28 | Installed `bubblewrap` 0.9.0 and `socat` with apt | They're required by the Claude Code Bash sandbox (D-025). The container has no unprivileged user namespaces, so agents run with `enableWeakerNestedSandbox`. Sandboxed agent shells have no network access. |
+76:| 2026-09-29 | The container was recreated, so `bubblewrap` 0.9.0 and `socat` were installed again with apt. `setpriv` (util-linux) is present. | The runner now also needs `setpriv` for the process sandbox (D-030). |
+
+# QA round-5 disclosures of the same container change (QA-RG5-11/14/28/29 excerpts)
+QA-RG5-11-offline-drill : The documented entry did not run. Against /opt/pw-browsers it exited 3 ('BLOCKED: no installed Chromium'). With the browser links it exited 3 again: 'BLOCKED: no network namespace with loopback (bwrap unavailable)', because `bwrap --dev-bind / / --unshare-net` fails with 'Creating new namespace failed: Operation not permitted' in the rebuilt container. Both logs are kept. My first `unshare` launch was my own path error (exit 127, log 63-…-wrongpath). Run: the drill's own inner mode (MTH_OD_INNER=1, exactly what its outer mode runs inside bwrap), inside `unshare -rn` with the loopback brought up by lo-up.py. Its probe gives tcp 1.1.1.1:443 ENETUNREACH and dns EAI_AGAIN, 'isolated: true'. 'off
+QA-RG5-28-environmental-residuals : Live registry (REQ-DLV-042 AC-1, D-057): unlike in earlier rounds, the registry answered read-only `npm view` calls through the sandbox proxy. deps:verify really ran against it and exited 1 on three explained rows (F-DG7-1141, QA-RG5-04). The sandboxed live install (AC-1 effect) was not attempted, as it is the orchestrator's step. The offline pins, the frozen install and the licence tests pass. Live CI (REQ-DLV-025, D-058): not run; the CI files are checked by the check-ci-needs tests (125/125 deploy batch). Keycloak and a real enterprise IdP (D-049): integration and e2e use the bundled test issuer, and A18 (D7-D8) uses a synthetic drill IdP; I judged the orchestrator's Keycloak e2e 4/4 (QA-

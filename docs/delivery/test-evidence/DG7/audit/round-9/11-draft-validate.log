@@ -1,0 +1,42 @@
+# 11 pre-decision validator probe in the disposable clone ($TMPDIR/c at d64f1215c) with a DRAFT gate record (scratch only; never written to the repository) so that the validator goes past 'gate DG7: file not found'
+# draft = DG6.json key set with the DG7 candidate, the three gate records, release_audit round-9, accepted_observations [F-DG7-1121, F-DG7-1141], the 54 ids, one placeholder test
+$ node tools/gates/validate.mjs --stage DG7
+FAIL gate DG7 (current) (28 problems)
+  - review domain-reviewer (docs/delivery/reviews/DG7/round-5/domain-reviewer.json): invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: did not complete successfully
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): file not found (docs/delivery/reviews/DG7/round-9/release-auditor.json)
+  - review rounds: DG7 round 9 release-auditor: file not found (docs/delivery/reviews/DG7/round-9/release-auditor.json)
+  - finding F-DG7-1022 (Low) verification: invocation DG7-T-DG7-REV-QA-RG3-qa-verifier-20261124T080848Z-8ee644b7: did not complete successfully
+  - finding F-DG7-1031 (Medium) verification: invocation DG7-T-DG7-REV-DOM-RG3-domain-reviewer-20261124T080848Z-358ba01f: did not complete successfully
+  - finding F-DG7-1032 (Low) verification: invocation DG7-T-DG7-REV-DOM-RG3-domain-reviewer-20261124T080848Z-358ba01f: did not complete successfully
+  - finding F-DG7-1041 (Low) verification: invocation DG7-T-DG7-REV-CS-RG3-code-security-reviewer-20261124T080848Z-5764bad1: did not complete successfully
+  - finding F-DG7-1051 (Medium) verification: invocation DG7-T-DG7-REV-QA-RG3-qa-verifier-20261124T080848Z-8ee644b7: did not complete successfully
+  - finding F-DG7-1052 (Low) verification: invocation DG7-T-DG7-REV-QA-RG3-qa-verifier-20261124T080848Z-8ee644b7: did not complete successfully
+  - finding F-DG7-1053 (Low) verification: invocation DG7-T-DG7-REV-QA-RG3-qa-verifier-20261124T080848Z-8ee644b7: did not complete successfully
+  - finding F-DG7-1061 (Medium): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1071 (Medium): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1072 (Medium): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1073 (Low): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1081 (Medium): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1082 (Medium): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1083 (Low): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1091 (Low) verification: invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: did not complete successfully
+  - finding F-DG7-1091 (Low): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1092 (Low) verification: invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: did not complete successfully
+  - finding F-DG7-1092 (Low): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1101 (Medium): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1102 (Low): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1111 (Low): CLOSED_VERIFIED needs a full fix_revision commit id
+  - finding F-DG7-1121 (Low): no release-auditor sidecar accepts it
+  - finding F-DG7-1121 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier)
+  - finding F-DG7-1141 (Low): no release-auditor sidecar accepts it
+  - finding F-DG7-1141 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier)
+exit=1
+
+# classification
+in-flight (this audit run, expected): 'release-auditor ... file not found' x2; 'no release-auditor sidecar accepts it' x2; 'accepted_by does not mirror' x2 (orchestrator imports after this run)
+NOT in-flight: domain-reviewer round-5 gate record run exit_code 1 (1); 7 closures by round-3 runs with exit_code 1 (F-DG7-1022/1031/1032/1041/1051/1052/1053) and 2 closures by the domain round-5 run (F-DG7-1091/1092); 12 CLOSED_VERIFIED without fix_revision (F-DG7-1061/1071/1072/1073/1081/1082/1083/1091/1092/1101/1102/1111)
+
+$ node tools/gates/validate.mjs --stage DG7 (no gate record; the orchestrator's view)
+FAIL gate DG7 (current) (1 problem)
+  - gate DG7: file not found (docs/delivery/gates/DG7.json)
+exit=1
