@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1121",
+      "stage_id": "DG7",
+      "requirement": "REQ-S19-012",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "ADR-0066 still records DO-D15's restore rules as not built: A3.3's verification status, A3.5 item 2 and residual 11 describe the symlinked evidence root and the non-root pre-check as open, and the 'next amendment' that was to record them as built (messages, T-E15a to T-E15d) does not exist",
+      "reproduction": "On candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462), read docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md. Amendment 3 (SA-ADR74) was written at base 3f48bd28b, before T-DG7-DO-D15 merged in 16d961d03. (1) l.483, A3.3 'Verification status': 'None of this is built or tested at this amendment's base … The exact messages, and whether a dangling link is refused by its own message or by the existing step-3 refusals, are recorded as built by the next amendment …'. (2) l.520, A3.5 item 2: 'The one exception, a symbolic-link target root, is F-DG7-1101, open until DO-D15 is merged (A3.3)'. (3) l.526-530, residual 11 'Two preconditions are found only after step 4 has committed the database' lists the non-root owner mismatch and the symlinked root as current residuals; the non-root check 'is **not built** at this amendment's base … If it is merged and its tests pass, both cases of this residual are refused before step 4, and the next amendment records the messages as built.' There is no Amendment 4 (grep 'Amendment 4' finds nothing). The candidate's deploy/scripts/restore.sh l.141-169 does resolve the link once before step 4, refuses a dangling link and a link to a non-directory with their own messages, and without root refuses another evidence owner or an unwritable root before step 4 (exit 2). backup-restore.md §5 and the step-3 row document these messages. Both implementers asked for the follow-up: T-DG7-DO-D15 handback §4 gap 3 ('ADR-0066 residual 11 … still says the check is not built. The architect needs to update it') and §5 Q1/Q2; T-DG7-SA-ADR74 handback §4 gap 2 ('After DO-D15 merges, a short further amendment (or an orchestrator decision) should record the messages and T-E15a to T-E15d as built, and close residual 11') and §5 Q1. D-286 records the repairs but neither assigns that amendment nor takes the decision. Also, the condition 'if … its tests pass' is not met by any recorded run for T-E15d: it is skipped as root in DO-D15's runs, in the orchestrator's runs and in my unmodified run (backup-restore-suite.log). Only my disposable probe, which fakes a non-root runner with an `id` shim (probe-t15d-nonroot.log), executed it, and it passed.",
+      "expected": "ADR-0066 states the restore design as built (the rule Amendments 1 to 3 applied: ADR claims enumerated and exactly true, p7-work-split §2 rule 2), and its own promise is carried out: A3.3 and residual 11 record DO-D15 as built (link resolved once before step 4; the dangling-link, non-directory and non-root owner/unwritable-root refusals with their messages and exit 2; T-E15a to T-E15d and which of them skip where), A3.5 item 2 no longer calls F-DG7-1101 open, and residual 11 is closed or restated (e.g. T-E15d runs only on a non-root runner such as CI). An orchestrator decision that records the same thing would also do, as SA-ADR74 Q1 offered.",
+      "actual": "The ADR describes DO-D15's behaviour only as an unmerged, unverified concurrent change and keeps it as an open residual, while the code, its tests and the hand-over guide show it built. Every sentence is scoped to 'this amendment's base' or conditional on the merge, so nothing in the ADR is a false claim of delivery and nothing behaves differently: documentation drift only, Low and not mandatory, the same class as F-DG7-1091/1102/1111 one round earlier. Not blocking in my verdict.",
+      "evidence": [
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "deploy/scripts/restore.sh",
+        "docs/handover/backup-restore.md",
+        "docs/delivery/handbacks/DG7/T-DG7-DO-D15-devops-engineer.md",
+        "docs/delivery/handbacks/DG7/T-DG7-SA-ADR74-solution-architect.md",
+        "docs/delivery/decisions.md",
+        "docs/delivery/test-evidence/DG7/domain/round-5/backup-restore-suite.log",
+        "docs/delivery/test-evidence/DG7/domain/round-5/probe-t15d-nonroot.log"
+      ],
+      "reported_by": "domain-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-5/domain-reviewer.json",
+      "owner": "solution-architect",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T07:05:00Z",
+          "status": "OPEN",
+          "note": "Raised by domain-reviewer in DG7 round 5 on candidate sha256:21b50574…; ADR-0066 Amendment 3 predates DO-D15's merge and no follow-up records it as built, although both handbacks asked for one. Low, not mandatory, not blocking in my verdict."
+        }
+      ]
+    }
+  ]
+}
