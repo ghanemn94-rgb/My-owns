@@ -1,0 +1,27 @@
+# T-E15d run as a real non-root uid: node runs inside 'unshare --user --map-user=1000 --map-group=1000' (getuid()=1000, cannot chown to other uids); TMPDIR=/var/tmp/mth-run.amwsKh/claude-0/nr (0777). Test file unmodified.
+port-policy: PostgreSQL listening on port 32312 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu)
+TAP version 13
+# Subtest: T-E14b (F-DG7-1082): --evidence-owner must be <uid>:<gid> (exit 2, nothing written)
+ok 1 - T-E14b (F-DG7-1082): --evidence-owner must be <uid>:<gid> (exit 2, nothing written)
+  ---
+  duration_ms: 172.052688
+  type: 'test'
+  ...
+# Subtest: T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched
+ok 2 - T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched
+  ---
+  duration_ms: 530.605636
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10853.818434
+EXIT=0

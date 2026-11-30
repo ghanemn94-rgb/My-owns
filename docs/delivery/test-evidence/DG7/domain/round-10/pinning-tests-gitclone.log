@@ -1,0 +1,41 @@
+# full git clone (git clone --shared) of /home/user/My-owns at 453af0ead (not shallow), Node v22.23.5; these three suites need git ls-files / history, so they were re-run here after failing BLOCKED-by-design in the git-archive export (pinning-tests.log)
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+== node --test tools/release/tests/secret-scan.test.mjs
+ok 1 - T-G1 secret-scan self-test (S1-S6, non-matches, allow-list, masking)
+ok 2 - F-DG7-1011 S3: a generated lower-case or hex secret is reported, a real i18n key is not
+ok 3 - T-G2 the real repository: payload and history are clean (REQ-S16-031)
+ok 4 - T-G3 the environment template contains placeholders only (S5)
+# tests 32
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+EXIT=0
+== node --test tools/release/tests/claims-scan.test.mjs
+ok 1 - T-G4 claims-scan self-test (K1-K4 en and ar, negation, non-claims, allow-list)
+ok 2 - T-G5 K1 agrees with claimsOfficialPmi on every CLAIM_CORPUS sample
+ok 3 - T-G6 the real docs and UI strings are clean (REQ-S16-033)
+# tests 66
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+EXIT=0
+== node --test tools/release/tests/check-handover.test.mjs
+ok 1 - T-H1: the handover index
+ok 2 - T-H2 and T-B14: the deployment guide
+ok 3 - T-H4: known limitations
+ok 4 - T-H7: Arabic summaries of the IT and operator documents
+ok 5 - T-H8: security-controls guide links (D-247 O5)
+ok 6 - T-H9 and T-I14: scans over the handover, and the candidate manifest
+ok 7 - T-H5 checker logic (DOC-A runs it on the real guides)
+ok 8 - check-handover exit codes
+# tests 51
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+EXIT=0
