@@ -16466,7 +16466,7 @@
       "reported_by": "qa-verifier",
       "reported_in": "docs/delivery/reviews/DG7/round-12/qa-verifier.json",
       "owner": "delivery-orchestrator",
-      "status": "OPEN",
+      "status": "FIXED_PENDING_VERIFICATION",
       "history": [
         {
           "at": "2026-11-30T14:40:00Z",
@@ -16477,6 +16477,11 @@
           "at": "2026-11-30T16:41:54Z",
           "status": "OPEN",
           "note": "verified by domain-reviewer round 13: FAIL"
+        },
+        {
+          "at": "2026-11-30T16:44:52Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
         }
       ],
       "verification": {
@@ -16494,7 +16499,9 @@
           "docs/delivery/progress.md"
         ],
         "note": "Not accepted, round 13 (run DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc), candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead, unchanged: candidate.mjs --diff matches true). I am not the reporter (qa-verifier) or the owner (delivery-orchestrator). The finding is genuinely Low and non-mandatory: no candidate file is affected, and nothing is approved by it. Most of the corrected DG7 checkpoint line (progress.md l.7, changed only in 6a1708987) is accurate, and I checked it against the records: the frozen round-5 candidate, 3160 files, source 453af0ead; round-10 domain, round-11 code-security and round-12 qa all PASS, each from a run with exit_code 0 and bash_sandbox true; F-DG7-1121 and F-DG7-1141 ACCEPTED_OBSERVATION; round-9 audit FAIL and gates/DG7.json decision BLOCKED; the next action is round 13 and then the round-14 re-audit. It claims no approval and says explicitly that DG7 is NOT approved until the release-auditor records APPROVED. But the corrected line is still inaccurate on the point a resumer needs most, which is what is open. (1) It says 'Open: F-DG7-1191' as if that were the only open DG7 finding, and that F-DG7-1151 to 1155 were 'repaired in D-288'. None of the five auditor findings has ever been imported into findings.json: 0 occurrences at d48d59368, at 0d8f5b610 and at HEAD. validate.mjs --stage DG7 at HEAD reports each one 'missing from findings.json (dropped)'. None has a verification: the round-9 auditor must verify 1151 to 1154 in round 14. D-288 itself says F-DG7-1155 was 'noted, no repair possible', so 'repaired' overstates it. (2) The 'Next action' leaves out the import step (import-findings --stage DG7 --round 9) that the gate needs before it can validate. (3) The D-288 section (l.178), which the finding's 'expected' named, still says 'Then a re-audit (round 11)'. The fix is a record edit and needs no re-freeze: import the round-9 findings, and make the checkpoint list 1151 to 1155 as open pending release-auditor verification (1155 as unrepairable), with the import in the next action. Evidence: docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log, 10-validate-stage-DG7.log."
-      }
+      },
+      "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
     },
     {
       "id": "F-DG7-1151",
@@ -16515,14 +16522,21 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "OPEN",
+      "status": "FIXED_PENDING_VERIFICATION",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
           "status": "OPEN",
           "note": "Raised by release-auditor in DG7 round 9 (T-DG7-AUDIT-RG-R9). Remedy: free disk space, then run a new domain-reviewer full review of the same candidate (21b50574) in a new round from a run that exits 0; re-audit."
+        },
+        {
+          "at": "2026-11-30T16:44:52Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
         }
-      ]
+      ],
+      "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
     },
     {
       "id": "F-DG7-1152",
@@ -16542,14 +16556,21 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "OPEN",
+      "status": "FIXED_PENDING_VERIFICATION",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
           "status": "OPEN",
           "note": "Raised by release-auditor in DG7 round 9. Remedy: have a non-owner reviewer re-verify the nine findings on the current candidate in a successful run (a verifications sidecar of the new round), and import it."
+        },
+        {
+          "at": "2026-11-30T16:44:52Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
         }
-      ]
+      ],
+      "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
     },
     {
       "id": "F-DG7-1153",
@@ -16568,14 +16589,21 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "OPEN",
+      "status": "FIXED_PENDING_VERIFICATION",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
           "status": "OPEN",
           "note": "Raised by release-auditor in DG7 round 9. Remedy: record the real fix commit of each finding (import-findings.mjs --fix ... --revision <40-hex>), check each against the three anchors, and disclose the edit in progress.md."
+        },
+        {
+          "at": "2026-11-30T16:44:52Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
         }
-      ]
+      ],
+      "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
     },
     {
       "id": "F-DG7-1154",
@@ -16597,14 +16625,21 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "OPEN",
+      "status": "FIXED_PENDING_VERIFICATION",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
           "status": "OPEN",
           "note": "Raised by release-auditor in DG7 round 9. Remedy: reinstall socat (and restore the namespace capability the Bash sandbox and sandbox-run.sh need), prove it with tools/agents/probe-guard-live.sh, record the gap and the fix in environment.md and a decision, then re-run the gate's reviews and audit under a working Bash sandbox. If the user prefers to accept D-030 alone for these runs, that is the user's decision to record, not the auditor's."
+        },
+        {
+          "at": "2026-11-30T16:44:52Z",
+          "status": "FIXED_PENDING_VERIFICATION",
+          "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
         }
-      ]
+      ],
+      "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
     },
     {
       "id": "F-DG7-1155",
