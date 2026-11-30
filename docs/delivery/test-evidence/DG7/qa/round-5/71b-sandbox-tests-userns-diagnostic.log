@@ -1,0 +1,16 @@
+### 71b-sandbox-tests-userns-diagnostic start clone /var/tmp/mth-run.hUTP6o/rv 2026-11-30T11:13:04Z node v24.22.3 HEAD 453af0ead2314312445b7ffb570a9256364f1462 LANG=unset LC_ALL=unset free=10952MB load=5.21 3.37 3.20
+### $ bash /home/user/My-owns/docs/delivery/test-evidence/DG7/qa/round-5/scripts/sandbox-diag.sh
+## diagnostic change in the clone:
+-  bwrap --ro-bind / / --dev /dev --proc /proc --ro-bind /proc/sys /proc/sys --tmpfs /tmp --ro-bind "$GIT_COMMON" /tmp/src.git \
++  /usr/bin/bwrap --unshare-user --uid 0 --gid 0 --ro-bind / / --dev /dev --proc /proc --ro-bind /proc/sys /proc/sys --tmpfs /tmp --ro-bind "$GIT_COMMON" /tmp/src.git \
+✔ sandbox-run: requires bubblewrap (a missing sandbox is a failure, not a pass) (1.010557ms)
+✔ F-DG0-229: ignored or untracked files in the working tree never reach the sandboxed clone (117.85094ms)
+✔ F-DG0-140: inside the sandbox the source repository is read-only, there is no network, and cwd is not on sys.path (144.397722ms)
+✔ sandbox-run: the command's exit status is returned (104.674461ms)
+✔ D-030: candidate code runs with /proc/sys read-only (kernel tunables cannot be changed) (108.341191ms)
+✔ F-DG0-141: the clone, checkout and command run inside the sandbox, in a work area no other process can see (3155.344687ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+## restored: yes; suite exit=0
+### 71b-sandbox-tests-userns-diagnostic end 2026-11-30T11:13:08Z exit=0 free=10853MB load=5.36 3.43 3.22

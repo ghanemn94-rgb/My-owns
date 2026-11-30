@@ -1,0 +1,38 @@
+### 00 candidate check 2026-11-30T09:17:21Z node v24.22.3
+$ git rev-parse HEAD (main repo)
+833cc1449e7e5d3ab3027a9b4e4afdd4c714a2ea
+assignment source_commit: 453af0ead2314312445b7ffb570a9256364f1462
+$ git merge-base --is-ancestor 453af0ead2314312445b7ffb570a9256364f1462 HEAD
+rc=0
+$ git log --oneline 453af0ead2314312445b7ffb570a9256364f1462..HEAD
+833cc1449 DG7: restore decisions.md to the frozen candidate; D-287 note in progress.md; round 7 (code-security, same candidate)
+f39660d9d run: DG7-T-DG7-REV-CS-RG6-code-security-reviewer-20261130T090344Z-3e71bf90 (review evidence, auto-committed by run-agent.sh)
+c9a6cfad5 DG7: round 6 (code-security only, same candidate) and D-287
+4ee9adcd1 DG7 round 5: domain and code-security records and evidence; historical DG0-DG6 validation (full history)
+d6e39eb6d run: DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88 (review evidence, auto-committed by run-agent.sh)
+a35edb087 run: DG7-T-DG7-REV-CS-RG5-code-security-reviewer-20261130T062323Z-05293c2d (review evidence, auto-committed by run-agent.sh)
+828139fe1 DG7 round 5: freeze candidate 21b50574 and assignments
+$ git diff --name-only 453af0ead2314312445b7ffb570a9256364f1462 HEAD | (files outside docs/delivery/{reviews,runs,test-evidence}, progress.md, stages.json, candidates, assignments, findings.json)
+(end list)
+$ node tools/gates/candidate.mjs --stage DG7 (main working tree)
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+rc=0
+$ node tools/gates/candidate.mjs --stage DG7 --diff (main working tree vs stages.json frozen)
+{
+  "frozen": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "working_tree": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+rc=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref 453af0ead2314312445b7ffb570a9256364f1462 (git objects)
+{"stage":"DG7","source":"453af0ead2314312445b7ffb570a9256364f1462","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+rc=0
+$ manifest header
+{'stage_id': 'DG7', 'candidate_id': 'sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4', 'hash_algorithm': 'mth-candidate-v2', 'source_commit': '453af0ead2314312445b7ffb570a9256364f1462', 'frozen_at': '2026-11-29T14:48:17Z', 'spec': 2, 'meta_excluded': 'see tools/gates/lib/candidate.mjs META_EXCLUDES', 'entries': 3160}
+$ (in $TMPDIR/rv sparse clone at 453af0ead2314312445b7ffb570a9256364f1462) git rev-parse HEAD
+453af0ead2314312445b7ffb570a9256364f1462
+NOTE: the assignment says 3158 files; the manifest and every recomputation give 3160 entries (same as round 4).
+NOTE: an earlier full clone (since removed for disk) at 453af0ead2314312445b7ffb570a9256364f1462 computed working-tree sha256:21b50574... 3160 files, and --diff there against its stages.json (round-4 frozen 9d3d5f62) changed exactly: deploy/scripts/restore.sh, deploy/scripts/tests/backup-restore.test.mjs, ADR-0066, docs/delivery/decisions.md, docs/handover/backup-restore.md.

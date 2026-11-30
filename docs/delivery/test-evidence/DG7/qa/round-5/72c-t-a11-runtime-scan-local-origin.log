@@ -1,0 +1,32 @@
+### 72c-t-a11-runtime-scan start clone /var/tmp/mth-run.hUTP6o/rv 2026-11-30T11:59:28Z node v24.22.3 HEAD 453af0ead2314312445b7ffb570a9256364f1462 LANG=unset LC_ALL=unset free=10547MB load=0.79 1.29 1.80
+### $ bash /home/user/My-owns/docs/delivery/test-evidence/DG7/qa/round-5/scripts/t-a11.sh
+## assemble-runtime.sh (rv2 -> /var/tmp/mth-run.hUTP6o/qa-runtime)
+resolve: @mth/api: 18 dependencies resolve; ./dist/index.js imports
+resolve: @mth/worker: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/config: 2 dependencies resolve; ./dist/index.js imports
+resolve: @mth/db: 5 dependencies resolve; ./dist/index.js imports
+resolve: @mth/design-tokens: 0 dependencies resolve; ./dist/index.js imports
+resolve: @mth/reporting: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/shared: 2 dependencies resolve; ./dist/index.js imports
+assemble-runtime: OK 186 packages, 205M -> /var/tmp/mth-run.hUTP6o/qa-runtime
+assemble exit=0; tree 205M
+## scan-assets.test.mjs with MTH_RELEASE_RUNTIME_DIR
+✔ T-A10 the clean twins pass (exit 0) and the allow-list entry is used (5.941411ms)
+✔ T-A10 one planted hit per rule and target is reported with its rule and target, masked (5.551176ms)
+✔ T-A10 the repository slug and owner are R2 identifiers (1.163827ms)
+✔ T-A10 a stale allow-list entry fails the scan (66.156558ms)
+✔ T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason (347.658038ms)
+✔ T-A10 a T3 hit is accepted only by an entry naming package, file and sha256 (14.341156ms)
+✔ T-A10 a missing target is BLOCKED (exit 2), never a pass (56.500298ms)
+✔ T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED (0.583487ms)
+✖ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (28280.318323ms)
+ℹ tests 9
+ℹ pass 8
+ℹ fail 1
+ℹ skipped 0
+✖ failing tests:
+✖ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (28280.318323ms)
+  T2 R2 deploy/scripts/drill/journey.mjs:46: led; 2 BLOCKED (usage). Every [R2:user…] and value is SYNTHETIC; nothi
+scan-assets exit=1
+runtime tree removed
+### 72c-t-a11-runtime-scan end 2026-11-30T12:00:06Z exit=1 free=10551MB load=0.89 1.25 1.77

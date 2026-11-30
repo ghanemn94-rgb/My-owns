@@ -1,0 +1,32 @@
+### 54c-handover-with-rg3-report start clone /var/tmp/mth-run.hUTP6o/rv 2026-11-30T11:13:25Z node v24.22.3 HEAD 453af0ead2314312445b7ffb570a9256364f1462 LANG=unset LC_ALL=unset free=10802MB load=6.18 3.71 3.32
+### $ bash -c echo "## which report does known-limitations.md name?"; grep -n "protocol-audit" docs/handover/known-limitations.md | head -5; echo "## known-limitations --check (rg3)"; node tools/release/known-limitations.mjs --protocol-audit /home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/protocol-audit/protocol-audit-rg3.json --check 2>&1 | tail -3; echo "exit=${PIPESTATUS[0]}"; echo "## check-handover strict (rg3)"; MTH_STRICT_HANDOVER=1 node tools/release/check-handover.mjs --protocol-audit /home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/protocol-audit/protocol-audit-rg3.json 2>&1 | grep -v "^  warning" | tail -12; echo "exit=${PIPESTATUS[0]}"; echo "## rg3 vs rg4 report: summary and hits"; python3 -c "
+import json;a=json.load(open(\"/home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/protocol-audit/protocol-audit-rg3.json\"));b=json.load(open(\"/home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/protocol-audit/protocol-audit-rg4.json\"))
+ka=[k for k in a if k not in (\"results\",\"checks\")];print({k:a[k] for k in ka if not isinstance(a[k],(list,dict))});print({k:b[k] for k in ka if k in b and not isinstance(b[k],(list,dict))})
+ra=a.get(\"results\",a.get(\"checks\"));rb=b.get(\"results\",b.get(\"checks\"));print(\"hits\",sum(len(x.get(\"hits\") or []) for x in ra),sum(len(x.get(\"hits\") or []) for x in rb))"
+## which report does known-limitations.md name?
+13:with `node tools/release/known-limitations.mjs --protocol-audit <report.json> --write`; `--check` fails when they are
+38:## 2. Protocol-audit disclosure {#protocol-audit}
+40:<!-- generated:protocol-audit begin -->
+41:Report: `tools/release/protocol-audit.mjs` 1.0.0, repository head `ea51148120426af6cbb5a557d4568152e7a8787b`, SHA-256 `0215b172568324fdb3feba00e2e9519c177af6376f7b94272bebdc4b8fecdc7d`, stages DG0, DG1, DG2, DG3, DG4, DG5, DG6, DG7.
+81:<!-- generated:protocol-audit end -->
+## known-limitations --check (rg3)
+known-limitations: PASS (docs/handover/known-limitations.md and docs/handover/external-dependencies.json are current)
+exit=0
+## check-handover strict (rg3)
+check-handover: index: PASS
+check-handover: deployment: PASS
+  note: guide-keys.json: 10 anchors checked
+check-handover: summaries: PASS
+check-handover: security-links: PASS
+check-handover: guides: PASS
+check-handover: generated: PASS
+  note: role-matrix.mjs: role-matrix: PASS (/var/tmp/mth-run.hUTP6o/rv/docs/handover/role-matrix.md is current)
+  note: automation-jobs.mjs: automation-jobs: PASS (the job table of /var/tmp/mth-run.hUTP6o/rv/docs/handover/automation-operations.md is current)
+  note: known-limitations: PASS (docs/handover/known-limitations.md and docs/handover/external-dependencies.json are current)
+check-handover: PASS (index PASS, deployment PASS, summaries PASS, security-links PASS, guides PASS, generated PASS; root .)
+exit=0
+## rg3 vs rg4 report: summary and hits
+{'tool': 'tools/release/protocol-audit.mjs', 'version': '1.0.0', 'head': 'ea51148120426af6cbb5a557d4568152e7a8787b', 'git_history_used': True, 'verdict': 'FAIL', 'exit_code': 1}
+{'tool': 'tools/release/protocol-audit.mjs', 'version': '1.0.0', 'head': '2fd69c3753ffb1f96aaf787f8526daa0bf59abe7', 'git_history_used': True, 'verdict': 'FAIL', 'exit_code': 1}
+hits 279 279
+### 54c-handover-with-rg3-report end 2026-11-30T11:13:27Z exit=0 free=10841MB load=6.72 3.86 3.37

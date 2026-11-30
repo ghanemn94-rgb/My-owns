@@ -1,0 +1,115 @@
+### 71-sandbox-tests start clone /var/tmp/mth-run.hUTP6o/rv 2026-11-30T11:06:25Z node v24.22.3 HEAD 453af0ead2314312445b7ffb570a9256364f1462 LANG=unset LC_ALL=unset free=11048MB load=3.49 3.17 3.25
+### $ node --test tools/gates/tests/sandbox.test.mjs
+✔ sandbox-run: requires bubblewrap (a missing sandbox is a failure, not a pass) (1.399213ms)
+✖ F-DG0-229: ignored or untracked files in the working tree never reach the sandboxed clone (41.501107ms)
+✖ F-DG0-140: inside the sandbox the source repository is read-only, there is no network, and cwd is not on sys.path (34.081684ms)
+✖ sandbox-run: the command's exit status is returned (35.103161ms)
+✖ D-030: candidate code runs with /proc/sys read-only (kernel tunables cannot be changed) (28.369687ms)
+✖ F-DG0-141: the clone, checkout and command run inside the sandbox, in a work area no other process can see (30.752695ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120237.777801
+
+✖ failing tests:
+
+test at tools/gates/tests/sandbox.test.mjs:36:1
+✖ F-DG0-229: ignored or untracked files in the working tree never reach the sandboxed clone (41.501107ms)
+  AssertionError [ERR_ASSERTION]: bwrap: Creating new namespace failed: Operation not permitted
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///var/tmp/mth-run.hUTP6o/rv/tools/gates/tests/sandbox.test.mjs:41:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/gates/tests/sandbox.test.mjs:47:1
+✖ F-DG0-140: inside the sandbox the source repository is read-only, there is no network, and cwd is not on sys.path (34.081684ms)
+  AssertionError [ERR_ASSERTION]: bwrap: Creating new namespace failed: Operation not permitted
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///var/tmp/mth-run.hUTP6o/rv/tools/gates/tests/sandbox.test.mjs:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/gates/tests/sandbox.test.mjs:61:1
+✖ sandbox-run: the command's exit status is returned (35.103161ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 7
+  
+      at TestContext.<anonymous> (file:///var/tmp/mth-run.hUTP6o/rv/tools/gates/tests/sandbox.test.mjs:63:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/gates/tests/sandbox.test.mjs:67:1
+✖ D-030: candidate code runs with /proc/sys read-only (kernel tunables cannot be changed) (28.369687ms)
+  AssertionError [ERR_ASSERTION]: bwrap: Creating new namespace failed: Operation not permitted
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///var/tmp/mth-run.hUTP6o/rv/tools/gates/tests/sandbox.test.mjs:72:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools/gates/tests/sandbox.test.mjs:78:1
+✖ F-DG0-141: the clone, checkout and command run inside the sandbox, in a work area no other process can see (30.752695ms)
+  Error: sandbox-run exited before READY: 
+      at file:///var/tmp/mth-run.hUTP6o/rv/tools/gates/tests/sandbox.test.mjs:90:66
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///var/tmp/mth-run.hUTP6o/rv/tools/gates/tests/sandbox.test.mjs:90:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+### 71-sandbox-tests end 2026-11-30T11:08:25Z exit=1 free=11019MB load=1.65 2.59 3.02

@@ -1,0 +1,37 @@
+clone HEAD 828139fe153b184076acd7293c5e87532bd17b15
+## (a) reconcile at the frozen round-5 state
+round 3 qa-verifier: FAIL (STALE for current content)
+round 4 domain-reviewer: PASS (STALE for current content)
+round 4 code-security-reviewer: FAIL (STALE for current content)
+round 4 qa-verifier: PASS (STALE for current content)
+round 5 domain-reviewer: missing (STALE for current content)
+round 5 code-security-reviewer: missing (STALE for current content)
+round 5 qa-verifier: missing (STALE for current content)
+PASS reconcile (structure)
+exit=0
+## (b) synthetic record on the frozen candidate
+round 3 qa-verifier: FAIL (STALE for current content)
+round 4 domain-reviewer: PASS (STALE for current content)
+round 4 code-security-reviewer: FAIL (STALE for current content)
+round 4 qa-verifier: PASS (STALE for current content)
+round 5 domain-reviewer: missing (STALE for current content)
+round 5 code-security-reviewer: missing (STALE for current content)
+round 5 qa-verifier: PASS (current)
+PASS reconcile (structure)
+exit=0
+## (c) one candidate source file changed
+round 3 qa-verifier: FAIL (STALE for current content)
+round 4 domain-reviewer: PASS (STALE for current content)
+round 4 code-security-reviewer: FAIL (STALE for current content)
+round 4 qa-verifier: PASS (STALE for current content)
+round 5 domain-reviewer: missing (STALE for current content)
+round 5 code-security-reviewer: missing (STALE for current content)
+round 5 qa-verifier: PASS (STALE for current content)
+PASS reconcile (structure)
+exit=0
+## (d) DG7 stage validation must FAIL (no approval without real records and a gate record)
+FAIL gate DG7 (current) (1 problem)
+  - gate DG7: file not found (docs/delivery/gates/DG7.json)
+exit=1
+clone removed
+a27-k10b exit=0

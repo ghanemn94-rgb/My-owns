@@ -1,0 +1,33 @@
+### 72c-t-a11-runtime-scan start clone /var/tmp/mth-run.hUTP6o/rv 2026-11-30T12:00:55Z node v24.22.3 HEAD 453af0ead2314312445b7ffb570a9256364f1462 LANG=unset LC_ALL=unset free=10551MB load=0.39 1.05 1.67
+### $ bash /home/user/My-owns/docs/delivery/test-evidence/DG7/qa/round-5/scripts/t-a11b.sh
+clone origin now equals the main repository's origin: yes; local path: no
+
+If you are running pnpm in CI, set the CI environment variable to "true", or set "confirmModulesPurge" to "false".
+## assemble-runtime.sh (rv2 -> /var/tmp/mth-run.hUTP6o/qa-runtime)
+resolve: @mth/api: 18 dependencies resolve; ./dist/index.js imports
+resolve: @mth/worker: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/config: 2 dependencies resolve; ./dist/index.js imports
+resolve: @mth/db: 5 dependencies resolve; ./dist/index.js imports
+resolve: @mth/design-tokens: 0 dependencies resolve; ./dist/index.js imports
+resolve: @mth/reporting: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/shared: 2 dependencies resolve; ./dist/index.js imports
+assemble-runtime: OK 186 packages, 205M -> /var/tmp/mth-run.hUTP6o/qa-runtime
+assemble exit=0; tree 205M
+## scan-assets.test.mjs with MTH_RELEASE_RUNTIME_DIR
+✔ T-A10 the clean twins pass (exit 0) and the allow-list entry is used (8.971176ms)
+✔ T-A10 one planted hit per rule and target is reported with its rule and target, masked (8.221746ms)
+✔ T-A10 the repository slug and owner are R2 identifiers (1.654575ms)
+✔ T-A10 a stale allow-list entry fails the scan (52.802986ms)
+✔ T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason (338.610425ms)
+✔ T-A10 a T3 hit is accepted only by an entry naming package, file and sha256 (5.844215ms)
+✔ T-A10 a missing target is BLOCKED (exit 2), never a pass (43.974862ms)
+✔ T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED (0.79348ms)
+✔ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (27136.386442ms)
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+ℹ skipped 0
+scan-assets exit=0
+runtime tree removed
+clone origin restored to the local path
+### 72c-t-a11-runtime-scan end 2026-11-30T12:01:31Z exit=0 free=10551MB load=0.66 1.05 1.65

@@ -1,0 +1,810 @@
+### tools/release/tests/automation-guide.test.mjs start 2026-11-30T11:23:49Z load=3.03 3.16 3.48
+▶ T-H6 automation job table
+  ✔ --check exits 0: the generated table equals the worker registry (1095.935646ms)
+  ✔ every DOMAIN_HANDLERS queue and every platform handler appears, and no other name (1114.03732ms)
+  ✔ the platform handlers pinned here are exactly the ones worker.ts registers (0.635815ms)
+  ✔ a guide missing a registered job, or listing a job the worker does not register, fails --check (exit 1) (3348.636109ms)
+  ✔ --write restores a damaged copy; a guide without the markers is BLOCKED (exit 2) (2175.969852ms)
+  ✔ without an installed workspace the tool is BLOCKED (exit 3), never a pass (203.941979ms)
+  ✔ each seeded schedule is shown with its cron and state; retention.archive ships disabled; transfer.export is unscheduled (17.622255ms)
+  ✔ the guide covers the retention job, the transfer export, the failure queue and the heartbeat (0.406439ms)
+  ✔ the Arabic summary carries the provisional marker under its first heading, RTL, and the §H.3 texts (0.359953ms)
+✔ T-H6 automation job table (7959.440832ms)
+ℹ tests 9
+ℹ suites 1
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8052.740164
+### tools/release/tests/automation-guide.test.mjs exit=0 seconds=8
+### tools/release/tests/build-archive.test.mjs start 2026-11-30T11:23:57Z load=2.95 3.15 3.47
+✔ T-A1 two builds of the same inputs are byte-identical (.tar and .tar.gz) (5.087676ms)
+✔ layout, manifest and README: four role directories, copies, exclusions, no wall clock (5.122888ms)
+✔ T-A2 --verify passes a fresh archive (CLI exit 0, 7 checks) (51.039364ms)
+✔ T-A2 tamper: one changed byte in a source/ file fails sha256sums and candidate-id (11.549951ms)
+✔ T-A2 tamper: a removed file fails sha256sums (8.469794ms)
+✔ T-A2 tamper: an added top-level directory fails layout (114.152043ms)
+✔ T-A2 tamper: a missing role directory fails layout (95.985858ms)
+✔ T-A2 tamper: a wrong --expect-sha256 fails archive-checksum (CLI exit 1) (52.914874ms)
+✔ T-A2 tamper: a wrong --candidate fails candidate-id (4.983777ms)
+✔ T-A2 tamper: an infra/ copy differing from source/ fails copies (105.360838ms)
+✔ --verify is BLOCKED (exit 2) for a missing argument, an unreadable file or a non-gzip file (134.704664ms)
+✔ refusals: demo-data without manifest (2), fixture in a release build (1), wrong marker (1) (262.651193ms)
+✔ refusals: a wrong --candidate (1), a symlink in the commit (1) (234.149106ms)
+✔ refusal: a path with a control character in the commit (1) (141.698103ms)
+✔ T-A4 source/ hashes to `node tools/gates/candidate.mjs --stage DG7` on a disposable clone (30298.561552ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31833.081237
+### tools/release/tests/build-archive.test.mjs exit=0 seconds=32
+### tools/release/tests/build-from-archive.test.mjs start 2026-11-30T11:24:29Z load=2.85 3.11 3.44
+✔ checksum mismatch exits 1 before unpacking; usage error exits 2 (143.035208ms)
+✔ T-A5 the build from the archive inside a network namespace exits 0 (212798.463141ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213094.171372
+### tools/release/tests/build-from-archive.test.mjs exit=0 seconds=213
+### tools/release/tests/check-handover.test.mjs start 2026-11-30T11:28:02Z load=2.70 3.20 3.43
+▶ T-H1: the handover index
+  ✔ on the real tree: no FAIL; anything BLOCKED is a file written later in this release (4.590772ms)
+  ✔ maps each of the seven REQ-S19-015 items, and has the security-controls.md line (D-247 O3) (0.244556ms)
+  ✔ passes on a fixture once the pending files exist (8.749173ms)
+  ✔ fails for a file the index does not list (5.23949ms)
+  ✔ fails for an index line whose file does not exist (5.239005ms)
+  ✔ fails without the security-controls.md line, and for an unmapped item (5.58176ms)
+  ✔ reports a missing release-notes.md as BLOCKED, never as a pass (6.992851ms)
+  ✔ refuses an unknown archive path (6.167221ms)
+✔ T-H1: the handover index (44.75416ms)
+▶ T-H2 and T-B14: the deployment guide
+  ✔ on the real tree: no FAIL; only guide-keys.json may be BLOCKED (DO-D has not written it yet) (9.056758ms)
+  ✔ holds the seven anchors, the B.5 texts, the redirect URI, the service map and the orchestration target (0.841778ms)
+  ✔ fails when the section #domains-and-tls is missing (7.985385ms)
+  ✔ fails when the section #corporate-sso-mapping is missing (8.375948ms)
+  ✔ fails when the section #service-accounts is missing (8.460448ms)
+  ✔ fails when the section #secrets is missing (8.296184ms)
+  ✔ fails when the section #network-boundaries is missing (8.00289ms)
+  ✔ fails when the section #logging is missing (8.631704ms)
+  ✔ fails when the section #monitoring is missing (8.363009ms)
+  ✔ fails for an empty section and for a section that names no source (11.931136ms)
+  ✔ fails without the HA statement or the sub-path text (11.19736ms)
+  ✔ fails for a template key the guide does not index, and for a Compose service the map does not name (12.528782ms)
+  ✔ checks every anchor guide-keys.json cites: present → PASS, absent → FAIL (12.401356ms)
+  ✔ indexes every .env.example key with an existing anchor (0.609516ms)
+✔ T-H2 and T-B14: the deployment guide (117.816404ms)
+▶ T-H4: known limitations
+  ✔ the report the shipped file names (by SHA-256) is in the delivery records (0.399012ms)
+  ✔ known-limitations.mjs --check exits 0 on the tree with the report the shipped file was generated from (80.518385ms)
+  ✔ names every carried row id of p7-plan §1.4 and every P7 ADR (ADR-0062 to ADR-0073) (0.786482ms)
+  ✔ the protocol-audit block equals the one generated from the report, with the D-249 statement (4.335719ms)
+  ✔ a changed report fails --check (exit 1) (80.580327ms)
+  ✔ --write on a fixture copy regenerates a hand-damaged block, and --check then passes (239.269027ms)
+  ✔ refuses an environment table row it does not know, or a known row that is missing (exit 2) (74.281182ms)
+  ✔ refuses a report that is not a protocol-audit report, and runs without one only as BLOCKED (1571.904364ms)
+  ✔ external-dependencies.json is the contract's ExternalDependency array, and the guide block lists the same keys (1.304153ms)
+  ✔ keycloak-e2e records the D-267 host run: not_verified (not blocked, not Mobily's IdP), and §4 no longer says it never ran (0.465262ms)
+  ✔ arabic-review.json ships empty, and the provisional block lists every Arabic handover file (5.067287ms)
+✔ T-H4: known limitations (2059.82895ms)
+▶ T-H7: Arabic summaries of the IT and operator documents
+  ✔ on the real tree: PASS (4.743399ms)
+  ✔ fails without the provisional line under the first heading (9.94108ms)
+  ✔ does not require the line for a file arabic-review.json lists (11.32523ms)
+  ✔ fails for a missing summary page, a missing section, or an operator summary without the upgrade guide (12.140391ms)
+  ✔ fails when an Arabic B.5 text of the deployment summary is not verbatim (12.534607ms)
+✔ T-H7: Arabic summaries of the IT and operator documents (51.019247ms)
+▶ T-H8: security-controls guide links (D-247 O5)
+  ✔ HR-01, HR-02, HR-04 and HR-06 link existing deployment.md anchors, and HR-04 the backup guide (0.927621ms)
+  ✔ fails for a link to a missing anchor, and for HR-04 without the backup guide (9.85092ms)
+  ✔ DO-B's matrix test (T-G7) still passes (48.82594ms)
+✔ T-H8: security-controls guide links (D-247 O5) (59.918126ms)
+▶ T-H9 and T-I14: scans over the handover, and the candidate manifest
+  ✔ the secret scan over docs/handover reports nothing (146.533831ms)
+  ✔ the claims scan (docs/handover/** in its scope) reports nothing (4974.761345ms)
+  ✔ every file under docs/handover/ is in the candidate manifest, so the payload scan covers it (T-I14) (513.064567ms)
+✔ T-H9 and T-I14: scans over the handover, and the candidate manifest (5634.646997ms)
+▶ T-H5 checker logic (DOC-A runs it on the real guides)
+  ✔ no guides yet → BLOCKED (exit 2), never a pass (86.212694ms)
+  ✔ matching en/ar pairs with known screen paths pass (9.803149ms)
+  ✔ fails for a missing ar file, a heading or anchor mismatch, a missing marker and an unknown screen path (8.047533ms)
+  ✔ route matching: parameters match one segment; API paths are not screens (0.834129ms)
+✔ T-H5 checker logic (DOC-A runs it on the real guides) (105.17766ms)
+▶ check-handover exit codes
+  ✔ FAIL wins over BLOCKED, BLOCKED over PASS (0.206ms)
+  ✔ a usage error is BLOCKED (exit 2) (116.06956ms)
+  ✔ the full check on the real tree never FAILs; with MTH_STRICT_HANDOVER=1 (the freeze) it must PASS (1445.843124ms)
+✔ check-handover exit codes (1562.453189ms)
+ℹ tests 51
+ℹ suites 8
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9875.133279
+### tools/release/tests/check-handover.test.mjs exit=0 seconds=10
+### tools/release/tests/claims-scan.test.mjs start 2026-11-30T11:28:12Z load=2.88 3.22 3.44
+▶ T-G4 claims-scan self-test (K1-K4 en and ar, negation, non-claims, allow-list)
+  ✔ K1 catches the en claim (5.162712ms)
+  ✔ K1 catches the ar claim (3.268828ms)
+  ✔ K2 catches the en claim (0.941783ms)
+  ✔ K2 catches the ar claim (0.464104ms)
+  ✔ K3 catches the en claim (0.327773ms)
+  ✔ K3 catches the ar claim (0.195276ms)
+  ✔ K4 catches the en claim (0.375594ms)
+  ✔ K4 catches the ar claim (7.384538ms)
+  ✔ reports a planted claim in a doc and in a UI catalogue with rule, path and line (43.641955ms)
+  ✔ passes the negated twins, the non-claims of Context 4 and the M0332 sentence (fixture) (14.106605ms)
+  ✔ negates a claim only within 6 words after the negation (0.496769ms)
+  ✔ the M0332 sentence quoted in the register passes (0.344491ms)
+  ✔ refuses an allow-list entry for docs/handover/security-controls.md (handover; exit 2) (152.568022ms)
+  ✔ refuses an allow-list entry for apps/web/src/i18n/en/common.json (group U; exit 2) (133.164326ms)
+  ✔ refuses an allow-list entry for apps/api/src/modules/admin/branding.ts (group U; exit 2) (123.571196ms)
+  ✔ refuses an allow-list entry for packages/db/migrations/0047_p4_adoption.sql (group U; exit 2) (112.685158ms)
+  ✔ an allow-list entry allows exactly its sentence, and a stale entry fails (27.343504ms)
+  ✔ prints the exact messages, --show-negated lists the negated sentences, and a usage error is BLOCKED (300.341957ms)
+  ✔ with --root, a repository entry matches the archive copy of its file by path suffix (2.365623ms)
+✔ T-G4 claims-scan self-test (K1-K4 en and ar, negation, non-claims, allow-list) (931.746189ms)
+▶ T-G5 K1 agrees with claimsOfficialPmi on every CLAIM_CORPUS sample
+  ✔ covers the whole corpus (45 samples) (0.633272ms)
+  ✔ sample 0: "This is an official PMI standard." (0.149778ms)
+  ✔ sample 1: "A PMI certified product" (0.077791ms)
+  ✔ sample 2: "PMI-certified methodology" (0.04261ms)
+  ✔ sample 3: "certified by PMI" (0.033936ms)
+  ✔ sample 4: "Officially PMI approved" (0.033284ms)
+  ✔ sample 5: "منهجية معتمدة من PMI" (0.038698ms)
+  ✔ sample 6: "معيار PMI الرسمي" (0.07321ms)
+  ✔ sample 7: "شهادة معهد إدارة المشاريع" (0.040549ms)
+  ✔ sample 8: "هذا معيار رسمي من PMI" (0.067216ms)
+  ✔ sample 9: "Practical synthesis inspired by PMI Organizational Transfor (0.14837ms)
+  ✔ sample 10: "This phase aligns with PMI Benefits Realization Management  (0.060101ms)
+  ✔ sample 11: "Official references" (0.111367ms)
+  ✔ sample 12: "Not an official PMI standard." (1.016055ms)
+  ✔ sample 13: "Practical synthesis inspired by PMI, Brightline and BRM, wi (0.141913ms)
+  ✔ sample 14: "This product is not PMI certified." (0.108587ms)
+  ✔ sample 15: "غير معتمد من PMI" (0.07303ms)
+  ✔ sample 16: "ليس معيار PMI الرسمي" (0.060396ms)
+  ✔ sample 17: "The product operationalizes the Business Transformation Pla (0.16399ms)
+  ✔ sample 18: "يطبّق المنتج دليل تحوّل الأعمال الإصدار 1.0، وهو خلاصة عملي (0.074389ms)
+  ✔ sample 19: "PMI Benefits Realization Management" (0.057232ms)
+  ✔ sample 20: "aligns with PMI Benefits Realization Management logic" (0.047807ms)
+  ✔ sample 21: "" (0.151296ms)
+  ✔ sample 22: null (0.119646ms)
+  ✔ sample 23: "OFFICIAL PMI STANDARD" (0.060513ms)
+  ✔ sample 24: "pmi accredited" (0.079412ms)
+  ✔ sample 25: "PMI   endorsed" (0.177094ms)
+  ✔ sample 26: "official\nPMI" (0.049838ms)
+  ✔ sample 27: "official\tan PMI" (0.059867ms)
+  ✔ sample 28: "PMI standard software for transformation" (0.084636ms)
+  ✔ sample 29: "certified under the PMI rules" (0.046593ms)
+  ✔ sample 30: "It is never an official PMI product." (0.046062ms)
+  ✔ sample 31: "Without PMI certification." (0.042245ms)
+  ✔ sample 32: "isn't PMI-approved" (0.038823ms)
+  ✔ sample 33: "Nor the official PMI view." (0.044455ms)
+  ✔ sample 34: "No PMI endorsed claim, but certified by PMI." (0.068019ms)
+  ✔ sample 35: "Not an official PMI standard; officially PMI endorsed." (0.102058ms)
+  ✔ sample 36: "رسميًا من معهد إدارة المشاريع" (0.056691ms)
+  ✔ sample 37: "PMI المعتمدة" (0.045979ms)
+  ✔ sample 38: "دون شهادة PMI" (0.05873ms)
+  ✔ sample 39: "لا هو معتمد من PMI" (0.04162ms)
+  ✔ sample 40: "PMI inspired, not certified" (0.041732ms)
+  ✔ sample 41: "Synthetic demonstration - approves nothing real" (0.038334ms)
+  ✔ sample 42: "official PMI" (0.046684ms)
+  ✔ sample 43: "PMI certified" (0.047883ms)
+  ✔ sample 44: "Not an official PMI standard." (0.04664ms)
+✔ T-G5 K1 agrees with claimsOfficialPmi on every CLAIM_CORPUS sample (6.278205ms)
+▶ T-G6 the real docs and UI strings are clean (REQ-S16-033)
+  ✔ claims-scan.mjs exits 0 over the repository, ADR-0062, ADR-0063 and p7-work-split.md included (10132.124962ms)
+✔ T-G6 the real docs and UI strings are clean (REQ-S16-033) (10132.275034ms)
+ℹ tests 66
+ℹ suites 3
+ℹ pass 66
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11327.23426
+### tools/release/tests/claims-scan.test.mjs exit=0 seconds=11
+### tools/release/tests/connector-handover.test.mjs start 2026-11-30T11:28:23Z load=2.53 3.13 3.40
+▶ connector-handover parity (T-F6)
+  ✔ --check: the committed connectors.md equals a fresh generation (56.961028ms)
+  ✔ every integration row of the environment.md table is in connectors.md, and every connectors.md row has a source row (6.378871ms)
+  ✔ every adapter kind of connectors.ts appears, with its adapter and contract test file (0.975803ms)
+  ✔ each mapped integration names its local adapter's contract test file (0.474747ms)
+  ✔ a new environment.md row without a mapping fails with the F.3 line (49.925628ms)
+  ✔ a removed environment.md row fails (a mapping without a source row) (53.098572ms)
+  ✔ --check fails when connectors.md is edited by hand, and passes after --write (148.116649ms)
+  ✔ an adapter kind added to port.ts without a handover entry fails (61.852909ms)
+  ✔ usage without --write or --check is BLOCKED (exit 2) (39.018759ms)
+✔ connector-handover parity (T-F6) (418.868958ms)
+▶ connector-handover honesty (T-F7)
+  ✔ every enterprise connector reads "Not verified", with the exact F.3 sentence in English and Arabic (0.532814ms)
+  ✔ no text claims a live, Mobily-integrated or production-tested connector (0.425532ms)
+  ✔ credentials appear by name only: the ADR-0063 secret scan finds nothing in docs/handover/api/ (62.11056ms)
+✔ connector-handover honesty (T-F7) (63.597943ms)
+ℹ tests 12
+ℹ suites 2
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 586.429419
+### tools/release/tests/connector-handover.test.mjs exit=0 seconds=1
+### tools/release/tests/dictionary-coverage.test.mjs start 2026-11-30T11:28:24Z load=2.53 3.13 3.40
+▶ dictionary-coverage against a disposable PostgreSQL (T-F1, T-F2, T-F3)
+  ✔ T-F1: a complete fixture passes; nullability is not compared where a section has no Null column (142.387806ms)
+  ✔ T-F1: a missing table fails and is listed (128.710997ms)
+  ✔ T-F1: a missing pgboss table fails and is listed (117.454402ms)
+  ✔ T-F1: a missing column fails with its type (116.772505ms)
+  ✔ T-F1: a wrong type fails (139.410702ms)
+  ✔ T-F1: a wrong nullability fails where the section has a Null column (110.95967ms)
+  ✔ T-F1: a duplicated heading fails (124.096497ms)
+  ✔ T-F1: a documented table or column that does not exist fails as stale (109.757583ms)
+  ✔ T-F2: a database that is not fully migrated is BLOCKED (exit 2) with the F.3 line (100.770833ms)
+  ✔ T-F2: an unreachable database is BLOCKED (exit 2) (82.060504ms)
+  ✔ T-F3: an ERD table name that does not exist fails; a table in no ERD section is reported, not failed (126.455988ms)
+  ✔ --write-pgboss renders the queue schema from the catalogue, and the rendering passes coverage (222.521228ms)
+✔ dictionary-coverage against a disposable PostgreSQL (T-F1, T-F2, T-F3) (3970.191857ms)
+▶ dictionary-coverage usage
+  ✔ no --database-url is BLOCKED (exit 2) (60.869536ms)
+✔ dictionary-coverage usage (61.069804ms)
+ℹ tests 13
+ℹ suites 2
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4124.295296
+### tools/release/tests/dictionary-coverage.test.mjs exit=0 seconds=4
+### tools/release/tests/migration-catalogue.test.mjs start 2026-11-30T11:28:28Z load=2.41 3.09 3.39
+▶ T-E34: every migration file has exactly one entry; the committed output equals a fresh generation
+  ✔ one entry per file 0001–last, in order, with its id and SHA-256 (computed independently here) (8.084247ms)
+  ✔ --check exits 0 on the repository (the JSON and the guide's table are a fresh generation) (191.05099ms)
+  ✔ --check exits 1 when a file has no entry, an entry names no file, or a SHA-256 differs; 0 after regeneration (491.257259ms)
+  ✔ BLOCKED (exit 2) on a file name that is not NNNN_snake_case.sql, on missing guide markers, and on a usage error (183.426684ms)
+✔ T-E34: every migration file has exactly one entry; the committed output equals a fresh generation (875.190169ms)
+▶ T-E35: the scanner classifies each pattern, and ignores the bodies of functions
+  ✔ destructive: DROP TABLE (3.145583ms)
+  ✔ destructive: DROP COLUMN (4.821528ms)
+  ✔ destructive: DROP FUNCTION (0.186425ms)
+  ✔ destructive: DROP TRIGGER (0.274204ms)
+  ✔ destructive: DROP CONSTRAINT (0.341038ms)
+  ✔ destructive: DROP NOT NULL (0.250543ms)
+  ✔ destructive: TRUNCATE (0.121817ms)
+  ✔ destructive: ALTER … TYPE (0.093791ms)
+  ✔ destructive: ALTER … SET DATA TYPE (0.179594ms)
+  ✔ destructive: RENAME (0.108774ms)
+  ✔ destructive: REVOKE (existing object) (0.519385ms)
+  ✔ destructive: DROP in a DO block (1.032148ms)
+  ✔ data_rewrite: UPDATE (0.250649ms)
+  ✔ data_rewrite: UPDATE ONLY (0.75338ms)
+  ✔ data_rewrite: DELETE FROM (0.285201ms)
+  ✔ data_rewrite: INSERT … SELECT (0.201313ms)
+  ✔ data_rewrite: INSERT (cols) … SELECT (0.13099ms)
+  ✔ data_rewrite: WITH … UPDATE (0.15922ms)
+  ✔ data_rewrite: backfill: SELECT f(…) FROM t (0.128639ms)
+  ✔ data_rewrite: UPDATE in a DO block (runs at migration time) (0.468889ms)
+  ✔ data_rewrite: dynamic SQL in a DO block (0.13094ms)
+  ✔ data_rewrite: CREATE OR REPLACE FUNCTION of a function an earlier file created; additive when it is new (0.617088ms)
+  ✔ additive: CREATE TABLE with ON DELETE/ON UPDATE (0.234857ms)
+  ✔ additive: CREATE INDEX (0.06514ms)
+  ✔ additive: GRANT SELECT, UPDATE (0.051281ms)
+  ✔ additive: seed INSERT … VALUES (0.048342ms)
+  ✔ additive: ALTER TABLE ADD COLUMN (0.04251ms)
+  ✔ additive: UPDATE inside a $$ function body (0.048661ms)
+  ✔ additive: UPDATE inside a tagged $body$ body (0.111781ms)
+  ✔ additive: UPDATE in a line comment (0.102095ms)
+  ✔ additive: DROP in a block comment (0.057683ms)
+  ✔ additive: keywords in a string literal (0.04976ms)
+  ✔ additive: a read-only DO guard (0.073842ms)
+  ✔ additive: REVOKE on a function the same file creates (0.235503ms)
+  ✔ additive: SELECT helper call without FROM (0.058785ms)
+  ✔ additive: CREATE TRIGGER (new) (0.05769ms)
+  ✔ the strongest class wins and every reason is listed once (0.273764ms)
+✔ T-E35: the scanner classifies each pattern, and ignores the bodies of functions (17.134366ms)
+▶ T-E36: overrides have a reason of at least 20 characters and never lower a class
+  ✔ the committed overrides file is valid: schema version, known ids, classes, reasons ≥ 20 characters (121.222365ms)
+  ✔ refuses a reason shorter than 20 characters, or none (0.948111ms)
+  ✔ refuses an unknown class, a stale id, a duplicate and an unknown key (0.257316ms)
+  ✔ an override never lowers a class (BLOCKED, exit 2), and may raise one with a recovery note (145.55274ms)
+✔ T-E36: overrides have a reason of at least 20 characters and never lower a class (268.344265ms)
+▶ the catalogue of the shipped migrations (spot checks a reviewer can repeat)
+  ✔ names the known data rewrites and destructive files with their reasons (149.377982ms)
+✔ the catalogue of the shipped migrations (spot checks a reviewer can repeat) (149.562369ms)
+ℹ tests 46
+ℹ suites 4
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1439.875319
+### tools/release/tests/migration-catalogue.test.mjs exit=0 seconds=2
+### tools/release/tests/openapi-coverage.test.mjs start 2026-11-30T11:28:30Z load=2.41 3.09 3.39
+▶ openapi-coverage (T-F4)
+  ✔ a complete fixture passes; NO_400_OPERATIONS is printed with its reason and is not a skip (96.628972ms)
+  ✔ a non-empty pending list fails, and routed/exercised are Unknown (null), never zero (103.335299ms)
+  ✔ a .skip in a contract test file fails with its file and line (83.267475ms)
+  ✔ a .todo in a contract test file fails with its file and line (81.633748ms)
+  ✔ a .only in a contract test file fails with its file and line (92.176475ms)
+  ✔ a .skipIf in a contract test file fails with its file and line (104.007277ms)
+  ✔ a count pin unequal to the document fails (100.189936ms)
+  ✔ a failed required test fails (102.178042ms)
+  ✔ a required test missing from the run fails (99.168135ms)
+  ✔ a run without response-validation.test.ts fails (93.773466ms)
+  ✔ a skipped test in the run fails (108.793879ms)
+  ✔ an operation without a summary, or with an undeclared tag, is not described (103.837466ms)
+  ✔ a missing vitest report is BLOCKED (exit 2) (42.485725ms)
+✔ openapi-coverage (T-F4) (1214.420222ms)
+ℹ tests 13
+ℹ suites 1
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1311.615614
+### tools/release/tests/openapi-coverage.test.mjs exit=0 seconds=1
+### tools/release/tests/patterns.test.mjs start 2026-11-30T11:28:31Z load=2.41 3.09 3.39
+✔ every key shape has a planted sample, and every planted sample is classified as its own class (3.07445ms)
+✔ clean look-alikes are not detected (0.318016ms)
+✔ mask never prints more than four characters of the value (0.159439ms)
+✔ this module's own source contains no detectable key shape (0.476889ms)
+✔ compiled RegExps are fresh per call (no shared lastIndex state) (0.210839ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.746481
+### tools/release/tests/patterns.test.mjs exit=0 seconds=0
+### tools/release/tests/protocol-audit.test.mjs start 2026-11-30T11:28:31Z load=2.41 3.09 3.39
+▶ protocol-audit: contract lists
+  ✔ names the ten assignment contract elements of agent-protocol.md (1.792697ms)
+  ✔ names the five handback sections and the six gate-update elements (0.333573ms)
+  ✔ maps every check to a requirement and an acceptance clause (0.582542ms)
+✔ protocol-audit: contract lists (4.166951ms)
+▶ protocol-audit: unit rules
+  ✔ counts the maximum overlap, an end freeing its slot before a start at the same instant (1.030497ms)
+  ✔ finds a missing element and the full set (1.580483ms)
+  ✔ reads handback sections from headings (1.921868ms)
+  ✔ counts failed fix verifications as FIXED_PENDING_VERIFICATION followed by OPEN (0.322718ms)
+  ✔ overlaps exact paths and globs, not siblings (0.475424ms)
+  ✔ classifies approval claims and G6/DG7 equivalence, and allows negated disclaimers (2.45061ms)
+✔ protocol-audit: unit rules (8.585954ms)
+▶ protocol-audit: base fixture passes every check
+  ✔ module: all checks PASS on DG0 and DG1 (37.380211ms)
+  ✔ CLI: exit 0 and the PASS summary (74.409217ms)
+✔ protocol-audit: base fixture passes every check (112.937805ms)
+▶ protocol-audit: each seeded violation is caught by its check
+  ✔ C1: C1 reports overlap-above-limit; every other check passes (22.088656ms)
+  ✔ C2: C2 reports assignment-missing-elements; every other check passes (21.956721ms)
+  ✔ C3: C3 reports handback-missing-sections; every other check passes (19.843359ms)
+  ✔ C4: C4 reports concurrent-assignments-declare-same-file; every other check passes (17.688441ms)
+  ✔ C5: C5 reports historical-evidence-not-before-first-implementation; every other check passes (15.899804ms)
+  ✔ C6-update: C6 reports gate-update-missing-elements; every other check passes (17.713ms)
+  ✔ C6-gaps: C6 reports task-with-open-gaps-reported-complete; every other check passes (15.932074ms)
+  ✔ C7: C7 reports three-failed-fixes-without-blocker; every other check passes (15.547795ms)
+  ✔ C8-approval: C8 reports agent-claims-business-approval; every other check passes (13.967323ms)
+  ✔ C8-g6: C8 reports g6-equated-with-dg7; every other check passes (18.896932ms)
+  ✔ C9: C9 reports building-before-previous-gate-approved; every other check passes (16.196014ms)
+  ✔ CLI: a seeded violation exits 1 with the FAIL summary (94.607271ms)
+✔ protocol-audit: each seeded violation is caught by its check (291.35048ms)
+▶ protocol-audit: accepted observations and BLOCKED
+  ✔ out-of-order history covered by an ACCEPTED_OBSERVATION finding is reported as that observation, not a hit (21.937986ms)
+  ✔ exits 2 (BLOCKED) without docs/delivery, and on a usage error (143.80343ms)
+✔ protocol-audit: accepted observations and BLOCKED (165.957996ms)
+ℹ tests 25
+ℹ suites 5
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 732.26795
+### tools/release/tests/protocol-audit.test.mjs exit=0 seconds=1
+### tools/release/tests/release-notes.test.mjs start 2026-11-30T11:28:32Z load=2.41 3.09 3.39
+✔ T-I11 fixture: the unfinished section is exactly the non-IMPLEMENTED rows; notes are quoted verbatim (5.943656ms)
+✔ T-I11 tree: on the repository's register the unfinished set equals the rows that are not IMPLEMENTED (202.455153ms)
+✔ T-I11 refusals: a non-IMPLEMENTED row with empty notes, and an IMPLEMENTED row without evidence, exit 1 (1.751681ms)
+✔ T-I11 --check: up to date exits 0; one changed byte of the output exits 1 with the §I.3 line (2.192559ms)
+✔ T-I11 no clock: two runs (and a run under another TZ and SOURCE_DATE_EPOCH) give identical bytes (106.023966ms)
+✔ T-I11 dependencies: absent → the Unknown line (EN and AR), never an empty list; invalid → exit 1 (1.342743ms)
+✔ T-I11 usage: a missing register exits 2 (BLOCKED) (0.264998ms)
+✔ T-I13 fixture half: the six Q19 rows carry the marker and are listed with their clause (1.127429ms)
+✔ provisional counts: record keys and array items are counted, comments are not (13.628397ms)
+✔ DO-D10 disclosures: the checked-in input carries the D-278 transfer-drill rule in English and Arabic (0.706607ms)
+✔ DO-D10 disclosures: printed in English before the provisional section, and in the Arabic summary (1.283755ms)
+✔ DO-D10 disclosures: the committed release notes carry the section (regenerated with --write) (0.28364ms)
+✔ DO-D10 disclosures: an empty list prints the None line in both languages, never an empty heading (0.876017ms)
+✔ DO-D10 disclosures: a missing or invalid input is BLOCKED (exit 2) and nothing is written (5.431294ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 438.008501
+### tools/release/tests/release-notes.test.mjs exit=0 seconds=0
+### tools/release/tests/role-matrix.test.mjs start 2026-11-30T11:28:32Z load=2.41 3.09 3.39
+▶ T-H3 role matrix
+  ✔ --check exits 0 on the tree (docs/handover/role-matrix.md is current) (136.197154ms)
+  ✔ --check exits 1 after a permission is added to a fixture copy, and 0 again after --write (789.686922ms)
+  ✔ --check exits 1 when a role loses a permission in the fixture copy (196.431835ms)
+  ✔ a permission without a seeded label is BLOCKED (exit 2), never rendered with a guessed label (197.011019ms)
+  ✔ a usage error and a missing permissions.ts are BLOCKED (exit 2) (98.409557ms)
+  ✔ the output is deterministic, has no timestamp and is sorted by code (115.61748ms)
+  ✔ covers the 14 roles and every permission of permissions.ts, with one ✓ per default grant (22.340228ms)
+  ✔ names and descriptions are the seeded rows, in English and Arabic (0.695774ms)
+  ✔ carries the §H.3 header and provisional marker (EN and AR) and no claim wording (0.645665ms)
+✔ T-H3 role matrix (1558.960734ms)
+ℹ tests 9
+ℹ suites 1
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1679.985843
+### tools/release/tests/role-matrix.test.mjs exit=0 seconds=2
+### tools/release/tests/scan-assets.test.mjs start 2026-11-30T11:28:34Z load=2.54 3.11 3.39
+✔ T-A10 the clean twins pass (exit 0) and the allow-list entry is used (20.668062ms)
+✔ T-A10 one planted hit per rule and target is reported with its rule and target, masked (18.088541ms)
+✔ T-A10 the repository slug and owner are R2 identifiers (1.31ms)
+✔ T-A10 a stale allow-list entry fails the scan (72.579339ms)
+✔ T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason (397.491583ms)
+✔ T-A10 a T3 hit is accepted only by an entry naming package, file and sha256 (21.603948ms)
+✔ T-A10 a missing target is BLOCKED (exit 2), never a pass (72.617798ms)
+✔ T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED (0.812879ms)
+﹣ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (0.449026ms) # BLOCKED: no assembled runtime tree; set MTH_RELEASE_RUNTIME_DIR (deploy/scripts/assemble-runtime.sh)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 723.11606
+### tools/release/tests/scan-assets.test.mjs exit=0 seconds=1
+### tools/release/tests/seal.test.mjs start 2026-11-30T11:28:35Z load=2.54 3.11 3.39
+✔ T-M1 the sparse scratch clone has the repository's DG7 candidate id at that commit (354181.591282ms)
+✔ T-M2 R0: rehearsal seal exit 0; verify REHEARSAL-PASS with V16 DG7 SKIPPED (DG0–DG6 PASS or BLOCKED, never FAIL) (1.772722ms)
+✔ T-M3 the envelope .tar bytes are identical across two seals of the same inputs; manifest key order and sorting (67718.170891ms)
+✔ T-M4 refusals: R9, R8, S1 missing, S1 not APPROVED, missing --evidence, evidence outside DG7/, uncommitted file (114455.839242ms)
+✔ T-M5 R11 and the re-seal rule (64616.13417ms)
+✔ T-M6 S5/V14: a release seal refuses a synthetic record; a rehearsal refuses a missing DG7 marker and a marker on DG0–DG6 (85346.609259ms)
+✔ T-M7 S7: a demo-data input with one changed byte is refused (27542.394515ms)
+✔ T-M13 R13: after a rehearsal seal the clone's DG7 candidate id is unchanged (622.567757ms)
+✔ T-M8 S10: a planted secret in an envelope-listed file, and a planted claim in the payload docs/, fail the seal (124501.626161ms)
+✔ T-M2 (end) the repository's git status is unchanged by the whole rehearsal (60.753655ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 885933.904329
+### tools/release/tests/seal.test.mjs exit=0 seconds=886
+### tools/release/tests/secret-scan.test.mjs start 2026-11-30T11:43:21Z load=0.98 2.00 2.78
+▶ T-G1 secret-scan self-test (S1-S6, non-matches, allow-list, masking)
+  ✔ reports one planted hit per rule S1-S6, each with its rule (9.107158ms)
+  ✔ does not report the placeholders and non-secrets of ADR-0063 §1.2 (1.42127ms)
+  ✔ its own masked output in a committed log is not a hit again, but a real credential URL beside it still is (T-DG7-DO-J2) (0.842253ms)
+  ✔ prints the exact messages and never a planted value whole (masking) (61.251384ms)
+  ✔ an allow-list entry (rule, path glob, value hash) allows exactly its hit (3.904472ms)
+  ✔ a stale entry fails the scan with its message (exit 1) (49.885278ms)
+  ✔ refuses an entry that can cover the protected path .env.example (exit 2) (42.204203ms)
+  ✔ refuses an entry that can cover the protected path deploy/compose/** (exit 2) (67.73256ms)
+  ✔ refuses an entry that can cover the protected path deploy/docker/Dockerfile (exit 2) (56.303248ms)
+  ✔ refuses an entry that can cover the protected path deploy/keycloak/*.json (exit 2) (56.012452ms)
+  ✔ refuses an entry that can cover the protected path docs/handover/** (exit 2) (60.737419ms)
+  ✔ refuses an entry that can cover the protected path apps/api/src/server.ts (exit 2) (59.167495ms)
+  ✔ refuses an entry that can cover the protected path packages/*/src/** (exit 2) (45.022764ms)
+  ✔ refuses an entry that can cover the protected path ** (exit 2) (49.345569ms)
+  ✔ accepts an entry for a test file under src/ (not protected) (1.135859ms)
+  ✔ is BLOCKED (exit 2) for a usage error and an unreadable list (86.978726ms)
+  ✔ history scope outside a git repository is BLOCKED through the module API (3.999631ms)
+  ✔ envelope scope reads exactly the listed files (1.555817ms)
+✔ T-G1 secret-scan self-test (S1-S6, non-matches, allow-list, masking) (659.431696ms)
+▶ F-DG7-1011 S3: a generated lower-case or hex secret is reported, a real i18n key is not
+  ✔ the derived values are high-entropy secret shapes (ADR-0063 §1.2: >= 16 chars, >= 3.5 bits/char) (0.339616ms)
+  ✔ reports hex48 under a secret-named key in compose.override.yaml as S3 (exit 1, masked) (63.723213ms)
+  ✔ reports hex32 under a secret-named key in values.yaml as S3 (exit 1, masked) (67.109903ms)
+  ✔ reports lower24 under a secret-named key in deploy.conf as S3 (exit 1, masked) (63.874039ms)
+  ✔ the mixed-case control is reported as before (0.323231ms)
+  ✔ no random lower-case or hex string is an i18n key (500 samples per shape) (9.832451ms)
+  ✔ every real i18n key of the web dictionaries (en, ar) stays exempt (57.763264ms)
+✔ F-DG7-1011 S3: a generated lower-case or hex secret is reported, a real i18n key is not (263.472085ms)
+▶ T-G2 the real repository: payload and history are clean (REQ-S16-031)
+  ✔ --scope payload exits 0 (6977.679332ms)
+  ✔ --scope history exits 0 (every blob reachable from HEAD) (151999.99579ms)
+✔ T-G2 the real repository: payload and history are clean (REQ-S16-031) (158977.91617ms)
+▶ T-G3 the environment template contains placeholders only (S5)
+  ✔ the real .env.example passes (2.643895ms)
+  ✔ the placeholder-only fixture passes (0.36689ms)
+  ✔ a value fails S5 (0.348872ms)
+  ✔ a quoted empty value fails S5 (0.157909ms)
+  ✔ a lower-case name fails S5 (0.110434ms)
+✔ T-G3 the environment template contains placeholders only (S5) (3.994219ms)
+ℹ tests 32
+ℹ suites 4
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160033.972083
+### tools/release/tests/secret-scan.test.mjs exit=0 seconds=160
+### tools/release/tests/security-controls.test.mjs start 2026-11-30T11:46:01Z load=1.32 1.69 2.54
+▶ T-G7 the security-controls matrix (REQ-S16-033)
+  ✔ the header equals ADR-0063 §4.1 verbatim (1.555628ms)
+  ✔ Section 1 has the exact columns of ADR-0063 §4.2, in order (0.126634ms)
+  ✔ Section 1 holds at least SC-01…SC-17, each id once (0.360692ms)
+  ▶ SC-01 (line 33)
+    ✔ has 8 cells and a control text (0.160678ms)
+    ✔ links at least one existing test file (0.577328ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.342618ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.142781ms)
+    ✔ every Evidence path exists (0.123662ms)
+  ✔ SC-01 (line 33) (1.774931ms)
+  ▶ SC-02 (line 34)
+    ✔ has 8 cells and a control text (0.403561ms)
+    ✔ links at least one existing test file (0.326486ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.224469ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.140325ms)
+    ✔ every Evidence path exists (0.036435ms)
+  ✔ SC-02 (line 34) (2.319746ms)
+  ▶ SC-03 (line 35)
+    ✔ has 8 cells and a control text (0.068657ms)
+    ✔ links at least one existing test file (0.121394ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.275268ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.05175ms)
+    ✔ every Evidence path exists (0.041622ms)
+  ✔ SC-03 (line 35) (0.713284ms)
+  ▶ SC-04 (line 36)
+    ✔ has 8 cells and a control text (0.109322ms)
+    ✔ links at least one existing test file (0.162426ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.136317ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.032899ms)
+    ✔ every Evidence path exists (0.027432ms)
+  ✔ SC-04 (line 36) (0.619827ms)
+  ▶ SC-05 (line 37)
+    ✔ has 8 cells and a control text (0.05942ms)
+    ✔ links at least one existing test file (0.086621ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.141698ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.042117ms)
+    ✔ every Evidence path exists (0.032002ms)
+  ✔ SC-05 (line 37) (0.493958ms)
+  ▶ SC-06 (line 38)
+    ✔ has 8 cells and a control text (0.202181ms)
+    ✔ links at least one existing test file (0.076823ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.132512ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.033819ms)
+    ✔ every Evidence path exists (0.057675ms)
+  ✔ SC-06 (line 38) (0.705194ms)
+  ▶ SC-07 (line 39)
+    ✔ has 8 cells and a control text (0.122547ms)
+    ✔ links at least one existing test file (0.140081ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.172167ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.07925ms)
+    ✔ every Evidence path exists (0.057958ms)
+  ✔ SC-07 (line 39) (0.788278ms)
+  ▶ SC-08 (line 40)
+    ✔ has 8 cells and a control text (0.278544ms)
+    ✔ links at least one existing test file (0.136046ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.236552ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.087525ms)
+    ✔ every Evidence path exists (0.053241ms)
+  ✔ SC-08 (line 40) (1.024532ms)
+  ▶ SC-09 (line 41)
+    ✔ has 8 cells and a control text (0.146674ms)
+    ✔ links at least one existing test file (0.09157ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.123035ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.046864ms)
+    ✔ every Evidence path exists (0.070406ms)
+  ✔ SC-09 (line 41) (0.668675ms)
+  ▶ SC-10 (line 42)
+    ✔ has 8 cells and a control text (0.147026ms)
+    ✔ links at least one existing test file (0.164416ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.110382ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.038452ms)
+    ✔ every Evidence path exists (0.034185ms)
+  ✔ SC-10 (line 42) (0.719805ms)
+  ▶ SC-11 (line 43)
+    ✔ has 8 cells and a control text (0.085993ms)
+    ✔ links at least one existing test file (0.114063ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.129256ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.040522ms)
+    ✔ every Evidence path exists (0.033399ms)
+  ✔ SC-11 (line 43) (0.591048ms)
+  ▶ SC-12 (line 44)
+    ✔ has 8 cells and a control text (0.070352ms)
+    ✔ links at least one existing test file (1.042262ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.121454ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.028456ms)
+    ✔ every Evidence path exists (0.022757ms)
+  ✔ SC-12 (line 44) (1.430528ms)
+  ▶ SC-13 (line 45)
+    ✔ has 8 cells and a control text (0.05594ms)
+    ✔ links at least one existing test file (0.169016ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.12072ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.183585ms)
+    ✔ every Evidence path exists (0.045545ms)
+  ✔ SC-13 (line 45) (0.732931ms)
+  ▶ SC-14 (line 46)
+    ✔ has 8 cells and a control text (0.089912ms)
+    ✔ links at least one existing test file (0.135163ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.108355ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.030146ms)
+    ✔ every Evidence path exists (0.030063ms)
+  ✔ SC-14 (line 46) (0.546559ms)
+  ▶ SC-15 (line 47)
+    ✔ has 8 cells and a control text (0.073866ms)
+    ✔ links at least one existing test file (0.121047ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.105953ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.041568ms)
+    ✔ every Evidence path exists (0.03411ms)
+  ✔ SC-15 (line 47) (0.515923ms)
+  ▶ SC-16 (line 48)
+    ✔ has 8 cells and a control text (0.079953ms)
+    ✔ links at least one existing test file (0.080826ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.187613ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.079331ms)
+    ✔ every Evidence path exists (0.041339ms)
+  ✔ SC-16 (line 48) (0.88273ms)
+  ▶ SC-17 (line 49)
+    ✔ has 8 cells and a control text (0.084512ms)
+    ✔ links at least one existing test file (0.15438ms)
+    ✔ names Source ids that exist (M-anchor or register id) (0.107359ms)
+    ✔ has a valid Level (integration-level only carries its reason) (0.023393ms)
+    ✔ every Evidence path exists (0.020309ms)
+  ✔ SC-17 (line 49) (0.495022ms)
+  ✔ SC-07 is marked integration-level only (REQ-S16-030 carry-forward) (0.086542ms)
+  ✔ Section 2 has the exact columns of ADR-0063 §4.3, in order (0.030736ms)
+  ✔ Section 2 holds HR-01…HR-07 (0.781266ms)
+  ✔ HR-01: every guide link resolves to an existing file, and named test files exist (0.435538ms)
+  ✔ HR-02: every guide link resolves to an existing file, and named test files exist (0.094371ms)
+  ✔ HR-03: every guide link resolves to an existing file, and named test files exist (0.112351ms)
+  ✔ HR-04: every guide link resolves to an existing file, and named test files exist (0.068764ms)
+  ✔ HR-05: every guide link resolves to an existing file, and named test files exist (0.204367ms)
+  ✔ HR-06: every guide link resolves to an existing file, and named test files exist (0.154171ms)
+  ✔ HR-07: every guide link resolves to an existing file, and named test files exist (0.052408ms)
+  ✔ HR-02 names the database TLS test (T-G9), not a claim (0.109662ms)
+✔ T-G7 the security-controls matrix (REQ-S16-033) (21.757919ms)
+▶ T-G8 both scans pass over the matrix
+  ✔ the claims scan passes (60.158146ms)
+  ✔ the secret scan passes (10.495641ms)
+✔ T-G8 both scans pass over the matrix (70.785007ms)
+ℹ tests 101
+ℹ suites 19
+ℹ pass 101
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 215.290192
+### tools/release/tests/security-controls.test.mjs exit=0 seconds=0
+### tools/release/tests/service-list.test.mjs start 2026-11-30T11:46:01Z load=1.32 1.69 2.54
+✔ T-A6 the real service list equals the Compose services and is current (--check exit 0) (271.219118ms)
+✔ T-A6 fixture: an added service without a role fails generation and --check (535.766867ms)
+✔ T-A6 fixture: a changed image fails --check (456.221695ms)
+✔ T-A6 fixture: an image outside images.lock.json fails generation (369.179368ms)
+✔ T-A6 fixture: a changed profile fails --check (394.57975ms)
+✔ T-A6 every optional external row has a restricted-network.md row; every required row is in Runtime (16.995507ms)
+✔ F-DG7-1012: the backup profile's /backups bind needs an existing MTH_BACKUP_ROOT and never falls back to /tmp (12.413859ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2190.901472
+### tools/release/tests/service-list.test.mjs exit=0 seconds=3
+### tools/release/tests/tar.test.mjs start 2026-11-30T11:46:04Z load=1.37 1.70 2.53
+✔ T-A3 GNU tar extracts the archive and sha256sum -c SHA256SUMS passes (17.193858ms)
+﹣ T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed) (3.551205ms) # bsdtar not installed
+✔ writer: byte-order sort, explicit directories first, fixed metadata, 10240-byte record (1.379919ms)
+✔ writer: a pax header only for long or non-ASCII paths, with exactly one path record (0.87757ms)
+✔ writer refuses absolute, '..', control-character and empty-segment paths (0.743588ms)
+✔ gzip header: OS byte 255 and mtime 0 (0.530308ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 269.504369
+### tools/release/tests/tar.test.mjs exit=0 seconds=0
+### tools/release/tests/verify-seal.test.mjs start 2026-11-30T11:46:04Z load=1.37 1.70 2.53
+✔ T-M9 L1–L4 on the real DG0–DG6 gate records: the hit set is exactly the reported one (2824.820276ms)
+✔ T-M9 (DO-J2) the shipped acknowledgement list clears exactly the reported hits, and no gate record is edited (3.381442ms)
+✔ T-M9 (DO-J2) an acknowledgement matches only the exact sentence: an edited sentence is a hit again and the entry is stale (3.028818ms)
+✔ T-M9 (DO-J2) acknowledgements cover gate-record L3/L4 only: never DG7, a field rule, the README or the final report (1.022355ms)
+✔ T-M9 each rule fails on its SYNTHETIC case and passes the separation wording (0.690579ms)
+✔ T-M10 the untampered envelope passes archive mode; R10 a release-mode verify of it fails V14 only (7662.098874ms)
+✔ T-M10 R1: a source/ entry rewritten inside the payload archive fails V4 and V1; recomputed: V4 alone (14128.192758ms)
+✔ T-M10 R2: gates/DG3.json removed from the envelope fails V3 and V6 (and V1) (8372.873947ms)
+✔ T-M10 R3: an agent definition altered in evidence/ fails V3 and V8 (and V1) (8865.207841ms)
+✔ T-M10 R4: the register in evidence/ differing by one byte fails V3 and V9 (and V1) (8852.703682ms)
+✔ T-M10 R5 and R6: DG7 stage_id G6, and a product_gate key, fail V12 (with V3 for the changed bytes) (9445.609248ms)
+✔ T-M10 (DO-J2) V12 takes the acknowledgement list from the sealed payload: untampered it acknowledges DG3's sentence; emptied, the L3 hit fails V12 (18946.021609ms)
+✔ T-M10 R7: a demo-data row with gate_code DG7 fails V12 L5 (the tamperer covers every checksum) (7719.687007ms)
+✔ T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256 (24.840741ms)
+✔ T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run (1234.725631ms)
+✔ T-M12 the filled SYNTHETIC report passes V18; the template's section 2 is M0074 verbatim (37853.89772ms)
+✔ T-M12 every §7.3 rule has a failing fixture (5.464658ms)
+✔ T-M12 R12 through verify-seal: V18 fails for a missing evidence path and for an altered section 2 (14279.968747ms)
+✔ T-M12 the template's section 8 guides exist in the tree (DOC-B's guides: strict with MTH_STRICT_GUIDES=1) (0.976381ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185751.081932
+### tools/release/tests/verify-seal.test.mjs exit=0 seconds=186
+### licenses/tests/direct-dependencies.test.mjs start 2026-11-30T11:49:10Z load=0.86 1.33 2.24
+✔ T-A8 the clean fixture passes --check (295.0212ms)
+✔ T-A8 a range spec fails (322.47644ms)
+✔ T-A8 a version not in the lockfile fails (276.42555ms)
+✔ T-A8 a NOASSERTION direct dependency fails, development ones included (332.44487ms)
+✔ T-A8 workspace: specs are skipped (325.49972ms)
+✔ T-A8 the real repository passes the direct-dependency check (519.829181ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2168.160334
+### licenses/tests/direct-dependencies.test.mjs exit=0 seconds=2
+### licenses/tests/procurement.test.mjs start 2026-11-30T11:49:12Z load=0.86 1.33 2.24
+✔ T-A9 single permissive ids are not_required with an empty reason (2.760333ms)
+✔ T-A9 OR needs one satisfied operand; AND needs all; parentheses and precedence (0.298481ms)
+✔ T-A9 required: UNLICENSED, SEE LICENSE IN, LicenseRef- (0.167867ms)
+✔ T-A9 review: NOASSERTION, copyleft, OFL-1.1, CC-BY, Python-2.0, unparseable (0.214278ms)
+✔ T-A9 PostgreSQL is permissive for images only; a multi-licence image note is review (0.202223ms)
+✔ T-A9 the real inventory has the two new columns and no empty procurement; the expected base rows (3.48992ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.379909
+### licenses/tests/procurement.test.mjs exit=0 seconds=0
+### licenses/tests/runtime-licences.test.mjs start 2026-11-30T11:49:12Z load=0.86 1.33 2.24
+✔ T-A7 a shipped (runtime) fixture package without a licence id fails --check (263.152538ms)
+✔ T-A7 a development-only package without a licence id does not fail the shipped-licence rule (276.985548ms)
+✔ T-A7 every runtime and bundled row of the real inventory has a licence; the real --check passes (455.693434ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1062.630937
+### licenses/tests/runtime-licences.test.mjs exit=0 seconds=1
+### files failed: 0

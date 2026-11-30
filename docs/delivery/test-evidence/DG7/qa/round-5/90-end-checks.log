@@ -1,0 +1,27 @@
+### 90 end checks 2026-11-30T12:01:49Z
+$ git rev-parse HEAD
+5513325c70d5324dd120545de9092ba964896fb9
+$ git log --oneline 833cc1449..HEAD (commits by others during my run)
+5513325c7 DG7 round 7: code-security PASS record and evidence
+97b587b97 run: DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b (review evidence, auto-committed by run-agent.sh)
+$ node tools/gates/candidate.mjs --stage DG7 --diff (main working tree)
+{
+  "frozen": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "working_tree": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref 453af0ead
+{"stage":"DG7","source":"453af0ead2314312445b7ffb570a9256364f1462","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit=0
+$ git status --short (outside my run/evidence/review paths)
+ D docs/delivery/reviews/DG7/round-7/code-security-reviewer.json
+ D docs/delivery/reviews/DG7/round-7/code-security-reviewer.verifications.json
+(end)
+$ disposable clones in $TMPDIR rv (sparse, at 453af0ead), rv2 (sparse, at 453af0ead), pwb (browser links), qa-bin (bwrap wrapper), store (pnpm store copy): removed after the record is written
+rv clean: 0 tracked changes
+rv2 tracked changes: 0
+/dev/vda        252G   59G   11G  86% /var/tmp/mth-run.hUTP6o

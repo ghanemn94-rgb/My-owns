@@ -1,0 +1,18 @@
+### 02 round-5 delta 2026-11-30T09:32:51Z
+$ node tools/gates/candidate.mjs --stage DG7 --ref 2fd69c375 (round-4 source)
+{"stage":"DG7","source":"2fd69c3753ffb1f96aaf787f8526daa0bf59abe7","candidate_id":"sha256:9d3d5f62c921eb8f07ffb323b57d500a04e0608cbea2ed1ab0ebddec7b625403","files":3160}
+$ python: manifest diff 9d3d5f62 (round 4) vs 21b50574 (round 5)
+list key entries round4 3160 round5 3160
+added []
+removed []
+changed ['deploy/scripts/restore.sh', 'deploy/scripts/tests/backup-restore.test.mjs', 'docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md', 'docs/delivery/decisions.md', 'docs/handover/backup-restore.md']
+$ git diff --stat 2fd69c375 453af0ead -- (the 5 changed candidate files)
+ deploy/scripts/restore.sh                          |  36 +++++-
+ deploy/scripts/tests/backup-restore.test.mjs       | 100 ++++++++++++++-
+ ...ore-backup-set-manifest-restore-checks-drill.md | 135 ++++++++++++++++++++-
+ docs/delivery/decisions.md                         |   1 +
+ docs/handover/backup-restore.md                    |  26 ++--
+ 5 files changed, 282 insertions(+), 16 deletions(-)
+$ candidate files differing between the rg5 Compose source 16d961d03 and the candidate source 453af0ead
+docs/delivery/decisions.md
+(end)
