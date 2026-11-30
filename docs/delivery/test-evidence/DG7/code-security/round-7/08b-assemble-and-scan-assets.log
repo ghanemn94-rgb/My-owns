@@ -1,0 +1,281 @@
+$ (clone 453af0ead, built; node v24.22.3) node --test tools/release/tests/scan-assets.test.mjs
+✔ T-A10 the clean twins pass (exit 0) and the allow-list entry is used (8.822429ms)
+✔ T-A10 one planted hit per rule and target is reported with its rule and target, masked (14.630233ms)
+✔ T-A10 the repository slug and owner are R2 identifiers (2.689753ms)
+✔ T-A10 a stale allow-list entry fails the scan (98.270315ms)
+✔ T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason (348.669462ms)
+✔ T-A10 a T3 hit is accepted only by an entry naming package, file and sha256 (8.410989ms)
+✔ T-A10 a missing target is BLOCKED (exit 2), never a pass (76.600659ms)
+✔ T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED (0.992262ms)
+﹣ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (0.313484ms) # BLOCKED: no assembled runtime tree; set MTH_RELEASE_RUNTIME_DIR (deploy/scripts/assemble-runtime.sh)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 683.765621
+exit=0
+$ node tools/release/scan-assets.mjs --web apps/web/dist --config .
+scan-assets: BLOCKED: --runtime not found; run pnpm -r build first
+exit=2
+== deploy/scripts/assemble-runtime.sh --store-dir $TMPDIR/pnpm-store . $TMPDIR/cs7-runtime   (clone 453af0ead, built; writable COPY of the pnpm store, HOME is read-only)
+resolve: @mth/api: 18 dependencies resolve; ./dist/index.js imports
+resolve: @mth/worker: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/config: 2 dependencies resolve; ./dist/index.js imports
+resolve: @mth/db: 5 dependencies resolve; ./dist/index.js imports
+resolve: @mth/design-tokens: 0 dependencies resolve; ./dist/index.js imports
+resolve: @mth/reporting: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/shared: 2 dependencies resolve; ./dist/index.js imports
+assemble-runtime: OK 186 packages, 205M -> /var/tmp/mth-run.KQDqUz/cs7-runtime
+exit=0
+== git remote get-url origin (clone): /home/user/My-owns
+$ node tools/release/scan-assets.mjs --web apps/web/dist --runtime $TMPDIR/cs7-runtime --config .
+T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:736: nents = fastURI.parse('mailto:[R2:user…]@example.org?subject=%3D%3Fiso
+T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:737:  t.deepEqual(components.to, ['[R2:user…]@example.org'], 'to')
+T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:740: nents = fastURI.parse('mailto:[R2:user…]@example.org?subject=caf%C3%A9
+T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:741:  t.deepEqual(components.to, ['[R2:user…]@example.org'], 'to')
+T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:746: nents = fastURI.parse('mailto:[R2:user…]@%E7%B4%8D%E8%B1%86.example.or
+T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:747:  t.deepEqual(components.to, ['[R2:user…]@xn--99zt52a.example.org'], 't
+T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:770: ize({ scheme: 'mailto', to: ['[R2:user…]@example.org'], subject: 'caf\
+T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:771: ize({ scheme: 'mailto', to: ['[R2:user…]@example.org'], subject: '=?ut
+exit=1
+$ MTH_RELEASE_RUNTIME_DIR=$TMPDIR/cs7-runtime node --test tools/release/tests/scan-assets.test.mjs
+✔ T-A10 the clean twins pass (exit 0) and the allow-list entry is used (12.247042ms)
+✔ T-A10 one planted hit per rule and target is reported with its rule and target, masked (14.950871ms)
+✔ T-A10 the repository slug and owner are R2 identifiers (1.990026ms)
+✔ T-A10 a stale allow-list entry fails the scan (87.253364ms)
+✔ T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason (364.577104ms)
+✔ T-A10 a T3 hit is accepted only by an entry naming package, file and sha256 (5.616482ms)
+✔ T-A10 a missing target is BLOCKED (exit 2), never a pass (71.741739ms)
+✔ T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED (0.636952ms)
+✖ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (38702.958211ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39486.543784
+
+✖ failing tests:
+
+test at tools/release/tests/scan-assets.test.mjs:166:1
+✖ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (38702.958211ms)
+  AssertionError [ERR_ASSERTION]: T1 R2 apps/web/dist/assets/AdminHomePage-rlrmeFLb.js:1: nization.read"])},{to:"/admin/[R2:user…]s",key:"users",show:n(i,["user
+  T1 R2 apps/web/dist/assets/AdminHomePage-rlrmeFLb.js.map:1: ad\"]) },\n    { to: \"/admin/[R2:user…]s\", key: \"users\", show: can
+  T1 R2 apps/web/dist/assets/ApprovalRoutesPage-BUXjBYjc.js.map:1: d the decision of the current [R2:user…]'s active step. */\nexport fun
+  T1 R2 apps/web/dist/assets/ApprovalsPage-CjC69uQw.js:1: ,children:s.partyCode})," ",s.[R2:user…]Id?a(s.userId):s.groupId?t("ap
+  T1 R2 apps/web/dist/assets/ApprovalsPage-CjC69uQw.js.map:1:   </bdi>{\" \"}\n      {party.[R2:user…]Id\n        ? nameOf(party.use
+  T1 R2 apps/web/dist/assets/AreaPages-DK3Ks0Pg.js:1: x("bdi",{dir:"ltr",children:n.[R2:user…].timezone??n.organization.defa
+  T1 R2 apps/web/dist/assets/AreaPages-DK3Ks0Pg.js.map:1: \n/** The transformations the [R2:user…] can see, each leading into `t
+  T1 R2 apps/web/dist/assets/AssignmentsPage-DLdkX4ab.js:1: s}=V(),a=Q(),r=M();Z(s("admin.[R2:user…]s.title"));const n=de(),t=ve()
+  T1 R2 apps/web/dist/assets/AssignmentsPage-DLdkX4ab.js.map:1: h optimistic concurrency; the [R2:user…]'s role assignments.\nimport {
+  T1 R2 apps/web/dist/assets/AssignmentsPage-DLdkX4ab.js.map:1: rces":["../../src/pages/admin/[R2:User…]sPage.tsx","../../src/pages/ad
+  T1 R2 apps/web/dist/assets/BenefitFormulaPage-ByLCL8Rf.js.map:1: -007; ADR-0024 §6). While the [R2:user…] types, the SHARED engine\n// 
+  T1 R2 apps/web/dist/assets/BenefitPage-CFdiTdyg.js:1: ]}):null,m&&n.ownerUserId!==i.[R2:user…].id?e.jsxs("button",{type:"but
+  T1 R2 apps/web/dist/assets/BenefitPage-CFdiTdyg.js.map:1: idate && b.ownerUserId !== me.[R2:user…].id ? (\n            <button t
+  T1 R2 apps/web/dist/assets/BenefitsPage-Dc86D8tF.js.map:1: irrored here only to help the [R2:user…] (the API decides and answers 
+  T1 R2 apps/web/dist/assets/BlockPage-CM_L0kz8.js.map:1: 181: every transformation the [R2:user…] may see (all pages): the pres
+  T1 R2 apps/web/dist/assets/BusinessCasePage-BxXsbtAq.js.map:1:  load the current line so the [R2:user…] can compare, re-apply or disc
+  T1 R2 apps/web/dist/assets/CalendarPage-DXMK-YQt.js:1: calendar.title"));const n=P(i.[R2:user…].organizationId),l=O(i,"calend
+  T1 R2 apps/web/dist/assets/CalendarPage-DXMK-YQt.js.map:1: ss calendars of the signed-in [R2:user…]'s organization: time zone (IA
+  T1 R2 apps/web/dist/assets/ConfigTransferPages-BY5kK5KL.js.map:1: he import (useRunner), so the [R2:user…] always acts on the plan the s
+  T1 R2 apps/web/dist/assets/ConnectorFormPage-Db5o9xyr.js.map:1: tial row and says why, in the [R2:user…]'s language; an error the form
+  T1 R2 apps/web/dist/assets/DashboardsPage-Y3z8RnZR.js.map:1: 181: every transformation the [R2:user…] may see (all pages), not the 
+  T1 R2 apps/web/dist/assets/DeepLinkPage-D-25wfRh.js.map:1: r a credential: the signed-in [R2:user…]'s access is checked again by 
+  T1 R2 apps/web/dist/assets/DelegationsPage-BFR0XUFS.js:1: =N(i,"delegation.manage"),m=i.[R2:user…].timezone??i.organization.defa
+  T1 R2 apps/web/dist/assets/DelegationsPage-BFR0XUFS.js.map:1: ed as wall-clock times in the [R2:user…]'s time zone (default Asia/Riy
+  T1 R2 apps/web/dist/assets/DraftRecovery-B-xaOP9_.js.map:1: en draft of a record (one per [R2:user…] and record; ADR-0041 §5 FD02)
+  T1 R2 apps/web/dist/assets/ExtensionEntry-DqniZC_N.js.map:1: arries If-Match from what the [R2:user…] saw;\n//  - a saved draft is 
+  T1 R2 apps/web/dist/assets/FinanceValidationPages-BFEH2cgn.js:1: tedBy??null,c=k!==null&&k===t.[R2:user…].id,g=u.data?.basis==="provisi
+  T1 R2 apps/web/dist/assets/FinanceValidationPages-BFEH2cgn.js.map:1:  !== null && submitter === me.[R2:user…].id;\n  const provisional = me
+  T1 R2 apps/web/dist/assets/FormsPage-Fk-PqDnx.js:1: essment_form.manage"),n=[{id:"[R2:user…]",header:t("adoptionP4.forms.i
+  T1 R2 apps/web/dist/assets/FormsPage-Fk-PqDnx.js.map:1: on>[] = [\n    {\n      id: \"[R2:user…]\",\n      header: t(\"adoptio
+  T1 R2 apps/web/dist/assets/ForumsPage-CXV3bh7d.js:1: ),a=z(),p=J(r.tid,n.id),d=Q(a.[R2:user…].organizationId),{people:i,byI
+  T1 R2 apps/web/dist/assets/ForumsPage-CXV3bh7d.js.map:1: **future meetings only**: the [R2:user…] confirms it first, and the re
+  T1 R2 apps/web/dist/assets/GateConditionsPage-qzwJlU5N.js:1: e}):null]}):e.ownerUserId===m.[R2:user…].id?o.jsxs("button",{type:"but
+  T1 R2 apps/web/dist/assets/GateConditionsPage-qzwJlU5N.js.map:1:      ) : c.ownerUserId === me.[R2:user…].id ? (\n          <button\n  
+  T1 R2 apps/web/dist/assets/GateDetailPage-BETvtsX2.js:1: son",label:t("gates.configure.[R2:user…]"),hint:t("gates.configure.use
+  T1 R2 apps/web/dist/assets/GateDetailPage-BETvtsX2.js.map:1: the server's rule is what the [R2:user…] meets.\n//  - REQ-PB-020: a G
+  T1 R2 apps/web/dist/assets/GateP4-CVAIcuMM.js.map:1: If-Match with the version the [R2:user…] saw, one alert with the\n * t
+  T1 R2 apps/web/dist/assets/GroupsPage-kCKeSKn-.js:1: nction H(){const e=E(),a=w(e,"[R2:user…].read"),t=Q(e.user.organizatio
+  T1 R2 apps/web/dist/assets/GroupsPage-kCKeSKn-.js.map:1: s are wall-clock times in the [R2:user…]'s time zone, sent as UTC inst
+  T1 R2 apps/web/dist/assets/InitiativePage-DxJGkMwh.js.map:1: ersion of\n//    the line the [R2:user…] saw; a stale version answers 
+  T1 R2 apps/web/dist/assets/InstancePage-DuTjTZCJ.js.map:1:  the instance\n// version the [R2:user…] saw; the server re-checks eve
+  T1 R2 apps/web/dist/assets/InstancePage-DuTjTZCJ.js.map:1: r\";\nimport type { Evidence, [R2:User…] } from \"../../api/types.ts\"
+  T1 R2 apps/web/dist/assets/KpiRestatementPages-DAZZk01B.js:1: approve"),y=t.requestedBy===l.[R2:user…].id,r=o?I(l,"kpi_restatement.r
+  T1 R2 apps/web/dist/assets/KpiRestatementPages-DAZZk01B.js.map:1: uester = r.requestedBy === me.[R2:user…].id;\n  const mayRequest = tar
+  T1 R2 apps/web/dist/assets/KpiUpdatePage-Di8DPpcU.js.map:1: ed steps that a keyboard-only [R2:user…] completes in order:\n//   1. 
+  T1 R2 apps/web/dist/assets/MigrationPages-CqjbVKEH.js:1: state:x}:{},s.cursor),r=[{id:"[R2:user…]",header:a("transfer.rebind.us
+  T1 R2 apps/web/dist/assets/MigrationPages-CqjbVKEH.js.map:1: ityRebind {\n  id: string;\n  [R2:user…]Id: string;\n  displayName: st
+  T1 R2 apps/web/dist/assets/MigrationsEntryPage-DiM6H8KU.js.map:1: 181: every transformation the [R2:user…] may see (all pages), most rec
+  T1 R2 apps/web/dist/assets/ModularPage-Xpflla-B.js.map:1: * The label is a record name ([R2:user…] text): it wraps anywhere (T-D
+  T1 R2 apps/web/dist/assets/MyProceduresPage-BS4TBvGc.js.map:1: ys so). Offered only to\n * a [R2:user…] who holds procedure.launch so
+  T1 R2 apps/web/dist/assets/MyWorkPage-BAXXnu-l.js:1: mmon.myWork.greeting",{name:o.[R2:user…].displayName}),subtitle:t("nav
+  T1 R2 apps/web/dist/assets/MyWorkPage-BAXXnu-l.js.map:1: ":["// My Work: the signed-in [R2:user…]'s work items and in-app inbox
+  T1 R2 apps/web/dist/assets/NotificationChannelsPages-Zw19xli7.js.map:1: tls\" | \"none\";\n  readonly [R2:user…]nameRef: SecretRef | null;\n  
+  T1 R2 apps/web/dist/assets/OperationsPages-Eb-7QYL_.js.map:1: ext of `lastErrorCode` in the [R2:user…]'s language, never the server'
+  T1 R2 apps/web/dist/assets/People-CkUO0Lji.js:1: s=b(),a=x(t),l=[...new Set([s.[R2:user…].id,...(a.data??[]).map(e=>e.a
+  T1 R2 apps/web/dist/assets/People-CkUO0Lji.js.map:1: signments) plus the signed-in [R2:user…]. Display names come from GET 
+  T1 R2 apps/web/dist/assets/People-CkUO0Lji.js.map:1: /queries.ts\";\nimport type { [R2:User…] } from \"../api/types.ts\";\n
+  T1 R2 apps/web/dist/assets/PortfolioPage-CXVqIxso.js.map:1: e current version only if the [R2:user…] keeps their value; other fiel
+  T1 R2 apps/web/dist/assets/PrioritizationPage-CJAIGR58.js.map:1: eger (no Number()/parseInt on [R2:user…] text). */\nconst SCORE_VALUES
+  T1 R2 apps/web/dist/assets/RagPolicyPage-CpRHpM1t.js:1: gPolicy.title"));const d=ae(e.[R2:user…].organizationId);return s.jsxs
+  T1 R2 apps/web/dist/assets/RagPolicyPage-CpRHpM1t.js.map:1: ta steward). Any\n//    other [R2:user…] sees the read-only view; the 
+  T1 R2 apps/web/dist/assets/RecordForm-C8C4eLd0.js.map:1: n//  - B is the record as the [R2:user…] loaded it (kept with its vers
+  T1 R2 apps/web/dist/assets/RegisterPages-D0QwxvxQ.js:1: BId)?.ownerUserId].includes(u.[R2:user…].id),A=l.can("finance.validate
+  T1 R2 apps/web/dist/assets/RegisterPages-D0QwxvxQ.js.map:1:  isOwner = owners.includes(me.[R2:user…].id);\n        const canResolv
+  T1 R2 apps/web/dist/assets/RestrictedRecordsLabel-C8dstdOl.js.map:1: ggregate, identical for every [R2:user…]; only the individual\n//     
+  T1 R2 apps/web/dist/assets/ReviewPage-C3otKlQQ.js:1: .review"),b=i.requestedBy===r.[R2:user…].id,m=d==="ar"?t.titleAr:t.tit
+  T1 R2 apps/web/dist/assets/ReviewPage-C3otKlQQ.js.map:1: n = review.requestedBy === me.[R2:user…].id;\n  const title = locale =
+  T1 R2 apps/web/dist/assets/RoleMappingsPage-osAxjV72.js:1: q(),{people:h}=A(d.tid),c=P(u.[R2:user…].organizationId);return e.jsx(
+  T1 R2 apps/web/dist/assets/RoleMappingsPage-osAxjV72.js.map:1:   const groups = useGroups(me.[R2:user…].organizationId);\n  return (\
+  T1 R2 apps/web/dist/assets/RulePage-DEgGJpL9.js.map:1: 181: every transformation the [R2:user…] may see (all pages): a rule a
+  T1 R2 apps/web/dist/assets/RulesPage-lfIIenpO.js:1: x("option",{value:"initiating_[R2:user…]",children:a("workflowsP5.runA
+  T1 R2 apps/web/dist/assets/RulesPage-lfIIenpO.js.map:1: aft[];\n  runAs: \"initiating_[R2:user…]\" | \"service\";\n  servicePe
+  T1 R2 apps/web/dist/assets/Section-5jvommDv.js.map:1: v>\n  );\n}\n\n/** Multi-line [R2:user…] text; \"None\" when it has no
+  T1 R2 apps/web/dist/assets/SecurityPage-tz1AGGZf.js.map:1: n; no\n// counter, address or [R2:user…] id is shown (the contract car
+  T1 R2 apps/web/dist/assets/SensitivityPanel-BtbA8Zz-.js:1: R=a.people.filter(s=>s.id!==h.[R2:user…].id&&!_.has(s.id)),C=async()=>
+  T1 R2 apps/web/dist/assets/SensitivityPanel-BtbA8Zz-.js.map:1: ple.filter((p) => p.id !== me.[R2:user…].id && !holders.has(p.id));\n 
+  T1 R2 apps/web/dist/assets/StructurePages-380b7JjW.js:1: tion ke(){const e=R(),r=re(e,"[R2:user…].read"),s=oe(e.user.organizati
+  T1 R2 apps/web/dist/assets/StructurePages-380b7JjW.js.map:1: -scoped Transformation Office [R2:user…] gets 403, shown translated).\
+  T1 R2 apps/web/dist/assets/StudioFormDialog-BWc2GvJ5.js.map:1: atch\n// with the version the [R2:user…] saw; session-bound (S-7). Bla
+  T1 R2 apps/web/dist/assets/TeamPage-BiuFtyE0.js:1: t.id,children:[p(m.assignment.[R2:user…]Id)," ",e.jsxs("span",{classNa
+  T1 R2 apps/web/dist/assets/TeamPage-BiuFtyE0.js.map:1: /\nfunction useMemberName(): ([R2:user…]Id: string) => string {\n  con
+  T1 R2 apps/web/dist/assets/TraceabilityPage-DBe1J2xL.js.map:1: 50, ADR-0061 §9): the name is [R2:user…]\n * text that can hold an unb
+  T1 R2 apps/web/dist/assets/TransformationCreatePage-BORaHV5J.js:1: eTitle"));const f=ie(),p=I(a,"[R2:user…].read"),P=F(a.organization.id,
+  T1 R2 apps/web/dist/assets/TransformationCreatePage-BORaHV5J.js.map:1: ReadUsers = canAnywhere(me, \"[R2:user…].read\");\n  const users = use
+  T1 R2 apps/web/dist/assets/TransformationDashboardPage-CFs4Ru1x.js.map:1: th are workspace tabs, so the [R2:user…]\n// never re-enters the trans
+  T1 R2 apps/web/dist/assets/TransformationDetailPage-CmqMgVPq.js:1: xt"},t={kind:"code"},p={kind:"[R2:user…]"},E={kind:"datetime"},x={kind
+  T1 R2 apps/web/dist/assets/TransformationDetailPage-CmqMgVPq.js.map:1: oute's transformation, so the [R2:user…] never\n// re-enters its id, a
+  T1 R2 apps/web/dist/assets/TransformationDetailPage-CmqMgVPq.js.map:1: : \"code\" } as const;\nconst [R2:USER…] = { kind: \"user\" } as const
+  T1 R2 apps/web/dist/assets/TransformationEditPage-4Dkys-l4.js:1: ,l=ne(),h=W(),m=je(n),O=oe(a,"[R2:user…].read"),M=ae(a.organization.id
+  T1 R2 apps/web/dist/assets/TransformationEditPage-4Dkys-l4.js.map:1: om. A 409 writes nothing: the [R2:user…] sees their unsaved values nex
+  T1 R2 apps/web/dist/assets/VersionPage-BpzbQazr.js:1: ="pending"&&a.requestedBy===i.[R2:user…].id?e.jsx("button",{type:"butt
+  T1 R2 apps/web/dist/assets/VersionPage-BpzbQazr.js.map:1: ing\" && r.requestedBy === me.[R2:user…].id ? (\n                     
+  T1 R2 apps/web/dist/assets/WalkthroughPage-Cy-GKGj4.js.map:1: 181: every transformation the [R2:user…] may see (all pages): the one 
+  T1 R2 apps/web/dist/assets/Workspace-C4EAGwsV.js:1: )&&(h===null||h.createdBy===r.[R2:user…].id||h.ownerUserId===r.user.id
+  T1 R2 apps/web/dist/assets/Workspace-C4EAGwsV.js.map:1:  null || row.createdBy === me.[R2:user…].id || row.ownerUserId === me.
+  T1 R2 apps/web/dist/assets/api-WuHk5Ayz.js.map:1: ercent when typed\n//    by a [R2:user…] (`bareAs: \"percent\"`, the w
+  T1 R2 apps/web/dist/assets/api-YnQf2LCo.js.map:1: n\n/** A reporting period the [R2:user…] can pick. */\nexport interfac
+  T1 R2 apps/web/dist/assets/benefit-realized-OGp1hXNJ.js.map:1:  * asserts. Reporting it as a [R2:user…]'s syntax error at offset 0 wo
+  T1 R2 apps/web/dist/assets/common-BESwUTsA.js:1: }=c(),r=l(),e=s!==null&&s===r.[R2:user…].id,t=h(e?null:s);return s?e?n
+  T1 R2 apps/web/dist/assets/common-BESwUTsA.js.map:1: </span>\n  );\n}\n\n/**\n * A [R2:user…]'s display name; \"Not assigne
+  T1 R2 apps/web/dist/assets/dialogs-CxLj6k8G.js.map:1: arries the record version the [R2:user…] saw; a 409 or 422 reloads the
+  T1 R2 apps/web/dist/assets/index-DLzrZjXy.js:2: n")}function ha(e){return`${e.[R2:user…].organizationId}\0${e.user.id}
+  T1 R2 apps/web/dist/assets/index-DLzrZjXy.js:2: tatus","currentPhase","sponsor[R2:User…]Id","leadUserId","timezone","c
+  T1 R2 apps/web/dist/assets/index-DLzrZjXy.js:2: متطلبات",class:{SOURCE:"مصدر",[R2:USER…]:"مستخدم",ENGINEERING:"هندسي"}
+  T1 R2 apps/web/dist/assets/index-DLzrZjXy.js.map:1: dePointCount","activeStatus","[R2:user…]Status","phase","transformatio
+  T1 R2 apps/web/dist/assets/index-DLzrZjXy.js.map:1: sUnits","useBusinessUnit","use[R2:User…]s","keepPreviousData","useAllU
+  T1 R2 apps/web/dist/assets/p4-DMjPtUDx.js.map:1: n  // Personal (the signed-in [R2:user…]'s) views: My Work items, inbo
+  T1 R2 apps/web/dist/assets/p4ui-BCFORQiZ.js:1: (s=>typeof s=="string"&&s!==o.[R2:user…].id))],c=_({queries:i.map(s=>(
+  T1 R2 apps/web/dist/assets/p4ui-BCFORQiZ.js.map:1: h with the record version the [R2:user…] saw; a 409 says nothing was s
+  T1 R2 apps/web/dist/assets/p4ui-BCFORQiZ.js.map:1: /queries.ts\";\nimport type { [R2:User…] } from \"../../api/types.ts\"
+  T1 R2 apps/web/dist/assets/p6-B__VvacF.js.map:1: d response can never send the [R2:user…] to another site.\n */\nexport
+  T1 R2 apps/web/dist/assets/panels-Chljr3i9.js.map:1: -only for every role (the AUD [R2:user…] sees exactly what others see;
+  T1 R2 apps/web/dist/assets/shared-BHoVD1eQ.js:1: s.js";function $(){return x().[R2:user…].organizationId}function S(e){
+  T1 R2 apps/web/dist/assets/shared-BHoVD1eQ.js.map:1: he no-permission state, and a [R2:user…]\n//    without the configurat
+  T1 R2 apps/web/dist/assets/ui-A2tZMvr8.js.map:1:  If-Match from the record the [R2:user…] saw, session-bound, one\n//  
+  T1 R2 apps/web/dist/assets/ui-BIS3nrFZ.js:1: ganization.id:void 0),_=ps(i,"[R2:user…].read"),F=bs(i.organization.id
+  T1 R2 apps/web/dist/assets/ui-BIS3nrFZ.js.map:1:  bound to the section and the [R2:user…] by the server). */\nexport fu
+  T1 R2 apps/web/dist/assets/ui-C4YiyQvF.js.map:1: (If-Match from the record the [R2:user…] saw, one form-level alert, se
+  T1 R2 apps/web/dist/assets/ui-CB9F4Hd_.js.map:1: (If-Match from the record the [R2:user…] saw, session-bound, one\n//  
+  T1 R2 apps/web/dist/assets/ui-CVnMmm0E.js.map:1:  If-Match from the record the [R2:user…] saw, session-bound, one\n//  
+  T1 R2 apps/web/dist/assets/ui-CgXi58Eu.js:1: er(n=>M.has(n)),dn=["SOURCE","[R2:USER…]","ENGINEERING"],pn=["PLANNED"
+  T1 R2 apps/web/dist/assets/ui-CgXi58Eu.js.map:1:  no stable key (for example a [R2:user…] id inside a configuration) fa
+  T1 R2 apps/web/dist/assets/ui-CgXi58Eu.js.map:1: MENT_CLASSES = [\"SOURCE\", \"[R2:USER…]\", \"ENGINEERING\"] as const;
+  T1 R2 apps/web/dist/assets/ui-D68AaWaS.js.map:1: \", never blank. The label is [R2:user…] text and can\n * hold an unbr
+  T1 R2 apps/web/dist/assets/ui-DNj47PTV.js.map:1: anization-wide, any signed-in [R2:user…]). */\nexport function useIndi
+  T1 R2 apps/web/dist/assets/ui-ayS1rHHs.js.map:1: If-Match with the version the [R2:user…] saw, inside a session guard; 
+  T1 R2 apps/web/dist/assets/useListView-DCizLeTr.js.map:1: alue that is a code, an id or [R2:user…] text is isolated with <bdi> s
+  T1 R2 apps/web/dist/assets/useVersionedSave-DyAXNRo8.js.map:1:     * record as loaded, M the [R2:user…]'s values, C the latest record
+  T1 R2 apps/web/dist/assets/vendor-forms-DLh3TFGs.js.map:1: = \"undefined\" && navigator?.[R2:user…]Agent?.includes(\"Cloudflare\"
+  T1 R2 apps/web/dist/assets/vendor-react-BooCP96l.js:9: sing createHashRouter and the [R2:user…] manually changes the URL.");l
+  T1 R2 apps/web/dist/assets/vendor-react-BooCP96l.js:12:  rendered in response to some [R2:user…] interaction or state change."
+  T1 R2 apps/web/dist/assets/vendor-react-BooCP96l.js.map:1: match];\n    })\n  );\n}\nvar [R2:user…]ProvidedKeyEscapeRegex = /\\/+
+  T1 R2 apps/web/dist/assets/vendor-tanstack-BC_PukRK.js.map:1: in the generic options to the [R2:user…] options\n  const resolvedOpti
+  T1 R2 apps/api/dist/modules/access/assignments.d.ts:30: effective) assignments of one [R2:user…], for GET /me. */
+  T1 R2 apps/api/dist/modules/access/assignments.d.ts:102:  * When a [R2:user…] creates a NEW organization, n
+  T1 R2 apps/api/dist/modules/access/assignments.js:51: effective) assignments of one [R2:user…], for GET /me. */
+  T1 R2 apps/api/dist/modules/access/assignments.js:87:     const [R2:user…] = await tx
+  T1 R2 apps/api/dist/modules/access/assignments.js:92:     if (![R2:user…])
+  T1 R2 apps/api/dist/modules/access/assignments.js:93: problems.businessRule("access.[R2:user…]_not_found", "The user does no
+  T1 R2 apps/api/dist/modules/access/assignments.js:94:     if ([R2:user…].status !== "active")
+  T1 R2 apps/api/dist/modules/access/assignments.js:95: problems.businessRule("access.[R2:user…]_disabled", "The user is disab
+  T1 R2 apps/api/dist/modules/access/assignments.js:138: s.duplicate_assignment", "The [R2:user…] already holds this role at th
+  T1 R2 apps/api/dist/modules/access/assignments.js:312:  * When a [R2:user…] creates a NEW organization, n
+  T1 R2 apps/api/dist/modules/access/assignments.js:377:     if (principal.kind !== "[R2:user…]" || !principal.userId)
+  T1 R2 apps/api/dist/modules/access/delegations.js:69: he delegate must be an active [R2:user…] of the delegator's organizati
+  T1 R2 apps/api/dist/modules/access/delegations.js:153:     return decide({ kind: "[R2:user…]", userId: delegatorUserId, gr
+  T1 R2 apps/api/dist/modules/access/groups.d.ts:20: /** [R2:User…] ids of the current members of
+  T1 R2 apps/api/dist/modules/access/groups.js:48: rganization", "Only an active [R2:user…] of the group's organization c
+  T1 R2 apps/api/dist/modules/access/groups.js:49:  "The owner must be an active [R2:user…] of the group's organization."
+  T1 R2 apps/api/dist/modules/access/groups.js:100: /** [R2:User…] ids of the current members of
+  T1 R2 apps/api/dist/modules/access/groups.js:328:             const [R2:user…] = await activeUserOf(tx, grou
+  T1 R2 apps/api/dist/modules/access/groups.js:329:             if (![R2:user…])
+  T1 R2 apps/api/dist/modules/access/groups.js:373:  { row: created, displayName: [R2:user…].display_name };
+  T1 R2 apps/api/dist/modules/access/groups.js:424:             const [R2:user…] = await tx
+  T1 R2 apps/api/dist/modules/access/groups.js:429:  { row: updated, displayName: [R2:user…].display_name };
+  T1 R2 apps/api/dist/modules/access/policy.d.ts:6:     readonly kind: "[R2:user…]" | "service";
+  T1 R2 apps/api/dist/modules/access/policy.d.ts:8:    /** Home organization of a [R2:user…] principal. */
+  T1 R2 apps/api/dist/modules/access/policy.d.ts:18: /** Active grants of a [R2:user…]: not revoked, effective_from 
+  T1 R2 apps/api/dist/modules/access/policy.d.ts:38: " | "business_unit.manage" | "[R2:user…].read" | "user.manage" | "role
+  T1 R2 apps/api/dist/modules/access/policy.js:13: /** Active grants of a [R2:user…]: not revoked, effective_from 
+  T1 R2 apps/api/dist/modules/access/read-scope.js:42:     if (principal.kind === "[R2:user…]" && me !== null && row.partyU
+  T1 R2 apps/api/dist/modules/access/read-scope.js:49:     if (principal.kind !== "[R2:user…]" || principal.userId === null
+  T1 R2 apps/api/dist/modules/access/read-scope.js:95: onst me = principal.kind === "[R2:user…]" ? principal.userId : null;
+  T1 R2 apps/api/dist/modules/access/request.d.ts:21:  * [R2:user…] was disabled, after the reque
+  T1 R2 apps/api/dist/modules/access/request.js:10:     return { actorUserId: p.[R2:user…]Id, actorType: p.kind === "ser
+  T1 R2 apps/api/dist/modules/access/request.js:16:  * [R2:user…] was disabled, after the reque
+  T1 R2 apps/api/dist/modules/access/role-mappings.d.ts:20:     readonly kind: "[R2:user…]";
+  T1 R2 apps/api/dist/modules/access/role-mappings.d.ts:32: rmation: the active mapping's [R2:user…] or group, or `unmapped`. Neve
+  T1 R2 apps/api/dist/modules/access/role-mappings.js:54: , "Map the party to an active [R2:user…], or an active group, of this 
+  T1 R2 apps/api/dist/modules/access/role-mappings.js:62: rmation: the active mapping's [R2:user…] or group, or `unmapped`. Neve
+  T1 R2 apps/api/dist/modules/access/role-mappings.js:75: ped", mappingId: m.id, kind: "[R2:user…]", userId: m.user_id };
+  T1 R2 apps/api/dist/modules/access/role-mappings.js:79:     const [R2:user…] = await db.selectFrom("app_us
+  T1 R2 apps/api/dist/modules/access/role-mappings.js:80:     if (![R2:user…] || user.status !== "active")
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///var/tmp/mth-run.KQDqUz/cs7/tools/release/tests/scan-assets.test.mjs:175:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1
+== clone origin set to the repository's origin URL (https://github.com/ghanemn94-rgb/My-owns); the clone's default origin is the local path /home/user/My-owns, which gitIdentifiers turns into the owner identifier 'user' (false R2 hits on 'user@example.org' in fast-uri's own tests, see above)
+$ node tools/release/scan-assets.mjs --web apps/web/dist --runtime $TMPDIR/cs7-runtime --config .
+scan-assets: PASS (15737 files; T1 3570, T2 89, T3 12078)
+exit=0
+$ MTH_RELEASE_RUNTIME_DIR=$TMPDIR/cs7-runtime node --test tools/release/tests/scan-assets.test.mjs
+✔ T-A10 the clean twins pass (exit 0) and the allow-list entry is used (12.496375ms)
+✔ T-A10 one planted hit per rule and target is reported with its rule and target, masked (7.751343ms)
+✔ T-A10 the repository slug and owner are R2 identifiers (1.874706ms)
+✔ T-A10 a stale allow-list entry fails the scan (115.675784ms)
+✔ T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason (412.308847ms)
+✔ T-A10 a T3 hit is accepted only by an entry naming package, file and sha256 (12.366089ms)
+✔ T-A10 a missing target is BLOCKED (exit 2), never a pass (94.368375ms)
+✔ T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED (1.301255ms)
+✔ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (35688.157843ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36526.578397
+exit=0

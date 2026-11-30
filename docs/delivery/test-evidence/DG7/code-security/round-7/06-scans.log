@@ -1,0 +1,11 @@
+$ node tools/release/secret-scan.mjs --scope payload
+secret-scan: PASS (payload; 3161 files; allowed 33; canary (documented) 22)
+exit=0
+$ node tools/release/claims-scan.mjs
+claims-scan: PASS (891 files; D 141, U 750; negated 28; allowed 19)
+exit=0
+$ bash -n deploy/scripts/restore.sh
+exit=0
+$ shellcheck deploy/scripts/restore.sh deploy/scripts/backup.sh
+/bin/bash: line 1: shellcheck: command not found
+exit=127

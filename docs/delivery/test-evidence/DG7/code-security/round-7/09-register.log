@@ -1,0 +1,11 @@
+$ node tools/gates/validate.mjs --register DG7
+PASS register rules at DG7
+exit=0
+$ rows with final_gate=DG7 (req_id, status) vs the 54 assigned ids
+DG7 rows: 54 assigned: 54 same set: true
+all rows by status: {"IMPLEMENTED":412} total 412
+DG7 rows by status: {"IMPLEMENTED":54}
+DG7 rows whose notes mention Q19/D-274: 23
+exit=0
+$ git diff 453af0ead HEAD -- docs/delivery/requirements.csv | wc -l
+0

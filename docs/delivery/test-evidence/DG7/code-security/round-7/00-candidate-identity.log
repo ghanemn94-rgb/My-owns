@@ -1,0 +1,28 @@
+$ git rev-parse HEAD
+833cc1449e7e5d3ab3027a9b4e4afdd4c714a2ea
+$ git rev-parse --is-shallow-repository
+false
+$ /opt/node24/bin/node --version
+v24.22.3
+$ node tools/gates/candidate.mjs --stage DG7
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+$ node tools/gates/candidate.mjs --stage DG7 --diff
+{
+  "frozen": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "working_tree": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref 453af0ead2314312445b7ffb570a9256364f1462
+{"stage":"DG7","source":"453af0ead2314312445b7ffb570a9256364f1462","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit=0
+$ git diff --name-only 453af0ead..HEAD (excluding runs/reviews/test-evidence/assignments/candidates)
+docs/delivery/progress.md
+docs/delivery/stages.json
+$ git diff 453af0ead..HEAD -- docs/delivery/decisions.md | wc -l
+0
+$ disposable clone at 453af0ead: candidate.mjs
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
