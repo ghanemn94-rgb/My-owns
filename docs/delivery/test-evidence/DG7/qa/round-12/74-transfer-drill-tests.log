@@ -1,0 +1,559 @@
+### 74-transfer-drill-tests start clone /var/tmp/mth-run.KAcp6J/claude-0/rv 2026-11-30T14:12:03Z node v22.23.5 HEAD 453af0ead2314312445b7ffb570a9256364f1462 LANG=unset LC_ALL=unset free=38114MB load=4.95 4.90 5.68
+### $ bash tests/qa/support/with-pg.sh node --test deploy/scripts/tests/transfer-drill.test.mjs
+port-policy: PostgreSQL listening on port 32540 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+TAP version 13
+# Subtest: T-B3 origin-scan.mjs: the source origin is accepted only in audit_event
+    # Subtest: a hit in audit_event only is listed and passes (exit 0)
+    ok 1 - a hit in audit_event only is listed and passes (exit 0)
+      ---
+      duration_ms: 162.522483
+      type: 'test'
+      ...
+    # Subtest: the origin in a text column fails with the B.5 line (exit 1)
+    ok 2 - the origin in a text column fails with the B.5 line (exit 1)
+      ---
+      duration_ms: 257.496971
+      type: 'test'
+      ...
+    # Subtest: the origin in a jsonb value fails (exit 1)
+    ok 3 - the origin in a jsonb value fails (exit 1)
+      ---
+      duration_ms: 226.549304
+      type: 'test'
+      ...
+    # Subtest: LIKE wildcards in the data are not matches (a plain substring test)
+    ok 4 - LIKE wildcards in the data are not matches (a plain substring test)
+      ---
+      duration_ms: 149.961393
+      type: 'test'
+      ...
+    1..4
+ok 1 - T-B3 origin-scan.mjs: the source origin is accepted only in audit_event
+  ---
+  duration_ms: 1036.753984
+  type: 'suite'
+  ...
+# Subtest: T-B9 config-trace.mjs: configuration only from the template and the guide
+    # Subtest: documented keys pass, each citing its guide section; a secret is written as <KEY>_FILE and never shown
+    ok 1 - documented keys pass, each citing its guide section; a secret is written as <KEY>_FILE and never shown
+      ---
+      duration_ms: 9.464618
+      type: 'test'
+      ...
+    # Subtest: a key outside the map fails with the B.5 undocumented-step line
+    ok 2 - a key outside the map fails with the B.5 undocumented-step line
+      ---
+      duration_ms: 0.382443
+      type: 'test'
+      ...
+    # Subtest: an anchor absent from the (fixture) guide fails with the same line
+    ok 3 - an anchor absent from the (fixture) guide fails with the same line
+      ---
+      duration_ms: 0.293206
+      type: 'test'
+      ...
+    # Subtest: a key that is not in the template fails (not from the template)
+    ok 4 - a key that is not in the template fails (not from the template)
+      ---
+      duration_ms: 0.363898
+      type: 'test'
+      ...
+    # Subtest: the shipped map covers every .env.example key and every anchor exists in the shipped guide
+    ok 5 - the shipped map covers every .env.example key and every anchor exists in the shipped guide
+      ---
+      duration_ms: 1.240614
+      type: 'test'
+      ...
+    # Subtest: the CLI exits 1 on an undocumented step and writes a FAIL trace
+    ok 6 - the CLI exits 1 on an undocumented step and writes a FAIL trace
+      ---
+      duration_ms: 43.669457
+      type: 'test'
+      ...
+    1..6
+ok 2 - T-B9 config-trace.mjs: configuration only from the template and the guide
+  ---
+  duration_ms: 55.791451
+  type: 'suite'
+  ...
+# Subtest: T-B9 transfer-drill.sh: BLOCKED, isolation and the report
+    # Subtest: without bwrap (stub PATH) it exits 3 with the B.5 BLOCKED line
+    ok 1 - without bwrap (stub PATH) it exits 3 with the B.5 BLOCKED line
+      ---
+      duration_ms: 54.101999
+      type: 'test'
+      ...
+    # Subtest: without PostgreSQL server binaries it exits 3 with the B.5 BLOCKED line
+    ok 2 - without PostgreSQL server binaries it exits 3 with the B.5 BLOCKED line
+      ---
+      duration_ms: 27.943662
+      type: 'test'
+      ...
+    # Subtest: not enough free disk: exit 3 with the B.6 DO-D2 line, and the work directory is removed
+    ok 3 - not enough free disk: exit 3 with the B.6 DO-D2 line, and the work directory is removed
+      ---
+      duration_ms: 70.917497
+      type: 'test'
+      ...
+    # Subtest: a probe that connects exits 1 with the B.5 isolation line
+    ok 4 - a probe that connects exits 1 with the B.5 isolation line
+      ---
+      duration_ms: 607.572989
+      type: 'test'
+      ...
+    # Subtest: a failing step: exit 1, the B.5 step line, later steps NOT_RUN, result FAIL, schemaVersion mth-transfer-drill/1
+    ok 5 - a failing step: exit 1, the B.5 step line, later steps NOT_RUN, result FAIL, schemaVersion mth-transfer-drill/1
+      ---
+      duration_ms: 551.056165
+      type: 'test'
+      ...
+    1..5
+ok 3 - T-B9 transfer-drill.sh: BLOCKED, isolation and the report
+  ---
+  duration_ms: 1311.893098
+  type: 'suite'
+  ...
+# PASS  signin (154 ms): drill-bound -> user 01a22ccc-8cd0-74ae-9961-7fef6e46608f, roles [ADM_TECH,ADM_ACCESS]
+# PASS  csrf (12 ms): Origin http://localhost:25301 -> 403 csrf
+# PASS  unbound (36 ms): drill-unbound refused: identity_unbound; /me 401
+# Subtest: T-B10 journey.mjs under NODE_ENV=production, AUTH_MODE=oidc: drill IdP sign-in, CSRF 403, unbound refused
+    # Subtest: signs in through the drill IdP (authMode oidc), the source-origin write is 403, the unbound user is refused
+    ok 1 - signs in through the drill IdP (authMode oidc), the source-origin write is 403, the unbound user is refused
+      ---
+      duration_ms: 205.147399
+      type: 'test'
+      ...
+# PASS  signin (44 ms): drill-bound -> user 01a22ccc-8cd0-74ae-9961-7fef6e46608f, roles [ADM_TECH,ADM_ACCESS]
+# PASS  status (26 ms): origin http://127.0.0.1:26921, environmentKind production, schema ok
+# PASS  signin (31 ms): drill-bound -> user 01a22ccc-8cd0-74ae-9961-7fef6e46608f, roles [ADM_TECH,ADM_ACCESS]
+# FAIL  status (10 ms): getDeploymentStatus.origin is http://127.0.0.1:26921, expected http://localhost:25301
+    # Subtest: status: getDeploymentStatus.origin is the target's origin; a wrong expectation FAILS, never passes
+    ok 2 - status: getDeploymentStatus.origin is the target's origin; a wrong expectation FAILS, never passes
+      ---
+      duration_ms: 112.945389
+      type: 'test'
+      ...
+# PASS  signin (35 ms): drill-bound -> user 01a22ccc-8cd0-74ae-9961-7fef6e46608f, roles [ADM_TECH,ADM_ACCESS]
+# FAIL  deeplink (9 ms): no notification with a link was issued on the target
+# FAIL  downloads (0 ms): no --downloads given
+    # Subtest: a step with no data to prove never passes (deeplink with an empty inbox, downloads without a list)
+    ok 3 - a step with no data to prove never passes (deeplink with an empty inbox, downloads without a list)
+      ---
+      duration_ms: 45.797411
+      type: 'test'
+      ...
+# PASS  signin (37 ms): drill-bound -> user 01a22ccc-8cd0-74ae-9961-7fef6e46608f, roles [ADM_TECH,ADM_ACCESS]
+# \# T-B16 measurement: {"schemaVersion":"mth-drill-signin-measurement/1","appUserChangedBySignIn":true,"userIdentityChangedBySignIn":true,"measuredOn":"T-B10 production suite (NODE_ENV=production, AUTH_MODE=oidc, drill IdP), SYNTHETIC user"}
+    # Subtest: T-B16 (measurement): whether a sign-in changes app_user, recorded for allowance.mjs
+    ok 4 - T-B16 (measurement): whether a sign-in changes app_user, recorded for allowance.mjs
+      ---
+      duration_ms: 202.667414
+      type: 'test'
+      ...
+    # Subtest: a redirect URI the drill IdP has not registered is refused
+    ok 5 - a redirect URI the drill IdP has not registered is refused
+      ---
+      duration_ms: 2.654733
+      type: 'test'
+      ...
+    1..5
+ok 4 - T-B10 journey.mjs under NODE_ENV=production, AUTH_MODE=oidc: drill IdP sign-in, CSRF 403, unbound refused
+  ---
+  duration_ms: 9794.223168
+  type: 'suite'
+  ...
+# PASS  signin (125 ms): drill-bound -> user 01a22ccc-b307-750f-a7f9-7fc05f3bd1df, roles [ADM_TECH,ADM_ACCESS]
+# PASS  csrf (20 ms): Origin http://localhost:25301 -> 403 csrf
+# PASS  unbound (40 ms): drill-unbound refused: identity_unbound; /me 401
+# Subtest: T-B10 (supporting, NOT production semantics) the same journey with NODE_ENV=development, AUTH_MODE=oidc
+    # Subtest: signs in through the drill IdP (authMode oidc), the source-origin write is 403, the unbound user is refused
+    ok 1 - signs in through the drill IdP (authMode oidc), the source-origin write is 403, the unbound user is refused
+      ---
+      duration_ms: 187.802028
+      type: 'test'
+      ...
+# PASS  signin (37 ms): drill-bound -> user 01a22ccc-b307-750f-a7f9-7fc05f3bd1df, roles [ADM_TECH,ADM_ACCESS]
+# PASS  status (27 ms): origin http://127.0.0.1:28627, environmentKind production, schema ok
+# PASS  signin (35 ms): drill-bound -> user 01a22ccc-b307-750f-a7f9-7fc05f3bd1df, roles [ADM_TECH,ADM_ACCESS]
+# FAIL  status (13 ms): getDeploymentStatus.origin is http://127.0.0.1:28627, expected http://localhost:25301
+    # Subtest: status: getDeploymentStatus.origin is the target's origin; a wrong expectation FAILS, never passes
+    ok 2 - status: getDeploymentStatus.origin is the target's origin; a wrong expectation FAILS, never passes
+      ---
+      duration_ms: 114.7118
+      type: 'test'
+      ...
+# PASS  signin (24 ms): drill-bound -> user 01a22ccc-b307-750f-a7f9-7fc05f3bd1df, roles [ADM_TECH,ADM_ACCESS]
+# FAIL  deeplink (10 ms): no notification with a link was issued on the target
+# FAIL  downloads (0 ms): no --downloads given
+    # Subtest: a step with no data to prove never passes (deeplink with an empty inbox, downloads without a list)
+    ok 3 - a step with no data to prove never passes (deeplink with an empty inbox, downloads without a list)
+      ---
+      duration_ms: 34.301728
+      type: 'test'
+      ...
+    # Subtest: a redirect URI the drill IdP has not registered is refused
+    ok 4 - a redirect URI the drill IdP has not registered is refused
+      ---
+      duration_ms: 1.637531
+      type: 'test'
+      ...
+    1..4
+ok 5 - T-B10 (supporting, NOT production semantics) the same journey with NODE_ENV=development, AUTH_MODE=oidc
+  ---
+  duration_ms: 9676.094048
+  type: 'suite'
+  ...
+# Subtest: T-B15 allowance.mjs: mth-recheck-allowance/4 from a fixture journal (p7-work-split §B.9 DO-D7)
+    # Subtest: writes a /4 file with all eight keys that parseAllowance (packages/db recheck.ts) accepts
+    ok 1 - writes a /4 file with all eight keys that parseAllowance (packages/db recheck.ts) accepts
+      ---
+      duration_ms: 217.438832
+      type: 'test'
+      ...
+    # Subtest: a lineage table appears only in lineage; a journalled kpi_evaluation key goes to lineage[].mustInclude.added
+    ok 2 - a lineage table appears only in lineage; a journalled kpi_evaluation key goes to lineage[].mustInclude.added
+      ---
+      duration_ms: 1.431741
+      type: 'test'
+      ...
+    # Subtest: a counter table appears only in counters: in children, audited or the journal it is refused
+    ok 3 - a counter table appears only in counters: in children, audited or the journal it is refused
+      ---
+      duration_ms: 0.659872
+      type: 'test'
+      ...
+    # Subtest: actors from sign-ins; journalled keys of audited tables go to mustInclude; duplicates merged
+    ok 4 - actors from sign-ins; journalled keys of audited tables go to mustInclude; duplicates merged
+      ---
+      duration_ms: 0.417035
+      type: 'test'
+      ...
+    # Subtest: never-operational tables appear only in tables, audited or children; reasons for every list entry
+    ok 5 - never-operational tables appear only in tables, audited or children; reasons for every list entry
+      ---
+      duration_ms: 0.356937
+      type: 'test'
+      ...
+    # Subtest: the three D8 lists are pinned: audited tables have no child entry, children's parents are listed
+    ok 6 - the three D8 lists are pinned: audited tables have no child entry, children's parents are listed
+      ---
+      duration_ms: 0.271661
+      type: 'test'
+      ...
+    # Subtest: app_user is listed only when the measurement says a sign-in changes it
+    ok 7 - app_user is listed only when the measurement says a sign-in changes it
+      ---
+      duration_ms: 0.209838
+      type: 'test'
+      ...
+    # Subtest: an audit_event entry, an unknown identity or a bad key is refused (exit 1 via the CLI)
+    ok 8 - an audit_event entry, an unknown identity or a bad key is refused (exit 1 via the CLI)
+      ---
+      duration_ms: 357.534521
+      type: 'test'
+      ...
+    1..8
+ok 6 - T-B15 allowance.mjs: mth-recheck-allowance/4 from a fixture journal (p7-work-split §B.9 DO-D7)
+  ---
+  duration_ms: 578.61254
+  type: 'suite'
+  ...
+# Subtest: T-B16 job-check.mjs on a fixture database, digests from mth-db table-digest (§2.3 encoder)
+    # Subtest: the snapshot holds the encoder's digests: approval digests equal mth-db table-digest's
+    ok 1 - the snapshot holds the encoder's digests: approval digests equal mth-db table-digest's
+      ---
+      duration_ms: 2461.722321
+      type: 'test'
+      ...
+    # Subtest: a new job_run row passes (counted), and the pg-boss table is measured
+    ok 2 - a new job_run row passes (counted), and the pg-boss table is measured
+      ---
+      duration_ms: 2657.161631
+      type: 'test'
+      ...
+    # Subtest: a changed enabled schedule fails
+    ok 3 - a changed enabled schedule fails
+      ---
+      duration_ms: 2494.458575
+      type: 'test'
+      ...
+    # Subtest: a removed job_run row fails
+    ok 4 - a removed job_run row fails
+      ---
+      duration_ms: 2750.88456
+      type: 'test'
+      ...
+    # Subtest: a changed approval row fails, and changes the encoder digest
+    ok 5 - a changed approval row fails, and changes the encoder digest
+      ---
+      duration_ms: 5090.424526
+      type: 'test'
+      ...
+    # Subtest: a missing pg-boss table reports BLOCKED (exit 2), never PASS
+    ok 6 - a missing pg-boss table reports BLOCKED (exit 2), never PASS
+      ---
+      duration_ms: 193.336293
+      type: 'test'
+      ...
+    1..6
+ok 7 - T-B16 job-check.mjs on a fixture database, digests from mth-db table-digest (§2.3 encoder)
+  ---
+  duration_ms: 23210.195026
+  type: 'suite'
+  ...
+# PASS  signin (94 ms): drill-01995000-0000-7000-8000-000000000012 -> user 01995000-0000-7000-8000-000000000012, roles [TL,TL]
+# PASS  writes (3094 ms): transformation 01a22ccd-7afa-728d-b433-0d5140951bfa; RAID 01a22ccd-7b80-756d-989c-6d055e72e219; C0 G5 missing [g5.performance_kpi_not_known, g5.performance_kpi_not_known, g5.performance_kpi_not_known, g5.performance_pilot_evidence_missing, g5.adoption_none, g5.decision_overdue]; C1 KPI 01995000-4102-7000-8000-000000000001 submitted (accepted) in period 2026-11; KPI 01995000-4102-7000-8000-000000000002 submitted (accepted) in period 2026-11; KPI 01995000-4102-7000-8000-000000000003 submitted (accepted) in period 2026-11; pilot evidence 01a22ccd-7ce6-7148-b07b-1571b202907c verified and linked; adoption link 01a22ccd-7d4c-757d-b8ba-fb31cf623f63 (usage_activation_rate <- KPI 01995000-4102-7000-8000-000000000001): KPI 01995000-4102-7000-8000-000000000001 already remedied; executive decision DEC-01 deferred to 2026-12-14; C2 canSubmit after 2 s; C3 submission 1
+# PASS  approve (30205 ms): C4 canDecide after 0 s; C5 drill-01995000-0000-7000-8000-000000000011 (rebound) decided G5 submission 1: deferred (decision 01a22ccd-8768-74fb-a462-732e758e5e18); C6 submission decided; waited 30 s for the worker; KPI evaluations read: 3
+# PASS  exportq (24 ms): export 01a22ccd-fcf2-767f-b2a4-f1de6c8f0549 queued
+# PASS  exportwait (2059 ms): export 01a22ccd-fcf2-767f-b2a4-f1de6c8f0549 succeeded after 2 s; 1731 bytes, SHA-256 equal
+# \# T-B17 measurement: {"schemaVersion":"mth-drill-d8-measurement/1","changed":{"app_user":{"added":0,"changed":4,"missing":0},"audit_event":{"added":177,"changed":0,"missing":0},"outbox_event":{"added":19,"changed":0,"missing":0},"processed_message":{"added":15,"changed":0,"missing":0},"scoped_assignment":{"added":1,"changed":0,"missing":0},"transformation":{"added":1,"changed":0,"missing":0},"automation_execution":{"added":16,"changed":0,"missing":0},"automation_action_result":{"added":16,"changed":0,"missing":0},"calculation_run":{"added":3,"changed":0,"missing":0},"evidence":{"added":1,"changed":0,"missing":0},"forum":{"added":5,"changed":0,"missing":0},"gate_instance":{"added":6,"changed":1,"missing":0},"governance_matrix":{"added":2,"changed":0,"missing":0},"diagnostic_item":{"added":6,"changed":0,"missing":0},"kpi_actual":{"added":3,"changed":0,"missing":0},"data_quality_finding":{"added":3,"changed":0,"missing":0},"gate_submission":{"added":1,"changed":0,"missing":0},"gate_submission_criterion":{"added":4,"changed":0,"missing":0},"record_code_counter":{"added":1,"changed":1,"missing":0},"report_snapshot":{"added":1,"changed":0,"missing":0},"export_job":{"added":1,"changed":0,"missing":0},"export_job_progress":{"added":1,"changed":0,"missing":0},"report_snapshot_source":{"added":3,"changed":0,"missing":0},"report_snapshot_version":{"added":1,"changed":0,"missing":0},"roadmap_wave":{"added":4,"changed":0,"missing":0},"corrective_signal":{"added":3,"changed":0,"missing":0},"raid_entry":{"added":1,"changed":0,"missing":0},"scoring_weight_set":{"added":1,"changed":0,"missing":0},"scoring_weight":{"added":5,"changed":0,"missing":0},"adoption_metric_link":{"added":1,"changed":0,"missing":0},"tom_canvas_cell":{"added":10,"changed":0,"missing":0},"transformation_decision_right":{"added":4,"changed":0,"missing":0},"decision":{"added":1,"changed":1,"missing":0},"gate_decision":{"added":1,"changed":0,"missing":0},"kpi_actual_value":{"added":3,"changed":0,"missing":0},"kpi_actual_review":{"added":3,"changed":0,"missing":0},"kpi_evaluation":{"added":6,"changed":0,"missing":0},"phase_step":{"added":5,"changed":0,"missing":0},"phase_step_evidence":{"added":1,"changed":0,"missing":0},"transformation_config_pin":{"added":3,"changed":0,"missing":0},"transformation_raci_deliverable":{"added":6,"changed":0,"missing":0},"transformation_raci_assignment":{"added":36,"changed":0,"missing":0},"user_identity":{"added":0,"changed":4,"missing":0},"work_item":{"added":6,"changed":0,"missing":0},"inbox_notification":{"added":6,"changed":0,"missing":0}},"journalledTables":["adoption_metric_link","app_user","decision","evidence","export_job","gate_decision","gate_submission","kpi_actual","phase_step_evidence","raid_entry","transformation"],"residue":[{"table":"automation_action_result","auditRequired":true,"fkeys":"automation_action_result_action_type_fkey->automation_action_type automation_action_result_automation_execution_id_fkey->automation_execution"},{"table":"automation_execution","auditRequired":true,"fkeys":"automation_execution_created_by_fkey->app_user automation_execution_initiating_user_id_fkey->app_user automation_execution_organization_id_fkey->organization automation_execution_rule_version_fkey->automation_rule_version automation_execution_transformation_id_fkey->transformation automation_execution_trigger_code_fkey->automation_trigger automation_execution_updated_by_fkey->app_user"},{"table":"calculation_run","auditRequired":false,"fkeys":"calculation_run_organization_id_fkey->organization calculation_run_transformation_id_fkey->transformation"},{"table":"corrective_signal","auditRequired":false,"fkeys":"corrective_signal_case_fkey->corrective_case corrective_signal_organization_id_fkey->organization corrective_signal_transformation_id_fkey->transformation"},{"table":"data_quality_finding","auditRequired":true,"fkeys":"data_quality_finding_actual_fkey->kpi_actual data_quality_finding_created_by_fkey->app_user data_quality_finding_kpi_fkey->kpi_definition data_quality_finding_organization_id_fkey->organization data_quality_finding_period_fkey->reporting_period data_quality_finding_resolved_by_fkey->app_user data_quality_finding_run_fkey->calculation_run data_quality_finding_transformation_id_fkey->transformation data_quality_finding_updated_by_fkey->app_user"},{"table":"diagnostic_item","auditRequired":true,"fkeys":"diagnostic_item_archived_by_fkey->app_user diagnostic_item_baseline_id_fkey->baseline diagnostic_item_created_by_fkey->app_user diagnostic_item_dimension_code_fkey->diagnostic_dimension diagnostic_item_impact_kpi_definition_id_fkey->kpi_definition diagnostic_item_organization_id_fkey->organization diagnostic_item_owner_user_id_fkey->app_user diagnostic_item_transformation_id_fkey->transformation diagnostic_item_updated_by_fkey->app_user"},{"table":"forum","auditRequired":true,"fkeys":"forum_chair_party_code_fkey->governance_party forum_created_by_fkey->app_user forum_organization_id_fkey->organization forum_secretary_user_id_fkey->app_user forum_template_key_fkey->forum_template forum_transformation_id_fkey->transformation forum_updated_by_fkey->app_user"},{"table":"gate_instance","auditRequired":true,"fkeys":"gate_instance_approver_role_code_fkey->role gate_instance_approver_user_id_fkey->app_user gate_instance_created_by_fkey->app_user gate_instance_current_submission_fkey->gate_submission gate_instance_gate_code_fkey->gate_definition gate_instance_organization_id_fkey->organization gate_instance_transformation_id_fkey->transformation gate_instance_updated_by_fkey->app_user"},{"table":"gate_submission_criterion","auditRequired":false,"fkeys":"gate_submission_criterion_criterion_key_fkey->gate_criterion_definition gate_submission_criterion_exception_fkey->gate_exception gate_submission_criterion_gate_submission_id_fkey->gate_submission gate_submission_criterion_organization_id_fkey->organization gate_submission_criterion_transformation_id_fkey->transformation"},{"table":"governance_matrix","auditRequired":true,"fkeys":"governance_matrix_approved_by_fkey->app_user governance_matrix_created_by_fkey->app_user governance_matrix_organization_id_fkey->organization governance_matrix_transformation_id_fkey->transformation governance_matrix_updated_by_fkey->app_user"},{"table":"kpi_actual_review","auditRequired":false,"fkeys":"kpi_actual_review_actual_fkey->kpi_actual kpi_actual_review_decided_by_fkey->app_user kpi_actual_review_on_behalf_of_user_id_fkey->app_user kpi_actual_review_organization_id_fkey->organization kpi_actual_review_transformation_id_fkey->transformation kpi_actual_review_value_fkey->kpi_actual_value"},{"table":"kpi_actual_value","auditRequired":false,"fkeys":"kpi_actual_value_actual_fkey->kpi_actual kpi_actual_value_entered_by_fkey->app_user kpi_actual_value_organization_id_fkey->organization kpi_actual_value_transformation_id_fkey->transformation kpi_actual_value_version_fkey->kpi_version"},{"table":"kpi_evaluation","auditRequired":false,"fkeys":"kpi_evaluation_kpi_fkey->kpi_definition kpi_evaluation_organization_id_fkey->organization kpi_evaluation_period_fkey->reporting_period kpi_evaluation_run_fkey->calculation_run kpi_evaluation_threshold_fkey->kpi_rag_threshold kpi_evaluation_trajectory_fkey->target_trajectory kpi_evaluation_transformation_id_fkey->transformation kpi_evaluation_version_fkey->kpi_version"},{"table":"phase_step","auditRequired":true,"fkeys":"phase_step_created_by_fkey->app_user phase_step_definition_fkey->phase_step_definition phase_step_enabled_by_gate_decision_id_fkey->gate_decision phase_step_organization_id_fkey->organization phase_step_owner_user_id_fkey->app_user phase_step_review_requested_by_fkey->app_user phase_step_reviewed_by_fkey->app_user phase_step_transformation_id_fkey->transformation phase_step_updated_by_fkey->app_user"},{"table":"record_code_counter","auditRequired":false,"fkeys":"record_code_counter_transformation_id_fkey->transformation"},{"table":"report_snapshot","auditRequired":true,"fkeys":"report_snapshot_created_by_fkey->app_user report_snapshot_definition_code_fkey->report_definition report_snapshot_discarded_by_fkey->app_user report_snapshot_issued_by_fkey->app_user report_snapshot_methodology_version_id_fkey->methodology_version report_snapshot_organization_id_fkey->organization report_snapshot_reissue_of_id_fkey->report_snapshot report_snapshot_reporting_period_id_fkey->reporting_period report_snapshot_superseded_by_id_fkey->report_snapshot report_snapshot_transformation_id_fkey->transformation report_snapshot_updated_by_fkey->app_user"},{"table":"report_snapshot_source","auditRequired":false,"fkeys":"report_snapshot_source_organization_id_fkey->organization report_snapshot_source_snapshot_fkey->report_snapshot report_snapshot_source_transformation_id_fkey->transformation"},{"table":"report_snapshot_version","auditRequired":false,"fkeys":"report_snapshot_version_organization_id_fkey->organization report_snapshot_version_snapshot_fkey->report_snapshot report_snapshot_version_transformation_id_fkey->transformation"},{"table":"roadmap_wave","auditRequired":true,"fkeys":"roadmap_wave_created_by_fkey->app_user roadmap_wave_organization_id_fkey->organization roadmap_wave_owner_user_id_fkey->app_user roadmap_wave_transformation_id_fkey->transformation roadmap_wave_updated_by_fkey->app_user"},{"table":"scoped_assignment","auditRequired":false,"fkeys":"scoped_assignment_created_by_fkey->app_user scoped_assignment_derived_from_assignment_id_fkey->scoped_assignment scoped_assignment_granted_by_fkey->app_user scoped_assignment_organization_id_fkey->organization scoped_assignment_revoked_by_fkey->app_user scoped_assignment_role_id_fkey->role scoped_assignment_updated_by_fkey->app_user scoped_assignment_user_id_fkey->app_user"},{"table":"scoring_weight","auditRequired":false,"fkeys":"scoring_weight_created_by_fkey->app_user scoring_weight_organization_id_fkey->organization scoring_weight_transformation_id_fkey->transformation scoring_weight_weight_set_id_fkey->scoring_weight_set"},{"table":"scoring_weight_set","auditRequired":true,"fkeys":"scoring_weight_set_approved_by_fkey->app_user scoring_weight_set_created_by_fkey->app_user scoring_weight_set_organization_id_fkey->organization scoring_weight_set_transformation_id_fkey->transformation scoring_weight_set_updated_by_fkey->app_user"},{"table":"tom_canvas_cell","auditRequired":true,"fkeys":"tom_canvas_cell_created_by_fkey->app_user tom_canvas_cell_dimension_code_fkey->tom_dimension tom_canvas_cell_organization_id_fkey->organization tom_canvas_cell_owner_user_id_fkey->app_user tom_canvas_cell_transformation_id_fkey->transformation tom_canvas_cell_updated_by_fkey->app_user"},{"table":"transformation_config_pin","auditRequired":true,"fkeys":"transformation_config_pin_created_by_fkey->app_user transformation_config_pin_last_migration_fkey->methodology_migration transformation_config_pin_methodology_version_id_fkey->methodology_version transformation_config_pin_organization_id_fkey->organization transformation_config_pin_pinned_by_fkey->app_user transformation_config_pin_transformation_id_fkey->transformation transformation_config_pin_updated_by_fkey->app_user"},{"table":"transformation_decision_right","auditRequired":true,"fkeys":"transformation_decision_right_approve_party_code_fkey->governance_party transformation_decision_right_created_by_fkey->app_user transformation_decision_right_organization_id_fkey->organization transformation_decision_right_template_key_fkey->decision_right_template transformation_decision_right_transformation_id_fkey->transformation transformation_decision_right_updated_by_fkey->app_user"},{"table":"transformation_raci_assignment","auditRequired":true,"fkeys":"transformation_raci_assignment_created_by_fkey->app_user transformation_raci_assignment_deliverable_fkey->transformation_raci_deliverable transformation_raci_assignment_organization_id_fkey->organization transformation_raci_assignment_party_code_fkey->governance_party transformation_raci_assignment_transformation_id_fkey->transformation transformation_raci_assignment_updated_by_fkey->app_user"},{"table":"transformation_raci_deliverable","auditRequired":true,"fkeys":"transformation_raci_deliverable_created_by_fkey->app_user transformation_raci_deliverable_organization_id_fkey->organization transformation_raci_deliverable_template_key_fkey->raci_template_deliverable transformation_raci_deliverable_transformation_id_fkey->transformation transformation_raci_deliverable_updated_by_fkey->app_user"},{"table":"work_item","auditRequired":true,"fkeys":"work_item_assignee_user_id_fkey->app_user work_item_completed_by_fkey->app_user work_item_created_by_fkey->app_user work_item_kind_fkey->work_item_kind work_item_organization_id_fkey->organization work_item_transformation_id_fkey->transformation work_item_updated_by_fkey->app_user"}],"signedIn":4,"journey":[{"step":"signin","result":"PASS","detail":"drill-01995000-0000-7000-8000-000000000012 -> user 01995000-0000-7000-8000-000000000012, roles [TL,TL]"},{"step":"writes","result":"PASS","detail":"transformation 01a22ccd-7afa-728d-b433-0d5140951bfa; RAID 01a22ccd-7b80-756d-989c-6d055e72e219; C0 G5 missing [g5.performance_kpi_not_known, g5.performance_kpi_not_known, g5.performance_kpi_not_known, g5.performance_pilot_evidence_missing, g5.adoption_none, g5.decision_overdue]; C1 KPI 01995000-4102-7000-8000-000000000001 submitted (accepted) in period 2026-11; KPI 01995000-4102-7000-8000-000000000002 submitted (accepted) in period 2026-11; KPI 01995000-4102-7000-8000-000000000003 submitted (accepted) in period 2026-11; pilot evidence 01a22ccd-7ce6-7148-b07b-1571b202907c verified and linked; adoption link 01a22ccd-7d4c-757d-b8ba-fb31cf623f63 (usage_activation_rate <- KPI 01995000-4102-7000-8000-000000000001): KPI 01995000-4102-7000-8000-000000000001 already remedied; executive decision DEC-01 deferred to 2026-12-14; C2 canSubmit after 2 s; C3 submission 1"},{"step":"approve","result":"PASS","detail":"C4 canDecide after 0 s; C5 drill-01995000-0000-7000-8000-000000000011 (rebound) decided G5 submission 1: deferred (decision 01a22ccd-8768-74fb-a462-732e758e5e18); C6 submission decided; waited 30 s for the worker; KPI evaluations read: 3"},{"step":"exportq","result":"PASS","detail":"export 01a22ccd-fcf2-767f-b2a4-f1de6c8f0549 queued"},{"step":"exportwait","result":"PASS","detail":"export 01a22ccd-fcf2-767f-b2a4-f1de6c8f0549 succeeded after 2 s; 1731 bytes, SHA-256 equal"}],"gateChain":{"gate":"G5","c0Missing":[{"code":"g5.performance_kpi_not_known","pointer":"/kpiDefinitions/01995000-4102-7000-8000-000000000001"},{"code":"g5.performance_kpi_not_known","pointer":"/kpiDefinitions/01995000-4102-7000-8000-000000000002"},{"code":"g5.performance_kpi_not_known","pointer":"/kpiDefinitions/01995000-4102-7000-8000-000000000003"},{"code":"g5.performance_pilot_evidence_missing","pointer":"/phase-steps/transform.deliver_pilots"},{"code":"g5.adoption_none","pointer":null},{"code":"g5.decision_overdue","pointer":"/decisions/01995000-1040-7000-8000-000000000002"}],"writes":["submitKpiActual","submitKpiActual","submitKpiActual","createEvidence","reviewEvidence","linkPhaseStepEvidence","createAdoptionMetricLink","recordExecutiveDecisionOutcome","submitGate","decideGate"]},"actors":{"admin":"01995000-0000-7000-8000-000000000015","transformation":"01995000-0000-7000-8000-000000000001","submitter":"01995000-0000-7000-8000-000000000012","approver":"01995000-0000-7000-8000-000000000011","kpiUser":"01995000-0000-7000-8000-000000000015","kpiDefinition":"01995000-4102-7000-8000-000000000001","gate":"G5","kpiValueNature":"ratio","kpis":{"01995000-4102-7000-8000-000000000001":{"user":"01995000-0000-7000-8000-000000000015","reviewer":null,"reviewerParty":null,"valueNature":"ratio"},"01995000-4102-7000-8000-000000000002":{"user":"01995000-0000-7000-8000-000000000015","reviewer":null,"reviewerParty":null,"valueNature":"ratio"},"01995000-4102-7000-8000-000000000003":{"user":"01995000-0000-7000-8000-000000000015","reviewer":null,"reviewerParty":null,"valueNature":"ratio"}},"evidenceReviewer":"01995000-0000-7000-8000-000000000013","decisionOwner":"01995000-0000-7000-8000-000000000011","decisionOwners":{"01995000-1040-7000-8000-000000000007":"01995000-0000-7000-8000-000000000014","01995000-1040-7000-8000-000000000008":"01995000-0000-7000-8000-000000000014","01995000-1040-7000-8000-000000000009":"01995000-0000-7000-8000-000000000014","01995000-1040-7000-8000-000000000002":"01995000-0000-7000-8000-000000000011"},"trainer":"01995000-0000-7000-8000-000000000013","riskEditor":"01995000-0000-7000-8000-000000000012","adoptionEditor":"01995000-0000-7000-8000-000000000012","periodManager":null,"accessAdmin":"01995000-1001-7000-8000-000000000003","periodGrantee":"01995000-1001-7000-8000-000000000001","adoptionLink":{"templateKey":"usage_activation_rate","kpiDefinition":"01995000-4102-7000-8000-000000000001"}},"complete":true,"note":"SYNTHETIC fixture (seed-demo, drill IdP); measured by T-B17 on the ADR-0064 A3.6 chain C0-C6. complete=false: the chain stopped at the failing step, so the lists cover only the steps before it. Every write, including the gate submission and its deferred decision, is SYNTHETIC and approves nothing."}
+# Subtest: T-B17 the D8 lists of allowance.mjs are measured on a fixture installation (mode 2 exit 0, then 4)
+    # Subtest: D8's write chain changes exactly the journalled tables, the operational list, user_identity and the two D8 lists
+    ok 1 - D8's write chain changes exactly the journalled tables, the operational list, user_identity and the two D8 lists
+      ---
+      duration_ms: 39631.266925
+      type: 'test'
+      ...
+    # Subtest: mode 2 with the generated allowance matches after use (exit 0)
+    ok 2 - mode 2 with the generated allowance matches after use (exit 0)
+      ---
+      duration_ms: 2383.028449
+      type: 'test'
+      ...
+    # Subtest: one extra owner-written row in an audited table, its event by a non-journalled user, gives exit 4
+    ok 3 - one extra owner-written row in an audited table, its event by a non-journalled user, gives exit 4
+      ---
+      duration_ms: 2106.386246
+      type: 'test'
+      ...
+# PASS  signin (35 ms): drill-01995000-0000-7000-8000-000000000012 -> user 01995000-0000-7000-8000-000000000012, roles [TL,TL,TL]
+# FAIL  gatechain (92 ms): D8 FAIL: no API remedy for g5.performance_no_kpi at (no pointer)
+    # Subtest: T-B18: a missing code without a remedy row stops D8 at C1 with the A3.6 line, and nothing is written after it
+    ok 4 - T-B18: a missing code without a remedy row stops D8 at C1 with the A3.6 line, and nothing is written after it
+      ---
+      duration_ms: 720.251256
+      type: 'test'
+      ...
+    1..4
+ok 8 - T-B17 the D8 lists of allowance.mjs are measured on a fixture installation (mode 2 exit 0, then 4)
+  ---
+  duration_ms: 68783.207803
+  type: 'suite'
+  ...
+# PASS  signin (105 ms): drill-01995000-0000-7000-8000-000000000012 -> user 01995000-0000-7000-8000-000000000012, roles [TL,TL]
+# PASS  gatechain (5015 ms): C0 G5 missing [g5.performance_kpi_not_known, g5.performance_kpi_not_known, g5.performance_kpi_not_known, g5.performance_pilot_evidence_missing, g5.adoption_none, g5.decision_overdue]; C1 KPI 01995000-4102-7000-8000-000000000001 submitted (accepted) in period 2026-11; KPI 01995000-4102-7000-8000-000000000002 submitted (accepted) in period 2026-11; KPI 01995000-4102-7000-8000-000000000003 submitted (accepted) in period 2026-11; pilot evidence 01a22cce-85df-75c7-a122-30cfc3a1c41a verified and linked; adoption link 01a22cce-863b-7558-8619-3932d0284946 (usage_activation_rate <- KPI 01995000-4102-7000-8000-000000000001): KPI 01995000-4102-7000-8000-000000000001 already remedied; executive decision DEC-01 deferred to 2026-12-14; C2 canSubmit after 4 s; C3 submission 1
+# T-DG7-DO-D8 real PostgreSQL: comm bash (the launching pid), 6 processes under it, td_stop_pg 0.27 s, total 1.86 s
+# Subtest: T-B19 DO-D6's grant path on shipped data: seed-demo --as-of the first day of last month (no current period)
+    # Subtest: T-B19: with the current period absent, G grants TO at organization scope and the period is opened through the API
+    ok 1 - T-B19: with the current period absent, G grants TO at organization scope and the period is opened through the API
+      ---
+      duration_ms: 5328.215537
+      type: 'test'
+      ...
+    1..1
+ok 9 - T-B19 DO-D6's grant path on shipped data: seed-demo --as-of the first day of last month (no current period)
+  ---
+  duration_ms: 28031.150133
+  type: 'suite'
+  ...
+# Subtest: D-264 unexplained-tables.mjs: D9 names only the tables the mode 2 recheck could not explain
+    # Subtest: lists the `added, changed, missing (<basis>)` tables only, in report order, each once
+    ok 1 - lists the `added, changed, missing (<basis>)` tables only, in report order, each once
+      ---
+      duration_ms: 0.615763
+      type: 'test'
+      ...
+    # Subtest: an explaining-events line, a key line or the summary line is never listed
+    ok 2 - an explaining-events line, a key line or the summary line is never listed
+      ---
+      duration_ms: 0.164152
+      type: 'test'
+      ...
+    # Subtest: the CLI prints one line per unexplained table; a missing file is BLOCKED (exit 2)
+    ok 3 - the CLI prints one line per unexplained table; a missing file is BLOCKED (exit 2)
+      ---
+      duration_ms: 88.523512
+      type: 'test'
+      ...
+    # Subtest: transfer-drill.sh D9 takes its failure listing from the helper, not from every indented table line
+    ok 4 - transfer-drill.sh D9 takes its failure listing from the helper, not from every indented table line
+      ---
+      duration_ms: 0.612894
+      type: 'test'
+      ...
+    1..4
+ok 10 - D-264 unexplained-tables.mjs: D9 names only the tables the mode 2 recheck could not explain
+  ---
+  duration_ms: 90.147588
+  type: 'suite'
+  ...
+# Subtest: T-DG7-DO-D8 drill/cleanup.sh: bounded PostgreSQL shutdown; cleanup never changes the result
+    # Subtest: td_remove_work removes the work tree and returns 0
+    ok 1 - td_remove_work removes the work tree and returns 0
+      ---
+      duration_ms: 29.15011
+      type: 'test'
+      ...
+    # Subtest: a removal that keeps failing under set -e: returns 0, result 0 unchanged, one WARNING line on stderr and in the log
+    ok 2 - a removal that keeps failing under set -e: returns 0, result 0 unchanged, one WARNING line on stderr and in the log
+      ---
+      duration_ms: 4038.075376
+      type: 'test'
+      ...
+    # Subtest: a removal that keeps failing under set -e: returns 0, result 1 unchanged, one WARNING line on stderr and in the log
+    ok 3 - a removal that keeps failing under set -e: returns 0, result 1 unchanged, one WARNING line on stderr and in the log
+      ---
+      duration_ms: 4039.151614
+      type: 'test'
+      ...
+    # Subtest: td_stop_pg escalates INT -> QUIT -> KILL and returns only when the 'postmaster' and its child are gone (bounded)
+    ok 4 - td_stop_pg escalates INT -> QUIT -> KILL and returns only when the 'postmaster' and its child are gone (bounded)
+      ---
+      duration_ms: 7465.818797
+      type: 'test'
+      ...
+    # Subtest: td_stop_pg on a real PostgreSQL: fast shutdown, no server process left, postmaster.pid removed, the tree removable
+    ok 5 - td_stop_pg on a real PostgreSQL: fast shutdown, no server process left, postmaster.pid removed, the tree removable
+      ---
+      duration_ms: 1874.325403
+      type: 'test'
+      ...
+    # Subtest: T-DG7-DO-D8B td_stop_pg_dir: the launcher pid has gone, the real postmaster is still found and stopped through postmaster.pid
+    ok 6 - T-DG7-DO-D8B td_stop_pg_dir: the launcher pid has gone, the real postmaster is still found and stopped through postmaster.pid
+      ---
+      duration_ms: 2362.156685
+      type: 'test'
+      ...
+    # Subtest: transfer-drill.sh: the EXIT trap stops PostgreSQL with td_stop_pg and the outer mode ends td_remove_work; exit $rc
+    ok 7 - transfer-drill.sh: the EXIT trap stops PostgreSQL with td_stop_pg and the outer mode ends td_remove_work; exit $rc
+      ---
+      duration_ms: 0.604835
+      type: 'test'
+      ...
+    # Subtest: end to end: a failing drill whose work tree cannot be removed still exits 1 (not changed), with the WARNING line
+    ok 8 - end to end: a failing drill whose work tree cannot be removed still exits 1 (not changed), with the WARNING line
+      ---
+      duration_ms: 4762.124855
+      type: 'test'
+      ...
+    1..8
+ok 11 - T-DG7-DO-D8 drill/cleanup.sh: bounded PostgreSQL shutdown; cleanup never changes the result
+  ---
+  duration_ms: 24571.93424
+  type: 'suite'
+  ...
+# Subtest: T-DG7-DO-D9 schedule-explained.mjs: scheduled starters in D7-D9 (ADR-0064 A5, D-278)
+    # Subtest: T-S1 parseScheduleKey: the starters.ts format only, read as UTC; refuses Z, seconds, offsets, bad dates, upper case, another code
+    ok 1 - T-S1 parseScheduleKey: the starters.ts format only, read as UTC; refuses Z, seconds, offsets, bad dates, upper case, another code
+      ---
+      duration_ms: 0.892241
+      type: 'test'
+      ...
+    # Subtest: T-S2 slotOf: M or M - 60 s only; the zone comes from the row (5 0 * * * Asia/Riyadh is 21:05Z the day before)
+    ok 2 - T-S2 slotOf: M or M - 60 s only; the zone comes from the row (5 0 * * * Asia/Riyadh is 21:05Z the day before)
+      ---
+      duration_ms: 5.470133
+      type: 'test'
+      ...
+    # Subtest: T-S3 S7 bounds: W0 - 60 s is outside, W0 - 59 s inside, W1 inside, W1 + 1 min outside
+    ok 3 - T-S3 S7 bounds: W0 - 60 s is outside, W0 - 59 s inside, W1 inside, W1 + 1 min outside
+      ---
+      duration_ms: 10.675189
+      type: 'test'
+      ...
+    # Subtest: T-S4 fails without the rule: the QA round-5 recheck output is explained with the rule; without it the same output is a D9 FAIL
+    ok 4 - T-S4 fails without the rule: the QA round-5 recheck output is explained with the rule; without it the same output is a D9 FAIL
+      ---
+      duration_ms: 1.418818
+      type: 'test'
+      ...
+    # Subtest: T-S5 still flags an unexplained execution: S1-S9 and uniqueness violated one at a time each FAIL with the A5.4 reason
+    ok 5 - T-S5 still flags an unexplained execution: S1-S9 and uniqueness violated one at a time each FAIL with the A5.4 reason
+      ---
+      duration_ms: 9.645305
+      type: 'test'
+      ...
+    # Subtest: T-S6 Gate 0: another unexplained line, a third table, expected-but-not, attachments, 20 keys or exit 0/1 are not applicable
+    ok 6 - T-S6 Gate 0: another unexplained line, a third table, expected-but-not, attachments, 20 keys or exit 0/1 are not applicable
+      ---
+      duration_ms: 1.667603
+      type: 'test'
+      ...
+    # Subtest: T-S7 S': a result of an unexplained execution, a result without a job event in R(x), and ordinals {1, 3} each FAIL
+    ok 7 - T-S7 S': a result of an unexplained execution, a result without a job event in R(x), and ordinals {1, 3} each FAIL
+      ---
+      duration_ms: 2.470342
+      type: 'test'
+      ...
+    # Subtest: T-S8 cronMatches parses every cron seeded into job_schedule by the migrations, and refuses MON, L and six fields
+    ok 8 - T-S8 cronMatches parses every cron seeded into job_schedule by the migrations, and refuses MON, L and six fields
+      ---
+      duration_ms: 11.194082
+      type: 'test'
+      ...
+    # Subtest: T-S9 on PostgreSQL: a real job_schedule slot inside the window passes; a user, an unscheduled code, an outside slot or an event trigger FAIL
+        # Subtest: (a) an injected schedule-triggered execution for the real approval.escalation_scan slot 08:00 passes and is listed; tables unchanged
+        ok 1 - (a) an injected schedule-triggered execution for the real approval.escalation_scan slot 08:00 passes and is listed; tables unchanged
+          ---
+          duration_ms: 624.970945
+          type: 'test'
+          ...
+        # Subtest: (b) an execution with an initiating user still FAILS D9
+        ok 2 - (b) an execution with an initiating user still FAILS D9
+          ---
+          duration_ms: 344.046195
+          type: 'test'
+          ...
+        # Subtest: (b) a trigger_key whose code has no job_schedule row still FAILS D9
+        ok 3 - (b) a trigger_key whose code has no job_schedule row still FAILS D9
+          ---
+          duration_ms: 310.928629
+          type: 'test'
+          ...
+        # Subtest: (b) a slot outside the window still FAILS D9
+        ok 4 - (b) a slot outside the window still FAILS D9
+          ---
+          duration_ms: 367.878066
+          type: 'test'
+          ...
+        # Subtest: (T-S9) an event-triggered execution in the same window still FAILS D9
+        ok 5 - (T-S9) an event-triggered execution in the same window still FAILS D9
+          ---
+          duration_ms: 399.27267
+          type: 'test'
+          ...
+        # Subtest: (T-S9) a scheduled execution without its worker audit events still FAILS D9
+        ok 6 - (T-S9) a scheduled execution without its worker audit events still FAILS D9
+          ---
+          duration_ms: 281.770313
+          type: 'test'
+          ...
+        # Subtest: (T-S9) a scheduled slot execution beside an unexplained one: D9 FAILs as a whole (nothing else is explained)
+        ok 7 - (T-S9) a scheduled slot execution beside an unexplained one: D9 FAILs as a whole (nothing else is explained)
+          ---
+          duration_ms: 357.480408
+          type: 'test'
+          ...
+        1..7
+    ok 9 - T-S9 on PostgreSQL: a real job_schedule slot inside the window passes; a user, an unscheduled code, an outside slot or an event trigger FAIL
+      ---
+      duration_ms: 10390.089871
+      type: 'suite'
+      ...
+    1..9
+ok 12 - T-DG7-DO-D9 schedule-explained.mjs: scheduled starters in D7-D9 (ADR-0064 A5, D-278)
+  ---
+  duration_ms: 10433.958371
+  type: 'suite'
+  ...
+1..12
+# tests 70
+# suites 13
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177826.826855
+### 74-transfer-drill-tests end 2026-11-30T14:15:02Z exit=0 free=38098MB load=5.49 5.21 5.67

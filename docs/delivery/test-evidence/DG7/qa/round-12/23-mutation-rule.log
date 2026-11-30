@@ -1,0 +1,54 @@
+## DG7 mutation routes (diff cb3f9c020..453af0ead) and the integration tests that cover authorization / validation / concurrency / audit
+== apps/api/test/integration/retention/classes.test.ts
+  authz (403/404):     9
+  validation (400/422): 9
+  concurrency (412/428/If-Match/ETag/Idempotency): 8
+  audit (audit_event/audit):   11
+121:  it("428 without If-Match, 400 on a malformed body, 404 for an unknown class; nothing written", async () => {
+135:  it("each E.5 422 code, with its exact text", async () => {
+168:  it("422 retention.run_in_progress while a run is queued", async () => {
+196:  it("200 with the new version and ETag; audit with before/after and the reason; then 409 on the stale If-Match", async () => {
+224:  it("403 on updateRetentionClass for every role but ADM_TECH (AUD and ADM_ACCESS included); nothing written", async () => {
+240:  it("reads for ADM_TECH, ADM_ACCESS and AUD only; 403 for every other role and a user without grants", async () => {
+== apps/api/test/integration/retention/runs.test.ts
+  authz (403/404):     7
+  validation (400/422): 11
+  concurrency (412/428/If-Match/ETag/Idempotency): 13
+  audit (audit_event/audit):   10
+80:  it("validates the request: 400 without a reason, with a short one, or with an unknown field; nothing written", async () => {
+89:  it("202 queued, Location, ETag, as_of = now(), audit retention_run.requested, outbox event keyed by the run id", async () => {
+131:  it("T-E13: 422 retention.run_in_progress while a run is queued, for a run and a dry run", async () => {
+140:  it("403 on both requests for every role but ADM_TECH (AUD and ADM_ACCESS included); reads for ADM_TECH, ADM_ACCESS, AUD", async () => {
+154:  it("T-E13: 422 while the run is running; then the job finishes it and a new request is accepted", async () => {
+262:  it("404 for an unknown run (get, actions); 400 for a malformed id or cursor", async () => {
+== apps/api/test/integration/transfer/config-bundle.test.ts
+  authz (403/404):     7
+  validation (400/422): 23
+  concurrency (412/428/If-Match/ETag/Idempotency): 10
+  audit (audit_event/audit):   22
+161:  it("writes the published configuration of every registered kind, stable keys only, and audits it", async () => {
+194:  it("refuses an unportable reference at export (422 naming kind, key and field), never dropping it", async () => {
+220:  it("re-hashes on download: an altered object is 422 checksum_mismatch", async () => {
+238:  it("automation_rule named in the request is 422 unportable_reference (ADR-0065 §2, Residual 1), never left out", async () => {
+281:  it("422 nothing_published when the chosen kinds have nothing published", async () => {
+340:  it("a changed content under the old contentSha256 is 422 checksum_mismatch", async () => {
+348:  it("an invalid item is 422 item_invalid with its pointer", async () => {
+467:  it("plans an automation_rule item refused with kind_unavailable; the import cannot be committed; nothing is written", async () => {
+== apps/api/test/integration/transfer/export.test.ts
+  authz (403/404):     4
+  validation (400/422): 8
+  concurrency (412/428/If-Match/ETag/Idempotency): 11
+  audit (audit_event/audit):   13
+131:  it("validates the request: 400 without a reason, with a short one, or with an unknown field", async () => {
+139:  it("ADM_TECH requests an export: 202 queued, Location, ETag, audit migration_export.requested, the outbox event", async () => {
+162:  it("refuses a second request while one is queued (422 migration.export_in_progress) and the manifests before it ran (409)", async () => {
+177:  it("every role but ADM_TECH (AUD included) and a user without grants gets 403 on all five operations", async () => {
+197:  it("the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition", async () => {
+274:  it("the same Idempotency-Key returns the existing request with 200; a failed export is 422 on both manifests", async () => {
+== apps/api/test/integration/transfer/export-scope.test.ts
+  authz (403/404):     4
+  validation (400/422): 0
+  concurrency (412/428/If-Match/ETag/Idempotency): 2
+  audit (audit_event/audit):   13
+142:    it(`ADM_TECH @ ${scope}: 403 on all five operations; no migration_export row, outbox event or audit event`, async () => {
+182:  it("neither narrower-scope principal wrote anything to the audit trail but its own sign-in", async () => {

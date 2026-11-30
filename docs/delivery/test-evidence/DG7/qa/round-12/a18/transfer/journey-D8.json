@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "mth-transfer-journey/1",
+  "mode": "oidc-drill",
+  "idp": "synthetic drill IdP (not a corporate IdP)",
+  "app": "http://127.0.0.1:25302",
+  "steps": [
+    {
+      "step": "signin",
+      "result": "PASS",
+      "ms": 114,
+      "detail": "drill-01995000-0000-7000-8000-000000000012 -> user 01995000-0000-7000-8000-000000000012, roles [TL,TL]"
+    },
+    {
+      "step": "unbound",
+      "result": "PASS",
+      "ms": 27,
+      "detail": "drill-01920000-0000-7000-9000-000000000205 refused: identity_unbound; /me 401"
+    },
+    {
+      "step": "csrf",
+      "result": "PASS",
+      "ms": 17,
+      "detail": "Origin http://localhost:25301 -> 403 csrf"
+    },
+    {
+      "step": "status",
+      "result": "PASS",
+      "ms": 35,
+      "detail": "origin http://127.0.0.1:25302, environmentKind demo, schema ok"
+    },
+    {
+      "step": "writes",
+      "result": "PASS",
+      "ms": 2977,
+      "detail": "transformation 01a22cd6-134e-7301-ab6f-5713c4471a12; RAID 01a22cd6-13c4-749d-af7f-75b5fb882ab1; C0 G5 missing [g5.performance_kpi_not_known, g5.performance_kpi_not_known, g5.performance_kpi_not_known, g5.performance_pilot_evidence_missing, g5.adoption_none, g5.decision_overdue]; C1 KPI 01995000-4102-7000-8000-000000000001 submitted (accepted) in period 2026-11; KPI 01995000-4102-7000-8000-000000000002 submitted (accepted) in period 2026-11; KPI 01995000-4102-7000-8000-000000000003 submitted (accepted) in period 2026-11; pilot evidence 01a22cd6-156e-7228-8758-bbd7e90f11f2 verified and linked; adoption link 01a22cd6-15e9-7120-8d64-45a08dbea4f1 (usage_activation_rate <- KPI 01995000-4102-7000-8000-000000000001): KPI 01995000-4102-7000-8000-000000000001 already remedied; executive decision DEC-01 deferred to 2026-12-14; C2 canSubmit after 2 s; C3 submission 1"
+    },
+    {
+      "step": "approve",
+      "result": "PASS",
+      "ms": 30208,
+      "detail": "C4 canDecide after 0 s; C5 drill-01995000-0000-7000-8000-000000000011 (rebound) decided G5 submission 1: deferred (decision 01a22cd6-1f58-77f9-b9ef-f6fda61ba16b); C6 submission decided; waited 30 s for the worker; KPI evaluations read: 3"
+    },
+    {
+      "step": "downloads",
+      "result": "PASS",
+      "ms": 109,
+      "detail": "2 evidence files downloaded by drill-01920000-0000-7000-9000-000000000202, SHA-256 equal"
+    },
+    {
+      "step": "deeplink",
+      "result": "PASS",
+      "ms": 23,
+      "detail": "notification 01a22cd6-23b3-7b69-b7ac-65fa363e0c1d: http://127.0.0.1:25302/transformations/01995000-0000-7000-8000-000000000001/gates/G5/submissions/1 -> 200"
+    }
+  ],
+  "journalEntries": 27,
+  "gateChain": {
+    "gate": "G5",
+    "c0Missing": [
+      {
+        "code": "g5.performance_kpi_not_known",
+        "pointer": "/kpiDefinitions/01995000-4102-7000-8000-000000000001"
+      },
+      {
+        "code": "g5.performance_kpi_not_known",
+        "pointer": "/kpiDefinitions/01995000-4102-7000-8000-000000000002"
+      },
+      {
+        "code": "g5.performance_kpi_not_known",
+        "pointer": "/kpiDefinitions/01995000-4102-7000-8000-000000000003"
+      },
+      {
+        "code": "g5.performance_pilot_evidence_missing",
+        "pointer": "/phase-steps/transform.deliver_pilots"
+      },
+      {
+        "code": "g5.adoption_none",
+        "pointer": null
+      },
+      {
+        "code": "g5.decision_overdue",
+        "pointer": "/decisions/01995000-1040-7000-8000-000000000002"
+      }
+    ],
+    "writes": [
+      "submitKpiActual",
+      "submitKpiActual",
+      "submitKpiActual",
+      "createEvidence",
+      "reviewEvidence",
+      "linkPhaseStepEvidence",
+      "createAdoptionMetricLink",
+      "recordExecutiveDecisionOutcome",
+      "submitGate",
+      "decideGate"
+    ]
+  },
+  "grants": [],
+  "result": "PASS"
+}

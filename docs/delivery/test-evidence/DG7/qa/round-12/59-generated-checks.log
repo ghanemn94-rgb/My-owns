@@ -1,0 +1,18 @@
+## node tools/release/service-list.mjs --check
+service-list: OK deploy/service-list.json matches the Compose files
+exit=0
+## node tools/release/role-matrix.mjs --check
+role-matrix: PASS (/var/tmp/mth-run.KAcp6J/claude-0/rv/docs/handover/role-matrix.md is current)
+exit=0
+## node tools/release/migration-catalogue.mjs --check
+PASS: migration catalogue up to date: 135 migrations (73 additive, 38 data_rewrite, 24 destructive)
+exit=0
+## node tools/release/connector-handover.mjs --check
+connector-handover: PASS: docs/handover/api/connectors.md equals a fresh generation
+exit=0
+## node tools/release/automation-jobs.mjs --check
+automation-jobs: PASS (the job table of /var/tmp/mth-run.KAcp6J/claude-0/rv/docs/handover/automation-operations.md is current)
+exit=0
+## node deploy/scripts/generate-env-example.mjs --check
+OK: .env.example lists exactly the 34 ENV_VARS names, none with a value
+exit=0

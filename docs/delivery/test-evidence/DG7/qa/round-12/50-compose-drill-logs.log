@@ -1,0 +1,40 @@
+## rg5 compose-backup drill: source source_commit 16d961d03c0f58065564ac692d4df3466e91f9ba; changes 16d961d03..453af0ead outside docs/delivery:
+## rg5 drill error/fail/warn lines:
+## rg5 summary
+2026-11-26T08:07:43Z   C0 PASS 0.35s environment facts
+2026-11-26T08:07:43Z   C1 PASS 15.51s source project mthbk-src: up -d --wait (new volumes)
+2026-11-26T08:07:43Z   C2 PASS 3.05s seed-demo and seed-dev (SYNTHETIC) into the source
+2026-11-26T08:07:43Z   C2b PASS 4.18s 2 evidence uploads through a one-off dev-auth API (uid 10001) and 1 queued job (SYNTHETIC)
+2026-11-26T08:07:43Z   C3 PASS 1.55s §3.2 step 1: backup profile on postgres:18, --phase database
+2026-11-26T08:07:43Z   C4 PASS 1.24s §3.2 step 2: evidence copy-out in the app image (--user 0:0, DAC_READ_SEARCH), >= 2 files
+2026-11-26T08:07:43Z   C5 PASS 1.21s §3.2 step 3: backup profile, --phase finish (no stderr noise, config.files, counts)
+2026-11-26T08:07:43Z   C6 PASS 0.01s the set is owner-only (§3.3)
+2026-11-26T08:07:43Z   C7 PASS 6.39s target project mthbk-dst: new volumes, db only
+2026-11-26T08:07:43Z   C8 PASS 5.35s restore.sh into mthbk-dst (postgres:18 client tools, --manifest-sha256)
+2026-11-26T08:07:43Z   C9 PASS 1.01s verify only (no owner change): R6/R7, uid 10001 reads every object, owner/modes, hashes, queued job
+2026-11-26T08:07:43Z   C10 PASS 6.85s start mthbk-dst; migrate up to date; GET /readyz over HTTP
+2026-11-26T08:07:43Z   C11 PASS 2.31s cleanup (down -v of both projects unless --keep)
+2026-11-26T08:07:43Z compose-backup-drill: PASS in 49.12s (label rg5; restore report /home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restore/restore-report.json)
+## restore report R checks
+R1 PASS {"files":7,"mismatches":0}
+R2 PASS {"status":"mth-db status: up to date","migrationLevel":"0152_p7_transfer_recheck_lineage_basis"}
+R3 PASS {"tables":356,"differences":0}
+R4 PASS {"count":1047,"maxSeq":"1047"}
+R5 PASS {"snapshotDigest":"d2f42cae49396a54cd7adf7a55bb94ffed0f06d7aea44a38ff80c5493bb9ac0c"}
+R6 PASS {"jobRunCount":0,"jobScheduleDigest":"9079dc5b70aba6ff041ffbfdf02f6f4687da2fdb982e58ef5a2b4cca3ccc2aa9","pgbossJobsByState":{"created":1,"completed":2}}
+R7 PASS {"owner":"10001:10001","verified":2,"mismatches":0,"otherOwner":0,"retentionFiles":0,"groupOrOtherBits":0}
+R8 PASS {"status":"ready"}
+## compose-backup-rg3b
+source_commit ebe11c378687f3ff48ee269e5bfa4971d6addcbc
+build exit=0
+drill exit=0
+DONE
+2026-11-17T18:14:06Z compose-backup-drill: label rg3b; source project mthbk-src (API :28301); target project mthbk-dst (API :28302)
+2026-11-17T18:14:53Z compose-backup-drill: PASS in 46.34s (label rg3b; restore report /home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg3b/02-compose-backup-drill.d/restore/restore-report.json)
+## compose-backup-rg4c
+source_commit 389482803fd5e338bb83e9078cfc944bda1890ed
+build exit=0
+drill exit=0
+DONE
+2026-11-24T11:56:28Z compose-backup-drill: label rg4c; source project mthbk-src (API :28301); target project mthbk-dst (API :28302)
+2026-11-24T11:57:34Z compose-backup-drill: PASS in 65.95s (label rg4c; restore report /home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-compose-backup-drill.d/restore/restore-report.json)

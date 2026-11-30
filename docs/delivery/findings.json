@@ -16131,29 +16131,33 @@
           "at": "2026-11-30T10:15:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by code-security-reviewer round 7: PASS"
+        },
+        {
+          "at": "2026-11-30T14:40:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 11: PASS"
         }
       ],
       "verification": {
         "by_role": "code-security-reviewer",
         "invocation_reference": {
           "kind": "claude-code-cli-session",
-          "run_id": "DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b",
-          "session_id": "ef56b33b-f76d-4ffe-ba73-43fceb7573f2"
+          "run_id": "DG7-T-DG7-REV-CS-RG11-code-security-reviewer-20261130T131121Z-945fb384",
+          "session_id": "945fb384-8faf-447b-9398-045620a01606"
         },
-        "at": "2026-11-30T10:15:00Z",
+        "at": "2026-11-30T14:40:00Z",
         "result": "PASS",
         "evidence": [
           "deploy/scripts/restore.sh",
           "deploy/scripts/tests/backup-restore.test.mjs",
-          "docs/delivery/test-evidence/DG7/code-security/round-7/03-backup-restore-tests.log",
-          "docs/delivery/test-evidence/DG7/code-security/round-7/05-probe-cs-rg7.log",
-          "docs/delivery/test-evidence/DG7/code-security/round-7/05-probe-cs-rg7.tail.mjs.txt",
-          "docs/delivery/test-evidence/DG7/code-security/round-7/05b-control-t-e15-on-round4-restore.log",
-          "docs/delivery/test-evidence/DG7/code-security/round-7/02-round-diff.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-11/02-backup-restore-tests.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-11/03-probe-cs-rg11.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-11/03-probe-cs-rg11.test.mjs.txt",
+          "docs/delivery/test-evidence/DG7/code-security/round-11/00-identity-sandbox.log",
           "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.log",
           "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restore/restore-report.json"
         ],
-        "note": "Re-verified by its originating reviewer role (code-security-reviewer, session ef56b33b, T-DG7-REV-CS-RG7) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead; --diff matches true). The repair is T-DG7-DO-D15 (devops-engineer); I authored none of it.\n\nCode (deploy/scripts/restore.sh, step 3, before pg_restore):\n- A symbolic-link --target-evidence-path is resolved once with readlink -e (a chain of links too). A dangling link or a link to a non-directory is refused with exit 2.\n- An existing root is re-resolved, and the default owner is read with stat -L from the resolved directory.\n- Every later use (mkdir, copy-in, chown -R, find -exec chmod, the R7 counts and the owner stat) works on the resolved path.\n- Without root, another evidence owner, or an existing root the runner cannot write, is refused with exit 2 before the database is touched.\n\nBehaviour, re-run this round in a full disposable clone on a disposable PostgreSQL 16:\n- Suite: 26 tests, 23 pass, 0 fail, 3 skipped with stated reasons (uid 10001 unmappable; runner is root). T-E15a and T-E15c pass.\n- My probes: 10/10 pass.\n  - P1: a relative chain of two links to an empty 0755 directory restores with R7 PASS and groupOrOtherBits 0, which is the round-4 failure case.\n  - P2: a missing root below a symlinked parent passes R7.\n  - P3: a link to a non-empty directory is refused (exit 2) with 0 tables.\n  - P4-P7 run as non-root uid 1000 in a user namespace. Another owner is refused (exit 2, 0 tables). A 0500 root is refused (exit 2, 0 tables). A symlinked root restores with R7 PASS and owner 1000:1000. A dangling link is refused (exit 2, nothing created).\n  - New P9: a trailing-slash link to a directory whose name contains spaces passes R7.\n  - New P10: a sibling of the link target is untouched.\n- Control: the candidate's T-E15 run against the round-4 restore.sh (2fd69c37) fails T-E15a with the exact R7 'groupOrOtherBits': 1 failure, and fails T-E15c. So the test detects the defect, and the fix removes it.\n- Compose: rg5 (source 16d961d03, code identical to the candidate's) passes C0-C11, with R7 owner 10001:10001, 2 verified, otherOwner 0 and groupOrOtherBits 0. It shows no regression on the named-volume path.\n\nResidual, an observation and not a reopening: probe P8 (a non-root runner, a missing root, and a parent it cannot write) still exits 1 after the database commit. That is the step-5 case ADR-0066 A3.2 item 4 and backup-restore.md §5 document, and it is not one of the two cases this finding names."
+        "note": "Re-verified by its originating reviewer role (code-security-reviewer, session 945fb384, T-DG7-REV-CS-RG11) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead; --diff matches true; the same id in a full clone at the source commit). This run had the Claude Code Bash sandbox (D-025), and I did not see 'socat not installed'. The repair is T-DG7-DO-D15 (devops-engineer, fix_revision 16d961d03); I authored none of it.\n\nCode (deploy/scripts/restore.sh):\n- :146-152 resolve a symbolic-link --target-evidence-path once with readlink -e (a chain of links too). A dangling link, or a link to a non-directory, is refused with exit 2 before step 4.\n- :153-159 re-resolve an existing empty root and read the default owner with stat -L from the resolved directory.\n- :164-169: without root, another owner or an unwritable existing root is refused with exit 2 before the database is touched.\n- Copy-in, chown -R, the find chmod (:191-212), and the R7 counts and owner (:265-267) all use the resolved path.\n\nBehaviour, re-run this round on a disposable PostgreSQL 16.15:\n- Suite: 26 tests, 23 pass, 0 fail, 3 skipped with stated reasons (uid 10001 cannot be expressed; the runner is root). T-E15a and T-E15c pass.\n- My own probes: 8/8.\n  - P1: a relative chain of two links, with a trailing slash and a name with spaces, to an empty 0755 directory (the round-4 failure case). Exit 0, R7 PASS, groupOrOtherBits 0, every path 0700/0600; links and sibling untouched.\n  - P2: a missing root below a symlinked parent passes.\n  - P3: a link to a non-empty directory gives exit 2 and 0 tables.\n  - P4: a dangling link gives exit 2, nothing created.\n  - P5-P7 as non-root uid 1000 in a user namespace: a symlinked root gives R7 PASS with owner 1000:1000; another owner gives exit 2 and 0 tables; a 0500 root behind a link gives exit 2 and 0 tables.\n- Compose: rg5 (16d961d03; restore.sh, backup.sh, drill and Compose files byte-identical to the candidate's) passes C0-C11, with R7 owner 10001:10001, otherOwner 0 and groupOrOtherBits 0.\n\nThe failure this finding names is gone.\n\nSeparate observation, not a reopening: an unlisted symbolic link planted into a set's evidence/retention passes step 1 (find -type f) and then fails R7 with exit 1 after step 4. It fails closed, writes nothing outside the store, and needs write access to the owner-only backup root. Recorded in SEC-RG11-04."
       },
       "fix_revision": "16d961d03c0f58065564ac692d4df3466e91f9ba",
       "fix_summary": "DO-D15 and SA-ADR74 (16d961d03c0f58065564ac692d4df3466e91f9ba): restore.sh resolves a symlinked evidence root to its target (test T-E15); ADR-0066 Amendment 3 and backup-restore.md section 8 updated."
@@ -16210,16 +16214,21 @@
           "at": "2026-11-30T10:15:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by code-security-reviewer round 7: PASS"
+        },
+        {
+          "at": "2026-11-30T14:40:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 11: PASS"
         }
       ],
       "verification": {
         "by_role": "code-security-reviewer",
         "invocation_reference": {
           "kind": "claude-code-cli-session",
-          "run_id": "DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b",
-          "session_id": "ef56b33b-f76d-4ffe-ba73-43fceb7573f2"
+          "run_id": "DG7-T-DG7-REV-CS-RG11-code-security-reviewer-20261130T131121Z-945fb384",
+          "session_id": "945fb384-8faf-447b-9398-045620a01606"
         },
-        "at": "2026-11-30T10:15:00Z",
+        "at": "2026-11-30T14:40:00Z",
         "result": "PASS",
         "evidence": [
           "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
@@ -16227,10 +16236,9 @@
           "deploy/scripts/restore.sh",
           "docs/delivery/handbacks/DG7/T-DG7-SA-ADR74-solution-architect.md",
           "docs/delivery/handbacks/DG7/T-DG7-DO-D15-devops-engineer.md",
-          "docs/delivery/test-evidence/DG7/code-security/round-7/02-round-diff.log",
           "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-compose-backup-drill.log"
         ],
-        "note": "Re-verified by its originating reviewer role (code-security-reviewer, session ef56b33b, T-DG7-REV-CS-RG7) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4. The repairs are SA-ADR74 (solution-architect: ADR-0066 Amendment 3) and DO-D15 (devops-engineer: backup-restore.md); I authored none of it.\n\nWhat the finding required, and what is there now:\n- A dated ADR-0066 amendment recording DO-D14 as built. Amendment 3 (2026-11-25):\n  - A3.1 covers the .backup-state config listing and the four finish-phase refusal reasons.\n  - A3.2 covers --evidence-owner and its validation message, the default owner, the step-5 chown, 0700/0600, and the R7 row with owner, otherOwner and groupOrOtherBits. Re-read against restore.sh on this candidate, it matches.\n  - §7 step 5, the R7 row of §8, A2.6, A2.7 and residual 9 point to it.\n- A2.6 restated from rg4c: A3.4 records rg4, rg4b (FAIL at C2b, cause given) and rg4c (PASS).\n- backup-restore.md §8 records rg4c (PASS, C0-C11, timings row) and no longer says the extended drill has not been run. §10 and the Arabic summary are updated too.\n\nTwo remaining drifts make no claim false, so this is not a reopening. A3.2 item 1 quotes `stat -c` for the default owner, but A3.3 item 1 states the resolved-target rule for a link, and the code (stat -L) follows A3.3. The 'next amendment' recording DO-D15's exact messages is explicitly deferred by A3.3."
+        "note": "Re-verified by its originating reviewer role (code-security-reviewer, session 945fb384, T-DG7-REV-CS-RG11) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4, under the Bash sandbox. The repairs are SA-ADR74 (solution-architect: ADR-0066 Amendment 3) and DO-D15 (devops-engineer: backup-restore.md), fix_revision 16d961d03; I authored none of them.\n\nWhat the finding required, and what is in the candidate:\n- A dated ADR-0066 amendment recording DO-D14 as built: Amendment 3 (2026-11-25).\n  - A3.1: the .backup-state config listing and the four finish-phase refusal reasons.\n  - A3.2: --evidence-owner with its exact BLOCKED message, the default owner, the step-5 chown and 0700/0600, and the R7 row with owner, otherOwner and groupOrOtherBits. Re-read against restore.sh:203-212 and :265-267, it matches.\n  - §7 step 5 and the §8 R7 row point to A3.2.\n- A2.6 restated from the drills: A3.4 records rg4, rg4b (FAIL, cause given) and rg4c (PASS).\n- backup-restore.md §8 records compose-backup-rg4c (PASS, C0-C11, 65.95 s) with a timings row, and no longer says the extended drill has not been run. §5 (lines 136 and 159) documents the symbolic-link rule as built.\n\nRemaining drift that makes no claim false:\n- A3.3 and residual 11 are worded 'at this amendment's base' and 'until DO-D15 is merged'. Both are dated and true for that base.\n- A3.2 item 1 still quotes 'stat -c', while A3.3 states the resolved-target rule the code implements (stat -L)."
       },
       "fix_revision": "16d961d03c0f58065564ac692d4df3466e91f9ba",
       "fix_summary": "DO-D15 and SA-ADR74 (16d961d03c0f58065564ac692d4df3466e91f9ba): restore.sh resolves a symlinked evidence root to its target (test T-E15); ADR-0066 Amendment 3 and backup-restore.md section 8 updated."
@@ -16277,29 +16285,35 @@
           "at": "2026-11-30T12:15:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by qa-verifier round 5: PASS"
+        },
+        {
+          "at": "2026-11-30T16:35:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 12: PASS"
         }
       ],
       "verification": {
         "by_role": "qa-verifier",
         "invocation_reference": {
           "kind": "claude-code-cli-session",
-          "run_id": "DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603",
-          "session_id": "7d503603-9afe-49b0-b804-3cf2a448793b"
+          "run_id": "DG7-T-DG7-REV-QA-RG12-qa-verifier-20261130T131121Z-d0e5cf5c",
+          "session_id": "d0e5cf5c-afdc-433b-9c0c-3d50b9c57148"
         },
-        "at": "2026-11-30T12:15:00Z",
+        "at": "2026-11-30T16:35:00Z",
         "result": "PASS",
         "evidence": [
-          "docs/delivery/test-evidence/DG7/qa/round-5/85-verify-F-DG7-1111.log",
-          "docs/delivery/test-evidence/DG7/qa/round-5/02-round5-delta.log",
-          "docs/delivery/test-evidence/DG7/qa/round-5/73b-backup-restore-tests.log",
-          "docs/delivery/test-evidence/DG7/qa/round-5/82-split-phase-config.log",
-          "docs/delivery/test-evidence/DG7/qa/round-5/83-split-phase-and-owner.log",
-          "docs/delivery/test-evidence/DG7/qa/round-5/84-restore-symlink-root.log",
-          "docs/delivery/test-evidence/DG7/qa/round-5/76-a19-restore-drill.log",
+          "docs/delivery/test-evidence/DG7/qa/round-12/85-verify-F-DG7-1111.log",
+          "docs/delivery/test-evidence/DG7/qa/round-12/73b-backup-restore-tests.log",
+          "docs/delivery/test-evidence/DG7/qa/round-12/82-split-phase-config.log",
+          "docs/delivery/test-evidence/DG7/qa/round-12/83-split-phase-and-owner.log",
+          "docs/delivery/test-evidence/DG7/qa/round-12/84-restore-symlink-root.log",
+          "docs/delivery/test-evidence/DG7/qa/round-12/76-a19-restore-drill.log",
+          "docs/delivery/test-evidence/DG7/qa/round-12/50-compose-drill-logs.log",
           "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
-          "docs/handover/backup-restore.md"
+          "docs/handover/backup-restore.md",
+          "deploy/scripts/restore.sh"
         ],
-        "note": "Verified as the reporter on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead), reading ADR-0066 from the frozen commit's git objects (log 85). My round-4 reproduction (grep for evidence-owner|otherOwner|groupOrOtherBits|rg4c found nothing) now finds them all. Against the finding's expected text: (1) a dated amendment exists - Amendment 3 (2026-11-25, T-DG7-SA-ADR74); (2) A3.2 records the restore ownership rule as built: --evidence-owner <uid>:<gid> with its exit-2 refusal, the default owner = the existing empty root's owner else the running account, step 5 chown -R then 0700/0600, a failed chown as an R7 failure with exit 1 after step 4 has committed the database (A3.2 item 4), and the extended R7 row (owner, otherOwner, groupOrOtherBits) replacing the §8 row; (3) A3.1 records the phased config listing in .backup-state with the four finish-phase refusals and the no-stderr rule; (4) A3.4 restates A2.6 from the rg4, rg4b and rg4c logs, and A3.6 replaces residual 9; (5) the replaced places carry pointers (§7 step 5 l.109, the R7 row l.124, A2.6 l.369); (6) backup-restore.md §8 records rg4c (the related F-DG7-1092 part). Each statement matches the candidate's restore.sh and backup.sh and my runs: the repair's T-E11/T-E11b/T-E14/T-E14b pass (73b), my round-3 and round-4 tests pass 2/2 and 6/6 (82, 83), A19 R7 carries the owner fields (76). Closed. One remaining drift is not this finding: Amendment 3 was written before DO-D15 merged, so A3.3 ('not built at this amendment's base'), A3.5 item 2 ('open until DO-D15 is merged') and residual 11 still describe the DO-D15 symlink rule and non-root pre-check as unbuilt, although the candidate's restore.sh has them (my QA-RG5-a..g pass 8/8, log 84). That is the next lag of the same kind, already raised in this round by the domain reviewer as F-DG7-1121 (which I saw by accident at the start of my run, disclosed in my record); I concur with it as Low and raise no duplicate."
+        "note": "Re-verified as the reporter in round 12 (a run with the Claude Code Bash sandbox active; no 'socat not installed' warning in this run's stderr.log) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462), reading ADR-0066 and backup-restore.md from the frozen commit's git objects (log 85; both blobs are identical at HEAD). The fix revision 16d961d03c0f58065564ac692d4df3466e91f9ba (DO-D15 and SA-ADR74) is an ancestor of 453af0ead, and no file of ADR-0066, backup-restore.md or restore.sh changed between them. My round-4 reproduction grep (evidence-owner|otherOwner|groupOrOtherBits|rg4c), which found nothing on 9d3d5f62, now finds the amended §7 step 5 (l.109) and R7 row (l.124) with their pointers to Amendment 3 A3.2, the restated A2.6 (l.369), and Amendment 3 itself (l.407ff): A3.1 the phased config listing with its finish-phase refusals, A3.2 the --evidence-owner rule (default owner, chown -R then 0700/0600, R7 owner/otherOwner/groupOrOtherBits, a failed chown as an R7 failure after step 4), A3.4 restating A2.6 from the rg4, rg4b and rg4c logs, A3.5 superseding A2.7's 'open findings' paragraph and A3.6 replacing residual 9. backup-restore.md §8 records rg4c (l.217, l.232). Each statement matches the candidate's restore.sh (l.62, 73, 204-210, 268-269) and what I ran this round: T-E1 to T-E15 23 pass, 3 skipped with their reasons, exit 0 (73b); my round-3, round-4 and round-5 backup/restore regression tests 2/2, 6/6 and 8/8 (82, 83, 84); the A19 restore drill exit 0 with R7 carrying owner, otherOwner 0 and groupOrOtherBits 0 (76); and the orchestrator's rg5 Compose drill on 16d961d03 (no non-delivery change to 453af0ead), C0-C11 PASS with R7 owner 10001:10001 and 2 evidence objects (50). Closed. The remaining DO-D15 lag in A3.3/A3.5/residual 11 is F-DG7-1121 (accepted as an observation), not this finding."
       },
       "fix_revision": "16d961d03c0f58065564ac692d4df3466e91f9ba",
       "fix_summary": "DO-D15 and SA-ADR74 (16d961d03c0f58065564ac692d4df3466e91f9ba): restore.sh resolves a symlinked evidence root to its target (test T-E15); ADR-0066 Amendment 3 and backup-restore.md section 8 updated."
@@ -16427,6 +16441,35 @@
         ],
         "note": "Accepted as a Low, non-mandatory observation by its reporter (qa-verifier), on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462; HEAD 5d0792da4 adds only docs/delivery records, candidate --diff matches true, log 00). Re-read and reproduced offline this round (log 10): the frozen scripts/verify-dependency-pins.mjs (sha256 4e5b1911..., identical at 453af0ead and in the working tree) compares a '>=x <y' peer range by major only, so semverSatisfies('6.0.2', '>=4.8.4 <6.1.0') = false (full semver: true), the false FAIL on the typescript-eslint 8.71.0 row against the pinned typescript 6.0.2. The same root cause also errs the other way: '4.8.3' is accepted against '>=4.8.4' (my probe; not a case any current pin hits). ALLOWED_LICENCES has no MIT-0 and does not parse SPDX OR, so nodemailer (MIT-0) and jszip ((MIT OR GPL-3.0-or-later)) are flagged although licenses/inventory.csv classifies both as procurement not_required and D-146 (jszip used under MIT) and D-197 (nodemailer MIT-0) record the review. Why it can ship: (1) severity is honestly Low: a false result of a developer helper that needs registry access, run by hand before choosing a version; no product code, API, UI, data, calculation, access control or deployment path calls it, and the release archive tooling, CI jobs and handover docs do not reference it (grep exit 1, log 10). (2) No mandatory requirement is violated: REQ-S16-009's acceptance ('lockfiles are committed; a licence inventory is generated from the lockfiles') is met by the committed lockfile and licenses/inventory.csv with its procurement columns, whose generation and checks passed in round 5; deps:verify has been an environmental residual (D-057), never a required gate check, through DG1-DG7 (stages.json notes, log 20), and ADR-0062 residual 5 states it is not re-run in P7. (3) No security or user-visible effect: the only real dependency decisions it touches (the two licences, the TS 6/typescript-eslint peer) were reviewed by humans in D-146/D-197 and resolved in the lockfile; the defect can only cause a false alarm, and the false-accept direction can only miss a minor/patch-level peer gap that pnpm's own peer resolution also reports. Disclosure: it is recorded in findings.json and the DG7 gate record; ADR-0062 (shipped under docs/architecture) discloses that the helper needs network and was not re-run in P7, but neither ADR-0062 nor docs/handover/known-limitations.md says the helper itself gives false FAILs, and the scripts/ tree and the deps:verify script ship in the archive's source/. That is not disclosed where IT will read it and should be: I recommend (not a gate condition) a known-limitations or ADR-0062 note at the next re-freeze or the post-release fix: 'pnpm deps:verify reports false FAILs (major-only peer ranges; MIT-0 and SPDX OR licences); read its output against licenses/inventory.csv and D-146/D-197', or simply fixing the helper (full semver comparison and a licence rule aligned with the inventory). No new finding raised: the gap is the disclosure of this same accepted observation."
       }
+    },
+    {
+      "id": "F-DG7-1191",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-030",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "progress.md's 'Current checkpoint' still states the 2026-11-16 next action ('pre-freeze checks, freeze round 1 ...') twelve review rounds later, and progress.md does not record the DG7 round-11 (code-security) and round-12 (qa) re-runs that stages.json and the HEAD commit record; its own D-288 note says the step after round 10 is 'a re-audit (round 11)'",
+      "reproduction": "At HEAD 0d8f5b610715d5386bcfea496a6c361cf9f561d2 (delivery records; the candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 is unaffected): (1) sed -n 3p docs/delivery/progress.md: '_Updated by the delivery-orchestrator at every step change. ... reconcile this file with stages.json ...'. (2) sed -n 7p docs/delivery/progress.md, the first bullet of '## Current checkpoint': 'DG7 ... is being re-gated on a clean base (2026-11-16, D-281) ... **Next action:** pre-freeze checks, freeze round 1, all three reviewers (full reviews), then the release audit (D-140 option 1), then the A28 seal.' It is byte-identical to the same line at e44dcd90e (2026-11-16); since then DG7 went through rounds 1 to 12, a round-9 audit BLOCKED decision (gates/DG7.json decision BLOCKED) and the D-287/D-288 repairs. (3) The D-288 section (l.173-180) says the step after round 10 is 'Then a re-audit (round 11)'. stages.json instead records round 11 = code-security-reviewer and round 12 = qa-verifier re-runs under the restored Bash sandbox, and the HEAD commit says the same; progress.md has no line about them (grep 'round 12|rounds 11' finds only a DG6 line). (4) In my A27 resumption re-drill at checkpoints 833cc1449 and d48d59368 the next action was recoverable from the latest dated progress.md section (D-287: round 7 code-security; D-288: round 10 domain) and was then taken, but at HEAD a reader of progress.md gets two wrong next actions (the 'Current checkpoint' bullet and 'a re-audit (round 11)') and must fall back to stages.json and the assignments. The orchestrator's own A27 drill report (2026-11-14) recorded the same gap as 'REQ-DLV-030 work continues from progress.md: PARTIAL' and proposed keeping the checkpoint section current. Log: docs/delivery/test-evidence/DG7/qa/round-12/52b-progress-checkpoint.log.",
+      "expected": "progress.md is updated at every step change as its header says: the 'Current checkpoint' section states DG7's actual state (VERIFYING on sha256:21b50574; gate record BLOCKED by the round-9 audit; rounds 10-12 re-run under D-288) and the actual next action, and the D-288 plan records the change from 'a re-audit (round 11)' to the round-11 code-security and round-12 qa re-runs, so that REQ-DLV-030's 'work continues from progress.md' holds at the current checkpoint and not only through stages.json.",
+      "actual": "The checkpoint bullet is 14 days and 12 rounds stale, and the latest plan in progress.md disagrees with stages.json about what round 11 is. No product file, candidate file, review record or gate record is affected, nothing is approved by it, and a resumer that follows the header's own rule (reconcile with stages.json first) reaches the right state; my drills show that the dated sections carried the next action at the two earlier checkpoints. A record lag with no behavioural effect: Low, not mandatory, not blocking in my verdict. progress.md is not a candidate file, so the repair needs no re-freeze. Owner: the delivery-orchestrator maintains progress.md; no implementer role owns it (disclosed in my record).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-12/52b-progress-checkpoint.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/52-a27-redrill.log",
+        "docs/delivery/progress.md",
+        "docs/delivery/stages.json",
+        "docs/delivery/test-evidence/DG7/orchestrator/a27/drill-report.md"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-12/qa-verifier.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T14:40:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 12 by qa-verifier (T-DG7-REV-QA-RG12) on candidate sha256:21b50574. Low, not mandatory, not blocking: a progress.md record lag; the candidate is unaffected."
+        }
+      ]
     }
   ]
 }

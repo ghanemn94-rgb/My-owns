@@ -1,0 +1,7 @@
+### 78-openapi-coverage start clone /var/tmp/mth-run.KAcp6J/claude-0/rv 2026-11-30T15:18:04Z node v22.23.5 HEAD 453af0ead2314312445b7ffb570a9256364f1462 LANG=unset LC_ALL=unset free=44825MB load=3.14 3.13 3.08
+### $ bash -c tests/qa/support/with-pg.sh npx vitest run --project integration apps/api/test/integration/contract --reporter=json --outputFile.json="$TMPDIR/contract.json" > "$TMPDIR/contract.out" 2>&1; echo "contract suite exit=$?"; node -e "const j=require(process.argv[1]);console.log(\"files\",j.numTotalTestSuites,\"tests\",j.numTotalTests,\"passed\",j.numPassedTests,\"failed\",j.numFailedTests,\"pending\",j.numPendingTests,\"todo\",j.numTodoTests)" "$TMPDIR/contract.json"; node tools/release/openapi-coverage.mjs --vitest-json "$TMPDIR/contract.json" 2>&1 | tail -6; c=${PIPESTATUS[0]}; rm -f "$TMPDIR/contract.json" "$TMPDIR/contract.out"; exit $c
+contract suite exit=0
+files 9 tests 231 passed 231 failed 0 pending 0 todo 0
+openapi-coverage: PASS: 965 operations described, routed and exercised; no pending entry; no skipped contract test
+openapi-coverage: note: NO_400_OPERATIONS completeOidcLogin: no input that can be invalid (not a skip)
+### 78-openapi-coverage end 2026-11-30T15:21:29Z exit=0 free=44823MB load=3.74 3.19 3.10

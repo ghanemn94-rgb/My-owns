@@ -1,0 +1,46 @@
+## REQ-S16-008 HA limitation statements
+docs/handover/README.md:11:high-availability readiness.
+docs/handover/backup-restore.md:8:A backup set, a restore and a drill report are engineering artefacts. None of them is a business, Finance or IT approval. **Recovery objectives (RPO/RTO) are to agree with Mobily IT**: t
+docs/handover/backup-restore.md:239:The rg4c run measures one local Compose drill on synthetic data. It is not proof of high-availability production readiness, and it is not a recovery objective (§9). It predates the ch
+docs/handover/backup-restore.md:253:- **Availability.** This is not a high-availability design: one database, no replication, no off-site copy. Those are IT's.
+docs/handover/deployment.md:11:Compose is a reproducible install and test configuration, not evidence of high-availability readiness.
+docs/handover/deployment.md:224:## High availability {#high-availability}
+## REQ-S19-015 handover items present
+README.md
+api
+arabic-review.json
+automation-operations.ar-summary.md
+automation-operations.md
+backup-restore.md
+data
+deployment.ar-summary.md
+deployment.md
+external-dependencies.json
+final-report.template.md
+guides
+known-limitations.ar-summary.md
+known-limitations.md
+migration-catalogue.json
+operator-guide.ar-summary.md
+operator-guide.md
+release-notes.md
+role-matrix.md
+security-controls.md
+upgrades.md
+## coverage register in the package equals the register (REQ-S19-015/S02-003)
+86:  return /^docs\/(?:handover|operations|api|architecture)\//.test(path) || path === "docs/delivery/requirements.csv"
+## REQ-S02-003 build-time register snapshot in the API
+apps/api/src/modules/release/release.test.ts
+apps/api/src/modules/release/routes.ts
+apps/api/src/modules/release/about.ts
+apps/api/src/modules/release/snapshot.ts
+## REQ-S16-033 claims-scan PASS (log 54); REQ-S16-031 secret scan (log 30)
+## REQ-S16-009 licence inventory: direct deps listed
+name,version,license,scope,direct_dependency_of,integrity,procurement,procurement_reason
+@apidevtools/json-schema-ref-parser,11.7.2,MIT,development,,sha512-4gY54eEGEstClvEkGnwVkTkrx0sqwemEFG5OSRRn3tD91XH0+Q8XIkYIfo7IwEWPpJZwILb9GUXeShtplRc/eA==,not_required,
+    426 
+      1 Licence CC-BY-4.0 is not in the permissive set: review the obligations before redistribution.
+      2 Licence MPL-2.0 is not in the permissive set: review the obligations before redistribution.
+     51 Licence NOASSERTION is not in the permissive set: review the obligations before redistribution.
+      2 Licence OFL-1.1 is not in the permissive set: review the obligations before redistribution.
+      1 Licence Python-2.0 is not in the permissive set: review the obligations before redistribution.

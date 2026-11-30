@@ -1,0 +1,19 @@
+## T-A5 without MTH_PNPM_STORE (the store is then 'pnpm store path' = /root/.local/share/pnpm/store/v10); HOME is read-only in this sandbox
+# Subtest: checksum mismatch exits 1 before unpacking; usage error exits 2
+ok 1 - checksum mismatch exits 1 before unpacking; usage error exits 2
+# Subtest: T-A5 the build from the archive inside a network namespace exits 0
+not ok 2 - T-A5 the build from the archive inside a network namespace exits 0
+  error: |-
+    checksum ok 8194a0be5ba2b4e898cea483508c18474f886c7897412f8a41633d5a9d2a95ff
+    step unpack         exit 0     0.7s  (no source/.git)
+    step install        exit 226     0.7s  (log /var/tmp/mth-run.KAcp6J/claude-0/mth-bfa-build-f7ZUde/logs/install.log)
+        |  EROFS  EROFS: read-only file system, symlink '../../../../../../../var/tmp/mth-run.KAcp6J/claude-0/mth-bfa-build-f7ZUde/unpacked/mth-transformation-hub-0.1.0-21b505749cd1-REHEARSAL/source' -> '/root/.local/share/pnpm/store/v10/projects
+        | pnpm: EROFS: read-only file system, symlink '../../../../../../../var/tmp/mth-run.KAcp6J/claude-0/mth-bfa-build-f7ZUde/unpacked/mth-transformation-hub-0.1.0-21b505749cd1-REHEARSAL/source' -> '/root/.local/share/pnpm/store/v10/projects/dd99f
+    build-from-archive: FAIL (exit 1)
+  code: 'ERR_ASSERTION'
+    checksum ok 8194a0be5ba2b4e898cea483508c18474f886c7897412f8a41633d5a9d2a95ff
+    step unpack         exit 0     0.7s  (no source/.git)
+    step install        exit 226     0.7s  (log /var/tmp/mth-run.KAcp6J/claude-0/mth-bfa-build-f7ZUde/logs/install.log)
+        |  EROFS  EROFS: read-only file system, symlink '../../../../../../../var/tmp/mth-run.KAcp6J/claude-0/mth-bfa-build-f7ZUde/unpacked/mth-transformation-hub-0.1.0-21b505749cd1-REHEARSAL/source' -> '/root/.local/share/pnpm/store/v10/projects
+        | pnpm: EROFS: read-only file system, symlink '../../../../../../../var/tmp/mth-run.KAcp6J/claude-0/mth-bfa-build-f7ZUde/unpacked/mth-transformation-hub-0.1.0-21b505749cd1-REHEARSAL/source' -> '/root/.local/share/pnpm/store/v10/projects/dd99f
+    build-from-archive: FAIL (exit 1)

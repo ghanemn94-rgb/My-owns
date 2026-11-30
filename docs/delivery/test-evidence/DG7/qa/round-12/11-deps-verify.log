@@ -1,0 +1,16 @@
+### pnpm deps:verify (start 13:34:09)
+
+> mobily-transformation-hub@0.1.0 deps:verify /var/tmp/mth-run.KAcp6J/claude-0/rv
+> node scripts/verify-dependency-pins.mjs
+
+ ELIFECYCLE  Command failed.
+rc=124
+# rc=124 = `timeout 600` killed it: the script calls `npm view` (registry). The sandbox has no network, so npm
+# retries until the timeout. This is the live-registry residual (REQ-DLV-042 AC-1, D-057), not a pin defect.
+# Offline substitute below: every workspace dependency is an exact pin, and the frozen lockfile installs offline.
+### offline exact-pin probe
+manifests 9 pins 69 non-exact 0
+rc=0
+483
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+non-npmjs tarball urls above (none expected)

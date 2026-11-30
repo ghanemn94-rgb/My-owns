@@ -1,0 +1,24 @@
+## progress.md vs stages.json at HEAD 0d8f5b610715d5386bcfea496a6c361cf9f561d2 (2026-11-30T14:37:37Z)
+## progress.md header rule (l.3):
+_Updated by the delivery-orchestrator at every step change. On resumption, run `node tools/gates/validate.mjs --reconcile` and `--pipeline` first. Then reconcile this file with `stages.json`, `findings.json` and the latest review round before assigning any write task._
+## progress.md 'Current checkpoint' first bullet (l.7):
+- **DG7 (P7 "Independent transfer and release") is being re-gated on a clean base** (2026-11-16, D-281). The release audit on the old branch BLOCKED on four record defects (F-DG7-996..999; product and reviews sound); the user chose a clean re-gate. Branch `claude/mobily-transformation-platform-dg7-regate` from `944aaf810` carries the product of `1612f85fc` unchanged. **Next action:** pre-freeze checks, freeze round 1, all three reviewers (full reviews), then the release audit (D-140 option 1), then the A28 seal.
+## last commits touching progress.md:
+d48d59368 2026-11-30 12:43:58 +0000 DG7: round-9 audit BLOCKED record; D-288 repairs (fix_revisions, sandbox probe); round 10 domain assignment
+833cc1449 2026-11-30 09:14:52 +0000 DG7: restore decisions.md to the frozen candidate; D-287 note in progress.md; round 7 (code-security, same candidate)
+e44dcd90e 2026-11-16 22:43:17 +0000 DG7 clean re-gate (D-281): product of 1612f85fc on base 944aaf810
+cb3f9c020 2026-11-12 11:30:26 +0000 DG6 APPROVED (release audit T-DG6-AUDIT-RG-R9, candidate 10f71f24)
+## the same first bullet at e44dcd90e (2026-11-16) is identical: yes
+## what progress.md says comes after round 10 (D-288):
+Then a re-audit (round 11).
+## mentions of round 11 / round 12 code-security / qa re-runs in progress.md: 1
+## stages.json DG7 rounds 10-12 and state:
+state VERIFYING
+10 domain-reviewer | DG7 round 10: full domain review on the same candidate, from a run that exits 0 (the round-5 domain run exited 1: ENOSPC
+11 code-security-reviewer | DG7 round 11: code-security re-run under the restored Bash sandbox (D-288).
+12 qa-verifier | DG7 round 12: qa re-run under the restored Bash sandbox (D-288).
+## HEAD commit message:
+DG7: import round-10 verifications; rounds 11 (code-security) and 12 (qa) re-run under the restored Bash sandbox
+## A27 drill report (orchestrator, 2026-11-14) on the same point:
+REQ-DLV-030 "work continues from progress.md": PARTIAL. `progress.md` lagged the real state at this checkpoint; the validator and `decisions.md` carried the resumption. Proposed finding for the DG7 reviewers (Medium, process): keep `progress.md`'s checkpoint section current at each step change. The current `progress.md` is refreshed before the freeze.
+## note: the one match (l.88) is about DG6 round 12, not DG7; progress.md has no entry for the DG7 round-11 code-security and round-12 qa re-runs that stages.json and the HEAD commit record.

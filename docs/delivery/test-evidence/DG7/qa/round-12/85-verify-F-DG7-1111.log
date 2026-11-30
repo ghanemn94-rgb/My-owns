@@ -1,0 +1,113 @@
+## F-DG7-1111 re-verification (qa-verifier, reporter), round 12, 2026-11-30T13:45:39Z
+## ADR-0066 and backup-restore.md read from git objects of the frozen source commit 453af0ead
+## same blob in HEAD? ADR: 374ebd16ea7f44ca7f5b4b24391bb246eec60f39 vs 374ebd16ea7f44ca7f5b4b24391bb246eec60f39; guide: 067e6b8de938cd8084eac730b9d27fa7f1e5f037 vs 067e6b8de938cd8084eac730b9d27fa7f1e5f037
+## round-4 reproduction: grep -nE 'evidence-owner|otherOwner|groupOrOtherBits|rg4c' (round 4: no hit)
+109:5. **Evidence.** `transfer-attachments copy-in` writes every object under its **same name** and verifies it (ADR-0064 §5); the retention sets are copied back under `retention/<runId>/`. _Amended by Amendment 3 (A3.2
+124:| R7 evidence | `transfer-attachments verify` on the target: 0 missing, 0 size and 0 SHA-256 mismatches against `attachments.json`; every retention set file matches. _Amended by Amendment 3 (A3.2): also `owner`, `oth
+369:_Restated by Amendment 3 (A3.4) from the rg4, rg4b and rg4c drill logs. The rg3/rg3b record below stays as history; its "does not prove" list is answered in A3.4._
+407:## Amendment 3 (2026-11-25, T-DG7-SA-ADR74): the DO-D14 rules as built (the `.backup-state` config listing and its finish-phase refusals; `restore.sh --evidence-owner` and the evidence hand-over in §7 step 5; R7's `
+409:- **Author:** solution-architect (T-DG7-SA-ADR74). Base `3f48bd28b10d4696281430727040de537aa8911d` on `claude/mobily-transformation-platform-dg6-regate`. The round-4 candidate's source is `2fd69c3753ffb1f96aaf787f852
+415:  - A3.1 and A3.2 record as built: `deploy/scripts/backup.sh` (`backup_config_listing`, the database and finish phases), `deploy/scripts/restore.sh` (`--evidence-owner`, step 3's default owner, step 5's hand-over, R7
+417:  - A3.4 restates A2.6 from the drill logs `compose-backup-rg4`, `compose-backup-rg4b` and `compose-backup-rg4c`.
+449:### A3.2 Restored evidence ownership, `--evidence-owner` and R7 (F-DG7-1072/1082; amends §7 steps 3 and 5 and the R7 row of §8)
+452:   - `--evidence-owner <uid>:<gid>`, when given. The value must match `^[0-9]+:[0-9]+$`. Anything else is refused right after the usage check, before the set or the target is read, with `BLOCKED: --evidence-owner mus
+463:   | R7 evidence | `{ "verified": <attachmentManifest.entries>, "mismatches": 0, "retentionFiles": <n>, "owner": "<uid>:<gid>", "otherOwner": 0, "groupOrOtherBits": 0 }`. `verified` and `mismatches` come from `transf
+468:   - T-E14b: an invalid `--evidence-owner` gives exit 2 and nothing is written.
+469:   - T-E14c: as root, the restore hands the evidence to uid `10001`, and uid `10001` can read it. **It is skipped, with its reason, where uid `10001` cannot be expressed** (a user namespace without that mapping, as i
+470:   - `deploy/scripts/tests/backup-compose-layout.vitest.mjs`: the drill has no `chown` of its own; `restore.sh` carries `--evidence-owner` and its `chown`; `backup-restore.md` §5 documents `--evidence-owner` and `10
+474:**At this amendment's base** `restore.sh` follows the link in step 3 (`[ -d ]`, `ls -A`) but reads the default owner from the link itself (`stat` without `-L`). Its `chown -R` and `find … -exec chmod` (both `-P` by
+483:**Verification status.** None of this is built or tested at this amendment's base. DO-D15 is assigned to build it with a test (T-E15 of `backup-restore.test.mjs`) that fails on the code of this base. The exact messag
+485:### A3.4 Verification status of the Compose sequence after DO-D14 (restates A2.6 from the rg4, rg4b and rg4c drill logs)
+487:The orchestrator ran the extended drill `deploy/scripts/drill/compose-backup-drill.sh` three times on its host's Docker daemon (D-285). The rg4c log's C0 facts: Docker 29.9.2, Compose v5.6.1, image `postgres:18` at t
+493:| `compose-backup-rg4c` | `389482803fd5e338bb83e9078cfc944bda1890ed`, with the drill's `smoke.mjs`-first seeding that D-285 describes, committed after the run in `9b3547113` | **PASS**: build exit 0, drill exit 0, C0
+495:**What rg4c shows** (from `02-compose-backup-drill.log`, `02-compose-backup-drill.d/` and `restore/restore-report.json`; synthetic data only):
+501:- **The documented restore (C7, C8; A3.2).** C7 created the target project with new volumes and initialized the evidence volume from the app image. C8 ran `restore.sh` as root (`--user 0:0`, in the `postgres:18` imag
+502:- **R1 to R8 PASS.** R1 8 files and 0 mismatches; R2 `0152_p7_transfer_recheck_lineage_basis` and up to date; R3 356 tables and 0 differences; R4 1047 audit events, max seq 1047; R5 the snapshot digest equal; R6 `{"c
+506:**What rg4c does not show** (so that nothing above is read as more than it is):
+509:- **`--evidence-owner` given explicitly, and a non-root restore, did not run in Compose.** Only the default owner path ran.
+513:- **rg4c is one run on one host**, on the demo data and two small files. No timing is claimed for production volumes (residual 3), and the timings are measurements, not recovery objectives (§9).
+519:1. **Split-phase config list:** behaviour, A3.1 (T-E11, T-E11b; rg4c C5).
+520:2. **Restored evidence ownership:** behaviour, A3.2 (T-E14, T-E14b; T-E14c where uid `10001` exists; rg4c C8 and C9). A Compose restore that follows `backup-restore.md` §5 leaves the evidence owned by uid `10001` wi
+521:3. **A Compose drill that moves real data:** behaviour of the drill, and shown by rg4c (A3.4) with 2 evidence objects and 1 queued job. DO-D14 itself could not reach a Docker daemon; the orchestrator ran it (D-285).
+525:9. **The Compose half has run with data in every leg except the retention sets** (A3.4). rg4c moved 2 evidence objects and 1 queued job, read the store under `CAP_DAC_READ_SEARCH`, and restored with ownership set by 
+## amendment headings
+174:## Amendment 1 (2026-11-17, T-DG7-SA-ADR72): §4 the backup-time checks as built and the `ownerOnly` check; §5 the owner-only set, the refused shared backup root (a symbolic link judged by its ta
+268:## Amendment 2 (2026-11-24, T-DG7-SA-ADR73): the Compose sequence as built after T-DG7-DO-D13 (the `/mth/deploy` layout of the `backup` service, the step-2 `CAP_DAC_READ_SEARCH` grant and `DATABAS
+407:## Amendment 3 (2026-11-25, T-DG7-SA-ADR74): the DO-D14 rules as built (the `.backup-state` config listing and its finish-phase refusals; `restore.sh --evidence-owner` and the evidence hand-over i
+428:### A3.1 The `config/` listing survives between the phases (F-DG7-1061/1071/1081; extends A1.1 and A2.1)
+449:### A3.2 Restored evidence ownership, `--evidence-owner` and R7 (F-DG7-1072/1082; amends §7 steps 3 and 5 and the R7 row of §8)
+472:### A3.3 A target evidence root given as a symbolic link is judged by its target (F-DG7-1101; the rule T-DG7-DO-D15 builds, not built at this amendment's base)
+485:### A3.4 Verification status of the Compose sequence after DO-D14 (restates A2.6 from the rg4, rg4b and rg4c drill logs)
+515:### A3.5 A2.7 items 1 to 3 are behaviour now (supersedes the last paragraph of A2.7)
+523:### A3.6 Residuals (replaces residual 9; extends the Residuals section)
+## §7 step 5 / R7 rows (pointers)
+1. **Package checks.** `schemaVersion` = `mth-backup/1`, else exit 2. Every file SHA-256 matches the manifest, and the manifest SHA-256 matches the value IT gives with `--manifest-sha256` (or the `backup_set` row it reads from the source when reachable), else 
+2. **Same major (D-243 Q14).** The target server's major must equal `server.major`, else exit 2 with `restore: refused: backup is from PostgreSQL <m>, target is <n>; a cross-major restore is an upgrade (dump with the newer client), see upgrades.md`.
+3. **Fresh target only.** The target database must have no table in `public` and no `pgboss` schema, and the target evidence store must be empty, else exit 2. A restore never overwrites.
+4. **Roles first.** The target cluster has `mth_owner` and `mth_app` (the existing `deploy/compose/db-init`). `pg_restore --exit-on-error --single-transaction --no-owner --role=mth_owner` keeps every GRANT, so `mth_app` has exactly the dumped privileges.
+5. **Evidence.** `transfer-attachments copy-in` writes every object under its **same name** and verifies it (ADR-0064 §5); the retention sets are copied back under `retention/<runId>/`. _Amended by Amendment 3 (A3.2): step 5 then hands the restored evidence t
+6. **Checks** (§8). Any failed check exits 1 and leaves the target for inspection; nothing is started.
+7. **Start.** `migrate` (reports "up to date"; it never runs a migration on a restore), then `api` and `worker`. `/readyz` must be ready.
+8. **Report.** `restore-report.json` with every check, its expected and actual value, and the seconds of every step.
+
+### 8. Restore checks (A19 "documented checks")
+
+| Check | Expected | Proves |
+| --- | --- | --- |
+| R1 manifest and file SHA-256 | all equal | the set is intact |
+| R2 migration level | equals `migrationLevel`; `mth-db status` up to date | database schema |
+| R3 per-table row counts | every line of `table-counts.tsv` equal | database |
+| R4 audit | `audit_event` count and `max(seq)` equal `database.auditEvents` | audit |
+| R5 snapshots | `report_snapshot*` and `ranking_snapshot` counts equal (in R3), and `snapshotDigest` recomputed on the target is equal, so every snapshot row (including `report_snapshot_version.content_sha256`) is byte-equal | snapshots |
+| R6 job state | `pgboss.job` counts by state equal `pgbossJobsByState`; `job_schedule` rows (including `enabled`) and `job_run` counts equal | job state |
+| R7 evidence | `transfer-attachments verify` on the target: 0 missing, 0 size and 0 SHA-256 mismatches against `attachments.json`; every retention set file matches. _Amended by Amendment 3 (A3.2): also `owner`, `otherOwner` = 0 and `groupOrOtherBits` = 0._ | 
+| R8 readiness | `/readyz` ready (database and storage; ADR-0011 as extended by seam 1) | the restored installation runs |
+| R9 demo checksum (drill only) | the ADR-0050 demo checksum of the restored demo equals the source's | business content, end to end |
+## A2.7 / A2.6 text now
+260:- **Verification status.** T-DG7-DO-D11's static test in `tools/release/tests/service-list.test.mjs` pins the mount's shape: one `/backups` bind, `create_host_path: false`, no `/tmp` and no `:?`. The Compose run itself was not executed in an agent sandbox,
+266:9. **The Compose half of the owner-only and root rules is unverified here** (A1.4). It depends on the orchestrator's host run. _Replaced by residual 9 of Amendment 2 (A2.8)._
+278:  - A2.6 replaces the "Verification status" bullet of A1.4 with what the two host runs prove and what they do not prove.
+279:  - A2.7 records the follow-on change that T-DG7-DO-D14 is assigned to make. This amendment claims no result for it.
+283:  - in A1.4, the "Verification status" bullet (A2.6);
+284:  - residual 9 of A1.5 (A2.8).
+303:- **The defect this fixes** (rg3, A2.6): the script was mounted at `/mth/scripts/backup.sh`, one level too shallow. The root resolved to `/`, the database phase failed on `//deploy/compose/compose.yaml`, and `images.lock.json` would have been left out of `
+344:| 4 | Copy out as uid 10001 into a staging directory outside the set, then move it into the set as root | It avoids the capability, but adds a second copy and a directory the application account can write on the backup host. That breaks the guarantee of A1
+367:### A2.6 Verification status of the Compose sequence (replaces the A1.4 "Verification status" bullet)
+392:### A2.7 The follow-on change assigned to T-DG7-DO-D14 (not built at this amendment's base)
+400:When DO-D14 is merged, the ownership rule as built (who owns the restored store, how it is set, and its test) must be recorded by a further amendment of §7. The same amendment should restate A2.6 from DO-D14's drill log. Until then, items 1 to 3 are open 
+402:### A2.8 Residuals (replaces residual 9; extends the Residuals section)
+404:9. **The Compose half has run, but only the database, audit and snapshot legs carry data** (A2.6). The evidence and job-state legs and the `DAC_READ_SEARCH` read path moved zero items in rg3b. The restored ownership depends on an undocumented drill step. T
+407:## Amendment 3 (2026-11-25, T-DG7-SA-ADR74): the DO-D14 rules as built (the `.backup-state` config listing and its finish-phase refusals; `restore.sh --evidence-owner` and the evidence hand-over in §7 step 5; R7's `owner`, `otherOwner` and `groupOrOtherBi
+411:  - Amendment 2 (SA-ADR73) was written at `ef91b97d7`, before T-DG7-DO-D14 was merged (`b2864f2ab`). Its A2.7 required a further amendment of §7 once DO-D14 was merged, and said that until then A2.7 items 1 to 3 were "open findings, not behaviour". DO-D14
+417:  - A3.4 restates A2.6 from the drill logs `compose-backup-rg4`, `compose-backup-rg4b` and `compose-backup-rg4c`.
+418:  - A3.5 says which items of A2.7 are now behaviour. A3.6 replaces residual 9 and adds residual 11.
+422:  - the A2.6 record, restated by A3.4 (the rg3/rg3b table stays as history);
+423:  - the last paragraph of A2.7 (A3.5);
+424:  - residual 9 of A2.8 (A3.6).
+443:- **No standard-error output on success.** Neither phase writes to standard error when it succeeds. This removes the stray `cat: …/config.sha: No such file or directory` line of rg3b (A2.6).
+485:### A3.4 Verification status of the Compose sequence after DO-D14 (restates A2.6 from the rg4, rg4b and rg4c drill logs)
+511:- **No refusal case ran in Compose**, as in A2.6 (an unset or missing `MTH_BACKUP_ROOT`, the finish-phase refusals of A3.1). They are covered by the static and container-free tests only.
+515:### A3.5 A2.7 items 1 to 3 are behaviour now (supersedes the last paragraph of A2.7)
+523:### A3.6 Residuals (replaces residual 9; extends the Residuals section)
+## restore.sh features
+7:#                             [--readyz-url <url>] [--evidence-owner <uid>:<gid>]
+21:#   --evidence-owner        the account that runs the API and the worker (F-DG7-1072/1082). Default: the owner of
+24:#                           becomes <owner> 0700 and every file <owner> 0600, the modes the filesystem store writes;
+62:      --evidence-owner) eowner="${2:-}"; shift 2 ;;
+73:    echo "BLOCKED: --evidence-owner must be <uid>:<gid> (numbers), for example 10001:10001" >&2
+143:  # copy-in, chown, chmod and the R7 counts) works on the resolved directory: stat, chown -R and find never follow a
+202:  # capabilities, so it can read only what its own account owns): directories 0700, files 0600.
+204:    chown -R "$eowner" "$store" 2>"$WORK/chown.err" || {
+209:  find "$store" -type d -exec chmod 0700 {} + && find "$store" -type f -exec chmod 0600 {} + || {
+210:    echo "restore: check R7 failed: expected the evidence modes 0700/0600 to be set" >&2
+268:  chk R7 "evidence" "{\"verified\": ${entries:-null}, \"mismatches\": 0, \"retentionFiles\": $ret_files, \"owner\": \"$eowner\", \"otherOwner\": 0, \"groupOrOtherBits\": 0}" \
+269:    "{\"verified\": ${vcount:-null}, \"mismatches\": $([ "$verify_rc" = 0 ] && echo 0 || echo "\"verify exit $verify_rc\""), \"retentionFiles\": $((ret_files - ret_bad)), \"owner\": \"$(stat -c '%
+## backup-restore.md §8 rg4c
+217:| Compose drill `compose-backup-rg4c`, 2026-11-24 11:56 UTC (orchestrator; source commit `389482803fd5e338bb83e9078cfc944bda1890ed`; PostgreSQL 18 `postgres:18@sha256:5a5a84b1…2da9722`, Docker 29.9.2, Compose v5.6.1) | 7.1 (C3 `--phase database` 3.02, C4
+232:- **`compose-backup-rg4c`** (2026-11-24, source commit `389482803fd5e338bb83e9078cfc944bda1890ed`, **PASS**, C0–C11, drill exit 0 in 65.95 s). This is the extended drill above:
+239:The rg4c run measures one local Compose drill on synthetic data. It is not proof of high-availability production readiness, and it is not a recovery objective (§9). It predates the change of `restore.sh` for a symlinked evidence root (T-DG7-DO-D15, F-DG7-
+254:- **Permissions in Compose.** The owner-only modes, the refused shared root and the split-phase repair are tested with the scripts on a disposable PostgreSQL (T-E10 to T-E12; the `config.files` of the split sequence and no standard-error output: T-E11 and 
+264:- **الأزمنة المقاسة:** الأزمنة المذكورة مقاسة على بيانات تجريبية اصطناعية، وليست أهدافاً للتعافي. نجح تمرين Compose الذي أجراه منسّق التسليم (`compos
+## fix_revision 16d961d03 ancestor of 453af0ead?
+yes
+16d961d03 DG7 repairs: DO-D15 (symlinked evidence root) and SA-ADR74 (ADR-0066 Amendment 3); import round-4 findings

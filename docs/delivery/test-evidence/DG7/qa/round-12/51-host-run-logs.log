@@ -1,0 +1,54 @@
+## Orchestrator host run (container half, D-267), judged from logs; no Docker daemon in this sandbox
+## files added to the repo in e44dcd90e (re-gate squash); delta e44dcd90e..453af0ead in deploy/ apps packages:
+ apps/api/src/cli/transfer-attachments.ts           |  15 +-
+ .../test/integration/transfer/attachments.test.ts  |  46 +++
+ deploy/compose/compose.yaml                        |  23 +-
+ deploy/scripts/backup.sh                           |  85 ++++-
+ deploy/scripts/drill/compose-backup-drill.sh       | 403 ++++++++++++++++++++
+ deploy/scripts/restore.sh                          |  69 +++-
+ .../scripts/tests/backup-compose-layout.vitest.mjs | 241 ++++++++++++
+ deploy/scripts/tests/backup-restore.test.mjs       | 417 ++++++++++++++++++++-
+ deploy/service-list.json                           |   6 +-
+ 9 files changed, 1281 insertions(+), 24 deletions(-)
+## step exits host-run.log
+### 00 exit=0 seconds=0
+### 01 exit=0 seconds=1
+### 02 exit=0 seconds=1
+### 03 exit=0 seconds=192
+### 04 exit=0 seconds=15
+### 05 exit=0 seconds=4
+### 06 exit=0 seconds=15
+### 08 exit=0 seconds=2
+### 09 exit=0 seconds=31
+### 10 exit=0 seconds=2
+### 11 exit=1 seconds=7
+### 12 exit=0 seconds=2
+## step 11 (Keycloak e2e on the no-egress stack) exit 1: 4 tests ERR_CONNECTION_REFUSED at http://localhost:3000/login. Cause: compose.no-egress.yaml resets published ports (ports: !reset []), documented in T-DG7-ARCH-R7 handback l.45; the Keycloak e2e is re-run on the default test-idp stack in 3b/3c.
+4
+## 3b exits
+### b00 exit=0 seconds=2
+### b01 exit=0 seconds=31
+### b02 exit=0 seconds=2
+### b03 exit=0 seconds=3
+### b04 exit=0 seconds=3
+### b05 exit=0 seconds=36
+### b06 exit=0 seconds=2
+### b07 exit=1 seconds=247
+### b08 exit=0 seconds=2
+## 3b b07 exit 1: page.waitForURL timeouts toward the IdP origin; D-267: the test process used the sandbox proxy variables, the proxy cannot reach the local container; 3c re-ran with them unset
+## 3c exits
+### b00 exit=0 seconds=3
+### b05 exit=0 seconds=31
+### b06 exit=0 seconds=2
+### b07 exit=0 seconds=12
+### b08 exit=0 seconds=2
+  4 passed (10.3s)
+## no-egress smoke (3b b03)
+PASS  no outbound internet: public TCP connect and public DNS lookup both fail (5 ms): tcp 1.1.1.1:443: error ENETUNREACH; dns registry.npmjs.org: error EAI_AGAIN
+{"smoke":"PASS","mode":"oidc","run":"BFD5043D","steps":15,"passed":15,"totalMs":2324,"transformationId":"01a1db47-ed54-7199-867c-80798f3d3cc0"}
+## image bundle and readyz (host-run.log)
+BUILD+VERIFY: PASS (mth-app:local)
+image-bundle: PASS: load: every image of images.json is present with its recorded id
+image-bundle: PASS: verify: images.tar matches images.json and every image is present with its recorded id
+{"status":"ready","checks":{"database":"ok","migrations":"ok","storage":"ok","worker":"alive"}}### 07 exit=0 seconds=18
+## earlier discarded runs kept: host-run-1-image-build-failed.log, host-run-2-bundle-names-lost.log (defects repaired by DO-E3, DO-E4, D-267)
