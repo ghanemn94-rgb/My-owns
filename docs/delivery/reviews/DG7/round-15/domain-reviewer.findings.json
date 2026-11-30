@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1231",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-021",
+      "severity": "Medium",
+      "mandatory_violation": false,
+      "title": "The F-DG7-1222 repair does not work: the orchestrator-authored round-13 sidecar docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json holds a finding reported_by qa-verifier, so 'validate.mjs --stage DG7' now reports 'reported_by qa-verifier but the sidecar belongs to domain-reviewer' in place of the old 'sidecar is missing' error, and DG7 still cannot validate",
+      "reproduction": "At HEAD ebb132c6d (round-15 freeze on source e508250829395fe2694ed54ca3bad031880c34f1): (1) node tools/gates/validate.mjs --stage DG7 (exit 1, 46 problems; docs/delivery/test-evidence/DG7/domain/round-15/01b-validate-stage-DG7.log) includes '- docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json: finding F-DG7-1191 reported_by qa-verifier but the sidecar belongs to domain-reviewer'. (2) tools/gates/lib/rules.mjs l.498 raises this error for every findings sidecar whose finding's reported_by is not the sidecar's role. tools/gates/import-findings.mjs refuses the same mismatch ('reported_by ... != role'), so it applies to every round, not only to the gate round. (3) The sidecar was created by the delivery-orchestrator in ff233fdf0 (git log -- that path) as 'a verbatim copy of the F-DG7-1191 object' (D-290 item 3). F-DG7-1191 was raised by qa-verifier in round 12 (reported_in docs/delivery/reviews/DG7/round-12/qa-verifier.json). The round-13 domain record lists it in findings[] only because that run FAILED its verification, not because it raised it. (4) In the round-14 validator output (docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log) the same record produced 'record lists findings but its .findings.json sidecar is missing'. The repair swapped one permanent error for another.",
+      "expected": "Per F-DG7-1222's own expected text: once the round-15 reviews and the re-audit exist, the DG7 delivery records let 'validate.mjs --stage DG7' reach PASS. A sidecar named <role>.findings.json in a review round holds only findings that role raised, and is reviewer-authored (agent-protocol: sidecars are written by the reviewer's own run). Otherwise the orchestrator records a remedy the validator accepts, for example a decided and tested validator rule for a record that re-lists an earlier-raised finding after a FAIL verification (the DG1 precedent noted in F-DG7-1222), and discloses it for review.",
+      "actual": "The error in the round-13 record remains, in a new form, in every DG7 validation, however round 15 and the re-audit turn out. The new file also places a qa-verifier finding object, written by the orchestrator, in the domain-reviewer's sidecar slot of a write-once round. That file is now itself write-once history. Nothing is approved through it, because the validator fails closed, and the product is unaffected. So it is Medium, not mandatory. It blocks the gate until it is repaired or a validator-accepted remedy is decided (D-192). Owner: the delivery-orchestrator maintains review-round records and tools/gates; no implementer role can edit them. The assignment's owner list names implementer roles only, which contradicts this, and the contradiction is disclosed in my record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-15/01b-validate-stage-DG7.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log",
+        "docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json",
+        "docs/delivery/reviews/DG7/round-13/domain-reviewer.json",
+        "tools/gates/lib/rules.mjs",
+        "tools/gates/import-findings.mjs",
+        "docs/delivery/decisions.md"
+      ],
+      "reported_by": "domain-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-15/domain-reviewer.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T20:45:00Z",
+          "status": "OPEN",
+          "note": "Raised by domain-reviewer in DG7 round 15 (T-DG7-REV-DOM-RG15) on candidate sha256:7af76dac. Medium, not mandatory, blocking the gate (D-192): a delivery-record defect left by the F-DG7-1222 repair. The product is unaffected."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1232",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-014",
+      "severity": "Medium",
+      "mandatory_violation": false,
+      "title": "findings.json's verification block for F-DG7-1191 mirrors qa-verifier's round-14 sidecar while the validator selects domain-reviewer's, because import-findings (last role wins) and rules.mjs collectVerifications (first file in the round wins) break a same-round tie in opposite directions; 'validate --stage DG7' reports three errors for it",
+      "reproduction": "(1) node tools/gates/validate.mjs --stage DG7 at HEAD ebb132c6d reports 'finding F-DG7-1191 (Low): findings.json verification by qa-verifier, sidecar by domain-reviewer', '... verification invocation is not the verifying reviewer's own run for round-14' and '... findings.json verification evidence differs from the sidecar' (01b-validate-stage-DG7.log). (2) In round 14, domain-reviewer and qa-verifier both wrote PASS/CLOSED_VERIFIED for F-DG7-1191. tools/gates/import-findings.mjs loops domain, code-security, qa, auditor and overwrites f.verification each time, so qa-verifier's (the last) is kept. tools/gates/lib/rules.mjs collectVerifications reads the round's files in sorted order and replaces an entry only for a higher round or a same-round FAIL, so domain-reviewer's (the first) is kept. checkClosure then compares the two. (3) Reproduction in a disposable copy at HEAD: replacing only F-DG7-1191's findings.json verification block with the one import-findings would write from domain-reviewer's round-14 record and sidecar made exactly these three errors disappear (46 to 43 problems; docs/delivery/test-evidence/DG7/domain/round-15/06-validator-1191-mirror-patched.log). This is the same class of defect as the old-branch F-DG7-998 (D-018 mirror), recurring.",
+      "expected": "When two non-owner reviewers verify one finding in the same round, the validator accepts the findings.json mirror that the orchestrator's own import tool writes, or both tools apply one documented tie-break, with a test. Once the round-15 reviews and the re-audit exist, 'validate.mjs --stage DG7' shows no F-DG7-1191 error.",
+      "actual": "Three errors remain in every DG7 validation unless findings.json is hand-edited or the tools are aligned. The next round in which two reviewers verify the same finding will hit the same mismatch. The closure itself is sound: both sidecars PASS and the reviewers are non-owners. Nothing is approved through it, because the validator fails closed, and the product is unaffected. So it is Medium, not mandatory, and it blocks the gate until repaired (D-192). Owner: the delivery-orchestrator (tools/gates, findings.json); no implementer role may edit them. The contradiction with the assignment's owner list is disclosed in my record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-15/01b-validate-stage-DG7.log",
+        "docs/delivery/test-evidence/DG7/domain/round-15/06-validator-1191-mirror-patched.log",
+        "docs/delivery/findings.json",
+        "docs/delivery/reviews/DG7/round-14/domain-reviewer.verifications.json",
+        "docs/delivery/reviews/DG7/round-14/qa-verifier.verifications.json",
+        "tools/gates/import-findings.mjs",
+        "tools/gates/lib/rules.mjs"
+      ],
+      "reported_by": "domain-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-15/domain-reviewer.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T20:45:00Z",
+          "status": "OPEN",
+          "note": "Raised by domain-reviewer in DG7 round 15 (T-DG7-REV-DOM-RG15) on candidate sha256:7af76dac. Medium, not mandatory, blocking the gate (D-192): a findings-mirror inconsistency between import-findings and the validator. The product is unaffected."
+        }
+      ]
+    }
+  ]
+}
