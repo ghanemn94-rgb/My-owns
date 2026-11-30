@@ -1,0 +1,33 @@
+FAIL gate DG7 (current) (32 problems)
+  - gate DG7: decision is BLOCKED
+  - gate DG7: blocking conditions recorded: B1 (F-DG7-1151, High, mandatory): the gate's domain-reviewer record docs/delivery/reviews/DG7/round-5/domain-reviewer.json comes from run DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88, which exited 1 (ENOSPC, disk full). The validator rejects it ('did not complete successfully'), so there is no valid domain-reviewer review on 21b50574. Required: free disk space, then a new full domain-reviewer review of the same candidate in a new round from a run that exits 0.; B2 (F-DG7-1152, mandatory): nine CLOSED_VERIFIED findings (F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053, 1091, 1092) rest on verifications from exit-1 runs (round 3 and domain round 5). Required: re-verification by a non-owner reviewer in a successful run, imported into findings.json.; B3 (F-DG7-1153, mandatory): twelve CLOSED_VERIFIED findings (F-DG7-1061, 1071, 1072, 1073, 1081, 1082, 1083, 1091, 1092, 1101, 1102, 1111) have no fix_revision. Required: record each real 40-hex fix commit (an ancestor of the verifying round's source_commit, of the verifying run's head and of 453af0ead) and disclose the edit.; B4 (F-DG7-1154, mandatory): since the container rebuild, every DG7 review and audit run (rounds 5 to 9) ran with the D-025 Bash sandbox disabled ('socat not installed ... WITHOUT sandboxing'), so agent shells had network access. D-025's reopen condition was met, but it was not disclosed or recorded in environment.md, and meta.bash_sandbox says true. The D-030 process sandbox held. Required: restore the Bash sandbox (socat; the namespace capability), prove it with the live probe, record the gap and the fix, and re-run the gate's reviews and audit under it. Alternatively, the user can make and record a decision on accepting D-030 alone for these runs. The auditor cannot make that decision.
+  - review domain-reviewer (docs/delivery/reviews/DG7/round-5/domain-reviewer.json): invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: did not complete successfully
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): verdict is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-03-provenance-sandbox is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-04-verdicts-and-scope is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-05-findings is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-07-incidents is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-12-validate-stage is FAIL
+  - gate DG7: test 'Specialist provenance: distinct sessions, sandbox.json hashes match, no config change; BUT the domain round-5 gate run exited 1 (ENOSPC), and every run from round 5 on ran without the D-025 Bash sandbox (socat missing)' is FAIL
+  - gate DG7: test 'DG7 findings terminal and anchored: 12 CLOSED_VERIFIED without fix_revision; 9 closures from exit-1 runs; F-DG7-1121 and F-DG7-1141 accepted by the release-auditor' is FAIL
+  - gate DG7: test 'Incidents and orchestrator decisions judged from history (round 5-8 structure, tool edits D-282/D-283, drill-script edits D-285, allow-list changes, limited pre-freeze evidence, Compose drills rg3-rg5): sound and disclosed, except the undisclosed sandbox and ENOSPC conditions' is FAIL
+  - gate DG7: test 'Stage validation of DG7 with this gate record: errors beyond this in-flight run' is FAIL
+  - review rounds: DG7 round 13 domain-reviewer: file not found (docs/delivery/reviews/DG7/round-13/domain-reviewer.json)
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1151, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1152, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1153, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1154, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1155, which is not in findings.json
+  - review release-auditor: finding F-DG7-1151 not in findings.json
+  - review release-auditor: finding F-DG7-1152 not in findings.json
+  - review release-auditor: finding F-DG7-1153 not in findings.json
+  - review release-auditor: finding F-DG7-1154 not in findings.json
+  - review release-auditor: finding F-DG7-1155 not in findings.json
+  - finding F-DG7-1151 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1152 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1153 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1154 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1155 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1121 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+  - finding F-DG7-1141 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+  - finding F-DG7-1191 (Low): unresolved (OPEN)

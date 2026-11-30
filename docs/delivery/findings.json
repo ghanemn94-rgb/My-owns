@@ -16357,28 +16357,30 @@
           "at": "2026-11-30T12:14:00Z",
           "status": "ACCEPTED_OBSERVATION",
           "note": "verified by qa-verifier round 8: PASS"
+        },
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "ACCEPTED_OBSERVATION",
+          "note": "verified by release-auditor round 9: PASS"
         }
       ],
       "verification": {
-        "by_role": "qa-verifier",
+        "by_role": "release-auditor",
         "invocation_reference": {
           "kind": "claude-code-cli-session",
-          "run_id": "DG7-T-DG7-REV-QA-RG8-qa-verifier-20261130T120922Z-2fb03774",
-          "session_id": "2fb03774-9e9f-4dc3-bbbb-0fe3ced1ce8d"
+          "run_id": "DG7-T-DG7-AUDIT-RG-R9-release-auditor-20261130T121805Z-ac6448ea",
+          "session_id": "ac6448ea-a631-4297-ac5a-b7a8b5a22771"
         },
-        "at": "2026-11-30T12:14:00Z",
+        "at": "2026-11-30T12:40:00Z",
         "result": "PASS",
         "evidence": [
+          "docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log",
+          "docs/delivery/test-evidence/DG7/audit/round-9/06-incidents.log",
           "docs/delivery/test-evidence/DG7/qa/round-8/20-f1121-and-disclosure.log",
-          "docs/delivery/test-evidence/DG7/qa/round-8/00-candidate.log",
-          "docs/delivery/test-evidence/DG7/qa/round-5/73b-backup-restore-tests.log",
-          "docs/delivery/test-evidence/DG7/qa/round-5/84-restore-symlink-root.log",
           "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
-          "deploy/scripts/restore.sh",
-          "docs/handover/backup-restore.md",
-          "docs/handover/known-limitations.md"
+          "deploy/scripts/restore.sh"
         ],
-        "note": "Accepted as a Low, non-mandatory observation by another specialist (qa-verifier; reported by domain-reviewer), on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462). Confirmed by my own reading (log 20): ADR-0066 has no Amendment 4 (grep count 0); A3.3's 'Verification status' (l.483) says the symlinked-root rule is not built or tested 'at this amendment's base'; A3.5 item 2 (l.520) calls F-DG7-1101 open until DO-D15 is merged; residual 11 (l.528-530) lists the symlinked root and the non-root owner check as residuals and says the non-root check is not built, promising that 'the next amendment records the messages as built'. The candidate's deploy/scripts/restore.sh l.141-169 does what A3.3 items 1-3 and the residual-11 rule require: it resolves a link once before step 4 (readlink -e), refuses a dangling link and a link to a non-directory with their own messages, takes the default owner from the target (stat -L), and without root refuses another evidence owner or an unwritable root before step 4 (refuse = exit 2). backup-restore.md §5 (l.136, l.150), the step-3 row (l.159) and l.254 document these messages and which T-E15 cases skip where. My round-5 run executed T-E15a and T-E15c (pass), saw T-E15b and T-E15d skip with their reasons (root runner, no uid 10001), and executed T-E15d's rule with an id shim (QA-RG5-e, pass) (73b-backup-restore-tests.log, 84-restore-symlink-root.log). Why it can ship: (1) severity Low: a documentation lag in an architecture record, not in behaviour; every stale sentence is explicitly scoped to 'this amendment's base' or conditional on DO-D15's merge, so the ADR makes no false claim that something is built, it only fails to record that it now is; (2) no mandatory requirement violated: REQ-S19-012's restore behaviour and its operator documentation are correct; (3) no product, security, data-integrity or user-visible effect: the code is stricter than the ADR's residual 11 suggests (it refuses before step 4 rather than failing after it), and an operator following the handover guide gets the correct, built behaviour; the ADR's own fallback advice (run restore.sh as root when the API's account differs) remains valid. Disclosure: the ADR itself states the DO-D15 change as concurrent and conditional, and backup-restore.md l.239 names the DO-D15 change; docs/handover/known-limitations.md's ADR-0066 row does not mention the lag and does not need to for an operator, because the operator documents are right. The IT reader most exposed is one reading ADR-0066 alone (it ships under docs/architecture/); I recommend (not a gate condition) that a later ADR-0066 amendment or an orchestrator decision records DO-D15 as built, with T-E15a-d and where T-E15b/T-E15d skip, and closes residual 11, as both the DO-D15 and SA-ADR74 handbacks asked."
+        "note": "Accepted by the release-auditor as a Low, non-mandatory observation on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462). I checked it myself in the clone: ADR-0066 has only Amendments 1 to 3, and A3.3's 'Verification status' (l.483) still reads 'None of this is built or tested at this amendment's base'. deploy/scripts/restore.sh does what A3.3 requires. Why acceptable: (1) it is documentation drift in an ADR, and every stale sentence is scoped to 'this amendment's base' or conditional on the merge, so there is no false claim of delivery; (2) no mandatory requirement is broken: REQ-S19-012/A19 concerns the backup-restore drill and its checks, which pass (restore suite, rg5 Compose drill C0-C11); (3) no behaviour, data or shipped artefact differs. Not listing it in docs/handover/known-limitations.md is acceptable: it is not a product limitation that a receiving team meets, only an internal record that lags the code, and the handover guide (backup-restore.md) already describes the built behaviour. Both round-8 specialists accepted it. Owner: solution-architect (record DO-D15 as built in a further ADR-0066 amendment in the next change window). This acceptance stands alone. It does not make the gate pass: DG7 is BLOCKED for other reasons (F-DG7-1151 to 1154)."
       }
     },
     {
@@ -16418,28 +16420,30 @@
           "at": "2026-11-30T12:14:00Z",
           "status": "ACCEPTED_OBSERVATION",
           "note": "verified by qa-verifier round 8: PASS"
+        },
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "ACCEPTED_OBSERVATION",
+          "note": "verified by release-auditor round 9: PASS"
         }
       ],
       "verification": {
-        "by_role": "qa-verifier",
+        "by_role": "release-auditor",
         "invocation_reference": {
           "kind": "claude-code-cli-session",
-          "run_id": "DG7-T-DG7-REV-QA-RG8-qa-verifier-20261130T120922Z-2fb03774",
-          "session_id": "2fb03774-9e9f-4dc3-bbbb-0fe3ced1ce8d"
+          "run_id": "DG7-T-DG7-AUDIT-RG-R9-release-auditor-20261130T121805Z-ac6448ea",
+          "session_id": "ac6448ea-a631-4297-ac5a-b7a8b5a22771"
         },
-        "at": "2026-11-30T12:14:00Z",
+        "at": "2026-11-30T12:40:00Z",
         "result": "PASS",
         "evidence": [
+          "docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log",
           "docs/delivery/test-evidence/DG7/qa/round-8/10-f1141-probe.log",
-          "docs/delivery/test-evidence/DG7/qa/round-8/probe-semver.mjs",
-          "docs/delivery/test-evidence/DG7/qa/round-8/20-f1121-and-disclosure.log",
-          "docs/delivery/test-evidence/DG7/qa/round-8/00-candidate.log",
           "docs/delivery/test-evidence/DG7/qa/round-5/15c-static-deps-verify-writable-cache.log",
           "scripts/verify-dependency-pins.mjs",
-          "licenses/inventory.csv",
-          "docs/architecture/adr/ADR-0062-p7-release-archive-reproducible-offline-build-sbom-procurement-asset-scan.md"
+          "package.json"
         ],
-        "note": "Accepted as a Low, non-mandatory observation by its reporter (qa-verifier), on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462; HEAD 5d0792da4 adds only docs/delivery records, candidate --diff matches true, log 00). Re-read and reproduced offline this round (log 10): the frozen scripts/verify-dependency-pins.mjs (sha256 4e5b1911..., identical at 453af0ead and in the working tree) compares a '>=x <y' peer range by major only, so semverSatisfies('6.0.2', '>=4.8.4 <6.1.0') = false (full semver: true), the false FAIL on the typescript-eslint 8.71.0 row against the pinned typescript 6.0.2. The same root cause also errs the other way: '4.8.3' is accepted against '>=4.8.4' (my probe; not a case any current pin hits). ALLOWED_LICENCES has no MIT-0 and does not parse SPDX OR, so nodemailer (MIT-0) and jszip ((MIT OR GPL-3.0-or-later)) are flagged although licenses/inventory.csv classifies both as procurement not_required and D-146 (jszip used under MIT) and D-197 (nodemailer MIT-0) record the review. Why it can ship: (1) severity is honestly Low: a false result of a developer helper that needs registry access, run by hand before choosing a version; no product code, API, UI, data, calculation, access control or deployment path calls it, and the release archive tooling, CI jobs and handover docs do not reference it (grep exit 1, log 10). (2) No mandatory requirement is violated: REQ-S16-009's acceptance ('lockfiles are committed; a licence inventory is generated from the lockfiles') is met by the committed lockfile and licenses/inventory.csv with its procurement columns, whose generation and checks passed in round 5; deps:verify has been an environmental residual (D-057), never a required gate check, through DG1-DG7 (stages.json notes, log 20), and ADR-0062 residual 5 states it is not re-run in P7. (3) No security or user-visible effect: the only real dependency decisions it touches (the two licences, the TS 6/typescript-eslint peer) were reviewed by humans in D-146/D-197 and resolved in the lockfile; the defect can only cause a false alarm, and the false-accept direction can only miss a minor/patch-level peer gap that pnpm's own peer resolution also reports. Disclosure: it is recorded in findings.json and the DG7 gate record; ADR-0062 (shipped under docs/architecture) discloses that the helper needs network and was not re-run in P7, but neither ADR-0062 nor docs/handover/known-limitations.md says the helper itself gives false FAILs, and the scripts/ tree and the deps:verify script ship in the archive's source/. That is not disclosed where IT will read it and should be: I recommend (not a gate condition) a known-limitations or ADR-0062 note at the next re-freeze or the post-release fix: 'pnpm deps:verify reports false FAILs (major-only peer ranges; MIT-0 and SPDX OR licences); read its output against licenses/inventory.csv and D-146/D-197', or simply fixing the helper (full semver comparison and a licence rule aligned with the inventory). No new finding raised: the gap is the disclosure of this same accepted observation."
+        "note": "Accepted by the release-auditor as a Low, non-mandatory observation on the same candidate. I read the frozen scripts/verify-dependency-pins.mjs myself: semverSatisfies compares major versions only ('>=4.8.4 <6.1.0' against 6.0.2 gives majors 6 >= 4 and 6 < 6, so false), and ALLOWED_LICENCES has no MIT-0 and does not parse SPDX OR. The helper is reachable only as package.json 'deps:verify'. No CI job, tools/gates rule or docs/handover guide runs it. Why acceptable: (1) it is a false FAIL in a developer helper that needs the live registry, not a product or gate control; (2) REQ-S16-009 is met by the lockfile's exact pins and licenses/inventory.csv, and the licence tests pass; the two licence rows (jszip, nodemailer) were reviewed by humans in D-146 and D-197; (3) no shipped artefact or licence decision is wrong. Caveat for the owner: the same major-only logic can also false-PASS (qa round 8: '4.8.3' accepted against '>=4.8.4'), so the helper's OK rows are not evidence either; fix it with a real semver range check and an SPDX-expression-aware allow-list. Not listing it in known-limitations.md is acceptable because no handover guide asks a receiving team to run the helper. If a future guide does, it must be fixed or listed first. Owner: solution-architect (as recorded), with devops-engineer for the script. This acceptance does not make the gate pass: DG7 is BLOCKED for other reasons (F-DG7-1151 to 1154)."
       }
     },
     {
@@ -16468,6 +16472,163 @@
           "at": "2026-11-30T14:40:00Z",
           "status": "OPEN",
           "note": "Raised in DG7 round 12 by qa-verifier (T-DG7-REV-QA-RG12) on candidate sha256:21b50574. Low, not mandatory, not blocking: a progress.md record lag; the candidate is unaffected."
+        },
+        {
+          "at": "2026-11-30T16:41:54Z",
+          "status": "OPEN",
+          "note": "verified by domain-reviewer round 13: FAIL"
+        }
+      ],
+      "verification": {
+        "by_role": "domain-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc",
+          "session_id": "6fea10bc-1bdf-417c-8fe6-5c626685d51e"
+        },
+        "at": "2026-11-30T16:41:54Z",
+        "result": "FAIL",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log",
+          "docs/delivery/test-evidence/DG7/domain/round-13/10-validate-stage-DG7.log",
+          "docs/delivery/progress.md"
+        ],
+        "note": "Not accepted, round 13 (run DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc), candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead, unchanged: candidate.mjs --diff matches true). I am not the reporter (qa-verifier) or the owner (delivery-orchestrator). The finding is genuinely Low and non-mandatory: no candidate file is affected, and nothing is approved by it. Most of the corrected DG7 checkpoint line (progress.md l.7, changed only in 6a1708987) is accurate, and I checked it against the records: the frozen round-5 candidate, 3160 files, source 453af0ead; round-10 domain, round-11 code-security and round-12 qa all PASS, each from a run with exit_code 0 and bash_sandbox true; F-DG7-1121 and F-DG7-1141 ACCEPTED_OBSERVATION; round-9 audit FAIL and gates/DG7.json decision BLOCKED; the next action is round 13 and then the round-14 re-audit. It claims no approval and says explicitly that DG7 is NOT approved until the release-auditor records APPROVED. But the corrected line is still inaccurate on the point a resumer needs most, which is what is open. (1) It says 'Open: F-DG7-1191' as if that were the only open DG7 finding, and that F-DG7-1151 to 1155 were 'repaired in D-288'. None of the five auditor findings has ever been imported into findings.json: 0 occurrences at d48d59368, at 0d8f5b610 and at HEAD. validate.mjs --stage DG7 at HEAD reports each one 'missing from findings.json (dropped)'. None has a verification: the round-9 auditor must verify 1151 to 1154 in round 14. D-288 itself says F-DG7-1155 was 'noted, no repair possible', so 'repaired' overstates it. (2) The 'Next action' leaves out the import step (import-findings --stage DG7 --round 9) that the gate needs before it can validate. (3) The D-288 section (l.178), which the finding's 'expected' named, still says 'Then a re-audit (round 11)'. The fix is a record edit and needs no re-freeze: import the round-9 findings, and make the checkpoint list 1151 to 1155 as open pending release-auditor verification (1155 as unrepairable), with the import in the next action. Evidence: docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log, 10-validate-stage-DG7.log."
+      }
+    },
+    {
+      "id": "F-DG7-1151",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-013",
+      "severity": "High",
+      "mandatory_violation": true,
+      "title": "The gate's domain-reviewer record (round 5) is bound to a run that did not complete successfully (meta.exit_code 1, ENOSPC), so DG7 has no valid domain-reviewer review on candidate 21b50574",
+      "reproduction": "Read docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88/meta.json: exit_code 1, subtype success, is_error false. Its stderr.log ends with 'Error: Claude Code could not save all of the output sent to a file because the disk is full (ENOSPC).' In a complete clone at d64f1215c, give the validator a draft gate record (scratch only) that names docs/delivery/reviews/DG7/round-5/domain-reviewer.json, then run node tools/gates/validate.mjs --stage DG7. It reports: 'review domain-reviewer (docs/delivery/reviews/DG7/round-5/domain-reviewer.json): invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: did not complete successfully' (tools/gates/lib/rules.mjs l.279: meta.exit_code !== 0).",
+      "expected": "Each of the three specialist gate records comes from a successful run (exit_code 0) of its role on the gate candidate.",
+      "actual": "The record content is intact: its sha256 89be132a... equals the run's tool_authored hash, and the result.json is a PASS narrative. But the run exited 1 because the host disk was full, and the validator rejects any record from a run with a non-zero exit. The auditor cannot substitute for a missing specialist review or waive the validator rule. The same root cause (ENOSPC, exit 1) also hit all three round-3 runs (see F-DG7-1152). The host's / filesystem is at 91 % (6.8 GB free) during this audit.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/03-provenance-sandbox.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/11-draft-validate.log",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88/meta.json",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88/stderr.log"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9 (T-DG7-AUDIT-RG-R9). Remedy: free disk space, then run a new domain-reviewer full review of the same candidate (21b50574) in a new round from a run that exits 0; re-audit."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1152",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-026",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "Nine CLOSED_VERIFIED DG7 findings rest on verifications from runs that did not complete successfully (exit_code 1): F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053 (round 3) and F-DG7-1091, 1092 (domain round 5)",
+      "reproduction": "For each DG7 finding, read verification.invocation_reference.run_id in docs/delivery/findings.json and that run's meta.json. The round-3 runs DG7-T-DG7-REV-DOM-RG3-...-358ba01f, DG7-T-DG7-REV-CS-RG3-...-5764bad1 and DG7-T-DG7-REV-QA-RG3-...-8ee644b7 and the domain round-5 run ...-85862c88 have exit_code 1 (ENOSPC in stderr). The draft-gate validator run reports '... verification: invocation ...: did not complete successfully' for these nine findings.",
+      "expected": "A finding closes only through a verification sidecar bound to a successful reviewer run.",
+      "actual": "The verifications' substance is not in doubt (each fix was later exercised by the round-4/5/7 reviewers), but the validator rejects these nine closures, so the zero-unresolved-findings condition cannot be shown mechanically.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/11-draft-validate.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/03-provenance-sandbox.log"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9. Remedy: have a non-owner reviewer re-verify the nine findings on the current candidate in a successful run (a verifications sidecar of the new round), and import it."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1153",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-023",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "Twelve CLOSED_VERIFIED DG7 findings have no fix_revision: F-DG7-1061, 1071, 1072, 1073, 1081, 1082, 1083, 1091, 1092, 1101, 1102, 1111",
+      "reproduction": "In docs/delivery/findings.json at d64f1215c, these twelve findings have status CLOSED_VERIFIED and fix_revision null (the round-1/2 closures all carry 2a346b86... or another full commit id). The draft-gate validator run reports 'CLOSED_VERIFIED needs a full fix_revision commit id' for each (tools/gates/lib/rules.mjs l.742). Every earlier stage's closed findings (DG0-DG6, 214 of them) carry one.",
+      "expected": "Each CLOSED_VERIFIED finding records the full 40-hex fix commit, an ancestor of the verifying round's source_commit, of the verifying run's head_commit_at_start and of the gate candidate (D-039 to D-044).",
+      "actual": "The imports from round 4 onward did not pass --revision to tools/gates/import-findings.mjs. The fix commits exist in history (for example b2864f2ab DO-D14/SA-ADR73, 389482803 and 9b3547113 for the drill script, 16d961d03 DO-D15/SA-ADR74), but none is recorded, so the fix-anchor checks cannot run.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/11-draft-validate.log"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9. Remedy: record the real fix commit of each finding (import-findings.mjs --fix ... --revision <40-hex>), check each against the three anchors, and disclose the edit in progress.md."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1154",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-003",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "Since the container rebuild, the Claude Code Bash sandbox (D-025) has been disabled in every DG7 review and audit run (socat missing): agent shells had network access, failIfUnavailable did not stop the runs, meta.bash_sandbox still says true, and nothing in environment.md, decisions.md or progress.md records it",
+      "reproduction": "grep 'Sandbox disabled' docs/delivery/runs/DG7/*/stderr.log: every review run from round 5 on (CS-RG5/6/7, DOM-RG5/RG8, QA-RG5/RG8) says 'Sandbox disabled: sandbox is enabled but dependencies are missing: socat not installed ... Commands will run WITHOUT sandboxing. Network and filesystem restrictions will NOT be enforced. sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container ... so it starts anyway.' No DG6 run and no DG7 run of rounds 1-4 says this. In this audit's own shell: `which socat` finds nothing, eth0 and a default route are present (no network namespace of its own). qa-verifier round 5 reached the live npm registry from its shell (logs 15b/15c) and records that bwrap --unshare-net is refused in the rebuilt container (QA-RG5-11/14/29). meta.json of each run says bash_sandbox: true, which is the settings summary, not the runtime state. environment.md's last socat entry is 2026-09-29.",
+      "expected": "D-025: agent shells run inside the Bash sandbox (enabled, failIfUnavailable, no network), and 'Reopen if: The sandbox becomes unavailable (the runner exits 65; failIfUnavailable stops the agent).' A change of the verified environment's capabilities is recorded (REQ-DLV-003), and the gate's review records come from sandboxed runs.",
+      "actual": "The outer process sandbox (D-030) still holds: this audit's shell write probes into docs/delivery and tools/gates fail with 'Read-only file system', every run's sandbox.json matches meta.process_sandbox_sha256, and nothing was discarded. So the reviewers' file writes stayed confined. What was lost is the inner layer: shell network isolation and the defence in depth of D-025. Its reopen condition was met and not acted on or disclosed. QA disclosed the symptoms (network reachable 'through the configured proxy'; bwrap namespace refused) but not that the Bash sandbox itself was off. The runner's preflight checks bwrap and setpriv but not socat.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/03-provenance-sandbox.log",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b/stderr.log",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603/stderr.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15b-npm-view-probe.log",
+        "docs/delivery/environment.md"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9. Remedy: reinstall socat (and restore the namespace capability the Bash sandbox and sandbox-run.sh need), prove it with tools/agents/probe-guard-live.sh, record the gap and the fix in environment.md and a decision, then re-run the gate's reviews and audit under a working Bash sandbox. If the user prefers to accept D-030 alone for these runs, that is the user's decision to record, not the auditor's."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1155",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-026",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "Run directories of reviewer launches killed by container restarts were deleted, not kept as '-orphaned' run evidence (the DG6 precedent)",
+      "reproduction": "progress.md D-287: 'the partial untracked run and evidence directories (never committed) were deleted and the reviewers re-launched on the same candidate.' The first round-5 launch (three reviewers) and the first QA run left no trace in runs/DG7. DG6 keeps five such directories as runs/DG6/*-orphaned.",
+      "expected": "Actual invocation outputs are kept, including those of runs that were killed, so the auditor can verify the full run set (REQ-DLV-026; DG6 precedent).",
+      "actual": "Nothing of those launches remains to be checked, only the orchestrator's account. No record came from them, no committed path was rewritten (write-once holds: 797 additions, 0 modifications or deletions), and each role was re-run on the same candidate, so no decision depends on them. Low, not mandatory.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/05-writeonce.log",
+        "docs/delivery/progress.md"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9. Remedy: from now on, keep a killed run's directory as '<run-id>-orphaned' and disclose it; this one can be closed by disclosure in progress.md."
         }
       ]
     }
