@@ -1,0 +1,31 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1121",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted as a Low, non-mandatory observation on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462; --diff matches, no product change since). I re-read the candidate myself. ADR-0066 has only Amendments 1-3. A3.3 (l.483) still says DO-D15's rules are not built, A3.5 item 2 (l.520) still calls F-DG7-1101 open, and residual 11 (l.526-530) still lists the non-root and symlinked-root cases as found only after step 4. restore.sh l.141-169 does resolve the link once, refuses a dangling link, a link to a non-directory, another evidence owner and an unwritable root (without root), and does all of it before step 4 (the database transaction). backup-restore.md l.254 documents these refusals and the T-E15b/T-E15d skips. Why this is acceptable: (1) severity Low is honest, because it is documentation drift only. Every stale sentence is scoped to 'this amendment's base' or conditional on the merge, so the ADR makes no false claim of delivery. (2) It violates no mandatory requirement. REQ-S19-012/A19 is about the drill recovering every scope with checks and timings, and the drift does not touch that. (3) No behaviour, security, data-integrity or user-visible effect. The drift understates the protection, and the guide the operator follows (backup-restore.md §5, which also says to run as root when accounts differ) is correct. (4) Disclosure: the finding is in findings.json, but known-limitations.md does not list it. Before or with transfer, the orchestrator should add a one-line note there (or write ADR-0066 Amendment 4 in the first maintenance change) so that IT reads A3.3/A3.5/residual 11 as superseded by restore.sh and backup-restore.md. This is a recommendation, not a condition of acceptance. Still true: T-E15d has run only in my round-5 disposable non-root probe, never in an unmodified root run.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-8/acceptance-checks.md",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "deploy/scripts/restore.sh",
+        "docs/handover/backup-restore.md",
+        "docs/handover/known-limitations.md",
+        "docs/delivery/test-evidence/DG7/domain/round-5/probe-t15d-nonroot.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1141",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted as a Low, non-mandatory observation on the same candidate. I reproduced the code defect offline from the candidate's own scripts/verify-dependency-pins.mjs. Its semverSatisfies returns false for ('6.0.2', '>=4.8.4 <6.1.0') and for 6.1.0, and true for 5.9.0, because l.53-55 compare major versions only. ALLOWED_LICENCES has no MIT-0 and does not evaluate SPDX OR expressions. licenses/inventory.csv classifies jszip 3.10.2 '(MIT OR GPL-3.0-or-later)' and nodemailer 10.2.1 'MIT-0' as procurement not_required, and decisions D-146 (jszip used under MIT) and D-197 item 2 (nodemailer MIT-0) record the human review. I did not re-run the live-registry command, because this sandbox has no network. The registry rows rest on qa round-5 log 15c, and the code defect behind them is deterministic and confirmed. Why this is acceptable: (1) severity Low is honest. It is a false FAIL in a developer helper that is not shipped, not run by the product, and not referenced by tools/gates, CI or any hand-over guide (only package.json and DG1 handbacks). (2) It violates no mandatory requirement. REQ-S16-009/A18 (every direct dependency pinned in the lockfile and listed in the licence inventory with its licence, with procurement flagged) is met by the lockfile and inventory, and no licence decision is wrong. (3) No product behaviour, security, data-integrity or user-visible effect. The failure is noisy in the safe direction: it never passes something bad. (4) Disclosure: it is in findings.json, but not in known-limitations.md or upgrades.md. IT will meet it on the first dependency upgrade, so a one-line note in known-limitations.md (or a fix: full semver comparison, MIT-0 and reviewed-exception handling) is recommended in the first maintenance change. This is a recommendation, not a condition of acceptance.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-8/acceptance-checks.md",
+        "scripts/verify-dependency-pins.mjs",
+        "licenses/inventory.csv",
+        "docs/delivery/decisions.md",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15c-static-deps-verify-writable-cache.log"
+      ]
+    }
+  ]
+}

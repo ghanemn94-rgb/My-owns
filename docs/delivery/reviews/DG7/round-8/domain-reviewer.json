@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "stage_id": "DG7",
+  "round": 8,
+  "candidate_id": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "source_commit": "453af0ead2314312445b7ffb570a9256364f1462",
+  "reviewer_role": "domain-reviewer",
+  "invocation_reference": {
+    "kind": "claude-code-cli-session",
+    "run_id": "DG7-T-DG7-REV-DOM-RG8-domain-reviewer-20261130T120922Z-c5c146f1",
+    "session_id": "c5c146f1-c970-4871-add5-a9d5e08fcbbe"
+  },
+  "implementation_author": [
+    "devops-engineer",
+    "backend-workflow-engineer",
+    "frontend-ux-engineer",
+    "kpi-benefits-engineer",
+    "solution-architect",
+    "transformation-analyst",
+    "qa-verifier",
+    "delivery-orchestrator"
+  ],
+  "independence_declaration": {
+    "reviewer_authored_reviewed_scope": false,
+    "statement": "domain-reviewer authored nothing in the DG7 candidate: no implementation, test, ADR or amendment, hand-over text, register row, release tool, script, decision or stages.json change. I raised F-DG7-1121 myself in round 5. Under the protocol the reporting specialist may record ACCEPTED_OBSERVATION, and the release-auditor must record it too (round 9). F-DG7-1141 was raised by qa-verifier, and I judge it as another specialist. I formed this verdict from my own reading of the frozen tree and an offline reproduction in a disposable $TMPDIR scratch directory, which I removed afterwards. I did not read any other reviewer's round-8 record, and none is visible to me."
+  },
+  "assignment": "docs/delivery/assignments/DG7/round-8/domain-reviewer.md",
+  "requirements_checked": [
+    "REQ-S19-012",
+    "REQ-S16-009"
+  ],
+  "checks_run": [
+    {
+      "id": "DOM-RG8-00-candidate",
+      "procedure": "Verify the assignment hash, HEAD and that the clone is complete. Recompute the candidate and compare it with the frozen manifest. Confirm that no product file changed since source_commit.",
+      "command": "sha256sum docs/delivery/assignments/DG7/round-8/domain-reviewer.md; git rev-parse HEAD; git rev-parse --is-shallow-repository; node tools/gates/candidate.mjs --stage DG7 --diff; git diff --stat 453af0ead2314312445b7ffb570a9256364f1462 HEAD -- . ':!docs/delivery'",
+      "environment": "/home/user/My-owns (frozen tree, read-only), Node v22.23.5, sandbox without network",
+      "expected": "Assignment hash 7ec26bd1…; not shallow; matches: true for sha256:21b50574…; empty product diff.",
+      "actual": "The assignment hash 7ec26bd18a2f7b59676b8d86688f1109e5fbea98ddba248730d034edfb056f9c matches. HEAD is 5d0792da4d03a706f64dd93f1ee0d5ab863bd55d, 12 commits after source_commit, and all of them are under docs/delivery (the product diff is empty). is-shallow false. --diff: frozen = working_tree = sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4, matches true, nothing added, removed or changed (exit 0).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-8/acceptance-checks.md",
+        "docs/delivery/candidates/DG7/21b505749cd1db68.manifest.json"
+      ]
+    },
+    {
+      "id": "DOM-RG8-01-F-DG7-1121",
+      "procedure": "Read ADR-0066 A3.3, A3.5 and A3.6 residual 11, restore.sh's step-3 pre-checks and backup-restore.md §10. Decide whether the drift is a Low, non-mandatory documentation observation with no behavioural effect, and whether it is disclosed.",
+      "command": "grep -n Amendment docs/architecture/adr/ADR-0066-*.md; sed -n '478,486p;518,531p' docs/architecture/adr/ADR-0066-*.md; sed -n '135,175p' deploy/scripts/restore.sh; grep -n -i 'symbolic|non-root|1121' docs/handover/known-limitations.md docs/handover/backup-restore.md",
+      "environment": "/home/user/My-owns (frozen tree, read-only)",
+      "expected": "The ADR is stale only in scoped or conditional wording; the code refuses the symlink and non-root cases before step 4; the guide is correct; the finding is acceptable as an observation.",
+      "actual": "Confirmed. There is no Amendment 4. A3.3 l.483, A3.5 item 2 l.520 and residual 11 l.526-530 still describe DO-D15 as unbuilt, but always 'at this amendment's base' or conditionally. restore.sh l.141-169 resolves the link with readlink -e and refuses a dangling link, a non-directory, another owner and an unwritable root (without root), all before '# 4. The database'. backup-restore.md l.254 documents T-E15a to T-E15d and their skips. known-limitations.md does not list the drift; it is disclosed in findings.json. I recommend a note, not as a condition.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-8/acceptance-checks.md",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "deploy/scripts/restore.sh",
+        "docs/handover/backup-restore.md"
+      ]
+    },
+    {
+      "id": "DOM-RG8-02-F-DG7-1141",
+      "procedure": "Reproduce the peer-range defect offline from the candidate's own verify-dependency-pins.mjs. Check the licence rows against licenses/inventory.csv and D-146/D-197. Check whether any gate, CI or hand-over guide relies on deps:verify. Judge it against the REQ-S16-009 acceptance.",
+      "command": "git show 453af0ea:scripts/verify-dependency-pins.mjs > $TMPDIR/s/pins.mjs; node -e '<extract semverSatisfies; evaluate 6.0.2, 5.9.0, 6.1.0 against \">=4.8.4 <6.1.0\"; print ALLOWED_LICENCES>'; grep -E '^(jszip|nodemailer),' licenses/inventory.csv; grep -rn 'deps:verify|verify-dependency-pins' . (excluding test-evidence/reviews/runs/findings)",
+      "environment": "Disposable $TMPDIR/s (removed afterwards), Node v22.23.5, no network",
+      "expected": "A deterministic false FAIL for 6.0.2; inventory and decisions accept jszip and nodemailer; the helper is not a gate or product dependency; A18 is met.",
+      "actual": "6.0.2 -> false (wrong), 5.9.0 -> true, 6.1.0 -> false. ALLOWED_LICENCES lacks MIT-0 and the SPDX OR form. The inventory classifies jszip and nodemailer as not_required, and D-146 (jszip under MIT) and D-197 item 2 (nodemailer MIT-0) record the review. The only references are package.json l.24, DG1 handbacks and candidate manifests: nothing in tools/gates, .github or docs/handover. The live-registry run was not repeated because there is no network here; I rely on qa round-5 log 15c for the registry rows. Not disclosed in known-limitations.md or upgrades.md; I recommend a note, not as a condition.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-8/acceptance-checks.md",
+        "scripts/verify-dependency-pins.mjs",
+        "licenses/inventory.csv",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15c-static-deps-verify-writable-cache.log"
+      ]
+    }
+  ],
+  "findings": [],
+  "verdict": "PASS",
+  "evidence_paths": [
+    "docs/delivery/test-evidence/DG7/domain/round-8/acceptance-checks.md",
+    "docs/delivery/reviews/DG7/round-8/domain-reviewer.verifications.json"
+  ],
+  "reviewed_at": "2026-11-30T12:12:00Z",
+  "summary": "Acceptance round on the unchanged DG7 candidate sha256:21b50574… (source 453af0ea; --diff matches). I accept both open Low, non-mandatory findings as ACCEPTED_OBSERVATION (part 1 of D-140 option 1; the release-auditor must also accept them in round 9). F-DG7-1121: ADR-0066 lags behind DO-D15, but the drift is scoped or conditional wording only, while the code (restore.sh l.141-169) and the guide are correct. F-DG7-1141: deps:verify gives false FAILs (a major-only semver comparison, no MIT-0 or OR handling) in a developer helper that is neither shipped nor a required check; REQ-S16-009/A18 is met by the lockfile and inventory. Neither is listed in known-limitations.md; I recommend adding a one-line note for each in the first maintenance change. No new finding. No business, Finance or IT approval is granted; product G6 does not imply DG7."
+}
