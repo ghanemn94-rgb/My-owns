@@ -1,0 +1,85 @@
+## identity and sandbox (T-DG7-REV-CS-RG14)
+$ sha256sum docs/delivery/assignments/DG7/round-14/code-security-reviewer.md
+7566bbf61b525c87da5f596cb9de93d80e5e7c77bdb825ca5be45d2c928541ed  docs/delivery/assignments/DG7/round-14/code-security-reviewer.md
+$ git rev-parse HEAD; is-shallow
+4b01473b2e70fe5fca8fce56807fe0d416d93add
+false
+$ git log --oneline -2
+4b01473b2 DG7 round 14: freeze candidate 663e5084 (delivery records only) and assignments
+c2c2b35bd DG7: record fix_revision for F-DG7-1151..1154 and 1191
+$ git diff --name-only c2c2b35..HEAD
+docs/delivery/assignments/DG7/round-14/code-security-reviewer.md
+docs/delivery/assignments/DG7/round-14/domain-reviewer.md
+docs/delivery/assignments/DG7/round-14/qa-verifier.md
+docs/delivery/candidates/DG7/663e50842a0abac7.manifest.json
+docs/delivery/stages.json
+$ git diff 453af0ead c2c2b35 -- . ':!docs/delivery' | wc -c
+0
+$ manifest diff 21b50574 vs 663e5084 (entries)
+3160 3160 changed ['docs/delivery/decisions.md', 'docs/delivery/environment.md'] added [] removed []
+$ node --version; ls /opt/nvm/versions/node
+v22.23.5
+ls: cannot access '/opt/nvm/versions/node': No such file or directory
+$ node tools/gates/candidate.mjs --stage DG7
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f","files":3160}
+EXIT=0
+$ node tools/gates/candidate.mjs --stage DG7 --diff <manifest>
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+$ (clone $TMPDIR/cs14 at c2c2b35, full) candidate.mjs
+c2c2b35bdcf767db1384df88804b543356cc0ab4
+false
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f","files":3160}
+$ command -v socat bwrap
+/usr/bin/socat
+/usr/bin/bwrap
+$ grep -c 'socat not installed|Sandbox disabled' <own run>/stderr.log, transcript
+0
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+$ curl -sS -m 8 https://registry.npmjs.org/ (network probe from this shell)
+curl: (56) CONNECT tunnel failed, response 403
+000
+curl EXIT=56 (CONNECT 403 from the sandbox proxy: registry.npmjs.org not allowed)
+$ touch /tmp/cs14-probe (expect read-only)
+touch: cannot touch '/tmp/cs14-probe': Read-only file system
+EXIT=1
+$ runs since round 10: Sandbox disabled lines
+DG7-T-DG7-REV-CS-RG11-code-security-reviewer-20261130T131121Z-945fb384 0
+DG7-T-DG7-REV-CS-RG14-code-security-reviewer-20261130T164558Z-47a04d8d 0
+DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 0
+DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc 0
+DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99 0
+DG7-T-DG7-REV-QA-RG12-qa-verifier-20261130T131121Z-d0e5cf5c 0
+DG7-T-DG7-REV-QA-RG14-qa-verifier-20261130T164558Z-b203d2cd 0
+runs with 'socat not installed' in DG7 overall: 8
+docs/delivery/runs/DG7/DG7-T-DG7-AUDIT-RG-R9-release-auditor-20261130T121805Z-ac6448ea/stderr.log
+docs/delivery/runs/DG7/DG7-T-DG7-REV-CS-RG5-code-security-reviewer-20261130T062323Z-05293c2d/stderr.log
+docs/delivery/runs/DG7/DG7-T-DG7-REV-CS-RG6-code-security-reviewer-20261130T090344Z-3e71bf90/stderr.log
+docs/delivery/runs/DG7/DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b/stderr.log
+docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88/stderr.log
+docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG8-domain-reviewer-20261130T120922Z-c5c146f1/stderr.log
+docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603/stderr.log
+docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG8-qa-verifier-20261130T120922Z-2fb03774/stderr.log
+$ grep -n socat tools/agents/run-agent.sh (preflight)
+49:command -v bwrap >/dev/null || { echo "bubblewrap (bwrap) is required for the agent Bash sandbox (D-025)" >&2; exit 65; }
+50:command -v setpriv >/dev/null || { echo "setpriv (util-linux) is required for the agent process sandbox (D-030)" >&2; exit 65; }
+$ tools/agents/run_meta.py:142-143 (bash_sandbox = settings summary)
+        meta["bash_sandbox"] = bool(sandbox.get("enabled") and sandbox.get("failIfUnavailable")
+                                    and sandbox.get("allowUnsandboxedCommands") is False)
+$ tools/gates/lib/rules.mjs:330-343
+  if (binding && binding.requireSandbox) {
+    // Gate records must come from runs whose Bash was OS-sandboxed with the repository's protected paths denied (D-025).
+    const settingsRel = `docs/delivery/runs/${stageId}/${ref.run_id}/settings.json`;
+    if (!repoFile(repo, settingsRel)) bad("has no settings.json (runs before D-025 cannot bind a gate record)");
+    else if (sha256File(join(repo, settingsRel)) !== meta.settings_sha256) bad("settings.json does not match meta.settings_sha256");
+    else {
+      let sb = {};
+      try {
+        sb = JSON.parse(readFileSync(join(repo, settingsRel), "utf8")).sandbox || {};
+      } catch {
+        /* reported below */
+      }
+      const deny = (sb.filesystem && sb.filesystem.denyWrite) || [];
+      if (!(sb.enabled === true && sb.failIfUnavailable === true && sb.allowUnsandboxedCommands === false)) bad("its Bash sandbox was not enforced (enabled, failIfUnavailable, no unsandboxed commands)");

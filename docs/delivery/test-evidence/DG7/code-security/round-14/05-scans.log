@@ -1,0 +1,21 @@
+### node tools/release/secret-scan.mjs --scope payload
+secret-scan: PASS (payload; 3160 files; allowed 33; canary (documented) 22)
+EXIT=0
+### node tools/release/secret-scan.mjs --scope history
+S2 docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log:2359: T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/security.test.js:71:     ['http://[R2:[S2:user…]@trusted.com%40evil.com/', 'ht (value sha256 cdbd014c41fd)
+S2 docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log:2384: T3 R2 fast-uri@4.2.1 runtime/node_modules/.pnpm/fast-uri@4.2.1/node_modules/fast-uri/test/uri-js.test.js:183: onents = fastURI.parse('uri://[R2:[S2:user…]@example.com:123/one/two. (value sha256 a0c63acc33f0)
+S2 docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log:2795: T3 R2 nodemailer@10.2.1 runtime/node_modules/.pnpm/nodemailer@10.2.1/node_modules/nodemailer/dist/cjs/smtp-transport/index.d.ts:55: Connection url, e.g. 'smtps://[R2:[S2:user…]@smtp.example.com', par… (value sha256 a0c63acc33f0)
+S2 docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log:2941: T3 R2 nodemailer@10.2.1 runtime/node_modules/.pnpm/nodemailer@10.2.1/node_modules/nodemailer/dist/esm/smtp-transport/index.d.ts:55: Connection url, e.g. 'smtps://[R2:[S2:user…]@smtp.example.com', par… (value sha256 a0c63acc33f0)
+S2 docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log:3045: T3 R2 pg-boss@11.0.0 runtime/node_modules/.pnpm/pg-boss@11.0.0/node_modules/pg-boss/README.md:10: boss = new PgBoss('postgres://[R2:[S2:user…]@host/database'); (value sha256 a0c63acc33f0)
+secret-scan: FAIL (30 hits)
+EXIT=1
+### node tools/release/claims-scan.mjs
+claims-scan: PASS (891 files; D 141, U 750; negated 28; allowed 19)
+EXIT=0
+### node scripts/check-no-cdn.mjs
+PASS no-cdn: scanned apps, packages
+EXIT=0
+### bash -n deploy/scripts/restore.sh deploy/scripts/backup.sh deploy/scripts/image-bundle.sh
+EXIT=0
+### command -v shellcheck
+EXIT=1

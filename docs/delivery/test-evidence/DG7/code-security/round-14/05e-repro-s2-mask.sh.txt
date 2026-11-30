@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# F-DG7-1211 reproduction (code-security-reviewer, DG7 round 14). Run from a disposable clone of the candidate
+# (source c2c2b35bdcf767db1384df88804b543356cc0ab4). The inputs are composed at run time so that this committed file is
+# not itself an S2 hit in a later history scan.
+set -u
+D="$(mktemp -d "${TMPDIR:-/tmp}/s2mask.XXXXXX")"
+at='@'; colon=':'
+# what scan-assets prints for the fast-uri test line (mask("R2","user") = "[R2:user…]") quoted in a committed log:
+printf "     ['http://[R2%suser…]%strusted.com%%40evil.com/', 'x']\n" "$colon" "$at" > "$D/r2-mask.log"
+# the same with this scanner's own rule prefix in the user position:
+printf "     ['http://[S2%suser…]%strusted.com%%40evil.com/', 'x']\n" "$colon" "$at" > "$D/s2-mask.log"
+# the unmasked original (user only, no password): not a hit
+printf "     ['http://user%strusted.com%%40evil.com/', 'x']\n" "$at" > "$D/plain.log"
+for f in r2-mask s2-mask plain; do
+  echo "### node tools/release/secret-scan.mjs --path $f.log"
+  node tools/release/secret-scan.mjs --path "$D/$f.log" 2>&1 | sed "s#$D/##"
+  echo "EXIT=${PIPESTATUS[0]}"
+done
+rm -rf "$D"
+# Expected today: r2-mask EXIT=1 (1 S2 hit, value "user…]"), s2-mask EXIT=1, plain EXIT=0 (log 05d-s2-mask-repro.log).

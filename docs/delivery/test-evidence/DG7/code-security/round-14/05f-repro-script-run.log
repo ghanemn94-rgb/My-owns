@@ -1,0 +1,11 @@
+### node tools/release/secret-scan.mjs --path r2-mask.log
+S2 r2-mask.log:1: ['http://[R2:[S2:user…]@trusted.com%40evil.com/', 'x'] (value sha256 cdbd014c41fd)
+secret-scan: FAIL (1 hits)
+EXIT=1
+### node tools/release/secret-scan.mjs --path s2-mask.log
+S2 s2-mask.log:1: ['http://[S2:[S2:user…]@trusted.com%40evil.com/', 'x'] (value sha256 cdbd014c41fd)
+secret-scan: FAIL (1 hits)
+EXIT=1
+### node tools/release/secret-scan.mjs --path plain.log
+secret-scan: PASS (path; 1 files; allowed 0; canary (documented) 0)
+EXIT=0
