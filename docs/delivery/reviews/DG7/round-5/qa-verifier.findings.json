@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1141",
+      "stage_id": "DG7",
+      "requirement": "REQ-S16-009",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "pnpm deps:verify (scripts/verify-dependency-pins.mjs) fails the candidate against the live registry with a false peer-dependency failure: typescript 6.0.2 is reported as not satisfying typescript-eslint's peer range '>=4.8.4 <6.1.0', which it does, because the script compares major versions only",
+      "reproduction": "On candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462), in a disposable clone with Node 24 and the registry reachable through the sandbox's proxy: `npm_config_cache=$TMPDIR/npmcache timeout 300 pnpm deps:verify` (a writable npm cache is needed because /root/.npm is read-only; without it every row fails 'npm view failed', log 15). It checks 52 pins and exits 1 with three FAIL rows (log 15c): (1) 'typescript-eslint | 8.71.0 | ... | FAIL | peer typescript@>=4.8.4 <6.1.0 not satisfied by 6.0.2'. 6.0.2 is inside that range. The script's semverSatisfies() handles '>=x … <y' by comparing majors only ('maj >= 4 && maj < 6'), so any 6.0.x is refused against '<6.1.0'. (2) 'jszip | 3.10.2 | (MIT OR GPL-3.0-or-later) | FAIL | licence needs review' and (3) 'nodemailer | 10.2.1 | MIT-0 | FAIL | licence needs review'. The script's ALLOWED_LICENCES has no MIT-0 and does not evaluate SPDX OR expressions, whereas licenses/inventory.csv (the REQ-S16-009 inventory, from licenses/procurement rules) classifies both as procurement not_required, and D-146 / D-197 record the human review of both (jszip used under MIT; nodemailer MIT-0). So the helper can never exit 0 on this candidate: one row is wrong, and two repeat reviewed decisions as failures.",
+      "expected": "The pin check that REQ-S16-009 ('verify ... licences ... before selecting dependency versions') relies on reports only real problems on the candidate: a peer range is judged with full semver (6.0.2 satisfies '>=4.8.4 <6.1.0'), and the licence rule agrees with the licence inventory's procurement classification (or reports reviewed exceptions as reviewed, not as FAIL), so that `pnpm deps:verify` exits 0 when nothing is wrong.",
+      "actual": "Exit 1 with one false failure (typescript-eslint peer) and two licence rows that the inventory and D-146/D-197 already accept. The acceptance text of REQ-S16-009 itself is met by the lockfile and licenses/inventory.csv (the licence tests pass, logs 72), so no product behaviour, licence decision or shipped artefact is wrong: the defect is a false failure in a developer verification helper. Low, not mandatory, not blocking in my verdict. Observed only because the registry is now reachable from the reviewer sandbox (in round 4 the same command timed out, exit 124, D-057).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/15c-static-deps-verify-writable-cache.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15-static-deps-verify.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15b-npm-view-probe.log",
+        "scripts/verify-dependency-pins.mjs",
+        "licenses/inventory.csv",
+        "docs/delivery/decisions.md"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-5/qa-verifier.json",
+      "owner": "solution-architect",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T09:45:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 5 by qa-verifier (T-DG7-REV-QA-RG5) on candidate sha256:21b50574. Low, not mandatory, not blocking in my verdict: a false failure of the dependency-pin helper against the live registry; the REQ-S16-009 acceptance (lockfile pins, inventory with licences and procurement flags) is met."
+        }
+      ]
+    }
+  ]
+}

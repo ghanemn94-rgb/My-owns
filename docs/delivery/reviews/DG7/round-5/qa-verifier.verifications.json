@@ -1,0 +1,21 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1111",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified as the reporter on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead), reading ADR-0066 from the frozen commit's git objects (log 85). My round-4 reproduction (grep for evidence-owner|otherOwner|groupOrOtherBits|rg4c found nothing) now finds them all. Against the finding's expected text: (1) a dated amendment exists - Amendment 3 (2026-11-25, T-DG7-SA-ADR74); (2) A3.2 records the restore ownership rule as built: --evidence-owner <uid>:<gid> with its exit-2 refusal, the default owner = the existing empty root's owner else the running account, step 5 chown -R then 0700/0600, a failed chown as an R7 failure with exit 1 after step 4 has committed the database (A3.2 item 4), and the extended R7 row (owner, otherOwner, groupOrOtherBits) replacing the §8 row; (3) A3.1 records the phased config listing in .backup-state with the four finish-phase refusals and the no-stderr rule; (4) A3.4 restates A2.6 from the rg4, rg4b and rg4c logs, and A3.6 replaces residual 9; (5) the replaced places carry pointers (§7 step 5 l.109, the R7 row l.124, A2.6 l.369); (6) backup-restore.md §8 records rg4c (the related F-DG7-1092 part). Each statement matches the candidate's restore.sh and backup.sh and my runs: the repair's T-E11/T-E11b/T-E14/T-E14b pass (73b), my round-3 and round-4 tests pass 2/2 and 6/6 (82, 83), A19 R7 carries the owner fields (76). Closed. One remaining drift is not this finding: Amendment 3 was written before DO-D15 merged, so A3.3 ('not built at this amendment's base'), A3.5 item 2 ('open until DO-D15 is merged') and residual 11 still describe the DO-D15 symlink rule and non-root pre-check as unbuilt, although the candidate's restore.sh has them (my QA-RG5-a..g pass 8/8, log 84). That is the next lag of the same kind, already raised in this round by the domain reviewer as F-DG7-1121 (which I saw by accident at the start of my run, disclosed in my record); I concur with it as Low and raise no duplicate.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/85-verify-F-DG7-1111.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/02-round5-delta.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/73b-backup-restore-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/82-split-phase-config.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/83-split-phase-and-owner.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/84-restore-symlink-root.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/76-a19-restore-drill.log",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "docs/handover/backup-restore.md"
+      ]
+    }
+  ]
+}

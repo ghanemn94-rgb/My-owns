@@ -1,0 +1,591 @@
+{
+  "schema_version": 1,
+  "stage_id": "DG7",
+  "round": 5,
+  "candidate_id": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "source_commit": "453af0ead2314312445b7ffb570a9256364f1462",
+  "reviewer_role": "qa-verifier",
+  "invocation_reference": {
+    "kind": "claude-code-cli-session",
+    "run_id": "DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603",
+    "session_id": "7d503603-9afe-49b0-b804-3cf2a448793b"
+  },
+  "implementation_author": [
+    "solution-architect",
+    "backend-workflow-engineer",
+    "kpi-benefits-engineer",
+    "frontend-ux-engineer",
+    "transformation-analyst",
+    "devops-engineer",
+    "delivery-orchestrator"
+  ],
+  "independence_declaration": {
+    "reviewer_authored_reviewed_scope": false,
+    "statement": "In this run (session 7d503603) qa-verifier authored no product implementation in the DG7 scope and changed no candidate file. The candidate recomputes to sha256:21b50574 at the start (main working tree, --diff, --ref 453af0ead, and a full clone at 453af0ead) and again at the end (QA-RG5-00, log 90). The product, the round-4 repairs DO-D15 (devops-engineer) and SA-ADR74 (solution-architect) and the Compose drill run rg5 (orchestrator) were written by others. Earlier qa-verifier sessions wrote test-first acceptance tests under tests/qa/** and e2e/** before the first freeze, which the protocol allows; I judged them like any other test. The one new test of this session, qa-dg7-rg5-restore-symlink-root.test.mjs, is under docs/delivery/test-evidence/DG7/qa/tests/ and does not alter the candidate. Everything I executed ran in disposable shared sparse clones under $TMPDIR (rv, rv2, k11, k10b) and disposable PostgreSQL clusters; I removed all of them at the end. Independence disclosure: at the start of my run, a loop printing the round fields of docs/delivery/reviews/DG7/round-5/*.json also printed the content of domain-reviewer.findings.json (F-DG7-1121) and the verdicts of the domain (PASS) and code-security (BLOCKED) round-5 records. I read no other part of those records, and none of their evidence or narratives. My checks were derived from the assignment, the register and the candidate. Where my conclusion meets F-DG7-1121 (the ADR-0066 DO-D15 drift), I say so instead of raising a duplicate. The code-security round-7 record was committed during my run (5513325c7); I did not read it."
+  },
+  "assignment": "docs/delivery/assignments/DG7/round-5/qa-verifier.md",
+  "requirements_checked": [
+    "REQ-DLV-005",
+    "REQ-DLV-008",
+    "REQ-DLV-009",
+    "REQ-DLV-010",
+    "REQ-DLV-011",
+    "REQ-DLV-012",
+    "REQ-DLV-014",
+    "REQ-DLV-018",
+    "REQ-DLV-021",
+    "REQ-DLV-024",
+    "REQ-DLV-027",
+    "REQ-DLV-028",
+    "REQ-DLV-030",
+    "REQ-DLV-031",
+    "REQ-DLV-039",
+    "REQ-DLV-040",
+    "REQ-DLV-041",
+    "REQ-S01-001",
+    "REQ-S01-006",
+    "REQ-S02-003",
+    "REQ-S02-005",
+    "REQ-S16-008",
+    "REQ-S16-009",
+    "REQ-S16-024",
+    "REQ-S16-031",
+    "REQ-S16-033",
+    "REQ-S17-004",
+    "REQ-S19-001",
+    "REQ-S19-002",
+    "REQ-S19-003",
+    "REQ-S19-005",
+    "REQ-S19-007",
+    "REQ-S19-008",
+    "REQ-S19-009",
+    "REQ-S19-010",
+    "REQ-S19-011",
+    "REQ-S19-012",
+    "REQ-S19-013",
+    "REQ-S19-014",
+    "REQ-S19-015",
+    "REQ-S19-016",
+    "REQ-S19-017",
+    "REQ-S19-018",
+    "REQ-S19-019",
+    "REQ-S20-018",
+    "REQ-S20-019",
+    "REQ-S20-023",
+    "REQ-S20-026",
+    "REQ-S20-027",
+    "REQ-S20-028",
+    "REQ-S20-031",
+    "REQ-S21-002",
+    "REQ-S21-003",
+    "REQ-S21-004"
+  ],
+  "checks_run": [
+    {
+      "id": "QA-RG5-00-candidate",
+      "procedure": "Confirm the frozen candidate before and after the review. Compare git rev-parse HEAD with the assignment and check how HEAD relates to the source commit. Recompute the candidate on the main working tree (working tree, --diff, --ref 453af0ead) and in a full clone at 453af0ead, and compare it with the round-5 manifest.",
+      "command": "git rev-parse HEAD; git merge-base --is-ancestor 453af0ead HEAD; node tools/gates/candidate.mjs --stage DG7 [--diff | --ref 453af0ead] (main tree; full clone at 453af0ead); at the end: --diff and --ref again",
+      "environment": "main repository /home/user/My-owns (read-only use); a full disposable clone at 453af0ead (removed for disk space after the check); the sparse clone $TMPDIR/rv at 453af0ead; Node 24.22.3 (/opt/node24)",
+      "expected": "candidate_id sha256:21b50574…3bdc4 on every surface and an empty manifest diff; HEAD is the source commit or a descendant that adds only records.",
+      "actual": "At the start HEAD was 833cc1449, not 453af0ead. 453af0ead is an ancestor (exit 0). The 7 commits between them change only docs/delivery/{reviews,runs,test-evidence,assignments,candidates}, progress.md, stages.json and findings.json; the D-287 row was committed into decisions.md and then restored (progress.md). Main working tree: sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4, 3160 files. --diff matches true, with nothing added, removed or changed. --ref 453af0ead gives the same id. Manifest 21b505749cd1db68: the same id, 3160 entries, source 453af0ead. The full clone at 453af0ead computes the same id. Its --diff exits 1 by design, because in that commit stages.json still names the round-4 candidate 9d3d5f62; the diff lists exactly the 5 repaired files (QA-RG5-02). The assignment says 3158 files; every recomputation and the manifest give 3160 (round 4 also had 3160). Exit 0 at the end (log 90). By then HEAD had moved to 5513325c7 (the code-security round-7 record, committed by the orchestrator); the candidate is unchanged.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/00-candidate.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/90-end-checks.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-01-validators",
+      "procedure": "Run the gate validator against every approved gate (historical, DG6 first, as the assignment requires), then the pipeline, the DG7 stage (expected to fail before the gate record exists) and the reconcile report.",
+      "command": "node tools/gates/validate.mjs --historical --stage DG6 … DG0; --pipeline; --stage DG7; --reconcile",
+      "environment": "main repository at 833cc1449 (read-only, all history present), Node 24.22.3",
+      "expected": "DG6…DG0 historical PASS; pipeline PASS; --stage DG7 fails only because gates/DG7.json is missing; reconcile shows the round-5 records current and the working tree matching the frozen candidate.",
+      "actual": "--historical DG6, DG5, DG4, DG3, DG2, DG1 and DG0: PASS, exit 0 each. --pipeline: 'PASS pipeline (active stage: DG7 REVIEWING)', exit 0. --stage DG7: 'FAIL gate DG7 (current) (1 problem) - gate DG7: file not found (docs/delivery/gates/DG7.json)', exit 1 as expected: there is no gate record before the audit. --reconcile: the frozen and working-tree candidate both sha256:21b50574 (matches); round 5 domain PASS (current), code-security BLOCKED (current), qa-verifier missing (this record); round 6 code-security BLOCKED (current); rounds 1-4 STALE for current content as expected; 'PASS reconcile (structure)', exit 0. The pipeline run took about 15 minutes at host load 9-13.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/01-validators.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-02-round5-delta",
+      "procedure": "List exactly what changed in the candidate between round 4 (9d3d5f62, source 2fd69c375) and round 5, so that every changed file is covered by a check. Also list what differs between the commit of the rg5 Compose run (16d961d03) and the candidate, and whether any product code changed since round 3.",
+      "command": "candidate.mjs --ref 2fd69c375; a manifest-to-manifest diff of 9d3d5f62 and 21b50574; git diff --stat 2fd69c375 453af0ead; git diff --name-only 16d961d03 453af0ead; git diff --stat 3e8f5bce2 453af0ead -- apps packages",
+      "environment": "main repository (git objects and manifests), read-only",
+      "expected": "Only the DO-D15 and SA-ADR74 repairs and D-286 differ.",
+      "actual": "--ref 2fd69c375 gives 9d3d5f62 (3160 files). Manifest diff: 0 added, 0 removed, 5 changed: deploy/scripts/restore.sh (36 lines changed), deploy/scripts/tests/backup-restore.test.mjs (100), ADR-0066 (135), docs/delivery/decisions.md (1 added line, D-286) and docs/handover/backup-restore.md (26); 282 insertions and 16 deletions in all. Between 16d961d03 (rg5's recorded HEAD) and 453af0ead, the only candidate file that differs is decisions.md (D-286); everything else is test evidence. No file under apps/ or packages/ changed since round 3 (3e8f5bce2). The drill, Compose, Docker and backup.sh files are identical between 9b3547113 (the rg4c drill fix) and the candidate.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/02-round5-delta.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-03-build-static",
+      "procedure": "Offline frozen install, build, typecheck, lint, OpenAPI lint, no-CDN scan, and Prettier over every tracked file of the candidate. These are the surfaces of REQ-S16-009, REQ-S19-001/002/003 and REQ-DLV-039/040.",
+      "command": "pnpm install --offline --frozen-lockfile; pnpm build; pnpm -r typecheck; pnpm lint; pnpm openapi:lint; pnpm check:no-cdn; git ls-files … | xargs npx prettier --check --ignore-unknown",
+      "environment": "$TMPDIR/rv (shared sparse clone at 453af0ead without docs/delivery/{runs,handbacks} and without test-evidence other than DG7/orchestrator), Node 24.22.3, pnpm 10.33.0, a writable copy of the offline pnpm store",
+      "expected": "Every step exits 0.",
+      "actual": "install: exit 0 in 2.3 s. It printed 2 'WARN Failed to create bin … mth-db … dist/cli.js' lines, because the bin target is built later; round 4 had the same 4 WARN lines. build: exit 0; the only warning is Vite's '(!) Some chunks are larger than 500 kB', which is informational. typecheck: exit 0. lint (eslint --max-warnings=0): exit 0. openapi:lint: 'PASS docs/api/openapi.yaml: OpenAPI 3.1.1, 965 operations', exit 0. check:no-cdn: 'PASS no-cdn: scanned apps, packages', exit 0. prettier: exit 0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/03-install.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/10-build.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/11-static-typecheck.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/12-static-lint.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/13-static-openapi-lint.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/14-static-no-cdn.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/16-static-prettier.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-04-dependencies-licences",
+      "procedure": "Check REQ-S16-009 / REQ-S19-003: every direct dependency is pinned in the lockfile and listed in the licence inventory with its licence, and any licence that needs procurement is flagged (the licence and SBOM tests in QA-RG5-14). Also run pnpm deps:verify, the pin helper that needs the live registry. The registry turned out to be reachable through the sandbox proxy, so the helper really ran.",
+      "command": "timeout 120 pnpm deps:verify; npm view zod@4.6.7 version (probe, twice); npm_config_cache=$TMPDIR/npmcache timeout 300 pnpm deps:verify; node --test licenses/tests/*.test.mjs (in QA-RG5-14)",
+      "environment": "$TMPDIR/rv; the npm registry reachable through the sandbox's configured proxy (read-only npm view calls only); /root/.npm read-only",
+      "expected": "The inventory tests pass. deps:verify either reports no problem or reports only explained rows.",
+      "actual": "The licence tests pass: direct-dependencies, procurement and runtime-licences, all 0 fail (log 72). Run 1 of deps:verify exited 1 because every row failed 'npm view failed': npm could not create its cache in the read-only /root/.npm (probe log 15b; ENOENT mkdir /root/.npm/_cacache). With a writable cache the probe resolved zod 4.6.7 (exit 0). Run 2 checked 52 pins against the live registry on 2026-11-30 with npm 11.19.1 and exited 1 with 3 FAIL rows and 49 OK. (a) typescript-eslint 8.71.0: 'peer typescript@>=4.8.4 <6.1.0 not satisfied by 6.0.2'. This is false: 6.0.2 satisfies the range. The script's semverSatisfies() compares major versions only. (b) jszip 3.10.2 '(MIT OR GPL-3.0-or-later)' and (c) nodemailer 10.2.1 'MIT-0': 'licence needs review'. The helper's allow-list lacks MIT-0 and does not evaluate OR expressions. The licence inventory classifies both as not_required, and D-146 and D-197 record their review. The REQ-S16-009 acceptance is met by the lockfile and the inventory. The helper's false failure is raised as F-DG7-1141 (Low, not mandatory, not blocking). In round 4 the same command timed out (exit 124); this is the first run of it against a live registry in DG7 that I know of.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/15-static-deps-verify.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15b-npm-view-probe.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15c-static-deps-verify-writable-cache.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/72-release-tool-tests-per-file.log",
+        "docs/delivery/reviews/DG7/round-5/qa-verifier.findings.json"
+      ]
+    },
+    {
+      "id": "QA-RG5-05-unit",
+      "procedure": "Run pnpm test (unit-node, unit-web, unit-formula-nocodegen) twice on Node 24: once with the locale unset and once with C.UTF-8. Re-run any failing file alone, with its missing sparse-clone input added.",
+      "command": "env -u LANG -u LC_ALL -u LC_CTYPE pnpm test; env LANG=C.UTF-8 LC_ALL=C.UTF-8 pnpm test; git sparse-checkout add /docs/delivery/handbacks/DG6/T-DG6-DO-G-evidence/; npx vitest run --project unit-node tests/qa/unit/dlv038-s20-029-load-report.test.ts (both locales)",
+      "environment": "$TMPDIR/rv at 453af0ead, Node 24.22.3; host load 4-14 (three reviewers)",
+      "expected": "All unit tests pass in both locales; any failure is explained.",
+      "actual": "Both runs give the same result, exit 1. unit-node: 207 files passed and 1 failed; 3050 tests passed. unit-web: 131 files and 2199 tests passed. unit-formula-nocodegen: 3 files; 259 tests passed and 2 skipped (skipped by design, as in every earlier round). The one failing file is tests/qa/unit/dlv038-s20-029-load-report.test.ts: 'ENOENT … docs/delivery/handbacks/DG6/T-DG6-DO-G-evidence/final/summary.json'. My sparse clone excludes handbacks, so the file's input was absent; it is the same cause as in round 4. With that directory added, the file passes alone 6/6 in both locales (exit 0, log 20b). No test timed out.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/20-unit-node24-unset.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/21-unit-node24-cutf8.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/20b-unit-dlv038-isolated-with-input.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-06-integration",
+      "procedure": "Run the full integration project on a disposable PostgreSQL with the locale unset, then tests/qa/integration again with C.UTF-8. This covers REQ-S19-008/009/011/012/013/014/016, REQ-S20-018/019/023/026/028, REQ-S17-004, REQ-S16-024/031/033 and the mutation rule. Re-run a failing file alone.",
+      "command": "tests/qa/support/with-pg.sh pnpm test:integration (locale unset); tests/qa/support/with-pg.sh npx vitest run --project integration tests/qa/integration (C.UTF-8); guard-rerun.sh (p7-transfer-guards alone, 5 times)",
+      "environment": "$TMPDIR/rv at 453af0ead (built), disposable PostgreSQL 16.15 (ports 32510, 32512, 32564-32568), Node 24.22.3; host load 9-14 during the first part of the full run",
+      "expected": "All tests pass in both locales. The A18 harness without inputs is skipped with a BLOCKED reason and is run separately (QA-RG5-10).",
+      "actual": "Full run (log 40): 'Test Files 1 failed | 474 passed (475); Tests 4696 passed | 8 skipped | 1 todo (4705)', exit 1. The test counts are identical to round 4 (4696 / 8 / 1). The 8 skips are the 7 A18 harness tests without inputs ('BLOCKED: A18 transfer drill not run: input missing …; skipped, not passed') and 1 audit test; 2 more single skips are inside files counted as passed (audit-events, governance/presentation), as in round 4. The failed file is packages/db/test/integration/p7-transfer-guards.test.ts. All its 22 tests passed, but its afterAll teardown failed: 'test teardown: 1 connection(s) to mth_p7guard_… are still open, so it is not dropped (a pool or client was not ended): test-owner-p7guard (idle)'. dropScratchDatabase waits at most 10 s for closing backends. The file ran at about 09:50Z, when host load was 12-14 (two unit runs, an e2e build and two other reviewers). Run alone 5 times, each on its own cluster at load 2.7-3.8, it passes 22/22 every time (5/5, exit 0, log 40b). The test code is unchanged since D-281, and the round-4 full run passed it. I judge this a load-dependent teardown timing, not a product defect: the product code it guards passed every assertion. tests/qa/integration with C.UTF-8 (log 41): 49 files; 489 passed, 7 skipped (the A18 harness without inputs); exit 0. Relevant suites in the full run: contract 111/111, config-bundle 23/23, config-bundle-roundtrip 2/2, a06-bundle-replay 28/28, a06-configuration-change 27/27, a19-backup-restore-drill 13/13, financial-parity 11/11, the transfer suites (export, roundtrip, recheck, lineage, load, attachments), retention-archive 8/8 and release/register 9/9.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/40-integration-unset.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/40b-integration-p7-transfer-guards-isolated.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/41-integration-tests-qa-cutf8.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/guard-rerun.sh"
+      ]
+    },
+    {
+      "id": "QA-RG5-07-e2e-product",
+      "procedure": "Run the Playwright product journeys and visual specs (apps/web/e2e) on the real stack, in both projects (chromium-en LTR, chromium-ar RTL), with one worker. Never download a browser.",
+      "command": "apps/web/e2e/support/with-stack.sh npx playwright test --workers=1 --trace=off --reporter=list apps/web/e2e (PLAYWRIGHT_BROWSERS_PATH=$TMPDIR/pwb)",
+      "environment": "$TMPDIR/rv2 at 453af0ead (built), ports 32530/32531, a random SYNTHETIC A17 webhook secret generated for the run and never stored. Browser: the container's installed chromium-1243 (Chrome for Testing 158.0.8127.36), presented under the chromium-1194 paths that the pinned @playwright/test 1.56.1 expects, through symbolic links in $TMPDIR/pwb (pwb-shim.sh).",
+      "expected": "Every spec passes in both locales; only the demo-only specs are skipped, and they pass on the demo stack (QA-RG5-09).",
+      "actual": "First attempt, with PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers: every launch failed with 'browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell'. After the container rebuild (D-287), /opt/pw-browsers holds only chromium-1243, while docs/delivery/environment.md and playwright.config.ts (ADR-0012) name chromium-1194. I stopped that run and kept its logs (e2e-pinned-chromium-missing/). Nothing was downloaded or installed. A launch probe with the candidate's own @playwright/test 1.56.1 through $TMPDIR/pwb started Chrome 158 and rendered an RTL Arabic string (log e2e-browser-shim). Re-run: '572 passed (1.1h), 2 skipped', exit 0. 286 tests passed in each project, chromium-en and chromium-ar. The 2 skips are p6-walkthrough-keyboard.spec.ts in both projects; it needs the demo database and passes 2/2 on the demo stack (log 64). Residual: the suite ran on Chrome 158, not on the pinned chromium-1194. These specs make no pixel comparison (no toHaveScreenshot), so the newer engine changes no pass criterion.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/60-e2e-product.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/e2e-browser-shim.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/pwb-shim.sh",
+        "docs/delivery/test-evidence/DG7/qa/round-5/e2e-pinned-chromium-missing/60-e2e-product.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/e2e-pinned-chromium-missing/README.txt"
+      ]
+    },
+    {
+      "id": "QA-RG5-08-e2e-root-acceptance",
+      "procedure": "Run the root acceptance e2e (e2e/a03…a22, not a02) with the A21 connection log for every Node process, in both Playwright projects, with one worker. This covers A03-A22, including A20 axe, A21 no-egress and A22.",
+      "command": "MTH_PORT_POOL=32570-32599 e2e/support/a21-connection-log-run.sh npx playwright test --workers=1 --trace=off --reporter=list <root specs>",
+      "environment": "$TMPDIR/rv2 (built), ports 32550/32551, PLAYWRIGHT_BROWSERS_PATH=$TMPDIR/pwb (Chrome 158, as QA-RG5-07)",
+      "expected": "Every spec passes in both locales; skips only by design; every logged connection goes to loopback.",
+      "actual": "First attempt against /opt/pw-browsers: exit 1. Every launch failed on the missing chromium-1194 executable, so no assertion ran (kept as e2e-pinned-chromium-missing/61-e2e-root.log). Re-run: '288 passed (25.0m), 18 skipped', exit 0; 144 passed in each project. The 18 skips are the a20-p6-axe routes whose pattern needs a record id (for example /admin/sensitive-grants/:grantId, /l/:token), the same 18 as in round 4, by design. Connection log: destinations 127.0.0.1:32550 (496 connections) and 127.0.0.1:32551 (180 connections), allow-list beyond loopback [], 'PASS: every outbound connection of the logged Node processes went to a loopback address'.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/61-e2e-root.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/61-e2e-root.connection-log.jsonl.gz",
+        "docs/delivery/test-evidence/DG7/qa/round-5/e2e-pinned-chromium-missing/61-e2e-root.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-09-e2e-demo",
+      "procedure": "Run the A02 demo specs (labels, demo users walkthrough, guided walkthrough) and the keyboard walkthrough on the demo stack, in both locales. These are the REQ-S02-003 and REQ-S02-005 surfaces and REQ-S15-012.",
+      "command": "e2e/support/with-demo-stack.sh npx playwright test --workers=1 … e2e/a02-demo-labels.spec.ts e2e/a02-demo-users-walkthrough.spec.ts e2e/a02-guided-walkthrough.spec.ts; … apps/web/e2e/p6-walkthrough-keyboard.spec.ts",
+      "environment": "$TMPDIR/rv2, ports 32552/32553 and 32532/32533, PLAYWRIGHT_BROWSERS_PATH=$TMPDIR/pwb",
+      "expected": "All pass in both locales.",
+      "actual": "First attempt against /opt/pw-browsers: 8 failed and 2 passed (exit 1), and keyboard 2 failed (exit 1). Every failure was the missing chromium-1194 executable (kept under e2e-pinned-chromium-missing/). Re-run: demo '10 passed (2.0m)', exit 0; keyboard walkthrough '2 passed (10.7s)', exit 0. Both projects, en and ar, pass in each.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/62-e2e-demo.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/64-e2e-keyboard-walkthrough-demo.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/e2e-pinned-chromium-missing/62-e2e-demo.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/e2e-pinned-chromium-missing/64-e2e-keyboard-walkthrough-demo.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-10-a18-archive-transfer-drill-harness",
+      "procedure": "Run A18 on the frozen candidate with ONE archive for both halves. Steps: a demo installation and migration export (SYNTHETIC); build-archive.mjs at 453af0ead with --candidate; --verify; deploy/scripts/transfer-drill.sh (D0-D11) in its no-network namespace; then the A18 harness tests/qa/integration/a18-transfer-drill.test.ts on the same archive.",
+      "command": "tests/qa/support/with-pg.sh bash scripts/a18-driver.sh",
+      "environment": "$TMPDIR/rv at 453af0ead, disposable PostgreSQL (port 32520), offline pnpm store copy. bwrap is used through bwrap-wrapper.sh ($TMPDIR/qa-bin/bwrap, which adds --unshare-user --uid 0 --gid 0) because the rebuilt container refuses `bwrap --unshare-net` for uid 0 without its own user namespace. The drill's own probes decide isolation.",
+      "expected": "The archive carries candidate 21b50574; --verify passes; D0-D11 PASS with isolation effective; the harness passes 10/10 on the same archive.",
+      "actual": "Demo export exit 0. build-archive exit 0: mth-transformation-hub-0.1.0-21b505749cd1.tar.gz, 14879903 bytes, sha256 9c7d12a66cf51f026d9100abcca744d3692a2b90262b1d404e0f606e22d4cf90, candidate sha256:21b50574, commit 453af0ead. --verify: 'archive-verify: PASS', exit 0. transfer-drill: the probes give tcp 1.1.1.1:443 ENETUNREACH and dns registry.npmjs.org EAI_AGAIN ('network isolation effective'). D0 (verify, unpack, offline install, build, assemble, check-no-cdn, scan-assets: build-from-archive PASS) and D1-D10 each PASS; the report lists D0-D11 PASS. 'transfer-drill: PASS in 269.890 s: 335 tables and 2 evidence files equal, origin http://127.0.0.1:25302, restart verified'; exit 0. Harness on the same archive: 'tests/qa/integration/a18-transfer-drill.test.ts (10 tests)', 10 passed, exit 0. The D-278 clock-dependent D9 case did not occur. RESULT transfer-drill=0 harness=0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/a18/a18-driver.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/a18/archive.sha256",
+        "docs/delivery/test-evidence/DG7/qa/round-5/a18/archive-top-level.txt",
+        "docs/delivery/test-evidence/DG7/qa/round-5/a18/transfer/transfer-drill-report.json",
+        "docs/delivery/test-evidence/DG7/qa/round-5/a18/harness/transfer-drill-report.json",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/a18-driver.sh",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/bwrap-wrapper.sh"
+      ]
+    },
+    {
+      "id": "QA-RG5-11-offline-drill",
+      "procedure": "Run deploy/scripts/offline-drill.sh (REQ-S19-001/002, REQ-S01-006, A21 offline): the plain and demo Playwright groups with the connection log, inside a network namespace that has loopback only.",
+      "command": "(1) deploy/scripts/offline-drill.sh --out <dir>; (2) unshare -rn bash -c 'python3 -I lo-up.py && MTH_OD_INNER=1 PGBIN=/usr/lib/postgresql/16/bin bash deploy/scripts/offline-drill.sh --out <dir>' (offline-unshare.sh)",
+      "environment": "$TMPDIR/rv2 (built), PLAYWRIGHT_BROWSERS_PATH=$TMPDIR/pwb",
+      "expected": "Isolation is effective, 10 of 10 spec runs pass, and every logged connection goes to loopback.",
+      "actual": "The documented entry did not run. Against /opt/pw-browsers it exited 3 ('BLOCKED: no installed Chromium'). With the browser links it exited 3 again: 'BLOCKED: no network namespace with loopback (bwrap unavailable)', because `bwrap --dev-bind / / --unshare-net` fails with 'Creating new namespace failed: Operation not permitted' in the rebuilt container. Both logs are kept. My first `unshare` launch was my own path error (exit 127, log 63-…-wrongpath). Run: the drill's own inner mode (MTH_OD_INNER=1, exactly what its outer mode runs inside bwrap), inside `unshare -rn` with the loopback brought up by lo-up.py. Its probe gives tcp 1.1.1.1:443 ENETUNREACH and dns EAI_AGAIN, 'isolated: true'. 'offline-drill: PASS in 233.322 s: 10 of 10 spec runs passed; connection log PASS'. Connection log: 303 lines (162 of the API), loopback 303, socket 0, outside 0. Exit 0. Disclosed difference: the namespace entry was unshare plus my loopback step, not the script's bwrap call; everything inside it is the candidate's code.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/63-offline-drill-unshare.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/offline/offline-drill-report.json",
+        "docs/delivery/test-evidence/DG7/qa/round-5/offline/connection-check.json",
+        "docs/delivery/test-evidence/DG7/qa/round-5/offline/probe.json",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/offline-unshare.sh",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/lo-up.py",
+        "docs/delivery/test-evidence/DG7/qa/round-5/e2e-pinned-chromium-missing/63-offline-drill.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/e2e-pinned-chromium-missing/63b-offline-drill-bwrap-unavailable.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/63-offline-drill-unshare-wrongpath.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-12-a19-backup-restore-container-free",
+      "procedure": "Run A19 (REQ-S19-012, REQ-S20-019) container-free: deploy/scripts/restore-drill.sh on a disposable cluster, the backup-restore test suite T-E1…T-E15d (including DO-D15's T-E15), and the Docker-free Compose layout tests.",
+      "command": "with-pg.sh deploy/scripts/restore-drill.sh --admin-url … --work … --out a19; with-pg.sh node --test deploy/scripts/tests/backup-restore.test.mjs; npx vitest run --configLoader runner deploy/scripts/tests/backup-compose-layout.vitest.mjs",
+      "environment": "$TMPDIR/rv at 453af0ead, disposable PostgreSQL 16.15 (ports 32542, 32544); uid 0 in a user namespace that maps only uid 0",
+      "expected": "R1-R9 PASS with the R7 owner fields; the suite passes, and any skip states its reason; the layout tests pass.",
+      "actual": "restore-drill: 'backup … succeeded: 3509481 database bytes, 0 evidence objects'; 'restore: … restored and ready in 6.8 s; all checks passed'; R1-R8 PASS; R7 {owner 0:0, verified 0, mismatches 0, otherOwner 0, retentionFiles 0, groupOrOtherBits 0}; R9 PASS; drill result PASS (backup 3.160 s, restore 7.146 s); exit 0. The QA A19 harness with evidence and a queued job passed 13/13 in both integration runs. backup-restore.test.mjs: 26 tests, 23 pass, 0 fail, 3 skipped with reasons: T-E14c and T-E15b ('chown to 10001:10001 failed', because this namespace cannot express uid 10001) and T-E15d ('the runner is root … needs a non-root runner'). These are the same three skips as in DO-D15's own runs. My QA-RG5-e..g execute T-E15d's rule (QA-RG5-26). backup-compose-layout: 14/14, exit 0. The timings are synthetic drill measurements, not RPO/RTO.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/76-a19-restore-drill.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/a19/restore-report.json",
+        "docs/delivery/test-evidence/DG7/qa/round-5/a19/drill-report.json",
+        "docs/delivery/test-evidence/DG7/qa/round-5/73b-backup-restore-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/73c-backup-compose-layout.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-13-a06-config-bundle",
+      "procedure": "Check REQ-S19-008: a bundle exported from the demo installation imports into a clean one, and its published versions behave identically (the A06 suite replayed on the target); an unknown schema version is rejected. Judge ADR-0065 Amendment 1 against the acceptance text.",
+      "command": "as QA-RG5-06",
+      "environment": "as QA-RG5-06",
+      "expected": "The A06 replay and bundle suites pass.",
+      "actual": "Full run: a06-bundle-replay 28/28, a06-configuration-change 27/27, config-bundle 23/23 and config-bundle-roundtrip 2/2. The QA files pass again with C.UTF-8 (log 41). The acceptance clause is met. Automation rules are excluded and refused explicitly (ADR-0065 Amendment 1, disclosed in known-limitations); this narrows the title's breadth, not the acceptance clause. No product file has changed since round 3 (QA-RG5-02), so my earlier judgement stands.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/40-integration-unset.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/41-integration-tests-qa-cutf8.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-14-tool-tests",
+      "procedure": "Run the gate-validator, sandbox, release-tool (including licences), deploy-tool and transfer-drill test suites. Re-run with the cause removed any failure that environment or sparse clone causes, and run the one skipped release test, T-A11, with the assembled runtime tree it needs.",
+      "command": "node --test tools/gates/tests/validator.test.mjs; tools/gates/tests/sandbox.test.mjs (+ sandbox-diag.sh); tools/release/tests/*.test.mjs licenses/tests/*.test.mjs (per file); deploy/scripts/tests/{check-ci-needs,pin-images,log-scan,check-virtual-store,image-bundle,offline-drill,dockerfile-context}.test.mjs; with-pg.sh node --test deploy/scripts/tests/transfer-drill.test.mjs; t-a11.sh / t-a11b.sh",
+      "environment": "$TMPDIR/rv at 453af0ead, fixtures only, disposable PostgreSQL for transfer-drill (port 32540); bwrap-wrapper.sh on PATH from about 10:40Z",
+      "expected": "Every suite passes. Any failure is traced to its cause, and the run without that cause passes.",
+      "actual": "validator 60/60, exit 0. sandbox 1/6, exit 1: five tests fail with 'bwrap: Creating new namespace failed: Operation not permitted'. tools/gates/sandbox-run.sh resets PATH, so my wrapper is not used; this is the same container change as in QA-RG5-11. Diagnostic: in the disposable clone only, its bwrap line got --unshare-user --uid 0 --gid 0. The suite then passes 6/6, and the file was restored and verified clean (log 71b). The cause is the environment, not the tool. deploy-tool batch 125/125, exit 0. transfer-drill tests 70/70, exit 0. Release-tool and licence tests: the first batch run (inside chain1.sh) was killed at about 11:18Z when its background task reached the 2 h limit. By then it had 448 pass, 0 fail, 2 cancelled by the kill (seal, verify-seal) and 2 skipped; the log is kept. The per-file re-run: 23 files, every file exit 0; 479 tests, 477 pass, 0 fail, 0 cancelled, 2 skipped. The 2 skips: T-A3 bsdtar (not installed; the GNU-tar half passes) and T-A11 (needs an assembled runtime tree). T-A11 on my own run: assemble-runtime.sh on the disposable rv2 (186 packages, 205 MB). First run exit 1, with one R2 hit 'user' in a comment of deploy/scripts/drill/journey.mjs:46. scan-assets.mjs takes the repository owner from `git remote get-url origin`, and my clone's origin is the local path /home/user/My-owns, so the owner was the word 'user'. With the clone's origin set to the main repository's own origin (no network use; not printed), T-A11 passes and scan-assets passes 9/9, exit 0 (log 72c). The archive-built runtime of A18 D0 (no .git) also passes scan-assets. Observation, not a finding: R2 treats the remote owner as an identifier, so a clone whose owner segment is a common word gets false hits. This affects only a builder's checkout; the release archive has no .git.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/70-validator-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/71-sandbox-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/71b-sandbox-tests-userns-diagnostic.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/72-release-tool-tests-killed-by-time-limit.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/72-release-tool-tests-per-file.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/72c-t-a11-runtime-scan-local-origin.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/72c-t-a11-runtime-scan.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/73-deploy-tool-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/74-transfer-drill-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/sandbox-diag.sh",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/t-a11b.sh"
+      ]
+    },
+    {
+      "id": "QA-RG5-15-secret-scan",
+      "procedure": "Run the secret scans of the candidate (REQ-S16-024, REQ-S19-003 surfaces): payload (the candidate manifest) and history (every blob reachable from HEAD). Check whether the allow-list changed since round 4.",
+      "command": "node tools/release/secret-scan.mjs --scope payload; --scope history; git diff --quiet 2fd69c375 HEAD -- tools/release/secret-allowlist.json",
+      "environment": "$TMPDIR/rv at 453af0ead (payload reads exactly the 3160 candidate files; history reads git objects)",
+      "expected": "PASS for both scopes.",
+      "actual": "The allow-list is unchanged since round 4. Payload: 'secret-scan: PASS (payload; 3160 files; allowed 33; canary (documented) 22)', exit 0. History: 'secret-scan: PASS (history; 37099 files; allowed 225; canary (documented) 28)', exit 0. The orchestrator's prefreeze-rg5 history count was 37071; my clone is at 453af0ead, which adds the rg5 evidence.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/30-secret-scan.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/secret-scan.sh"
+      ]
+    },
+    {
+      "id": "QA-RG5-16-handover-tools",
+      "procedure": "Run the handover checks (REQ-S19-015/016/017/019, REQ-S21-002/003/004 and REQ-DLV-021 surfaces): claims-scan, strict check-handover, release-notes --check and known-limitations --check. Run them with the rg4 report, then with the report that known-limitations.md is generated from.",
+      "command": "node tools/release/claims-scan.mjs; MTH_STRICT_HANDOVER=1 node tools/release/check-handover.mjs --protocol-audit <rg4 | rg3>; release-notes.mjs … --check; known-limitations.mjs --protocol-audit <rg4 | rg3> --check",
+      "environment": "$TMPDIR/rv at 453af0ead",
+      "expected": "PASS against the report that the generated section names.",
+      "actual": "claims-scan: 'PASS (891 files; D 141, U 750; negated 28; allowed 19)', exit 0. release-notes --check: '0 unfinished item(s), 23 later clause(s); … up to date', exit 0. With the rg4 report, check-handover and known-limitations exit 1 ('generated: FAIL … known-limitations.md differ from the generated content'). known-limitations.md names the rg3 report (head ea5114812, SHA-256 0215b172…); rg3 and rg4 have the same 279 hits and the same verdict and differ only in the head. With rg3: known-limitations --check PASS, exit 0; strict check-handover PASS (index, deployment, summaries, security-links, guides, generated), exit 0. This is the same binding as in round 4. Seven warnings, not failures: Arabic sections of release-notes.md (6) and upgrades.md (1) lack the H.3 provisional line under their headings. The documents are marked provisional elsewhere (D-243 Q7).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/54-handover-tools.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/54c-handover-with-rg3-report.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-17-protocol-audit-and-disclosures",
+      "procedure": "Run the protocol audit independently over DG0-DG7 and compare it check by check with the orchestrator's protocol-audit-rg4.json (there is no rg5 report). Judge the D-249/D-270 disclosures literally per row: REQ-DLV-008 C4, 009 C1, 011 C2, 012 C3, 018 C7, 024 C5, 027 C8/C9 and 028 C6.",
+      "command": "node tools/release/protocol-audit.mjs --all --json 55-protocol-audit.json; a check-by-check compare with protocol-audit-rg4.json",
+      "environment": "main repository at 833cc1449 (read-only), Node 24.22.3",
+      "expected": "The same hits as the disclosed report; nothing new and undisclosed.",
+      "actual": "Mine: 'FAIL (exit 1): 279 hit(s) in 29 check(s), 0 blocked, 36 pass'. Exit 1 is by design: any hit makes the tool exit 1. rg4: 279 hits, 65 entries, the same statuses and hit counts. One entry differs in content, C5 DG7 (the disclosed 'historical-evidence-not-before-first-implementation' hit). Only its informational test_evidence_found list differs: it now also lists the round-5 historical logs (one of them, code-security round 5, 'passed: false', which is the shallow-clone refusal D-287 records) and a round-7 log written during my run. The hit itself is unchanged. C4 (written_by_tools overlap 0) and C8 (no approval claim) are clean for DG7. The D-249/D-270 disclosures are in the register and in the release notes, which known-limitations carries (QA-RG5-16). The acceptance rows that require these checks are met by disclosure, and the release-auditor decides whether the disclosed hits block (D-270).",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/55-protocol-audit.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/55-protocol-audit.json",
+        "docs/delivery/test-evidence/DG7/qa/round-5/55b-protocol-audit-compare.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/protocol-audit/protocol-audit-rg4.json"
+      ]
+    },
+    {
+      "id": "QA-RG5-18-prefreeze-evidence",
+      "procedure": "Judge the orchestrator's pre-freeze evidence for round 5 (prefreeze-rg5) and every failure or skip line in it, against what I re-ran myself.",
+      "command": "reading checks.log, run.txt, prettier.log, secret-*.log, release-tool-tests.log and rt/*.log",
+      "environment": "main repository, read-only",
+      "expected": "What it claims is backed by its logs; every gap is disclosed.",
+      "actual": "run.txt: source 16d961d03. checks.log: prettier on the allow-list exit 0; secret-payload exit 0 (3160 files); secret-history exit 0 (37071 files). The single release-tool batch was killed by a container restart; the kill is recorded ('the single-run release-tool-tests above was killed by a container restart; re-run per file below'). rt-build-from-archive appears twice as a start line, which is the killed attempt and its re-run. Every per-file rt-* exits 0, with 2 skips: T-A11 ('apps/web/dist not found') and T-A3 (bsdtar not installed). As D-286 says, the full 19-check pre-freeze was not re-run and live CI did not run. I re-ran all of it myself (QA-RG5-03 to -16) and also ran T-A11, which the pre-freeze skipped (QA-RG5-14). The only candidate file that differs between 16d961d03 and the candidate is decisions.md (QA-RG5-02).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg5/checks.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg5/run.txt",
+        "docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg5/release-tool-tests.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg5/rt/rt-scan-assets.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg5/rt/rt-tar.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-19-a27-resumption-redrill",
+      "procedure": "Run an independent A27 re-drill (REQ-S20-027, REQ-DLV-030, K9-K13) from checkpoint e44dcd90e (D-281, DG7 BUILDING) to the round-5 freeze commit 828139fe1. Add a stale-review drill on the frozen round-5 state.",
+      "command": "bash scripts/a27-k11.sh; bash scripts/a27-k10b.sh; a direct reading of stages.json and gates/ at e44dcd90e, 828139fe1 and HEAD (52b)",
+      "environment": "disposable shared sparse clones $TMPDIR/k11 (at e44dcd90e) and $TMPDIR/k10b (at 828139fe1), removed afterwards",
+      "expected": "K9: the candidate is computable at the checkpoint. K10: reconcile at the checkpoint is structurally PASS. K11: the work that followed matches progress.md's next action. K12: no stage past DG6 is approved and there is no gates/DG7.json. K13: no session id is reused. The stale drill flags a changed candidate.",
+      "actual": "K9: sha256:703aecd8… (3158 files), exit 0. K10: 'active stage: DG7 (BUILDING) … PASS reconcile (structure)', exit 0. K11: progress.md at the checkpoint says 'Next action: pre-freeze checks, freeze round 1, all three reviewers (full reviews), then the release audit … then the A28 seal'. The commits that followed do exactly that, with repair loops through round 5 (freeze 828139fe1). The audit and seal have not happened yet. stages.json DG7 went from BUILDING to REVIEWING, with rounds 1-5 on 9822d8fe, 33266ccd, cf1fb7d5, 9d3d5f62 and 21b50574. K12: the pipeline in the sparse clone printed 'write-once … missing from the working tree' lines (the clone omits docs/delivery/runs), and its 'exit=0' is the exit of a pipe. The direct reading replaces it: DG0-DG6 APPROVED and DG7 BUILDING (checkpoint) or REVIEWING (freeze and HEAD), and gates/DG0-DG6 only, so no DG7.json. The pipeline on the full main repository passes (QA-RG5-01). K13: 804 runs with a session id, 804 distinct, none reused. Stale drill: (a) reconcile at the freeze gives the round-5 records 'missing'; (b) a SYNTHETIC record on 21b50574 gives '(current)'; (c) one candidate byte changed gives the same record '(STALE for current content)'; (d) --stage DG7 FAIL, gate record missing, exit 1 as expected. A27 K11 'partial' (progress.md lagging between W4 and D-267, disclosed) is not repeated in the re-gate window.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/52-a27-k11-redrill.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/52b-a27-k12-direct.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/53-a27-k10b-stale-review.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/a27-k11.sh",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/a27-k10b.sh"
+      ]
+    },
+    {
+      "id": "QA-RG5-20-a26-drill",
+      "procedure": "Re-run the A26 drill's QA regression test (orchestrator/a26/reviewers/qa) against the frozen candidate: a temporary copy in the clone's tests/qa/integration, run alone, then removed.",
+      "command": "with-pg.sh npx vitest run --project integration tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts",
+      "environment": "$TMPDIR/rv, disposable PostgreSQL (port 32548)",
+      "expected": "The planted authorization defect stays absent: 7/7.",
+      "actual": "Test Files 1 passed; Tests 7 passed (7); exit 0; copy removed: yes.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/58b-a26-regression-on-candidate.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-21-container-host-and-compose-drill",
+      "procedure": "Judge the orchestrator's container evidence (D-267) and the round-5 Compose backup drill rg5 (D-286), which ran on a rebuilt container. I did not re-run them: this sandbox has no Docker daemon.",
+      "command": "reading compose-backup-rg5/{run.txt,01-build-image.log,02-stdout.log,02-compose-backup-drill.log,02-compose-backup-drill.d/*}; git diff 16d961d03 453af0ead",
+      "environment": "main repository, read-only",
+      "expected": "C0-C11 PASS on code equal to the candidate, with real evidence, a queued job and owner 10001 after the restore.",
+      "actual": "run.txt: source_commit 16d961d03, build exit 0, drill exit 0. C0: Docker 29.9.3, Compose v5.7.1, image mth-app:local sha256:e558ae6c…, postgres:18 at the lock digest 5a5a84b1…, host node v22.23.5, repository HEAD 16d961d03 (so the rg4c traceability gap does not recur: the drill script is the committed one). 'BUILD+VERIFY: PASS'; the image reports node v24.21.0. C1-C11 PASS, 'compose-backup-drill: PASS in 49.12s'. C2b: 2 uploads through the app image's API as uid 10001, 1 queued job, source store all 10001:10001 0700/0600. C4: 'copied 2 objects (2 distinct files, 146 bytes)'. C5: 'stderr lines other than Compose progress: none'; finish.err holds 5 Compose progress lines only. config.files lists [compose.yaml, images.lock.json]; rg4c also listed environment.env, which reflects this host's config/ content, not a code change. The manifest has evidence 2 files and 2 entries, and pgbossJobsByState created 1 and completed 2. C8: restore.sh 'restored and ready in 4.8 s; all checks passed', default owner. C9: R7 {owner 10001:10001, verified 2, mismatches 0, otherOwner 0, retentionFiles 0, groupOrOtherBits 0}; uid 10001 reads the same 2 files with the same SHA-256; the queued job is still queued. C10: /readyz HTTP 200 ready. Code equality: between 16d961d03 and the candidate only decisions.md differs, so rg5 counts as evidence for this candidate. Compose did not exercise DO-D15's symlink path (a named volume); my container-free tests cover it (QA-RG5-26). D-267 (image build, save/load, Compose up, the no-egress stack, Keycloak e2e 4/4) is judged as in rounds 3 and 4; no app code changed since then. I accept it for REQ-S16-008, the image half of REQ-S19-018 and the Compose half of REQ-S19-010. Judged from logs; I ran none of it.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/run.txt",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/01-build-image.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-stdout.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/finish.err",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restore/restore-report.json",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/target-evidence.txt",
+        "docs/delivery/test-evidence/DG7/qa/round-5/02-round5-delta.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-22-schema-dictionary-init",
+      "procedure": "Check REQ-S19-005 literally on the real final schema: a fresh database, mth-db migrate with NODE_ENV=production, bootstrap of the first SYNTHETIC admin, a second bootstrap that must refuse, then dictionary-coverage.mjs.",
+      "command": "with-pg.sh bash scripts/dictionary.sh",
+      "environment": "$TMPDIR/rv, disposable PostgreSQL (port 32546)",
+      "expected": "Migrate and bootstrap succeed; the second bootstrap refuses; every table and column is documented.",
+      "actual": "migrate exit 0; bootstrap 1 exit 0; bootstrap 2: 'mth-db: refusing to bootstrap: an organization already exists', exit 1 as required. dictionary-coverage: 'PASS: 365 tables and 5776 columns documented (2 schemas)', with reported-only counts (342 indexes, 3734 constraints, 24 triggers not named; ERD: 9 tables in no section), exit 0. The script itself exits 0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/57-dictionary-and-init.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/dictionary.sh"
+      ]
+    },
+    {
+      "id": "QA-RG5-23-mutation-rule",
+      "procedure": "Every mutation needs server-side authorization, validation, optimistic concurrency and an audit event, each covered by tests. Check what product code changed since round 4 and read this run's contract and P7 results. Also check decimal money, Unknown/Stale and the two locales.",
+      "command": "git diff --stat 3e8f5bce2 453af0ead -- apps packages; results of QA-RG5-06 to -09",
+      "environment": "main repository (git objects); results of this run",
+      "expected": "No untested mutation; the suites green.",
+      "actual": "No file under apps/ or packages/ changed since round 3. The round-5 changes are an operator script (restore.sh) and its tests, an ADR, a guide and a decision row, none of which is an API mutation. restore.sh's new refusals exit 2 before anything is written, and T-E15a/c and my QA-RG5-a..g cover them. contract.test.ts 111/111; the transfer, retention and release/register suites pass; the A26 authorization regression passes 7/7. Decimal money (financial-parity 11/11), Unknown/Stale and both locales are covered by the unchanged unit, integration and e2e suites, all green (QA-RG5-05 to -09); e2e passes in chromium-en LTR and chromium-ar RTL.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/02-round5-delta.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/40-integration-unset.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-24-q19-and-post-gate-clauses",
+      "procedure": "Judge the Q19 extension (D-243 Q19, D-274): which rows carry 'completes-after-gate:', whether each later clause can only be shown after the gate, and whether the release notes list them. Reconcile the assigned ids with the register.",
+      "command": "python3 over docs/delivery/requirements.csv; git diff --quiet 2fd69c375 453af0ead -- docs/delivery/requirements.csv",
+      "environment": "main repository",
+      "expected": "54 DG7 rows = the assignment; Q19 rows disclosed, with no later clause presented as met.",
+      "actual": "412 rows, all IMPLEMENTED. 54 have final_gate DG7, exactly the 54 assigned ids. 23 carry the marker, all DG7-final, and 18 of them cite D-274 (the assignment's 18). The register is byte-identical to round 4's (exit 0), so my earlier per-row judgement stands. Each later clause is the DG7 gate record, the audit, the seal, an auditor decision on a disclosed hit, or a post-gate update. release-notes --check lists 23 later clauses (QA-RG5-16). None is presented as met; A28 and the seal are not claimed.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/58-register-54-rows.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/54-handover-tools.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-25-verify-F-DG7-1111",
+      "procedure": "As the reporter: does ADR-0066 now record DO-D14 as built, as the finding's expected text requires? I read ADR-0066 from the frozen commit's git objects and compared each claim with the candidate's scripts and my runs.",
+      "command": "git show 453af0ead:ADR-0066 | grep …; the round-4 reproduction grep; restore.sh / backup-restore.md at 453af0ead",
+      "environment": "main repository, git objects of 453af0ead",
+      "expected": "A dated amendment records the DO-D14 ownership rule, R7, the phased config listing and the restated A2.6/residual 9; guide §8 records rg4c.",
+      "actual": "Amendment 3 (2026-11-25, T-DG7-SA-ADR74) does all of that: A3.1 (the listing in .backup-state and its four finish-phase refusals), A3.2 (--evidence-owner, the default owner, step 5 chown -R then 0700/0600, a failed chown as R7 exit 1 after step 4, and the extended R7 row), A3.4 (A2.6 restated from rg4/rg4b/rg4c), A3.5 and A3.6 (residual 9). It leaves pointers in §7 step 5, the §8 R7 row and A2.6. backup-restore.md §8 records rg4c. Every claim matches the code and my runs. F-DG7-1111 is CLOSED_VERIFIED (sidecar). Remaining drift, not part of this finding: Amendment 3 predates DO-D15, so A3.3, A3.5 item 2 and residual 11 still call DO-D15's symlink rule and non-root pre-check 'not built' and 'open until DO-D15 is merged', and there is no Amendment 4. The domain reviewer raised this in this round as F-DG7-1121 (Low); I saw it by accident (independence declaration). I concur that it is Low documentation drift with no behavioural effect, and I raise no duplicate. The assignment says DO-D15 updated guide §8 'to record rg4c (and now rg5)'. In the candidate, §8 records rg4c and says 'A re-run on the release candidate is the orchestrator's'; it does not mention rg5. That claim is not literally true of the candidate, but the guide makes no false statement. Observation only.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/85-verify-F-DG7-1111.log",
+        "docs/delivery/reviews/DG7/round-5/qa-verifier.verifications.json",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md"
+      ]
+    },
+    {
+      "id": "QA-RG5-26-do-d15-independent-tests",
+      "procedure": "Test the DO-D15 repair of F-DG7-1101 independently: a new test written from ADR-0066 A3.3/residual 11 and guide §5, not from T-E15. It covers a chain of links, a relative link, a trailing slash, a link to a non-empty directory, a dangling chain, and the non-root pre-check executed with an `id` shim (T-E15d never runs as root). I also re-ran my round-3 and round-4 backup tests and the backup-root probe as regressions.",
+      "command": "split-phase.sh: with-pg.sh node --test deploy/scripts/tests/{qa-dg7-rg3-backup-split-phase-config,qa-dg7-rg4-backup-split-phase-and-owner,qa-dg7-rg5-restore-symlink-root}.test.mjs (temporary copies, removed); backup-root-probe.sh",
+      "environment": "$TMPDIR/rv at 453af0ead, disposable PostgreSQL (ports 32560-32562), uid 0; the id shim reports 1000:1000 (groups 1000) to restore.sh only",
+      "expected": "Links resolve to their target; owner and modes are set on the target; R7 PASS; refusals exit 2 before the database is touched; regressions still pass.",
+      "actual": "qa-dg7-rg5 8/8, exit 0. QA-RG5-a: a chain link2->link1->empty 0700 dir restores ('restored and ready in 8.4 s'), both links stay links, R7 PASS {owner 0:0, otherOwner 0, groupOrOtherBits 0}, database restored. -b: a relative link to a 0755 dir is normalised to 0700, R7 PASS. -b2: 'link/' with a trailing slash, R7 PASS. -c: a link to a non-empty dir gives 'refused: the target evidence store is not empty', exit 2, 0 tables, contents kept. -d: a dangling chain gives '… is a symbolic link whose target does not exist (…d-link1)', exit 2, nothing created. -e: non-root with --evidence-owner 10001:10001 gives 'refused: the evidence owner 10001:10001 is not the account running restore.sh (1000:1000)', exit 2, 0 tables, root empty. -f: non-root with the default owner of an existing root owned by 0:0 gives the same refusal for 0:0, exit 2. -g: an owner gid not among the runner's groups, exit 2, nothing created. Limitation: my set has 0 evidence objects, so only directory modes are exercised; the repair's T-E15a covers files (2 or more). Regressions: rg3 test 2/2; rg4 test 6/6, where QA-RG4-e still fails as R7 exit 1 after step 4 for a root runner that cannot chown (a user namespace without uid 10001). The DO-D15 pre-check applies to non-root runners only, so this root-in-namespace case remains the disclosed residual 11 class. Backup-root probe: unchanged behaviour (links judged by target, shared roots refused, dangling and not-a-directory refused); the only path listed under the probe roots is the probe's own wwparent/inner700.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/84-restore-symlink-root.log",
+        "docs/delivery/test-evidence/DG7/qa/tests/qa-dg7-rg5-restore-symlink-root.test.mjs",
+        "docs/delivery/test-evidence/DG7/qa/round-5/82-split-phase-config.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/83-split-phase-and-owner.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/86-backup-root-probe.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/split-phase.sh"
+      ]
+    },
+    {
+      "id": "QA-RG5-27-disclosures-and-other-findings",
+      "procedure": "Judge the disclosures the assignment names (D-249/D-270, D-274, D-278, D-280 to D-286, A27 K11 partial, ADR-0065 Amendment 1, D-267 and D-269) and comment on the other open findings.",
+      "command": "reading decisions.md (only D-286 is new since round 4: +1 line), the DO-D15 and SA-ADR74 handbacks, and progress.md (D-287)",
+      "environment": "main repository, read-only",
+      "expected": "Accurate disclosures; nothing claimed that did not happen.",
+      "actual": "D-249/D-270: QA-RG5-17. D-274: QA-RG5-24. D-278: not triggered in my A18 run (QA-RG5-10). D-280: ADR-0071 Amendment 1, unchanged. D-281 to D-285: unchanged since round 4 and judged there. D-286 is accurate: round-4 outcome; the repairs DO-D15 and SA-ADR74; rg5 PASS C0-C11 on 16d961d03 after the rebuild; the limited pre-freeze honestly described. D-287 (progress.md, outside the candidate): the round-6/7 history and the restore of decisions.md agree with git (QA-RG5-00). A27 K11: QA-RG5-19. ADR-0065 A1: QA-RG5-13. D-267: QA-RG5-21. D-269: not relied on; my runs stand alone. Other open findings (not mine to verify): F-DG7-1101 (Medium, code-security): my QA-RG5-a..g show the link resolved once before step 4, the target's owner, modes and R7 on the target, and refusals with exit 2 before the database. I see nothing that should keep it open. F-DG7-1091/1102: the same defect as my F-DG7-1111, repaired by Amendment 3. F-DG7-1092: guide §8 records rg4c (but not rg5; see QA-RG5-25). F-DG7-1121: I concur, Low. The DO-D15 handback discloses gaps honestly: T-E15b and T-E15d never ran, shellcheck is BLOCKED, and the Arabic lines are provisional. The SA-ADR74 handback asks for a further amendment that does not exist (F-DG7-1121).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/decisions.md",
+        "docs/delivery/handbacks/DG7/T-DG7-DO-D15-devops-engineer.md",
+        "docs/delivery/handbacks/DG7/T-DG7-SA-ADR74-solution-architect.md",
+        "docs/delivery/progress.md"
+      ]
+    },
+    {
+      "id": "QA-RG5-28-environmental-residuals",
+      "procedure": "Record the residuals the assignment names as PASS on the offline/config surface, each with what remains.",
+      "command": "see the checks cited",
+      "environment": "this sandbox: the npm registry reachable through the proxy; no Docker daemon; no real IdP or external system",
+      "expected": "Each residual is recorded with its verifiable surface run.",
+      "actual": "Live registry (REQ-DLV-042 AC-1, D-057): unlike in earlier rounds, the registry answered read-only `npm view` calls through the sandbox proxy. deps:verify really ran against it and exited 1 on three explained rows (F-DG7-1141, QA-RG5-04). The sandboxed live install (AC-1 effect) was not attempted, as it is the orchestrator's step. The offline pins, the frozen install and the licence tests pass. Live CI (REQ-DLV-025, D-058): not run; the CI files are checked by the check-ci-needs tests (125/125 deploy batch). Keycloak and a real enterprise IdP (D-049): integration and e2e use the bundled test issuer, and A18 (D7-D8) uses a synthetic drill IdP; I judged the orchestrator's Keycloak e2e 4/4 (QA-RG5-21); the SAML broker is documented, not run. External systems: none reachable or contacted. Connectors, outbound writes, channels and the assistant ran through their test adapters and the shipped disabled configuration (a17, a21, offline drill), and the connection logs are loopback-only. Production capacity (REQ-S20-029/030): not among this round's rows. Drill timings are synthetic, not RPO/RTO. The container half was not re-run here (no Docker daemon); I judged it from the orchestrator's logs.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/15c-static-deps-verify-writable-cache.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/73-deploy-tool-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/61-e2e-root.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/63-offline-drill-unshare.log"
+      ]
+    },
+    {
+      "id": "QA-RG5-29-run-disclosures",
+      "procedure": "Disclose every irregularity of this review run and every contradiction in the assignment.",
+      "command": "n/a (the logs cited)",
+      "environment": "this run",
+      "expected": "Everything disclosed.",
+      "actual": "(1) The assignment's record format says 'round: 7'. The record path is round-5, and the validator requires rec.round to equal the directory's number (tools/gates/lib/rules.mjs, 'record does not match its round entry'), so I wrote round 5. (2) The assignment says 3158 files; the candidate has 3160. (3) Node: the assignment's /opt/nvm/versions/node/v24.21.0/bin does not exist in the rebuilt container; I used /opt/node24 (v24.22.3). (4) Chromium: /opt/pw-browsers holds chromium-1243 (Chrome 158), not the pinned 1194. All e2e ran on Chrome 158 through $TMPDIR/pwb links; nothing was downloaded. The first, failed e2e attempts are kept. (5) bwrap: the rebuilt container refuses `bwrap --unshare-net` without a user namespace. The A18 drill and the transfer-drill and release tests ran with a wrapper adding --unshare-user; the offline drill ran its inner mode under unshare -rn; the sandbox suite was diagnosed in the clone only. (6) My background task for chain 1 hit its 2 h limit during the release-tool batch; that log is kept and the batch was re-run per file. (7) Two launch errors of my own: the offline unshare wrapper started with a relative path (exit 127), and T-A11 first ran with my clone's local-path origin (QA-RG5-14). Both are kept and explained. (8) Network: the npm registry was reachable through the configured proxy. I used it only for read-only `npm view` metadata, with no install and no other host. (9) Independence: see the declaration (domain's F-DG7-1121 and the round-5 verdicts seen by accident). During my run the orchestrator committed the code-security round-7 record and run (97b587b97, 5513325c7). My sandbox view shows those round-7 files as deleted in `git status`; I neither read nor touched them. (10) The disposable clones, the store copy, the browser links and the wrapper were removed at the end. Evidence holds no secret: the A17 secret was random and never stored, and the clone's origin URL is not printed.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-5/90-end-checks.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/env.sh",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/chain1.sh",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/chain1b.sh",
+        "docs/delivery/test-evidence/DG7/qa/round-5/scripts/chain2b.sh"
+      ]
+    }
+  ],
+  "findings": [
+    "F-DG7-1141"
+  ],
+  "verdict": "PASS",
+  "evidence_paths": [
+    "docs/delivery/test-evidence/DG7/qa/round-5/00-candidate.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/01-validators.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/02-round5-delta.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/40-integration-unset.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/60-e2e-product.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/61-e2e-root.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/a18/a18-driver.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/63-offline-drill-unshare.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/84-restore-symlink-root.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/85-verify-F-DG7-1111.log",
+    "docs/delivery/test-evidence/DG7/qa/round-5/90-end-checks.log",
+    "docs/delivery/reviews/DG7/round-5/qa-verifier.verifications.json",
+    "docs/delivery/reviews/DG7/round-5/qa-verifier.findings.json",
+    "docs/delivery/reviews/DG7/round-5/qa-verifier.md"
+  ],
+  "reviewed_at": "2026-11-30T12:15:00Z",
+  "summary": "PASS on candidate sha256:21b50574 (source 453af0ead). I verified F-DG7-1111 as its reporter and closed it: ADR-0066 Amendment 3 records DO-D14 as built (the ownership rule, R7, the phased config listing, A2.6 and residual 9 restated) and guide §8 records rg4c. The remaining ADR lag for DO-D15 is the domain reviewer's F-DG7-1121 (Low); I concur and raise no duplicate. My own tests of the DO-D15 repair (F-DG7-1101) pass 8/8: link chains, a relative link, a trailing slash, refusals before the database, and the non-root pre-check executed with an id shim. New: F-DG7-1141 (Low, solution-architect, not blocking). Against the live registry, which is now reachable, pnpm deps:verify exits 1 with a false peer-range failure (typescript 6.0.2 vs '<6.1.0'), and it flags two licences that the inventory and D-146/D-197 accept. Everything else re-ran on this candidate in both locales: validators, build and static checks, unit, integration, product e2e, root e2e with a loopback-only connection log, demo, keyboard, the offline drill, A18 with one archive (D0-D11 and the harness 10/10), A19, A06, A26, the A27 re-drill, dictionary/init, the secret scans, the handover checks, the protocol audit (279 disclosed hits) and the tool suites. T-A11 ran too. Every failure in my logs is explained: a sparse-clone input, a teardown timing under load (5/5 alone), and environment changes after the container rebuild (Chromium 1243 instead of 1194, bwrap needing a user namespace), each worked around without downloading anything and disclosed. rg5 Compose C0-C11 was judged from logs. Nothing Critical, High or mandatory is open. No business, Finance, IT or production approval is claimed; product G6 never implies DG7."
+}
