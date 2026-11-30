@@ -1,0 +1,75 @@
+unfiltered, paged to the end: exactly the snapshot
+each filter alone and combined returns exactly the matching rows
+a cursor reused with another filter -> 400; limit 0 or 101 -> 400; an unknown parameter or bad enum -> 400
+returns every column verbatim for a multi-line row
+an unknown id -> 404; a bad id -> 400; an undeclared query parameter -> 400
+all three operations: 200 for ADM_TECH, TO, KDS, TD, AUD; 403 for the nine others and no grant; 401 without a session (G1, G2)
+G5: reads write no audit event
+list and get -> 503 release.register_snapshot_unavailable (never an empty 200); fixed without a restart
+authentication and authorization still come first when the snapshot is missing (401, 403 before 503)
+counts every status (sum = rowCount); openItems = exactly the two unfinished rows with their notes; laterClauses = the marked row
+the build
+snapshot missing -> 200 with register, statusCounts, openItems and laterClauses null (never 0 or [])
+appVersion and contractVersion equal getDeploymentStatus
+newest first, the contract
+200 for ADM_TECH and AUD; 403 for every role without backup.read (ADM_ACCESS included) and a user without grants
+validates the request: 400 without a reason, with a short one, or with an unknown field; nothing written
+202 queued, Location, ETag, as_of = now(), audit retention_run.requested, outbox event keyed by the run id
+T-E13: 422 retention.run_in_progress while a run is queued, for a run and a dry run
+403 on both requests for every role but ADM_TECH (AUD and ADM_ACCESS included); reads for ADM_TECH, ADM_ACCESS, AUD
+T-E13: 422 while the run is running; then the job finishes it and a new request is accepted
+a real run
+404 for an unknown run (get, actions); 400 for a malformed id or cursor
+lists the 12 classes by code, every public base table once, and null (never 0) for an unset period
+pages by code with a cursor, and getRetentionClass returns one class with its ETag
+428 without If-Match, 400 on a malformed body, 404 for an unknown class; nothing written
+each E.5 422 code, with its exact text
+422 retention.run_in_progress while a run is queued
+200 with the new version and ETag; audit with before/after and the reason; then 409 on the stale If-Match
+403 on updateRetentionClass for every role but ADM_TECH (AUD and ADM_ACCESS included); nothing written
+reads for ADM_TECH, ADM_ACCESS and AUD only; 403 for every other role and a user without grants
+control: ADM_TECH at organization scope reads the list, the export and both manifests (200)
+ADM_TECH @ ${scope}: 403 on all five operations; no migration_export row, outbox event or audit event
+neither narrower-scope principal wrote anything to the audit trail but its own sign-in
+copy-in writes every object under the same name with equal size and SHA-256; verify finds nothing; no temporary is left
+verify reports a missing object, a changed byte and a changed size; every entry is checked, none skipped
+copy-in refuses a package whose file is missing or altered, before writing anything
+copy-in refuses when the target already holds other bytes under a listed name, writing nothing
+readForExport reads through the port (null for a missing object); the ObjectSource wraps it
+copy-out then copy-in into a second store round-trips every object under its name; a missing or altered source object is reported
+copy-in exits 0; verify writes the mth-attachment-verify/1 report and exits 0; a damaged target makes verify exit 1
+refusals: usage 2, a damaged package 2 (nothing written), attachments.json not matching manifest.json 2, the s3 driver 3
+the plan
+imports as drafts, publishes through the existing pipeline, and the published hashes equal the source
+the pin is unchanged by the commit and the publish; the publish and migration records equal a hand-made publish
+the lock constants equal the registry
+validates the request: 400 without a reason, with a short one, or with an unknown field
+ADM_TECH requests an export: 202 queued, Location, ETag, audit migration_export.requested, the outbox event
+refuses a second request while one is queued (422 migration.export_in_progress) and the manifests before it ran (409)
+every role but ADM_TECH (AUD included) and a user without grants gets 403 on all five operations
+the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition
+getMigrationExport and listMigrationExports show the counts and checksums, never a row value
+the two manifest downloads: attachment, ETag = SHA-256, the stored bytes, no row data
+the same Idempotency-Key returns the existing request with 200; a failed export is 422 on both manifests
+no response of this suite contains a row value
+the guard table names migration_import.read for all five, and no write route exists
+ADM_TECH, ADM_ACCESS and AUD read all five; the reads write no audit event
+every other role, a user without grants and a narrower AUD grant get 403 on all five
+the reconciliation report shows per-table counts and digests and the attachment mismatches
+a reconciliation of another import is 404; the identity list shows the carried and the new pair
+writes the published configuration of every registered kind, stable keys only, and audits it
+refuses an unportable reference at export (422 naming kind, key and field), never dropping it
+re-hashes on download: an altered object is 422 checksum_mismatch
+automation_rule named in the request is 422 unportable_reference (ADR-0065 §2, Residual 1), never left out
+422 nothing_published when the chosen kinds have nothing published
+a changed content under the old contentSha256 is 422 checksum_mismatch
+an invalid item is 422 item_invalid with its pointer
+5 MiB + 1 byte is 413 config_bundle.too_large
+plans each action; a conflict leaves the open draft untouched; invalid is terminal
+plans an automation_rule item refused with kind_unavailable; the import cannot be committed; nothing is written
+writes each item through its kind
+config_bundle.plan_changed when the target changed since validation: nothing is written
+AUD and a user without grants get 403 on all nine operations
+ADM_METHOD and ADM_TECH each hold both rights; the kind
+validate and commit need If-Match (428) and refuse a stale one (409); unknown ids are 404
+the upload stores the canonical bytes: an unchanged exported bundle keeps the export

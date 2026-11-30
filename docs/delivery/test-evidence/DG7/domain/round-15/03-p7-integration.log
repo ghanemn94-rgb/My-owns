@@ -1,0 +1,46 @@
+port-policy: PostgreSQL listening on port 32320 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+
+ RUN  v3.2.7 /var/tmp/mth-run.4NGnoA/claude-0/review-dom15
+
+[integration] PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1); database mth_test_mx3p9xck_1b8593a9 (server_encoding UTF8); applied 135 migrations to a fresh database
+ ✓ |integration| apps/api/test/integration/transfer/config-bundle.test.ts (23 tests) 6898ms
+   ✓ T-D3 the plan > plans each action; a conflict leaves the open draft untouched; invalid is terminal  312ms
+   ✓ T-D4 commit writes drafts, never publishes; job schedules arrive disabled > writes each item through its kind's path with its own audit event  350ms
+stdout | tests/qa/integration/a19-backup-restore-drill.test.ts
+A19-TIMINGS {"backup.total":6.389360112999995,"backup.dump":0.691,"backup.config":0.445,"backup.verify":2.094,"backup.evidence":1.931,"backup.snapshot":0.44,"restore.total":11.591,"restore.packageChecks":0.477,"restore.targetChecks":0.4,"restore.database":5.199,"restore.evidence":1.482,"restore.checks":4.025,"check.timeToReady":0.4351849199999997}
+
+ ✓ |integration| tests/qa/integration/a19-backup-restore-drill.test.ts (13 tests) 31153ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > backup.sh writes a set with the mth-backup/1 manifest, five timings, and records it audited  6644ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > restore.sh restores into a fresh database and an empty evidence store, passing R1–R8 with timings  12663ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > evidence (R7) and readiness (R8): every file downloads from the restored installation with its SHA-256  497ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a non-empty target database is refused (exit 2) and left unchanged  1041ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a non-empty target evidence store is refused (exit 2); nothing is written to the database  763ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a changed byte in a set file is refused (exit 2) naming the file; the target stays empty  384ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > an unsupported schema version is refused (exit 2) with the exact line  349ms
+ ✓ |integration| apps/api/test/integration/transfer/attachments.test.ts (15 tests) 5976ms
+   ✓ T-C16: copy-out reads the rows that name objects from PostgreSQL (scratch database) > the plan's storage_key columns are evidence_content and export_job; their rows are listed and copy-out exits 0 with their manifest  5276ms
+ ✓ |integration| apps/api/test/integration/transfer/config-bundle-roundtrip.test.ts (2 tests) 35747ms
+   ✓ T-D6 demo -> clean installation round trip > imports as drafts, publishes through the existing pipeline, and the published hashes equal the source's  1212ms
+   ✓ T-D7 an imported draft is published, and migrated to, exactly as a hand-made one > the pin is unchanged by the commit and the publish; the publish and migration records equal a hand-made publish's  1432ms
+ ✓ |integration| apps/api/test/integration/release/register.test.ts (9 tests) 2939ms
+   ✓ T-I5: getRequirement and the role set > all three operations: 200 for ADM_TECH, TO, KDS, TD, AUD; 403 for the nine others and no grant; 401 without a session (G1, G2)  341ms
+ ✓ |integration| apps/api/test/integration/transfer/export.test.ts (10 tests) 8511ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > every role but ADM_TECH (AUD included) and a user without grants gets 403 on all five operations  354ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition  1835ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > the same Idempotency-Key returns the existing request with 200; a failed export is 422 on both manifests  504ms
+ ✓ |integration| apps/api/test/integration/retention/runs.test.ts (7 tests) 8341ms
+   ✓ the run request (createRetentionRun, createRetentionDryRun) > 403 on both requests for every role but ADM_TECH (AUD and ADM_ACCESS included); reads for ADM_TECH, ADM_ACCESS, AUD  460ms
+ ✓ |integration| apps/api/test/integration/retention/classes.test.ts (8 tests) 7032ms
+ ✓ |integration| apps/api/test/integration/transfer/import-routes.test.ts (5 tests) 7094ms
+   ✓ T-C14: the read-only migration-import routes > every other role, a user without grants and a narrower AUD grant get 403 on all five  360ms
+ ✓ |integration| apps/api/test/integration/transfer/export-scope.test.ts (4 tests) 7192ms
+ ✓ |integration| apps/api/test/integration/release/about.test.ts (4 tests) 774ms
+ ✓ |integration| apps/api/test/integration/retention/backups.test.ts (2 tests) 5668ms
+
+ Test Files  12 passed (12)
+      Tests  102 passed (102)
+   Start at  20:07:59
+   Duration  190.22s (transform 11.45s, setup 0ms, collect 56.34s, tests 127.32s, environment 0ms, prepare 105ms)
+
+exit=0
