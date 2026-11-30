@@ -16814,7 +16814,7 @@
       "reported_by": "code-security-reviewer",
       "reported_in": "docs/delivery/reviews/DG7/round-14/code-security-reviewer.json",
       "owner": "devops-engineer",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T17:40:00Z",
@@ -16825,10 +16825,34 @@
           "at": "2026-11-30T19:54:17Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at ff233fdf0332a8c4ee8475261cfee97c231caf04"
+        },
+        {
+          "at": "2026-11-30T22:55:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 16: PASS"
         }
       ],
       "fix_revision": "ff233fdf0332a8c4ee8475261cfee97c231caf04",
-      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290."
+      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290.",
+      "verification": {
+        "by_role": "code-security-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb",
+          "session_id": "73e8f4cb-6b63-409c-8a14-cc8768213e80"
+        },
+        "at": "2026-11-30T22:55:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/code-security/round-16/05-secret-scan.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/09-release-licence-tests.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/09b-release-tools.tap.txt",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/14-evidence-self-scan.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/12-code-review-notes.md",
+          "tools/release/secret-allowlist.json"
+        ],
+        "note": "Verified by code-security-reviewer, the original reporter and not an owner (session 73e8f4cb-6b63-409c-8a14-cc8768213e80, T-DG7-REV-CS-RG16), on candidate sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b (source ea6fe389). The fix_revision ff233fdf0 is an ancestor of the source.\n\nWhat I ran (full clone at ea6fe389, not shallow, 1618 commits, Node v22.23.5, no network):\n(1) node tools/release/secret-scan.mjs --scope history: 'PASS (history; 37965 files; allowed 263; canary (documented) 28)', exit 0. The payload scan passes too (3160 files, exit 0). See log 05.\n(2) T-G2 'the real repository: payload and history are clean (REQ-S16-031)', which failed in round 14: ok 83 in the release suite (log 09b).\n\nWhat I read: the D-290 repair is the remedy my finding offered as its second option. It adds four history-scope entries for the round-11 07i log, each with rule S2 and a value hash. I confirmed that history matching is rule plus value hash only (secret-scan.mjs:382), which is the A1.3 breadth the finding named and accepted. The four values are masked scan-assets quotes. The root cause, the narrow S2 own-mask exemption, is NOT fixed, and D-290 records that as a known limitation. My own round-16 evidence and transcript pass a path scan with an EMPTY allow-list (log 14), so this round adds no new hit.\n\nThe D-291 entries that were added later are judged separately: F-DG7-1271 (Low) is about one inaccurate justification there. It does not affect this closure."
+      }
     },
     {
       "id": "F-DG7-1212",
@@ -16852,7 +16876,7 @@
       "reported_by": "code-security-reviewer",
       "reported_in": "docs/delivery/reviews/DG7/round-14/code-security-reviewer.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T17:40:00Z",
@@ -16863,10 +16887,37 @@
           "at": "2026-11-30T19:54:17Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at ff233fdf0332a8c4ee8475261cfee97c231caf04"
+        },
+        {
+          "at": "2026-11-30T22:55:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 16: PASS"
         }
       ],
       "fix_revision": "ff233fdf0332a8c4ee8475261cfee97c231caf04",
-      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290."
+      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290.",
+      "verification": {
+        "by_role": "code-security-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb",
+          "session_id": "73e8f4cb-6b63-409c-8a14-cc8768213e80"
+        },
+        "at": "2026-11-30T22:55:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/code-security/round-16/00-identity-sandbox.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/01-historical.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/02-validate-stage-DG7.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/03-gate-tool-tests.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/08-agent-tool-tests.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/12-code-review-notes.md",
+          "tools/agents/run-agent.sh",
+          "tools/agents/run_meta.py",
+          "tools/gates/lib/rules.mjs"
+        ],
+        "note": "Verified by code-security-reviewer, the original reporter and not an owner (session 73e8f4cb, T-DG7-REV-CS-RG16), on candidate sha256:eac196a1... (source ea6fe389). The fix_revision ff233fdf0 is an ancestor of the source. I read the diff line by line, and each of the three remedies in the finding is present.\n\n(a) The runner refuses to start without socat: tools/agents/run-agent.sh:50, 'command -v socat || exit 65', next to the bwrap and setpriv preflights. bash -n passes.\n\n(b) The runner records the runtime state: run_meta.py:145-152 sets bash_sandbox_runtime to 'disabled' when stderr.log contains 'Sandbox disabled' or 'WITHOUT sandboxing', and to 'active' otherwise. The test test_bash_sandbox_runtime_state_is_recorded_from_stderr passes; python unittest: 23 tests OK (log 08).\n\n(c) The validator refuses such a run: rules.mjs:342-347 rejects meta.bash_sandbox_runtime === 'disabled' and, independently, any committed stderr.log that carries the notice. So it also catches the old runs whose meta predates the field. The regex matches the real CLI notice in the CS-RG7 stderr.log. The validator test 'F-DG7-1212: ... rejected' passes; the gate suite is 68/68 (log 03). Live: 'validate.mjs --stage DG7' now rejects the round-5/7/9 gate records with 'its Bash ran unsandboxed' (log 02). Historical DG0 to DG6 still PASS (log 01), as D-290 said.\n\nThis run itself: stderr.log has 0 'socat not installed' or 'Sandbox disabled' lines, egress is refused by the sandbox proxy, and /tmp is read-only (log 00).\n\nResiduals, not defects:\n- detection depends on the CLI's notice wording;\n- a missing stderr.log gives 'unknown', which is accepted. run-agent.sh always creates the file through its 2> redirect, and runs/DG7 is write-once once committed."
+      }
     },
     {
       "id": "F-DG7-1221",
@@ -16890,7 +16941,7 @@
       "reported_by": "qa-verifier",
       "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
       "owner": "devops-engineer",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T19:45:00Z",
@@ -16901,10 +16952,33 @@
           "at": "2026-11-30T19:54:17Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at ff233fdf0332a8c4ee8475261cfee97c231caf04"
+        },
+        {
+          "at": "2026-11-30T23:50:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 16: PASS"
         }
       ],
       "fix_revision": "ff233fdf0332a8c4ee8475261cfee97c231caf04",
-      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290."
+      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290.",
+      "verification": {
+        "by_role": "qa-verifier",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6",
+          "session_id": "bee18de6-5ae5-47df-9f80-08791025f0c8"
+        },
+        "at": "2026-11-30T23:50:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/qa/round-16/30-secret-scan.log",
+          "docs/delivery/test-evidence/DG7/qa/round-16/72-release-tool-tests-per-file.log",
+          "docs/delivery/test-evidence/DG7/qa/round-16/52d-f1223-stages-history.log",
+          "docs/delivery/test-evidence/DG7/qa/round-16/00-sandbox.log",
+          "tools/release/secret-allowlist.json"
+        ],
+        "note": "Verified by the reporter in round 16 on candidate sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b (source ea6fe389926320adae778cad6fc9afc20144d7b9), with the Claude Code Bash sandbox active (0 'socat not installed' lines in my run's stderr.log). The fix revision ff233fdf0332a8c4ee8475261cfee97c231caf04 is an ancestor of ea6fe3899 (log 52d). In a full disposable clone at ea6fe3899 I ran: `node tools/release/secret-scan.mjs --scope history` -> 'secret-scan: PASS (history; 37965 files; allowed 263; canary (documented) 28)', exit 0 (round 14: FAIL, 30 hits); `--scope payload` -> 'PASS (payload; 3160 files; allowed 33; canary (documented) 22)', exit 0; `node --test --test-name-pattern T-G2 tools/release/tests/secret-scan.test.mjs` -> 'ok 1 - T-G2 the real repository: payload and history are clean (REQ-S16-031)', exit 0; and the whole secret-scan.test.mjs 32/32 in the per-file release-tool loop (log 72). The repair is narrow: four history-only entries in tools/release/secret-allowlist.json, each naming the one round-11 code-security log and one value hash (a0c63acc33f0, c55cf11ead6f, cdbd014c41fd, 69bb60c2e31d), plus three history-only entries (D-291) for the orphaned round-15 qa transcript. I classified the values behind those three: two S2 hits are the masked text of the scanner's own output and one is my own round-15 probe string (a fabricated 'hunter2realpw' URL in a test file name 'd-real-password.txt'), so none is a credential. The payload scope is unchanged. Residual, as D-290 discloses: the S2 own-mask exemption is still narrow, so a future committed scan log with the same mask shape would need another entry; the round-14 defect itself is gone. .env.example has 0 keys with a value. CLOSED_VERIFIED."
+      }
     },
     {
       "id": "F-DG7-1222",
@@ -16926,7 +17000,7 @@
       "reported_by": "qa-verifier",
       "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T19:45:00Z",
@@ -16937,10 +17011,35 @@
           "at": "2026-11-30T19:54:17Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at ff233fdf0332a8c4ee8475261cfee97c231caf04"
+        },
+        {
+          "at": "2026-11-30T23:50:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 16: PASS"
         }
       ],
       "fix_revision": "ff233fdf0332a8c4ee8475261cfee97c231caf04",
-      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290."
+      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290.",
+      "verification": {
+        "by_role": "qa-verifier",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6",
+          "session_id": "bee18de6-5ae5-47df-9f80-08791025f0c8"
+        },
+        "at": "2026-11-30T23:50:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/qa/round-16/53-f1222-round13-sidecar.log",
+          "docs/delivery/test-evidence/DG7/qa/round-16/02-validators.log",
+          "docs/delivery/test-evidence/DG7/qa/round-16/56-validator-relisting-adversarial.log",
+          "docs/delivery/test-evidence/DG7/qa/round-16/tests/qa-rg16-relisting-adversarial.part.mjs",
+          "docs/delivery/test-evidence/DG7/qa/round-16/70-validator-tests.log",
+          "docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json",
+          "tools/gates/lib/rules.mjs"
+        ],
+        "note": "Verified by the reporter in round 16 on candidate sha256:eac196a1 (source ea6fe3899). The fix revisions ff233fdf0 (the round-13 sidecar, D-290 item 3) and b1a03524f (the validator re-listing rule, D-291, user-approved, for F-DG7-1231) are ancestors of ea6fe3899 (log 53). What I read and ran: (1) docs/delivery/reviews/DG7/round-13/ now holds domain-reviewer.findings.json, created by the orchestrator in ff233fdf0; its one object is byte-for-byte equal (as JSON) to the F-DG7-1191 object of round-12/qa-verifier.findings.json, with 0 differing keys (log 53). (2) `node tools/gates/validate.mjs --stage DG7` at the freeze commit gives 44 problems, and none of them is the round-13 record: 0 lines with 'sidecar is missing', 'but the sidecar belongs to', 'round-13' or the F-DG7-1191 mirror errors. The only F-DG7-1191 line is 'fix 4f0e8fc27e is not in the gate candidate', which comes from the old BLOCKED gate record on 21b50574 and goes away with a new gate record (4f0e8fc27 is an ancestor of ea6fe3899) (log 02). (3) Adversarially, I appended 11 probes to a temporary copy of tools/gates/tests/validator.test.mjs in a disposable clone (log 56; the test is kept in docs/delivery/test-evidence/DG7/qa/round-16/tests/). Each of these is still rejected: a re-listing that changes severity, mandatory_violation, title, requirement or stage_id; an invented id with a foreign reporter; a foreign-reporter listing placed before the real raising, in an earlier round or in a forged round-0; and a same-round re-listing with another severity. A re-listing that changes only mutable text cannot reach findings.json, because the first raising version stays the reference: an edit of findings.json to the laundered severity is caught. A planted file in the gate round is still caught as an unbound run output. So the D-291 rule only lets an unchanged restatement with its original reporter pass. I could not use it to launder a changed or invented finding. The validator's own new test and the whole gate suite pass (62/62, log 70). The remedy is the one F-DG7-1222 asked for: a recorded remedy the validator accepts. The orchestrator-authored file in a review round and the validator edit are disclosed in D-290 and D-291. CLOSED_VERIFIED."
+      }
     },
     {
       "id": "F-DG7-1223",
@@ -16961,7 +17060,7 @@
       "reported_by": "qa-verifier",
       "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T19:45:00Z",
@@ -16972,10 +17071,32 @@
           "at": "2026-11-30T19:54:17Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at ff233fdf0332a8c4ee8475261cfee97c231caf04"
+        },
+        {
+          "at": "2026-11-30T23:50:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 16: PASS"
         }
       ],
       "fix_revision": "ff233fdf0332a8c4ee8475261cfee97c231caf04",
-      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290."
+      "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290.",
+      "verification": {
+        "by_role": "qa-verifier",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6",
+          "session_id": "bee18de6-5ae5-47df-9f80-08791025f0c8"
+        },
+        "at": "2026-11-30T23:50:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/qa/round-16/52d-f1223-stages-history.log",
+          "docs/delivery/test-evidence/DG7/qa/round-16/55-protocol-audit.log",
+          "docs/delivery/test-evidence/DG7/qa/round-16/55b-protocol-audit-dg7-delta.log",
+          "docs/delivery/stages.json"
+        ],
+        "note": "Verified by the reporter in round 16 on candidate sha256:eac196a1 (source ea6fe3899). The fix revision ff233fdf0 is an ancestor of ea6fe3899. stages.json at the freeze commit bb4e6c91d, at ff233fdf0 and at ea6fe3899 holds an in-order DG7 history (0 out-of-order pairs, log 52d). The FIXING entry that was 16:50:00Z is now 2026-11-30T16:44:52Z, before the REVIEWING entry at 16:45:18Z and at the commit time of the record fix c2c2b35bd (16:44:53Z). I also checked every DG7 entry since 12:00Z against the commit that first introduced it. The only entry that lies in its commit's future is the original FIXING 16:50:00Z of 4b01473b2, which is history and is replaced. The later FIXING and REVIEWING entries of rounds 15 and 16 all precede their commits. `node tools/release/protocol-audit.mjs --all --json` on the main repository now gives DG7 C9 PASS, where round 14 had HIT 1 history-out-of-order. The other DG7 rows equal round 14's: C2 29, C3 7, C5 1 (the same disclosed historical-first hit; only its evidence list rolled forward). C1, C4, C6, C7 and C8 are PASS (logs 55, 55b). CLOSED_VERIFIED."
+      }
     },
     {
       "id": "F-DG7-1231",
@@ -16999,7 +17120,7 @@
       "reported_by": "domain-reviewer",
       "reported_in": "docs/delivery/reviews/DG7/round-15/domain-reviewer.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T20:45:00Z",
@@ -17010,10 +17131,36 @@
           "at": "2026-11-30T21:04:52Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at b1a03524f5db90e051c9f92f9e758f8af34cc513"
+        },
+        {
+          "at": "2026-11-30T22:10:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 16: PASS"
         }
       ],
       "fix_revision": "b1a03524f5db90e051c9f92f9e758f8af34cc513",
-      "fix_summary": "Repair at b1a03524f5db90e051c9f92f9e758f8af34cc513 (D-291): see decisions.md D-291."
+      "fix_summary": "Repair at b1a03524f5db90e051c9f92f9e758f8af34cc513 (D-291): see decisions.md D-291.",
+      "verification": {
+        "by_role": "domain-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-DOM-RG16-domain-reviewer-20261130T211829Z-7418cad8",
+          "session_id": "7418cad8-71f7-463c-8875-ade1ea662372"
+        },
+        "at": "2026-11-30T22:10:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/domain/round-16/01b-validate-stage-DG7.log",
+          "docs/delivery/test-evidence/DG7/domain/round-16/03-relist-adversarial-probe.log",
+          "docs/delivery/test-evidence/DG7/domain/round-16/03-relist-adversarial-probe.test.mjs.txt",
+          "docs/delivery/test-evidence/DG7/domain/round-16/04-round13-sidecar-vs-original.log",
+          "docs/delivery/test-evidence/DG7/domain/round-16/05-gate-tool-tests.log",
+          "tools/gates/lib/rules.mjs",
+          "tools/gates/import-findings.mjs",
+          "docs/delivery/decisions.md"
+        ],
+        "note": "Judged afresh in round 16 on candidate sha256:eac196a1...e28b (source ea6fe389926320adae778cad6fc9afc20144d7b9). I am the reporter. The owner is the delivery-orchestrator, and I authored none of the repair. fix_revision b1a03524f is an ancestor of ea6fe389. What I read: the rules.mjs diff (e50825082..ea6fe389). collectRaisedFindings now accepts a sidecar finding whose reported_by is not the sidecar's role only when an EARLIER-processed sidecar (ascending rounds, then sorted files) already raised the same id with the same reported_by. The immutable-field check (stage_id, requirement, severity, mandatory_violation, title, reported_by) still runs against the first raise, and the first raise stays the one compared with findings.json. import-findings.mjs skips an already-imported id before its reported_by check, so the two tools agree. D-291 records the change as user-approved, and the in-repo test covers the verbatim re-listing, a new foreign id and a different reporter. What I ran: (1) validate.mjs --stage DG7 at HEAD bb4e6c91d. The 'round-13/domain-reviewer.findings.json: finding F-DG7-1191 reported_by qa-verifier but the sidecar belongs to domain-reviewer' error is gone (46 to 44 problems; the diff against round 15's log is exactly this line, the three F-DG7-1191 mirror lines and the round-number and pending-verification lines). (2) The round-13 sidecar's F-DG7-1191 object equals the round-12 qa-verifier original key for key. (3) Gate tool tests 68/68 and agent tool tests 23/23. (4) An adversarial probe of eight attempts to launder a finding through the rule, all rejected or of no effect: a downgrade of severity or mandatory, a changed title or requirement, a foreign copy in an EARLIER round, a foreign copy in an alphabetically earlier sidecar of the same round, an invented id attributed to another role, a relabelled stage, changed mutable text (ignored: the first raise is kept, and findings.json is still compared with it), and a re-listing used in place of a verification (closure still refused). Residual, disclosed: non-gate-round sidecars are not bound to a run, so an orchestrator can add a file to an old round. That predates this change. The change only lets such a file restate a finding unchanged, never create or alter one."
+      }
     },
     {
       "id": "F-DG7-1232",
@@ -17037,7 +17184,7 @@
       "reported_by": "domain-reviewer",
       "reported_in": "docs/delivery/reviews/DG7/round-15/domain-reviewer.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T20:45:00Z",
@@ -17048,10 +17195,116 @@
           "at": "2026-11-30T21:04:52Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at b1a03524f5db90e051c9f92f9e758f8af34cc513"
+        },
+        {
+          "at": "2026-11-30T22:10:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 16: PASS"
         }
       ],
       "fix_revision": "b1a03524f5db90e051c9f92f9e758f8af34cc513",
-      "fix_summary": "Repair at b1a03524f5db90e051c9f92f9e758f8af34cc513 (D-291): see decisions.md D-291."
+      "fix_summary": "Repair at b1a03524f5db90e051c9f92f9e758f8af34cc513 (D-291): see decisions.md D-291.",
+      "verification": {
+        "by_role": "domain-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-DOM-RG16-domain-reviewer-20261130T211829Z-7418cad8",
+          "session_id": "7418cad8-71f7-463c-8875-ade1ea662372"
+        },
+        "at": "2026-11-30T22:10:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/domain/round-16/01b-validate-stage-DG7.log",
+          "docs/delivery/findings.json",
+          "docs/delivery/reviews/DG7/round-14/domain-reviewer.verifications.json",
+          "docs/delivery/reviews/DG7/round-14/domain-reviewer.json",
+          "tools/gates/import-findings.mjs",
+          "tools/gates/lib/rules.mjs",
+          "docs/delivery/decisions.md"
+        ],
+        "note": "Judged afresh in round 16 on candidate sha256:eac196a1...e28b (source ea6fe389926320adae778cad6fc9afc20144d7b9). I am the reporter, and the owner is the delivery-orchestrator. fix_revision b1a03524f is an ancestor of ea6fe389. What I read: findings.json now holds F-DG7-1191's verification as by_role domain-reviewer, with the round-14 domain run's invocation_reference (DG7-T-DG7-REV-DOM-RG14-...-140c3a99), at 2026-11-30T17:45:00Z, result PASS, and evidence and note equal to round-14 domain-reviewer.verifications.json. That is the sidecar collectVerifications selects. What I ran: validate.mjs --stage DG7. The three errors 'verification by qa-verifier, sidecar by domain-reviewer', 'verification invocation is not the verifying reviewer's own run for round-14' and 'verification evidence differs from the sidecar' are gone. The only F-DG7-1191 line left is 'fix 4f0e8fc27e is not in the gate candidate', which comes from the old gate record's candidate 21b50574 (4f0e8fc27 is an ancestor of ea6fe389). The repair is the hand re-mirror, not the tool alignment that my round-15 expected text offered as its first remedy. import-findings (last role wins) and collectVerifications (first file wins) still break a same-round tie in opposite directions, and D-291 discloses this. I accept the repair because the defect as raised, findings.json disagreeing with the validator for F-DG7-1191, is gone. The residual divergence fails closed (any future mismatch is a validator error, never a silent pass). findings.json is outside the candidate. And no finding has two verifiers in round 16 (code-security verifies 1211 and 1212, qa 1221 to 1223, and I verify 1231 and 1232), so it cannot recur at this gate. One point does not hold as stated: the 'DG6 rounds 3 and 7' precedent cited in D-291 is not recorded in decisions.md, so D-291 is the convention's only record."
+      }
+    },
+    {
+      "id": "F-DG7-1271",
+      "stage_id": "DG7",
+      "requirement": "REQ-S16-031",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "One of the three D-291 history allow-list entries for the orphaned round-15 qa transcript (S2, valueSha256 2cff303e...) carries a false justification: its value is the qa probe's UNMASKED synthetic positive-control password, not a masked quote, and history-scope matching is value-wide",
+      "reproduction": "Disposable full clone at ea6fe389926320adae778cad6fc9afc20144d7b9 (candidate sha256:eac196a1...), Node v22.23.5, no network.\n(1) Copy tools/release/secret-allowlist.json without the three entries whose path is docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG15-qa-verifier-20261130T195804Z-b2d71775-orphaned/transcript.jsonl.\n(2) Scan that transcript with scanSecrets({paths:[transcript], allowlist:<the copy>}) through the script in 05b-classify-hits.mjs.txt. The script recovers each matched value by re-hashing substrings of the hit line and prints only its features, never the value (log 05c). The hits are:\n- S2 2cff303e x2 (line 2111): 13 characters, shape aaaaaa9aaaaaa, NO ellipsis, NO mask bracket;\n- S2 cdbd014c x2: masked (ellipsis and bracket);\n- S3 c8acf362 x1: masked;\n- S4 03182bd2 x2: covered by an older entry.\n(3) Redacted context of line 2111 (separator defanged, value replaced): it is the qa reviewer's S2 probe script writing a scratch file named 'd-real-password.txt' with a postgres URL whose password is this literal. The same script pipes its output through sed to hide the literal.\n(4) git grep -F over HEAD outside docs/delivery/runs finds the literal nowhere else (log 05c, script 05d).\n(5) tools/release/secret-scan.mjs:382 matches history-scope entries by rule and valueSha256 only. The path is tested only outside history scope.",
+      "expected": "ADR-0063 §1.3/A1.3: each allow-list entry carries a true 'reason' that justifies exactly what it allows, because the allow-list is the audit trail of the A18 secret scan (REQ-S16-031). D-291 says the three entries cover 'the masked probes quoted in the orphaned qa transcript'.",
+      "actual": "All three D-291 entries share one reason: the transcript 'quotes, in masked form, the scan probes'. That is true for cdbd014c and c8acf362 and false for 2cff303e, which is an unmasked synthetic test password. Because history matching ignores the path, that entry allow-lists the literal anywhere in repository history, not only in that transcript. The value is synthetic and the payload scope is unaffected, so nothing real is exposed and no shipped artefact changes. Low, not mandatory: an inaccurate justification in a security control's allow-list, with no behavioural effect today. Remedy: correct the reason, for example 'an unmasked synthetic positive-control password from the reviewer's S2 probe; not a credential'. Optionally, also make history entries path-bound. The finding can also be accepted as an observation.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-16/05c-d291-allowlist-hits.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/05b-classify-hits.mjs.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/05d-locate-value.mjs.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/12-code-review-notes.md",
+        "tools/release/secret-allowlist.json",
+        "tools/release/secret-scan.mjs",
+        "docs/delivery/decisions.md"
+      ],
+      "reported_by": "code-security-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-16/code-security-reviewer.json",
+      "owner": "devops-engineer",
+      "status": "ACCEPTED_OBSERVATION",
+      "history": [
+        {
+          "at": "2026-11-30T22:52:00Z",
+          "status": "OPEN",
+          "note": "Raised by code-security-reviewer in DG7 round 16 (T-DG7-REV-CS-RG16, session 73e8f4cb) on candidate sha256:eac196a1. Low and not mandatory, so not blocking. The reporter accepts it as an observation in this round's verifications sidecar; it also needs a release-auditor acceptance or a repair."
+        },
+        {
+          "at": "2026-11-30T22:55:00Z",
+          "status": "ACCEPTED_OBSERVATION",
+          "note": "verified by code-security-reviewer round 16: PASS"
+        }
+      ],
+      "verification": {
+        "by_role": "code-security-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb",
+          "session_id": "73e8f4cb-6b63-409c-8a14-cc8768213e80"
+        },
+        "at": "2026-11-30T22:55:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/code-security/round-16/05c-d291-allowlist-hits.log",
+          "docs/delivery/test-evidence/DG7/code-security/round-16/12-code-review-notes.md",
+          "tools/release/secret-allowlist.json"
+        ],
+        "note": "Accepted as an observation by its reporting specialist (code-security-reviewer, session 73e8f4cb, T-DG7-REV-CS-RG16). The release-auditor must also accept it, or it must be repaired.\n\nRationale:\n- It is Low and not mandatory.\n- The value the entry allows is a synthetic probe literal that is not a credential. It appears only in a write-once run transcript, and it is already in history, so allow-listing it hides nothing real.\n- The payload scope (the shipped artefact) is unaffected.\n- The defect is only the wrong 'reason' text, and repairing it needs a new candidate for a documentation string.\n\nIf the orchestrator re-freezes for any other reason, correct the reason text then."
+      }
+    },
+    {
+      "id": "F-DG7-1281",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-030",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "progress.md's 'Current checkpoint' has not been updated since 16:44:52Z: at the round-16 source ea6fe3899 and at the freeze bb4e6c91d it still names candidate 21b50574 and 'Next action: freeze a NEW candidate (round 14)', with no word on rounds 14 to 16, D-290/D-291 or the seven findings then pending",
+      "reproduction": "(1) `git log -3 --format='%h %cI %s' -- docs/delivery/progress.md`: the last change is 4f0e8fc27 at 2026-11-30T16:44:52Z, before the round-14 freeze 4b01473b2. progress.md is byte-identical at ea6fe3899, at the freeze bb4e6c91d and at the current HEAD (sha256 prefix d365b9a52e2a9ab8). (2) progress.md l.7, the DG7 'Current checkpoint' bullet, says 'candidate sha256:21b505749cd1db68 ... **Next action:** freeze a NEW candidate (round 14) ...'. (3) grep counts in progress.md: 'D-290' 0, 'D-291' 0, 'F-DG7-121' 0, 'F-DG7-122' 0, 'F-DG7-123' 0, 'eac196a1' 0, '7af76dac' 0, '663e5084' 0, 'round 15' 0. (4) Since that update 18 commits followed up to f6e4edd72 (log 52e), among them the round-14 freeze, three round-14 records (domain PASS, code-security FAIL, qa FAIL), the D-290 repairs, the round-15 freeze on 7af76dac, the round-15 domain FAIL, the D-291 validator change, and the round-16 freeze on eac196a1. stages.json meanwhile records DG7 REVIEWING on eac196a1, and findings.json holds F-DG7-1211, 1212, 1221, 1222, 1223, 1231 and 1232 as FIXED_PENDING_VERIFICATION. (5) My A27 re-drill (log 52), step K11, reads the checkpoint's next action at b1a03524f and at ea6fe3899. At both it says to freeze round 14, while the commits that actually followed were the round-16 freeze. This is the same class of drift as my round-12 F-DG7-1191 (CLOSED_VERIFIED in round 14), which recurred after that round.",
+      "expected": "REQ-DLV-030 (A27): '... work continues from progress.md ...'. The progress.md header says the orchestrator updates it 'at every step change'. At a frozen candidate the checkpoint names the current candidate, the round under review, the findings pending verification and the next action, as it did at c2c2b35bd after the F-DG7-1191 repair.",
+      "actual": "A session resuming from progress.md alone would try to freeze round 14. The true state (round 16 under review on eac196a1) can be recovered only through the header's rule to reconcile with stages.json, findings.json and the latest review round first. My re-drill did exactly that: --reconcile flags every older record as STALE and stages.json names round 16. So nothing is approved or lost, and the product and the candidate are unaffected. progress.md is not a candidate file. Low, not mandatory; not blocking in my verdict. However, a fix committed after this freeze cannot be an ancestor of ea6fe3899, so on this candidate the finding can end only as an accepted observation (a specialist and the release-auditor) once the checkpoint is corrected, or close on a later candidate. REQ-DLV-028's progress update at the DG7 gate will need the correction anyway. Owner: the delivery-orchestrator, who maintains progress.md. No implementer role listed in the assignment owns it, and that contradiction is disclosed in my record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/52e-progress-checkpoint-stale.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/52-a27-redrill.log",
+        "docs/delivery/progress.md",
+        "docs/delivery/stages.json",
+        "docs/delivery/findings.json"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-16/qa-verifier.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T23:40:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 16 by qa-verifier (T-DG7-REV-QA-RG16) on candidate sha256:eac196a1 (source ea6fe3899). Low, not mandatory, not blocking in my verdict: progress.md's DG7 checkpoint was not updated for rounds 14 to 16 (a recurrence of the F-DG7-1191 class). A records-only defect; the candidate and the product are unaffected."
+        }
+      ]
     }
   ]
 }
