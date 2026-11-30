@@ -1,0 +1,77 @@
+# restore.sh replaced by its round-4 version (2fd69c37); test file = candidate + DOM-RG5 T-E15d shim (probe-t15d-nonroot.diff)
+port-policy: PostgreSQL listening on port 32314 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+✔ T-E7: a restore into a fresh database passes R1–R8 and writes restore-report.json with every step's seconds (10481.712256ms)
+✖ T-E15a (F-DG7-1101): a symbolic link to an empty 0700 directory is restored like that directory; R7 passes (10296.201336ms)
+﹣ T-E15b (F-DG7-1101): the default owner is the link target's owner, not the link's (uid 10001 as in Compose) (9.908055ms) # not runnable here: chown to 10001:10001 failed (chown: changing ownership of '/var/tmp/mth-run.8tohgF/mth-backup-test-TGSSvy/t15b-real-evidence': Operation not permitted)
+✖ T-E15c (F-DG7-1101): a dangling link or a link to a regular file is refused (exit 2); the database stays empty (4857.456794ms)
+✖ T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched (5513.176884ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 52608.333653
+
+✖ failing tests:
+
+test at deploy/scripts/tests/backup-restore.test.mjs:707:1
+✖ T-E15a (F-DG7-1101): a symbolic link to an empty 0700 directory is restored like that directory; R7 passes (10296.201336ms)
+  AssertionError [ERR_ASSERTION]: restore: check R7 failed: expected {"verified": 0, "mismatches": 0, "retentionFiles": 2, "owner": "0:0", "otherOwner": 0, "groupOrOtherBits": 0}, got {"verified": 0, "mismatches": 0, "retentionFiles": 2, "owner": "0:0", "otherOwner": 0, "groupOrOtherBits": 1}
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///var/tmp/mth-run.8tohgF/c/deploy/scripts/tests/backup-restore.test.mjs:718:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at deploy/scripts/tests/backup-restore.test.mjs:760:1
+✖ T-E15c (F-DG7-1101): a dangling link or a link to a regular file is refused (exit 2); the database stays empty (4857.456794ms)
+  AssertionError [ERR_ASSERTION]: mkdir: cannot create directory ‘/var/tmp/mth-run.8tohgF/mth-backup-test-TGSSvy/t15c-dangling-link’: File exists
+  
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///var/tmp/mth-run.8tohgF/c/deploy/scripts/tests/backup-restore.test.mjs:767:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at deploy/scripts/tests/backup-restore.test.mjs:785:1
+✖ T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched (5513.176884ms)
+  AssertionError [ERR_ASSERTION]: restore: check R7 failed: expected the evidence owned by 1001:1000, got: chown: changing ownership of '/var/tmp/mth-run.8tohgF/mth-backup-test-TGSSvy/t15d-evidence/retention/01a22b2d-eba6-7123-9470-264309e65d95/tables/processed_message.ndjson': Operation not permitted chown: changing ownership of '/var/tmp/mth-run.8tohgF/mth-backup-test-TGSSvy/t15d-evidence/retention/01a
+  
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///var/tmp/mth-run.8tohgF/c/deploy/scripts/tests/backup-restore.test.mjs:799:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1
+restored byte-identical

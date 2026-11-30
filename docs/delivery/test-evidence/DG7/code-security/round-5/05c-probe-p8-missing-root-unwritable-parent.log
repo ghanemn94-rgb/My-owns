@@ -1,0 +1,15 @@
+$ (clone 453af0ead + probes 05-probe-cs-rg5.tail.mjs.txt + 05c-probe-p8.tail.mjs.txt) QA_PG_PORT=32480 tests/qa/support/with-pg.sh node --test --test-name-pattern CS-RG5-P8 deploy/scripts/tests/cs-rg5-probe8.test.mjs   # observation probe: it records the outcome, it asserts nothing
+port-policy: PostgreSQL listening on port 32480 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+P8 exit 1 | output: mkdir: cannot create directory ‘/var/tmp/mth-run.qAYhMu/mth-backup-test-zqm4oi/p8-parent/evidence’: Permission denied
+P8 target tables after the run: 351
+✔ CS-RG5-P8 (observation): NON-ROOT: a MISSING root under a parent the runner cannot write (5098.015051ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21749.165243
+exit 0

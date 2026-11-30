@@ -1,0 +1,31 @@
+## 2026-11-30T06:29:43Z node v24.22.3
+$ git rev-parse HEAD
+828139fe153b184076acd7293c5e87532bd17b15
+$ git log --oneline 453af0ead..HEAD
+828139fe1 DG7 round 5: freeze candidate 21b50574 and assignments
+$ git diff --name-only 453af0ead..HEAD
+docs/delivery/assignments/DG7/round-5/code-security-reviewer.md
+docs/delivery/assignments/DG7/round-5/domain-reviewer.md
+docs/delivery/assignments/DG7/round-5/qa-verifier.md
+docs/delivery/candidates/DG7/21b505749cd1db68.manifest.json
+docs/delivery/stages.json
+$ node tools/gates/candidate.mjs --stage DG7
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit 0
+$ node tools/gates/candidate.mjs --stage DG7 --ref 453af0ead2314312445b7ffb570a9256364f1462
+{"stage":"DG7","source":"453af0ead2314312445b7ffb570a9256364f1462","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit 0
+$ node tools/gates/candidate.mjs --stage DG7 --diff
+{
+  "frozen": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "working_tree": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit 0
+$ manifest entries
+3160
+$ clone HEAD
+453af0ead2314312445b7ffb570a9256364f1462

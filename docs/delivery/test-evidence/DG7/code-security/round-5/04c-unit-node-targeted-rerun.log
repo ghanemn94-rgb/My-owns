@@ -1,0 +1,20 @@
+== targeted re-run of the two files that failed in runs 1 and 2: npx vitest run --configLoader runner --project unit-node tests/qa/unit/a13-child-ready-race.test.ts tests/qa/unit/a18-harness-blocked.test.ts   (clone 453af0ead, node v24.22.3)
+
+ RUN  v3.2.7 /var/tmp/mth-run.qAYhMu/rv
+
+ ✓ |unit-node| tests/qa/unit/a13-child-ready-race.test.ts (6 tests) 2851ms
+   ✓ A13 harness: waiting for a child's READY line (T-DG7-QA-F) > resolves for a child that prints READY and exits at once, 50 times in a row, with the whole output  2334ms
+   ✓ A13 harness: waiting for a child's READY line (T-DG7-QA-F) > rejects on a timeout for a child that never prints READY  305ms
+ ✓ |unit-node| tests/qa/unit/a18-harness-blocked.test.ts (13 tests) 40512ms
+   ✓ the A18 harness file: absent inputs skip with BLOCKED, wrong inputs fail (child Vitest run) > absent: exit 0, the six drill tests skipped, a skipped BLOCKED test names the inputs, nothing failed  13341ms
+   ✓ the A18 harness file: absent inputs skip with BLOCKED, wrong inputs fail (child Vitest run) > incomplete (only the archive set): exit 1, the input check and all six drill tests fail naming the inputs  13424ms
+   ✓ the A18 harness file: absent inputs skip with BLOCKED, wrong inputs fail (child Vitest run) > present but wrong (not an archive): the drill runs, rejects it and the drill tests fail; exit 1  13736ms
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  06:59:53
+   Duration  40.94s (transform 121ms, setup 0ms, collect 174ms, tests 43.36s, environment 0ms, prepare 235ms)
+
+exit=0
+== uptime/load at the end
+ 07:00:34 up 37 min,  0 user,  load average: 6.62, 9.68, 8.44

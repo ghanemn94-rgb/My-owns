@@ -1,0 +1,39 @@
+v24.22.3
+uid=0(root) gid=0(root) groups=0(root)
+port-policy: PostgreSQL listening on port 32310 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+✔ T-E1: the set has exactly the ADR-0066 §1 layout, schemaVersion mth-backup/1, every listed SHA-256 matches (15.678539ms)
+✔ T-E2: table-counts.tsv equals the dump's snapshot: a row committed during the dump is in neither (38.50829ms)
+✔ T-E3: config/ holds no secret value; the keys and the *_FILE pointers are kept (1.336581ms)
+✔ T-E4: a changed byte in any set file -> restore exit 2 naming the file; the target stays empty (2024.814302ms)
+✔ T-E5: a manifest from another PostgreSQL major -> exit 2 with the §E.5 line (557.586651ms)
+✔ T-E6: a non-empty target database or evidence store -> exit 2; nothing written (1025.660963ms)
+✔ T-E7: a restore into a fresh database passes R1–R8 and writes restore-report.json with every step's seconds (7397.267113ms)
+✔ T-E8: a failing step records a `failed` set with its reason through backup_set_record() (1921.24835ms)
+✔ T-E9: the backup_set_record() argument has exactly the 19 keys of ADR-0066 §6 (0.631285ms)
+✔ T-E10 (F-DG7-1012): a set taken under umask 022 is owner-only: directories 0700, files 0600 (1.152605ms)
+✔ T-E11 (F-DG7-1012): the Compose sequence (database, a copy-out under umask 022, finish) ends owner-only (2569.589736ms)
+✔ T-E11b (F-DG7-1081): --phase finish refuses a set whose config/ listing is missing or whose config/ changed (2482.776232ms)
+✔ T-E12 (F-DG7-1012): a backup root that is world-writable like /tmp (1777) is refused (exit 2); nothing is written (12.248978ms)
+✔ T-E12 (F-DG7-1012): a backup root that is group-writable (0770) is refused (exit 2); nothing is written (12.527206ms)
+✔ T-E13a (F-DG7-1053): a symbolic link (and a chain of two) to an owner-only directory is accepted (1900.040674ms)
+✔ T-E13b (F-DG7-1053): a symbolic link to a world-writable like /tmp (1777) directory is refused, naming the target (12.499927ms)
+✔ T-E13b (F-DG7-1053): a symbolic link to a group-writable (0770) directory is refused, naming the target (12.291066ms)
+✔ T-E13c (F-DG7-1053): a dangling symbolic link is refused (exit 2) and nothing is created (11.865073ms)
+✔ T-E13d (F-DG7-1053): a symbolic link to a regular file is refused as not a directory (13.356061ms)
+✔ T-E14 (F-DG7-1072/1082): restored evidence belongs to the evidence root's owner, directories 0700, files 0600 (7966.864051ms)
+✔ T-E14b (F-DG7-1082): --evidence-owner must be <uid>:<gid> (exit 2, nothing written) (169.883695ms)
+﹣ T-E14c (F-DG7-1082): as root, the restore hands the evidence to the root's owner (uid 10001 as in Compose) (3.857838ms) # not runnable here: chown to 10001:10001 failed (chown: changing ownership of '/var/tmp/mth-run.8tohgF/mth-backup-test-Ua0nqb/t14c-evidence': Operation not permitted)
+✔ T-E15a (F-DG7-1101): a symbolic link to an empty 0700 directory is restored like that directory; R7 passes (8609.239226ms)
+﹣ T-E15b (F-DG7-1101): the default owner is the link target's owner, not the link's (uid 10001 as in Compose) (3.957758ms) # not runnable here: chown to 10001:10001 failed (chown: changing ownership of '/var/tmp/mth-run.8tohgF/mth-backup-test-Ua0nqb/t15b-real-evidence': Operation not permitted)
+✔ T-E15c (F-DG7-1101): a dangling link or a link to a regular file is refused (exit 2); the database stays empty (1306.822451ms)
+﹣ T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched (0.402739ms) # not runnable here: the runner is root, which may change owners; the case needs a non-root runner
+ℹ tests 26
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 51797.536071
+exit 0

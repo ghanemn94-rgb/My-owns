@@ -1,0 +1,96 @@
+== pnpm -r build (disposable clone at 453af0ead, node_modules COPIED from the repo, node v24.22.3)
+apps/web build$ tsc -p tsconfig.json && vite build
+packages/config build: Done
+packages/reporting build: Done
+apps/web build: vite v7.3.7 building client environment for production...
+apps/web build: transforming...
+apps/web build: ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+apps/web build: "// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+apps/web build: in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+apps/web build: ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+apps/web build: "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+apps/web build:  * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+apps/web build:  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+apps/web build: in "../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+apps/web build: ✓ 820 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                                                        1.11 kB │ gzip:   0.48 kB
+apps/web build: (!) Some chunks are larger than 500 kB after minification. Consider:
+apps/web build: - Using dynamic import() to code-split the application
+apps/web build: - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+apps/web build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+apps/web build: ✓ built in 21.70s
+apps/web build: Done
+packages/db build$ tsc -p tsconfig.build.json
+packages/db build: Done
+apps/api build$ tsc -p tsconfig.build.json && node scripts/register-snapshot.mjs --csv ../../docs/delivery/requirements.csv --deps ../../docs/handover/external-dependencies.json --out dist/release/register-snapshot.json
+apps/worker build$ tsc -p tsconfig.build.json
+apps/worker build: Done
+apps/api build: register-snapshot: wrote dist/release/register-snapshot.json (412 rows, sha256 6c3604f1b1d9)
+apps/api build: Done
+exit=0
+== clone origin set to the repository's origin URL (scan-assets R2 identifiers; see round-4 note)
+$ node tools/release/scan-assets.mjs
+scan-assets: BLOCKED: --web not found; run pnpm -r build first
+exit=2
+$ node --test tools/release/tests/scan-assets.test.mjs
+﹣ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (0.673014ms) # BLOCKED: no assembled runtime tree; set MTH_RELEASE_RUNTIME_DIR (deploy/scripts/assemble-runtime.sh)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1235.779573
+exit=0
+== deploy/scripts/assemble-runtime.sh . $TMPDIR/cs5-runtime   (clone 453af0ead, built, COPIED node_modules; prunes the clone's node_modules in place)
+    at async registerProject (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:105463:7)
+    at async getContext (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:129463:7)
+    at async mutateModules (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:162923:17)
+    at async recursive (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164367:100)
+    at async recursiveInstallThenUpdateWorkspaceState (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164878:31)
+    at async installDeps (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164685:11)
+    at async /root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:201528:23
+    at async main (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:201486:34)
+exit=226
+== git remote get-url origin (clone): https://github.com/ghanemn94-rgb/My-owns
+$ node tools/release/scan-assets.mjs --web apps/web/dist --runtime $TMPDIR/cs5-runtime --config .
+scan-assets: BLOCKED: /var/tmp/mth-run.qAYhMu/cs5-runtime/node_modules not found; run pnpm -r build first
+exit=2
+$ MTH_RELEASE_RUNTIME_DIR=$TMPDIR/cs5-runtime node --test tools/release/tests/scan-assets.test.mjs
+﹣ T-A11 the real built SPA, runtime tree and configuration scan exits 0 (0.665663ms) # BLOCKED: no assembled runtime tree; set MTH_RELEASE_RUNTIME_DIR (deploy/scripts/assemble-runtime.sh)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 601.807833
+exit=0
+== the assemble attempt above failed with EROFS: pnpm install registers the project in the pnpm store under HOME, which is read-only in this sandbox (the same environment limit as round 4). retry with a writable COPY of the store ($TMPDIR/cs5-store/v10)
+$ deploy/scripts/assemble-runtime.sh --store-dir $TMPDIR/cs5-store/v10 . $TMPDIR/cs5-runtime
+resolve: @mth/api: 18 dependencies resolve; ./dist/index.js imports
+resolve: @mth/worker: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/config: 2 dependencies resolve; ./dist/index.js imports
+resolve: @mth/db: 5 dependencies resolve; ./dist/index.js imports
+resolve: @mth/design-tokens: 0 dependencies resolve; ./dist/index.js imports
+resolve: @mth/reporting: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/shared: 2 dependencies resolve; ./dist/index.js imports
+assemble-runtime: OK 186 packages, 205M -> /var/tmp/mth-run.qAYhMu/cs5-runtime
+exit=0
+$ node tools/release/scan-assets.mjs --web apps/web/dist --runtime $TMPDIR/cs5-runtime --config .
+scan-assets: PASS (15737 files; T1 3570, T2 89, T3 12078)
+exit=0
+$ MTH_RELEASE_RUNTIME_DIR=$TMPDIR/cs5-runtime node --test tools/release/tests/scan-assets.test.mjs
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31341.996133
+exit=0

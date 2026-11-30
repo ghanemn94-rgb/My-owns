@@ -1,0 +1,41 @@
+== npx vitest run --configLoader runner --project unit-node   (clone 453af0ead, built, probe files removed, node v24.22.3)
+
+: expected +0 to be 7 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 7[39m
+[31m+ 0[39m
+
+ ❯ tests/qa/unit/a18-harness-blocked.test.ts:165:32
+    163|     expect(r.exit, why).toBe(1);
+    164|     const failed = r.tests.filter((t) => t.status === "failed");
+    165|     expect(failed.length, why).toBe(DRILL_TESTS + 1);
+       |                                ^
+    166|     for (const t of failed) expect(t.failure, t.title).toContain("QA_A…
+    167|     expect(r.tests.some((t) => t.title.startsWith("BLOCKED:"))).toBe(f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+
+ Test Files  6 failed | 202 passed (208)
+      Tests  1 failed | 3019 passed (3020)
+   Start at  06:52:51
+   Duration  209.10s (transform 20.09s, setup 0ms, collect 278.65s, tests 249.94s, environment 78ms, prepare 25.73s)
+
+== unit-node exit=1
+== npx vitest run --configLoader runner --project unit-formula-nocodegen   (clone 453af0ead, built, probe files removed, node v24.22.3)
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown project config "auto-install-peers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown project config "link-workspace-packages". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v3.2.7 /var/tmp/mth-run.qAYhMu/rv
+
+
+ Test Files  3 passed (3)
+      Tests  259 passed | 2 skipped (261)
+   Start at  06:56:22
+   Duration  7.03s (transform 455ms, setup 0ms, collect 1.43s, tests 5.88s, environment 1ms, prepare 327ms)
+
+== unit-formula-nocodegen exit=0

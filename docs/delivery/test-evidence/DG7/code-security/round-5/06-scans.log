@@ -1,0 +1,11 @@
+$ node tools/release/secret-scan.mjs --scope payload   (clone 453af0ead, node v24.22.3)
+secret-scan: PASS (payload; 3161 files; allowed 33; canary (documented) 22)
+exit 0
+$ node tools/release/claims-scan.mjs   (clone 453af0ead, node v24.22.3)
+claims-scan: PASS (891 files; D 141, U 750; negated 28; allowed 19)
+exit 0
+$ bash -n deploy/scripts/restore.sh   (clone 453af0ead, node v24.22.3)
+exit 0
+$ shellcheck deploy/scripts/restore.sh deploy/scripts/backup.sh   (clone 453af0ead, node v24.22.3)
+timeout: failed to run command ‘shellcheck’: No such file or directory
+exit 127

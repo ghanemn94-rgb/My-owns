@@ -1,0 +1,13 @@
+
+test("CS-RG5-P8 (observation): NON-ROOT: a MISSING root under a parent the runner cannot write", () => {
+  blocked();
+  const target = createDatabase("cs_rg5_p8");
+  const parent = join(work, "p8-parent");
+  mkdirSync(parent);
+  chmodSync(parent, 0o500);
+  const r = runAs1000(rargs(target, join(parent, "evidence"), join(work, "p8-report")));
+  chmodSync(parent, 0o700);
+  console.log("P8 exit", r.status, "| output:", r.out.trim().replace(/\n/g, " | "));
+  console.log("P8 target tables after the run:", tableCount(target));
+  assert.ok(true);
+});

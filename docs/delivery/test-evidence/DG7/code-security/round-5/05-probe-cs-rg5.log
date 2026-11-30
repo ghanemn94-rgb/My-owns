@@ -1,0 +1,28 @@
+$ (clone 453af0ead + appended probes 05-probe-cs-rg5.tail.mjs.txt; node v24.22.3; uid 0) QA_PG_PORT=32450 tests/qa/support/with-pg.sh node --test --test-name-pattern CS-RG5 deploy/scripts/tests/cs-rg5-probe.test.mjs
+port-policy: PostgreSQL listening on port 32450 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+P1 exit 0 restore: test-do-f-set restored and ready in 9.0 s; all checks passed
+P1 R7 {"id":"R7","name":"evidence","actual":{"owner":"0:0","verified":0,"mismatches":0,"otherOwner":0,"retentionFiles":2,"groupOrOtherBits":0},"result":"PASS","expected":{"owner":"0:0","verified":0,"mismatches":0,"otherOwner":0,"retentionFiles":2,"groupOrOtherBits":0}}
+P2 exit 0 restore: test-do-f-set restored and ready in 10.9 s; all checks passed
+P3 exit 2 restore: refused: the target evidence store is not empty
+P4 exit 2 restore: refused: the evidence owner 1001:1000 is not the account running restore.sh (1000:1000); run the restore as that account or as root
+P5 exit 2 restore: refused: the target evidence store /var/tmp/mth-run.qAYhMu/mth-backup-test-ZC0MYz/p5-ev is not writable by the account running restore.sh (1000:1000)
+P6 exit 0 restore: test-do-f-set restored and ready in 10.6 s; all checks passed
+P6 R7 {"id":"R7","name":"evidence","actual":{"owner":"1000:1000","verified":0,"mismatches":0,"otherOwner":0,"retentionFiles":2,"groupOrOtherBits":0},"result":"PASS","expected":{"owner":"1000:1000","verified":0,"mismatches":0,"otherOwner":0,"retentionFiles":2,"groupOrOtherBits":0}}
+P7 exit 2 restore: refused: the target evidence path /var/tmp/mth-run.qAYhMu/mth-backup-test-ZC0MYz/p7-link is a symbolic link whose target does not exist (/var/tmp/mth-run.qAYhMu/mth-backup-test-ZC0MYz/p7-missing); create the target directory or pass it directly
+✔ CS-RG5-P1: a RELATIVE chain of two links to an empty 0755 directory is restored into that directory; R7 PASS (9696.5727ms)
+✔ CS-RG5-P2: a missing root BELOW a symlinked ancestor is created in the link target; R7 PASS (11786.481632ms)
+✔ CS-RG5-P3: a link to a NON-EMPTY directory is refused (exit 2); database empty; directory untouched (969.160754ms)
+✔ CS-RG5-P4: NON-ROOT (uid 1000 in a user namespace): another --evidence-owner is refused (exit 2) before the database (1152.962773ms)
+✔ CS-RG5-P5: NON-ROOT: an existing root the runner cannot write (0500) is refused (exit 2) before the database (1160.554349ms)
+✔ CS-RG5-P6: NON-ROOT: a symlinked root owned by the runner restores with the default owner; R7 PASS (11363.336591ms)
+✔ CS-RG5-P7: NON-ROOT: a dangling link is refused (exit 2) before the database (805.346461ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50823.330678
+exit 0

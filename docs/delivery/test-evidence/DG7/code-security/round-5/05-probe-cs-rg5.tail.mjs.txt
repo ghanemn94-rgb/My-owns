@@ -1,0 +1,114 @@
+
+// ---- code-security-reviewer DG7 round-5 probes (disposable; NOT part of the candidate) ----
+function runAs1000(args) {
+  const r = spawnSync(
+    "unshare",
+    ["--user", "--map-user=1000", "--map-group=1000", "bash", "-c", 'umask 022; exec bash "$0" "$@"', RESTORE, ...args],
+    { cwd: REPO, env: { PATH: process.env.PATH, HOME: process.env.HOME ?? tmpdir(), TMPDIR: work, LANG: "C.UTF-8" }, encoding: "utf8", timeout: 600_000 },
+  );
+  return { status: r.status, out: `${r.stdout}${r.stderr}` };
+}
+const rargs = (target, ev, out, extra = []) => ["--from", set, "--target-database-url", dbUrl(target), "--target-evidence-path", ev, "--out", out, ...extra];
+const r7of = (out) => JSON.parse(readFileSync(join(out, "restore-report.json"), "utf8")).checks.find((c) => c.id === "R7");
+
+test("CS-RG5-P1: a RELATIVE chain of two links to an empty 0755 directory is restored into that directory; R7 PASS", () => {
+  blocked();
+  const target = createDatabase("cs_rg5_p1");
+  const real = join(work, "p1-real");
+  mkdirSync(real, { mode: 0o755 });
+  chmodSync(real, 0o755);
+  symlinkSync("p1-real", join(work, "p1-link1"));
+  symlinkSync("p1-link1", join(work, "p1-link2"));
+  const out = join(work, "p1-report");
+  const r = restore(set, target, join(work, "p1-link2"), out);
+  console.log("P1 exit", r.status, r.out.trim().split("\n").slice(-2).join(" | "));
+  assert.equal(r.status, 0, r.out);
+  for (const p of owners(real)) assert.equal(p.mode, p.dir ? 0o700 : 0o600, p.path);
+  const r7 = r7of(out);
+  console.log("P1 R7", JSON.stringify(r7));
+  assert.equal(r7.result, "PASS");
+  assert.ok(lstatSync(join(work, "p1-link2")).isSymbolicLink());
+});
+
+test("CS-RG5-P2: a missing root BELOW a symlinked ancestor is created in the link target; R7 PASS", () => {
+  blocked();
+  const target = createDatabase("cs_rg5_p2");
+  const real = join(work, "p2-real-parent");
+  mkdirSync(real, { mode: 0o700 });
+  symlinkSync(real, join(work, "p2-parent-link"));
+  const out = join(work, "p2-report");
+  const r = restore(set, target, join(work, "p2-parent-link", "evidence"), out);
+  console.log("P2 exit", r.status, r.out.trim().split("\n").slice(-1).join(""));
+  assert.equal(r.status, 0, r.out);
+  assert.equal(r7of(out).result, "PASS");
+  assert.ok(owners(join(real, "evidence")).filter((p) => !p.dir).length >= 2);
+});
+
+test("CS-RG5-P3: a link to a NON-EMPTY directory is refused (exit 2); database empty; directory untouched", () => {
+  blocked();
+  const target = createDatabase("cs_rg5_p3");
+  const real = join(work, "p3-real");
+  mkdirSync(real);
+  writeFileSync(join(real, "keep.txt"), "synthetic");
+  symlinkSync(real, join(work, "p3-link"));
+  const r = restore(set, target, join(work, "p3-link"), join(work, "p3-report"));
+  console.log("P3 exit", r.status, r.out.trim());
+  assert.equal(r.status, 2, r.out);
+  assert.match(r.out, /the target evidence store is not empty/);
+  assert.equal(tableCount(target), 0);
+  assert.deepEqual(readdirSync(real), ["keep.txt"]);
+});
+
+test("CS-RG5-P4: NON-ROOT (uid 1000 in a user namespace): another --evidence-owner is refused (exit 2) before the database", () => {
+  blocked();
+  const target = createDatabase("cs_rg5_p4");
+  const ev = join(work, "p4-ev");
+  mkdirSync(ev, { mode: 0o700 });
+  const r = runAs1000(rargs(target, ev, join(work, "p4-report"), ["--evidence-owner", "1001:1000"]));
+  console.log("P4 exit", r.status, r.out.trim());
+  assert.equal(r.status, 2, r.out);
+  assert.match(r.out, /evidence owner 1001:1000 is not the account running restore\.sh \(1000:1000\)/);
+  assert.equal(tableCount(target), 0);
+  assert.deepEqual(readdirSync(ev), []);
+});
+
+test("CS-RG5-P5: NON-ROOT: an existing root the runner cannot write (0500) is refused (exit 2) before the database", () => {
+  blocked();
+  const target = createDatabase("cs_rg5_p5");
+  const ev = join(work, "p5-ev");
+  mkdirSync(ev);
+  chmodSync(ev, 0o500);
+  const r = runAs1000(rargs(target, ev, join(work, "p5-report")));
+  console.log("P5 exit", r.status, r.out.trim());
+  chmodSync(ev, 0o700);
+  assert.equal(r.status, 2, r.out);
+  assert.match(r.out, /is not writable by the account running restore\.sh/);
+  assert.equal(tableCount(target), 0);
+});
+
+test("CS-RG5-P6: NON-ROOT: a symlinked root owned by the runner restores with the default owner; R7 PASS", () => {
+  blocked();
+  const target = createDatabase("cs_rg5_p6");
+  const real = join(work, "p6-real");
+  mkdirSync(real, { mode: 0o700 });
+  symlinkSync(real, join(work, "p6-link"));
+  const out = join(work, "p6-report");
+  const r = runAs1000(rargs(target, join(work, "p6-link"), out));
+  console.log("P6 exit", r.status, r.out.trim().split("\n").slice(-2).join(" | "));
+  assert.equal(r.status, 0, r.out);
+  const r7 = r7of(out);
+  console.log("P6 R7", JSON.stringify(r7));
+  assert.equal(r7.result, "PASS");
+  assert.equal(r7.actual.owner, "1000:1000"); // as seen inside the namespace
+});
+
+test("CS-RG5-P7: NON-ROOT: a dangling link is refused (exit 2) before the database", () => {
+  blocked();
+  const target = createDatabase("cs_rg5_p7");
+  symlinkSync(join(work, "p7-missing"), join(work, "p7-link"));
+  const r = runAs1000(rargs(target, join(work, "p7-link"), join(work, "p7-report")));
+  console.log("P7 exit", r.status, r.out.trim());
+  assert.equal(r.status, 2, r.out);
+  assert.equal(tableCount(target), 0);
+  assert.equal(existsSync(join(work, "p7-missing")), false);
+});
