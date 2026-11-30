@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1231",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Judged afresh in round 16 on candidate sha256:eac196a1...e28b (source ea6fe389926320adae778cad6fc9afc20144d7b9). I am the reporter. The owner is the delivery-orchestrator, and I authored none of the repair. fix_revision b1a03524f is an ancestor of ea6fe389. What I read: the rules.mjs diff (e50825082..ea6fe389). collectRaisedFindings now accepts a sidecar finding whose reported_by is not the sidecar's role only when an EARLIER-processed sidecar (ascending rounds, then sorted files) already raised the same id with the same reported_by. The immutable-field check (stage_id, requirement, severity, mandatory_violation, title, reported_by) still runs against the first raise, and the first raise stays the one compared with findings.json. import-findings.mjs skips an already-imported id before its reported_by check, so the two tools agree. D-291 records the change as user-approved, and the in-repo test covers the verbatim re-listing, a new foreign id and a different reporter. What I ran: (1) validate.mjs --stage DG7 at HEAD bb4e6c91d. The 'round-13/domain-reviewer.findings.json: finding F-DG7-1191 reported_by qa-verifier but the sidecar belongs to domain-reviewer' error is gone (46 to 44 problems; the diff against round 15's log is exactly this line, the three F-DG7-1191 mirror lines and the round-number and pending-verification lines). (2) The round-13 sidecar's F-DG7-1191 object equals the round-12 qa-verifier original key for key. (3) Gate tool tests 68/68 and agent tool tests 23/23. (4) An adversarial probe of eight attempts to launder a finding through the rule, all rejected or of no effect: a downgrade of severity or mandatory, a changed title or requirement, a foreign copy in an EARLIER round, a foreign copy in an alphabetically earlier sidecar of the same round, an invented id attributed to another role, a relabelled stage, changed mutable text (ignored: the first raise is kept, and findings.json is still compared with it), and a re-listing used in place of a verification (closure still refused). Residual, disclosed: non-gate-round sidecars are not bound to a run, so an orchestrator can add a file to an old round. That predates this change. The change only lets such a file restate a finding unchanged, never create or alter one.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-16/01b-validate-stage-DG7.log",
+        "docs/delivery/test-evidence/DG7/domain/round-16/03-relist-adversarial-probe.log",
+        "docs/delivery/test-evidence/DG7/domain/round-16/03-relist-adversarial-probe.test.mjs.txt",
+        "docs/delivery/test-evidence/DG7/domain/round-16/04-round13-sidecar-vs-original.log",
+        "docs/delivery/test-evidence/DG7/domain/round-16/05-gate-tool-tests.log",
+        "tools/gates/lib/rules.mjs",
+        "tools/gates/import-findings.mjs",
+        "docs/delivery/decisions.md"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1232",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Judged afresh in round 16 on candidate sha256:eac196a1...e28b (source ea6fe389926320adae778cad6fc9afc20144d7b9). I am the reporter, and the owner is the delivery-orchestrator. fix_revision b1a03524f is an ancestor of ea6fe389. What I read: findings.json now holds F-DG7-1191's verification as by_role domain-reviewer, with the round-14 domain run's invocation_reference (DG7-T-DG7-REV-DOM-RG14-...-140c3a99), at 2026-11-30T17:45:00Z, result PASS, and evidence and note equal to round-14 domain-reviewer.verifications.json. That is the sidecar collectVerifications selects. What I ran: validate.mjs --stage DG7. The three errors 'verification by qa-verifier, sidecar by domain-reviewer', 'verification invocation is not the verifying reviewer's own run for round-14' and 'verification evidence differs from the sidecar' are gone. The only F-DG7-1191 line left is 'fix 4f0e8fc27e is not in the gate candidate', which comes from the old gate record's candidate 21b50574 (4f0e8fc27 is an ancestor of ea6fe389). The repair is the hand re-mirror, not the tool alignment that my round-15 expected text offered as its first remedy. import-findings (last role wins) and collectVerifications (first file wins) still break a same-round tie in opposite directions, and D-291 discloses this. I accept the repair because the defect as raised, findings.json disagreeing with the validator for F-DG7-1191, is gone. The residual divergence fails closed (any future mismatch is a validator error, never a silent pass). findings.json is outside the candidate. And no finding has two verifiers in round 16 (code-security verifies 1211 and 1212, qa 1221 to 1223, and I verify 1231 and 1232), so it cannot recur at this gate. One point does not hold as stated: the 'DG6 rounds 3 and 7' precedent cited in D-291 is not recorded in decisions.md, so D-291 is the convention's only record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-16/01b-validate-stage-DG7.log",
+        "docs/delivery/findings.json",
+        "docs/delivery/reviews/DG7/round-14/domain-reviewer.verifications.json",
+        "docs/delivery/reviews/DG7/round-14/domain-reviewer.json",
+        "tools/gates/import-findings.mjs",
+        "tools/gates/lib/rules.mjs",
+        "docs/delivery/decisions.md"
+      ]
+    }
+  ]
+}
