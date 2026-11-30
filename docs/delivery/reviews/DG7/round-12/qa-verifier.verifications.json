@@ -1,0 +1,22 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1111",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified as the reporter in round 12 (a run with the Claude Code Bash sandbox active; no 'socat not installed' warning in this run's stderr.log) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462), reading ADR-0066 and backup-restore.md from the frozen commit's git objects (log 85; both blobs are identical at HEAD). The fix revision 16d961d03c0f58065564ac692d4df3466e91f9ba (DO-D15 and SA-ADR74) is an ancestor of 453af0ead, and no file of ADR-0066, backup-restore.md or restore.sh changed between them. My round-4 reproduction grep (evidence-owner|otherOwner|groupOrOtherBits|rg4c), which found nothing on 9d3d5f62, now finds the amended §7 step 5 (l.109) and R7 row (l.124) with their pointers to Amendment 3 A3.2, the restated A2.6 (l.369), and Amendment 3 itself (l.407ff): A3.1 the phased config listing with its finish-phase refusals, A3.2 the --evidence-owner rule (default owner, chown -R then 0700/0600, R7 owner/otherOwner/groupOrOtherBits, a failed chown as an R7 failure after step 4), A3.4 restating A2.6 from the rg4, rg4b and rg4c logs, A3.5 superseding A2.7's 'open findings' paragraph and A3.6 replacing residual 9. backup-restore.md §8 records rg4c (l.217, l.232). Each statement matches the candidate's restore.sh (l.62, 73, 204-210, 268-269) and what I ran this round: T-E1 to T-E15 23 pass, 3 skipped with their reasons, exit 0 (73b); my round-3, round-4 and round-5 backup/restore regression tests 2/2, 6/6 and 8/8 (82, 83, 84); the A19 restore drill exit 0 with R7 carrying owner, otherOwner 0 and groupOrOtherBits 0 (76); and the orchestrator's rg5 Compose drill on 16d961d03 (no non-delivery change to 453af0ead), C0-C11 PASS with R7 owner 10001:10001 and 2 evidence objects (50). Closed. The remaining DO-D15 lag in A3.3/A3.5/residual 11 is F-DG7-1121 (accepted as an observation), not this finding.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-12/85-verify-F-DG7-1111.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/73b-backup-restore-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/82-split-phase-config.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/83-split-phase-and-owner.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/84-restore-symlink-root.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/76-a19-restore-drill.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/50-compose-drill-logs.log",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "docs/handover/backup-restore.md",
+        "deploy/scripts/restore.sh"
+      ]
+    }
+  ]
+}
