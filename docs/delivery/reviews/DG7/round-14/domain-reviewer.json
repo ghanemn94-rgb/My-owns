@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "stage_id": "DG7",
+  "round": 14,
+  "candidate_id": "sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f",
+  "source_commit": "c2c2b35bdcf767db1384df88804b543356cc0ab4",
+  "reviewer_role": "domain-reviewer",
+  "invocation_reference": {
+    "kind": "claude-code-cli-session",
+    "run_id": "DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99",
+    "session_id": "140c3a99-0ca1-49ee-a1dc-66fece77dffc"
+  },
+  "implementation_author": [
+    "devops-engineer",
+    "backend-workflow-engineer",
+    "frontend-ux-engineer",
+    "kpi-benefits-engineer",
+    "solution-architect",
+    "transformation-analyst",
+    "qa-verifier",
+    "delivery-orchestrator"
+  ],
+  "independence_declaration": {
+    "reviewer_authored_reviewed_scope": false,
+    "statement": "domain-reviewer authored nothing in the DG7 candidate: no implementation, test, ADR, handover text, register row, release tool, drill script, decision, environment entry, progress.md or stages.json change. I am neither the reporter nor the owner of F-DG7-1151, 1152, 1153, 1155 or 1191 (release-auditor and qa-verifier reported them; delivery-orchestrator owns them). This verdict rests on my own runs in this session (run DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99). I used the repository read-only, and a disposable full git clone of c2c2b35bd under $TMPDIR (not shallow), which I deleted at the end. I formed this verdict without reading any other reviewer's round-14 record; I read my own role's round-10 and round-13 records only for method and history."
+  },
+  "assignment": "docs/delivery/assignments/DG7/round-14/domain-reviewer.md",
+  "requirements_checked": [
+    "REQ-DLV-005",
+    "REQ-DLV-008",
+    "REQ-DLV-009",
+    "REQ-DLV-010",
+    "REQ-DLV-011",
+    "REQ-DLV-012",
+    "REQ-DLV-014",
+    "REQ-DLV-018",
+    "REQ-DLV-021",
+    "REQ-DLV-024",
+    "REQ-DLV-027",
+    "REQ-DLV-028",
+    "REQ-DLV-030",
+    "REQ-DLV-031",
+    "REQ-DLV-039",
+    "REQ-DLV-040",
+    "REQ-DLV-041",
+    "REQ-S01-001",
+    "REQ-S01-006",
+    "REQ-S02-003",
+    "REQ-S02-005",
+    "REQ-S16-008",
+    "REQ-S16-009",
+    "REQ-S16-024",
+    "REQ-S16-031",
+    "REQ-S16-033",
+    "REQ-S17-004",
+    "REQ-S19-001",
+    "REQ-S19-002",
+    "REQ-S19-003",
+    "REQ-S19-005",
+    "REQ-S19-007",
+    "REQ-S19-008",
+    "REQ-S19-009",
+    "REQ-S19-010",
+    "REQ-S19-011",
+    "REQ-S19-012",
+    "REQ-S19-013",
+    "REQ-S19-014",
+    "REQ-S19-015",
+    "REQ-S19-016",
+    "REQ-S19-017",
+    "REQ-S19-018",
+    "REQ-S19-019",
+    "REQ-S20-018",
+    "REQ-S20-019",
+    "REQ-S20-023",
+    "REQ-S20-026",
+    "REQ-S20-027",
+    "REQ-S20-028",
+    "REQ-S20-031",
+    "REQ-S21-002",
+    "REQ-S21-003",
+    "REQ-S21-004"
+  ],
+  "checks_run": [
+    {
+      "id": "DOM-RG14-00-candidate-and-sandbox",
+      "procedure": "Verify the assignment hash, HEAD, clone depth and the commits after source_commit; recompute the candidate id on the working tree and at the ref; diff it against the frozen manifest; confirm the product tree is byte-identical to the previously reviewed candidate 21b50574 (source 453af0ead); probe my own Bash sandbox (socat, network).",
+      "command": "sha256sum <assignment>; git rev-parse HEAD; git rev-parse --is-shallow-repository; git log/diff c2c2b35bd..HEAD; node tools/gates/candidate.mjs --stage DG7 [--ref c2c2b35bd | --diff]; git diff 453af0ead c2c2b35bd -- . ':!docs/delivery' | wc -c; manifest entry diff 21b50574 vs 663e5084; which socat bwrap; node https.get registry.npmjs.org",
+      "environment": "/home/user/My-owns (read-only), Node 22.23.5 (no Node 24 exists on this host: /opt/nvm is absent; environment.md 2026-11-30 says Node 22.23.5 only), full clone, Claude Code Bash sandbox",
+      "expected": "Assignment sha 1e5f214b...; candidate sha256:663e5084...e378f with 3160 files at the working tree and at c2c2b35bd; --diff matches; no product difference from 453af0ead; only decisions.md and environment.md differ between the two manifests; HEAD differs from source_commit only by excluded metadata.",
+      "actual": "Assignment sha256 1e5f214bb78f...815ebd matches. HEAD is 4b01473b2, one commit after c2c2b35bd ('freeze candidate 663e5084 ... and assignments'); it changes only the three round-14 assignments, the new manifest and stages.json, all excluded from the candidate. Not shallow. candidate.mjs gives sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f, 3160 files, at the working tree and at --ref c2c2b35bd (exit 0); --diff: matches true, nothing added, removed or changed (exit 0). git diff 453af0ead c2c2b35bd outside docs/delivery: 0 bytes. The two manifests (3160 entries each) differ in exactly docs/delivery/decisions.md and docs/delivery/environment.md. Two contradictions in the assignment are disclosed, not guessed around. (1) It says 3158 files in one place and 3160 in another; the tool says 3160. (2) It says that git diff --stat 453af0ead c2c2b35bd 'lists only those two files'. It actually lists 724 files, but all the others are excluded review, assignment, run, findings, gate and manifest metadata; the candidate-level diff is exactly the two files. The record format also says 'round: 7' (a template carry-over); I use 14 because the validator requires the record's round to equal its directory (rules.mjs l.682). Node: the Candidate section names 24.21.0 at /opt/nvm, which does not exist; the round section says 'Node 22.23.5 only', and I used that. Sandbox: socat 1.8.0.0 and bwrap are installed. My shell has no direct network (https.get to the registry fails EAI_AGAIN, exit 3). I did not see 'socat not installed' or 'Sandbox disabled' anywhere in my own output.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+        "docs/delivery/candidates/DG7/663e50842a0abac7.manifest.json"
+      ]
+    },
+    {
+      "id": "DOM-RG14-01-gates-and-validator",
+      "procedure": "Run the historical validator for DG1 to DG6 and the DG7 current validator, and the validator's own test suite. Explain every problem the DG7 run reports.",
+      "command": "for s in DG1..DG6; do node tools/gates/validate.mjs --historical --stage $s; done; node tools/gates/validate.mjs --stage DG7; node --test tools/gates/tests/validator.test.mjs (in the clone)",
+      "environment": "/home/user/My-owns (read-only) for the validators; the disposable clone of c2c2b35bd for the validator tests; Node 22.23.5",
+      "expected": "DG1-DG6 historical PASS (exit 0). DG7 current FAILs only because of in-flight conditions (round 14 records not yet written, gate record still the round-9 BLOCKED one, findings pending this round's verifications). Validator tests 60/60.",
+      "actual": "DG1-DG6 --historical: each 'PASS gate DGx (historical)', exit 0. Validator tests: 60 pass, 0 fail, 0 skipped, exit 0. validate.mjs --stage DG7 exits 1 with 32 problems. I explain every one; none is a product defect. (a) 'decision is BLOCKED', the blocking-conditions text, the four failing gate tests, and the round-5/7/9 records 'started before the candidate froze' and 'did not complete successfully': gates/DG7.json is still the round-9 audit's BLOCKED record on the old candidate 21b50574. A new audit on 663e5084 replaces it. (b) 'stages.json: DG7 state REVIEWING' and 'candidate 663e5084 != gate 21b50574': this is the expected in-flight state of round 14. (c) 'round 14 domain/code-security/qa: file not found': these records are written in this round. (d) 'F-DG7-1151/1152/1153/1154/1191 unresolved (FIXED_PENDING_VERIFICATION)' and 'F-DG7-1155 unresolved (OPEN)': they are verified or accepted in this round's sidecars (mine covers 1151, 1152, 1153, 1155 and 1191; the auditor must also accept 1155). (e) 'round 13 domain-reviewer: record lists findings but its .findings.json sidecar is missing': the round-13 record lists the existing finding F-DG7-1191 in findings[] without a sidecar. The record is write-once, and it is in an earlier round on the old candidate. The orchestrator and auditor must decide how the validator treats it; it does not affect this candidate. (f) 'F-DG7-1121 / F-DG7-1141 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)': both are ACCEPTED_OBSERVATION in findings.json, but the accepted_by field is absent. That is an orchestrator import step (import-findings) before the audit, not a candidate defect.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/01-validate-historical-DG6.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/01-validate-historical-DG5.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/01-validate-historical-DG4.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/01-validate-historical-DG3.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/01-validate-historical-DG2.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/01-validate-historical-DG1.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/13-assets-and-validator-tests.log"
+      ]
+    },
+    {
+      "id": "DOM-RG14-02-build",
+      "procedure": "Build the whole workspace in the disposable clone.",
+      "command": "pnpm -r build",
+      "environment": "$TMPDIR full git clone of c2c2b35bd, Node 22.23.5, pnpm 10.33.0. The root node_modules entries were copied, with .pnpm linked read-only to the repository's store, and each package's node_modules symlink directory was copied.",
+      "expected": "exit 0; the API build writes the register snapshot from requirements.csv (412 rows).",
+      "actual": "exit 0 in 6m12s. The API build wrote dist/release/register-snapshot.json (412 rows, sha256 6c3604f1b1d9...). The only non-info output is Vite's '(!) Some chunks are larger than 500 kB after minification' advisory for the web bundle. It is a size warning and not an error; it was also present in earlier rounds.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/02-build.log"
+      ]
+    },
+    {
+      "id": "DOM-RG14-03-p7-mutations-integration",
+      "procedure": "Run the P7 integration suites (release, retention, transfer) and the QA A19 drill test against a disposable PostgreSQL. Read the test names of every P7 mutation for server-side authorization, validation, optimistic concurrency and audit.",
+      "command": "QA_PG_PORT=32320 MTH_PORT_POOL=32321-32399 tests/qa/support/with-pg.sh npx vitest run --configLoader runner --project integration apps/api/test/integration/release apps/api/test/integration/retention apps/api/test/integration/transfer tests/qa/integration/a19-backup-restore-drill.test.ts",
+      "environment": "$TMPDIR clone of c2c2b35bd (built), Node 22.23.5, disposable PostgreSQL 16.15 (UTF8, C) on port 32320, 135 migrations applied to a fresh database",
+      "expected": "All pass. Every P7 mutation has tests for 403 on every role except the right one, 400/422 validation, 428 without If-Match, 409 on a stale If-Match, and an audit event.",
+      "actual": "12 files, 102 tests passed, 0 failed, 0 skipped, exit 0 (186 s). The log has no fail, skip, retry or error line. The test names cover the four mutation rules. updateRetentionClass: '428 without If-Match, 400 on a malformed body ... nothing written', 'each E.5 422 code', '200 with the new version and ETag; audit with before/after and the reason; then 409 on the stale If-Match', and '403 ... for every role but ADM_TECH'. Retention runs: '403 on both requests for every role but ADM_TECH'. Config bundle: 'validate and commit need If-Match (428) and refuse a stale one (409)', 'AUD and a user without grants get 403 on all nine operations', 'writes each item through its kind's path with its own audit event', and 'commit writes drafts, never publishes; job schedules arrive disabled' (T-D4; governance: an import never publishes or approves). Migration export: '400 without a reason', '202 ... audit migration_export.requested', and 'one audit event per transition'.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/03-p7-integration.log"
+      ]
+    },
+    {
+      "id": "DOM-RG14-04-backup-restore-suite",
+      "procedure": "Run the unmodified backup and restore script tests (A19, the container-free half). Then run the root-skipped non-root cases (T-E14b, T-E15d) again as uid 1000 in a user namespace. Judge the Compose drill for the uid-10001 ownership cases.",
+      "command": "QA_PG_PORT=32330 tests/qa/support/with-pg.sh node --test deploy/scripts/tests/backup-restore.test.mjs; QA_PG_PORT=32340 tests/qa/support/with-pg.sh env TMPDIR=<0777 dir> unshare --user --map-user=1000 --map-group=1000 bash -c 'node --test --test-name-pattern=\"T-E15d|T-E14b\" deploy/scripts/tests/backup-restore.test.mjs'",
+      "environment": "$TMPDIR clone of c2c2b35bd, Node 22.23.5, disposable PostgreSQL 16.15; uid 0 for the first run, uid 1000 in a user namespace for the second",
+      "expected": "0 failures; every skip is explained by the environment and covered elsewhere.",
+      "actual": "First run: 26 tests, 23 pass, 0 fail, 3 skipped, exit 0. Each skip is environmental. T-E14c and T-E15b: 'chown to 10001:10001 failed ... Invalid argument', because the sandbox has no uid mapping for 10001. T-E15d: 'the runner is root ... needs a non-root runner'. Second run as uid 1000: T-E14b and T-E15d pass, 2/2, 0 skipped, exit 0. The two uid-10001 ownership cases are covered by the orchestrator's Compose drill rg5 (DOM-RG14-07): C8/C9 restore as uid 10001, 'uid 10001 reads every object, owner/modes'.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/04-backup-restore.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/04b-backup-restore-nonroot.log"
+      ]
+    },
+    {
+      "id": "DOM-RG14-05-financial-parity-kpi-benefit-semantics",
+      "procedure": "Where P7 touches KPI and benefit semantics (the migration move), run T-C17, including its loaded-target half T-R11. Confirm with git diff against DG6's approved source d8868b2a5 that P7 changed no playbook-logic module or source document. Read the P7 diff of the KPI demo data and of the methodology and tasks modules.",
+      "command": "QA_PG_PORT=32350 tests/qa/support/with-pg.sh npx vitest run --configLoader runner --project integration tests/integration/transfer/financial-parity.test.ts --reporter=verbose; git diff --name-only d8868b2a5 HEAD -- docs/source packages/calc apps/api/src/modules/{benefits,kpi,governance,sustainment,adoption,transformations}",
+      "environment": "$TMPDIR clone of c2c2b35bd, Node 22.23.5, disposable PostgreSQL 16.15 (port 32350)",
+      "expected": "11/11 pass. Plan, measured and validated realized value stay separate; Finance validations survive; decimals are never JSON numbers; Unknown and Stale stay Unknown and Stale; the negative control catches a 0.0001 change; no P7 change to playbook logic.",
+      "actual": "11 passed, 0 failed, exit 0. The passing tests include 'benefit totals: plan, measured and validated realized va[lue]', 'Finance validations: statuses, counts and approved amoun[ts]', 'no numeric value is a JSON number in any financial table file (decimal s[trings])', 'Unknown and Stale stay Unknown and Stale after the move', 'KPI calculation runs: evaluations, variances', and the negative control 'one plan amount changed by 0.0001 ... is caught'. The git diff list is empty: docs/source, packages/calc and the benefits, kpi, governance, sustainment, adoption and transformations modules are unchanged since DG6. P7's other changes keep the semantics. kpis.ts only adds date-relative generation of demo periods (ADR-0064 A4.6, with an anchor beyond 2099-12 refused). The methodology and tasks config-bundle adapters write drafts only and never publish or approve ('Nothing here grants a business, Finance or IT approval'). platform/health.ts reports storage and worker as 'unknown' and never as 'ok' when not evaluated.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/05-financial-parity.log"
+      ]
+    },
+    {
+      "id": "DOM-RG14-06-release-notes-handover-claims",
+      "procedure": "Run the payload secret scan, the claims scan, release-notes --check, check-handover and known-limitations --check with the rg4 report and with the rg3 report that the file cites, then role-matrix and automation-jobs --check. Check that the new environment.md row (the only product-adjacent candidate change) does not change the generated known-limitations. Read the release notes' identity, status, blocker and later-clause sections.",
+      "command": "node tools/release/secret-scan.mjs --scope payload; node tools/release/claims-scan.mjs; node tools/release/release-notes.mjs --csv ... --deps ... --provisional apps/web/src/i18n --out docs/handover/release-notes.md --check; node tools/release/check-handover.mjs --protocol-audit <rg4|rg3>; node tools/release/known-limitations.mjs --protocol-audit <rg4|rg3> [--environment <453af0ead environment.md>] --check; role-matrix.mjs --check; automation-jobs.mjs --check",
+      "environment": "$TMPDIR clone of c2c2b35bd, Node 22.23.5",
+      "expected": "Every scan and --check exits 0 against the report the file names; release notes are current, list no unfinished item (412 IMPLEMENTED), list the later clauses, and claim no approval.",
+      "actual": "secret-scan payload exit 0; claims-scan exit 0; release-notes --check exit 0; role-matrix exit 0; automation-jobs exit 0. With protocol-audit-rg4.json, check-handover exits 1 with only 'generated: FAIL ... known-limitations.md differ', and known-limitations --check also exits 1. With protocol-audit-rg3.json, which is the report known-limitations.md l.41 names (head ea51148..., sha 0215b172...), both exit 0, and every check-handover part passes (index, deployment, summaries, security-links, guides, generated). A scratch --write against rg4 (then reverted) changes only that report pointer line (head 2fd69c37, sha 73efc395...). So the file is current for the report it names; this matches round 10, and the protocol-audit checks belong to the auditor. known-limitations --check with the pre-D-289 environment.md (from 453af0ead) also exits 0, so the new environment row changes no generated handover text. check-handover prints 8 warnings that an 'Arabic section lacks the H.3 provisional line under its heading' (backup-restore.md l.256, release-notes.md l.110-154 x6, upgrades.md l.227). They are warnings, not failures: each block's document states at its top that the Arabic text is provisional, and D-243 Q7 marks all handover Arabic provisional. Release notes: 412 IMPLEMENTED, 0 others; 'These are engineering delivery states, not business approvals.'; 'Unfinished items and release blockers: None'; and the later-clause section says those clauses complete only after DG7, at the seal. deployment.md l.209 states that #0078FF is provisional and not a verified Mobily colour.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/08-release-handover-checks.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/08b-handover-rg3.log",
+        "docs/handover/release-notes.md",
+        "docs/handover/known-limitations.md"
+      ]
+    },
+    {
+      "id": "DOM-RG14-07-compose-and-host-evidence-judged",
+      "procedure": "Judge the orchestrator's container-host evidence (no Docker daemon in my sandbox; I did not re-run it): compose-backup-rg5 (run.txt, drill log), host runs 3b/3c (image build, bundle load/verify, no-egress stack, Keycloak e2e). Check that rg5's source is product-identical to the candidate.",
+      "command": "read docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/{run.txt,02-compose-backup-drill.log}, host/{host-run.log,host-run-3c.log,no-egress-stack.log}; git diff --stat 16d961d03 c2c2b35bd -- . ':!docs/delivery'",
+      "environment": "/home/user/My-owns (read-only); logs only",
+      "expected": "rg5 C0-C11 PASS on a product-identical source; image bundle load/verify PASS; /readyz ready; Keycloak e2e 4/4; failed attempts disclosed.",
+      "actual": "rg5: source 16d961d03, build exit 0, drill exit 0, C0-C11 all PASS in 49.12 s. It covers the backup profile on postgres:18, copy-out, the owner-only set, restore into a second project, verify as uid 10001, migrate up to date and GET /readyz. git diff 16d961d03 c2c2b35bd outside docs/delivery is empty, so the drill ran the same product. Host run: image-bundle 'PASS: load' and 'PASS: verify'; the no-egress stack answers /readyz; host-run-3c b07 Keycloak e2e '4 passed', exit 0. The failed attempts (host-run-1 image build failed, host-run-2 bundle names lost, and rg4b) are kept and disclosed in D-267/D-285. They are not hidden failures. This is a judgement of logs, not a re-run: one host with registry access through a proxy, not air-gapped and not HA (environmental residual, as the assignment says).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/run.txt",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/host/host-run-3c.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/host/no-egress-stack.log"
+      ]
+    },
+    {
+      "id": "DOM-RG14-08-register-about-retention-ar-en",
+      "procedure": "Run the P7 admin screen and retention e2e suites and my probe (spec kept in evidence) in chromium-en and chromium-ar against a real stack. P1: the register API equals the CSV (ids, row count, SHA-256). P2: About equals the CSV and external-dependencies.json. P3: the rendered pages in rtl/ltr carry the 'not business approvals' statement and no approval or certification claim. P4: AUD reads, a user without a role gets 403, anonymous gets 401. P5: an unset retention period shows 'not set', never 0. P6 (new): About API keys and rendered text carry no DG7 approval or official PMI/Mobily claim. Inspect the screenshots.",
+      "command": "PLAYWRIGHT_BROWSERS_PATH=$TMPDIR/pwb E2E_PG_PORT=32370 E2E_API_PORT=32371 MTH_PORT_POOL=32372-32399 apps/web/e2e/support/with-stack.sh npx playwright test apps/web/e2e/p7-admin-screens.spec.ts apps/web/e2e/p7-retention.spec.ts apps/web/e2e/zz-dom-rg14-probe.spec.ts --workers=1 --reporter=list",
+      "environment": "$TMPDIR clone of c2c2b35bd (built); disposable stack from with-stack.sh (PostgreSQL 32370, API 32371, AUTH_MODE=dev, SYNTHETIC dev users); pre-installed /opt/pw-browsers/chromium_headless_shell-1243 mapped to Playwright 1.56.1's -1194 path under $TMPDIR/pwb; no playwright install",
+      "expected": "Every product test passes in both languages; the probe's assertions hold.",
+      "actual": "Attempt 2: 22 passed, 2 failed, exit 1. All 16 product tests pass in en and ar: 6 p7-admin-screens with axe, RTL/LTR, 360 px and keyboard, and 2 p7-retention. Probe P1-P5 pass in both languages. P1: 412 API rows = 412 CSV rows, same ids, snapshot sha 6c3604f1... = CSV SHA-256. P2: About statusCounts = CSV (412 IMPLEMENTED), 0 open items, 23 later clauses = the 23 CSV rows with 'completes-after-gate:', and 11 external dependencies = external-dependencies.json. P4: AUD 200, no-role 403, anonymous 401. P5: 12 classes, 0 zero periods, 10 'not set' chips for the 10 unset periods. The 2 failures are both P6 (en and ar), at my own probe assertion at l.245: /DG7 (is |has been )?(approved|passed)|official PMI|.../ matched. I extracted every match from the saved About text (11-p6-offline-eval.json). In both languages there are exactly three, all inside register notes: 'after DG7 is approved' (twice) and 'after DG7 is APPROVED'. They are conditional future clauses, not claims, so this is a false positive of my regex, not a product defect. P6's remaining assertions, evaluated offline on the same saved text, hold: no 'NaN', 'undefined', '[object Object]' or '0 SAR'; 899 Arabic characters in the ar page; the first lines are 'حول هذا الإصدار' and 'هذه حالات تسليم هندسية، وليست موافقات أعمال.'. P6's first assertion (no gateDecision/approvedBy/dg7 key in the About API) passed in attempt 2. Attempt 1 (10a log) failed on the same two P6 tests at an earlier, over-broad regex that matched the register value 'finalGate':'DG7'; I fixed that to match keys only. In attempt 1 all other 22 tests passed as well. Screenshots seen: ar retention (RTL, provisional wordmark 'مؤقت', unset periods shown as 'غير محددة (يُتفق عليها مع تقنية المعلومات)', not 0) and ar register-no-permission (RTL, the 'not business approvals' notice and the no-permission state). The full-page About and register-detail screenshots (9 MB and 2 MB each) were deleted to keep the repository small; the About text is kept as JSON. The 401/400 day periods in the screenshot come from the retention e2e's own TEST-ONLY edits earlier in the same stack. The api.log tail printed by with-stack.sh is empty.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/10-e2e-probe.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/10a-e2e-probe-attempt1-probe-regex.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/11-p6-offline-eval.json",
+        "docs/delivery/test-evidence/DG7/domain/round-14/dom-rg14-probe.spec.ts.txt",
+        "docs/delivery/test-evidence/DG7/domain/round-14/probe/en/p1-register.json",
+        "docs/delivery/test-evidence/DG7/domain/round-14/probe/en/p2-about.json",
+        "docs/delivery/test-evidence/DG7/domain/round-14/probe/en/p4-authz.json",
+        "docs/delivery/test-evidence/DG7/domain/round-14/probe/ar/p5-retention.json",
+        "docs/delivery/test-evidence/DG7/domain/round-14/probe/ar/retention.png",
+        "docs/delivery/test-evidence/DG7/domain/round-14/probe/ar/register-no-permission.png",
+        "docs/delivery/test-evidence/DG7/domain/round-14/probe/en/register.png"
+      ]
+    },
+    {
+      "id": "DOM-RG14-09-handover-generators-and-release-tools",
+      "procedure": "Run the handover generators' --check modes (migration catalogue, service list, connector handover), the no-CDN scan, and a subset of the release-tool and licence tests. The live-registry dependency-pin check is an environmental residual.",
+      "command": "node tools/release/migration-catalogue.mjs --check; node tools/release/service-list.mjs --check; node tools/release/connector-handover.mjs --check; node scripts/check-no-cdn.mjs; node --test tools/release/tests/{scan-assets,claims-scan,release-notes,check-handover,security-controls,role-matrix,service-list}.test.mjs licenses/tests/{direct-dependencies,procurement,runtime-licences}.test.mjs",
+      "environment": "$TMPDIR clone of c2c2b35bd (built), Node 22.23.5, no network",
+      "expected": "Each --check exits 0; the tests pass; a skipped test is environmental and covered elsewhere.",
+      "actual": "migration-catalogue PASS (135 migrations: 73 additive, 38 data_rewrite, 24 destructive), service-list OK (matches the Compose files), connector-handover PASS, and no-cdn PASS; each exit 0. Release-tool and licence tests: 272 tests, 271 pass, 0 fail, 1 skipped, exit 0. The skip is T-A11 'the real built SPA, runtime tree and configuration scan', 'BLOCKED: no assembled runtime tree', because assemble-runtime.sh prunes node_modules in place and my store is read-only. The real runtime is assembled and scanned in the image build (host-run.log '#19 [build 15/15] RUN bash deploy/scripts/assemble-runtime.sh'), and prefreeze-rg5 ran rt-scan-assets with exit 0. Separately, node tools/release/scan-assets.mjs without --runtime returned 'BLOCKED: --runtime not found', exit 2, for the same reason (13 log). In 12-handover-generators.log, 'node scripts/verify-dependency-pins.mjs' needs live registry access (REQ-DLV-042 / D-057 residual) and hung without network. The two 'exit=1' lines after it ('ENOENT ... uv_cwd') were caused by my own deletion of the scratch clone while that abandoned step was still running; they are not product results, as noted in 00-candidate-and-findings.log. The four steps before it are the evidence for this check.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/12-handover-generators.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/14-release-tool-tests.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/13-assets-and-validator-tests.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/prefreeze-rg5/checks.log"
+      ]
+    },
+    {
+      "id": "DOM-RG14-10-register-54-rows-and-later-clauses",
+      "procedure": "Read the 54 assigned rows (final_gate, status, acceptance, notes), judge each acceptance literally against what this round ran, the orchestrator evidence and the delivery records, and separate the clauses that only the DG7 gate event or the A28 seal can satisfy (D-243 Q19, D-274). Check the delivery-process rows mechanically where possible: run concurrency, stage order, drill reports.",
+      "command": "csv reader over docs/delivery/requirements.csv for the 54 ids (20-register-54-rows.txt); max overlap of DG7 run intervals from runs/DG7/*/meta.json; stages.json DG7 history; read orchestrator/a26/drill-report.md and a27/drill-report.md",
+      "environment": "/home/user/My-owns (read-only), Node 22.23.5",
+      "expected": "All 54 rows are IMPLEMENTED with final_gate DG7. Each candidate-side clause is shown by evidence. Each later clause is honestly marked completes-after-gate and depends only on the gate or seal event.",
+      "actual": "54/54 are IMPLEMENTED with final_gate DG7. 31 have no later clause; 23 carry 'completes-after-gate:' (D-243 Q19, 18 of them through the D-274 extension). Candidate-side clauses shown this round or in the judged evidence: REQ-S02-003 (the register in-app equals the CSV: DOM-RG14-08); REQ-S02-005 and REQ-S21-003 (no row below IMPLEMENTED, release notes list unfinished items = none, About = CSV); REQ-S16-008/S16-031 (secret scan, environment template placeholders); REQ-S16-033/S17-004 (claims scan: no compliance or certification claim); REQ-S16-024 (12 retention classes listed, archival runs audited: DOM-RG14-03/08); REQ-S19-009/S19-010 (start-up, /readyz reports database, storage and worker; unknown never ok); REQ-S19-011/S19-013 (backup/restore and migration catalogue with irreversible migrations: DOM-RG14-04/07/09); REQ-S19-008 and REQ-S20-018/S20-019 (config bundle and migration round trip, T-D6/T-D7, T-C17); REQ-S01-006/S20-026/S20-027/S20-031 (Compose ready, no-egress stack, image bundle load: judged logs, DOM-RG14-07). REQ-DLV-009: max 3 concurrent DG7 runs out of 123 (limit 4). REQ-DLV-040: DG7 entered BUILDING at 2026-11-12T12:02:49Z, after DG6 APPROVED at 11:30:26Z. REQ-DLV-027: no record claims a business, Finance, IT or production approval; progress.md says 'DG7 is NOT approved until the release-auditor records APPROVED'. REQ-S20-023 (A26): drill report K5-K7 PASS. REQ-S20-027 (A27): drill report PASS, with REQ-DLV-030's 'work continues from progress.md' PARTIAL at the 2026-11-14 checkpoint. That clause holds now: the current progress.md checkpoint names this round and the right next steps (F-DG7-1191, verified in my sidecar). Later clauses that only the gate or the seal can satisfy (A23 for DG7, i.e. this round plus the audit; the gate record; and the A28 seal of REQ-DLV-041, S20-028, S21-002 and S21-004) are marked as such in the notes and in the release notes, and are not claimed as done. I accept them as disclosed later clauses under the user's decisions D-243 Q19/D-274, and I do not treat them as met. Observation (not a finding): stages.json history entries are out of time order in three places: DG0 #57, DG5 #6, and DG7 #13, where the FIXING entry is stamped 16:50:00Z, after the round-14 REVIEWING entry at 16:45:18Z and after the commit that wrote it (4b01473b2, 16:45:54Z). The repair commits were at 16:44:52-53Z, so the stamp is an approximation. No validator rule or decision depends on it, and the same pattern exists in the approved DG0 and DG5 histories. The orchestrator may correct it to <= 16:45:18Z.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/20-register-54-rows.txt",
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+        "docs/delivery/requirements.csv",
+        "docs/delivery/test-evidence/DG7/orchestrator/a26/drill-report.md",
+        "docs/delivery/test-evidence/DG7/orchestrator/a27/drill-report.md",
+        "docs/delivery/stages.json",
+        "docs/delivery/progress.md"
+      ]
+    },
+    {
+      "id": "DOM-RG14-11-finding-verification",
+      "procedure": "As an independent non-owner specialist, verify F-DG7-1151, 1152 and 1153 on this candidate, judge F-DG7-1155 for acceptance as an observation, and judge F-DG7-1191 afresh. Check that each fix_revision is a 40-hex commit and an ancestor of source_commit c2c2b35bd. For 1152, check that each of the nine closures is bound to a run with exit_code 0 and no 'Sandbox disabled' line. For 1153, check that each of the twelve has a 40-hex fix_revision that is an ancestor of c2c2b35bd and of its verifying run's head. Check the disk space, D-287 to D-289 and the progress.md checkpoint.",
+      "command": "node scripts over docs/delivery/findings.json and runs/DG7/*/meta.json and stderr.log; git merge-base --is-ancestor; df -h /; read decisions.md D-287..D-289, environment.md l.80, progress.md l.7 and l.178",
+      "environment": "/home/user/My-owns (read-only), Node 22.23.5",
+      "expected": "All five fix anchors hold; the repaired facts are true on this candidate; F-DG7-1155 is disclosed and Low.",
+      "actual": "fix_revision of 1151/1152/1153/1191 is 4f0e8fc27 (40-hex), an ancestor of c2c2b35bd. F-DG7-1151: the root cause (ENOSPC) is gone, with 37-38 GB free on /. The replacement domain full review (round 10, run ...467dc2f5) has exit_code 0, no ENOSPC and no 'Sandbox disabled' line. The domain gate record for this candidate is this round-14 record, from a run under a working Bash sandbox (socat 1.8 present, no network). Its exit 0 is for the auditor to confirm from meta.json after this run. PASS. F-DG7-1152: all nine (1022, 1031, 1032, 1041, 1051, 1052, 1053, 1091, 1092) are now bound to run ...RG10...467dc2f5, with exit 0, bash_sandbox true, no socat-missing line, and fixes 2a346b864/16d961d03 that are ancestors of c2c2b35bd and of that run's head. PASS. F-DG7-1153: all twelve have a 40-hex fix_revision (b2864f2ab for 1061-1083; 16d961d03 for 1091, 1092, 1101, 1102, 1111). Each is an ancestor of c2c2b35bd and of its verifying run's head_commit_at_start, and each verifying run has exit 0. The commit subjects match the repairs: 'DO-D14 ... SA-ADR73' and 'DO-D15 ... SA-ADR74'. PASS. F-DG7-1155: disclosed in decisions.md D-287 ('... deleted (see F-DG7-1155)') and D-288. It is Low and not mandatory, no record or decision depends on those runs, and the DG6 -orphaned convention exists for the future. I accept it as an observation (the auditor's acceptance is also required). F-DG7-1191: progress.md l.7 now gives the true state: candidate 21b50574 PASS from rounds 10-12; the round-9 audit BLOCKED on 1151-1155; 1191 open; the round-13 acceptance FAILED; and the next action is this round 14 on a new candidate, verification of 1151-1154 and 1191, acceptance of 1155 by a specialist and the auditor, then the re-audit and only then the A28 seal. It adds 'DG7 is NOT approved until the release-auditor records APPROVED'. The round-9 findings are now imported (present in findings.json, which round 13 found missing), and the D-288 line l.178 is marked 'superseded by D-289'. PASS. Details are in my verifications sidecar.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+        "docs/delivery/findings.json",
+        "docs/delivery/decisions.md",
+        "docs/delivery/environment.md",
+        "docs/delivery/progress.md"
+      ]
+    },
+    {
+      "id": "DOM-RG14-12-claims-two-gate-systems-disclosures",
+      "procedure": "Check honest classification and the separation of the two gate systems in the handover, the UI and the new candidate records (decisions D-287 to D-289, the environment row): no official PMI, certified or official-Mobily claim; #0078FF and the wordmark provisional; G1-G6 never implying DG7; Arabic provisional; no fabricated approval.",
+      "command": "claims-scan (DOM-RG14-06); read decisions.md D-287..D-289 and environment.md l.80; grep docs/handover for G6/PMI/official/0078FF; the rendered About and register in ar and en (DOM-RG14-08)",
+      "environment": "/home/user/My-owns (read-only) and the clone's rendered pages",
+      "expected": "No claim; the new delivery records state facts, disclose the orchestrator errors, and grant no approval.",
+      "actual": "claims-scan exit 0. The UI shows the provisional wordmark badge 'مؤقت' and 'These are engineering delivery states, not business approvals.' in both languages. deployment.md l.209 says #0078FF is provisional. The release notes keep the A28 seal 'distinct from product gates G1-G6', and every 'DG7 is approved' phrase in the register is conditional ('after DG7 is approved'). D-287 to D-289 record facts and disclose orchestrator errors: a D-287 row committed after a freeze, a mistyped fix_revision kept in history notes, and the disabled Bash sandbox for rounds 5-9. They claim no approval; D-289 states why the re-freeze is needed and that the product tree is byte-identical, which I confirmed. environment.md l.80 records the rebuild, socat 1.8, Node 22.23.5 only, and that the Bash sandbox was OFF for rounds 5-9 with the process sandbox holding, disclosed by F-DG7-1154.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/decisions.md",
+        "docs/delivery/environment.md",
+        "docs/handover/deployment.md",
+        "docs/handover/release-notes.md",
+        "docs/delivery/test-evidence/DG7/domain/round-14/08-release-handover-checks.log"
+      ]
+    }
+  ],
+  "findings": [],
+  "verdict": "PASS",
+  "evidence_paths": [
+    "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/01-validate-historical-DG6.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/02-build.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/03-p7-integration.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/04-backup-restore.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/04b-backup-restore-nonroot.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/05-financial-parity.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/08-release-handover-checks.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/08b-handover-rg3.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/10-e2e-probe.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/10a-e2e-probe-attempt1-probe-regex.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/11-p6-offline-eval.json",
+    "docs/delivery/test-evidence/DG7/domain/round-14/12-handover-generators.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/13-assets-and-validator-tests.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/14-release-tool-tests.log",
+    "docs/delivery/test-evidence/DG7/domain/round-14/20-register-54-rows.txt",
+    "docs/delivery/test-evidence/DG7/domain/round-14/dom-rg14-probe.spec.ts.txt"
+  ],
+  "reviewed_at": "2026-11-30T17:45:00Z",
+  "summary": "PASS on candidate sha256:663e5084...e378f (source c2c2b35bd, 3160 files). The candidate differs from the previously reviewed 21b50574 only in decisions.md and environment.md; the product tree is byte-identical. Fresh runs this round: build; the P7 integration suites (102/102, covering authorization, validation, If-Match concurrency and audit for every P7 mutation); A19 script tests (23 pass plus 3 environmental skips, 2 of them re-run as uid 1000 and passing); T-C17 financial parity 11/11; release, handover and claims checks; and the P7 e2e suites in Arabic and English (16/16) with my probe (P1-P5 pass; P6 failed only on my own regex, and the false positive is explained). Compose and host evidence judged from logs. F-DG7-1151, 1152, 1153 and 1191 verified; F-DG7-1155 accepted as an observation. No new findings. Observations: the stages.json timestamp order, the missing accepted_by mirror for F-DG7-1121/1141, the missing round-13 findings sidecar, and contradictions in the assignment (Node version, file count, 'round: 7'). No business, Finance, IT or production approval is claimed or implied, and product G6 never implies DG7."
+}

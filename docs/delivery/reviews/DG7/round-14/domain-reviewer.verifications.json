@@ -1,0 +1,59 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1151",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified in round 14 (run DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99) on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f (source c2c2b35bd). I am neither the reporter (release-auditor) nor the owner (delivery-orchestrator). The fix_revision 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 is 40-hex and an ancestor of c2c2b35bd. Here is what I read and ran (00-candidate-and-findings.log). The failed gate run ...RG5...85862c88 still shows exit_code 1 and ENOSPC; it is kept as history and is no longer the gate's domain record. The root cause is removed: 37-38 GB are free on / (df), and D-288 records the deletion of about 30 GB of leftover clones. The replacement domain full review (round 10, run ...RG10...467dc2f5) has exit_code 0, bash_sandbox true, no ENOSPC and no 'Sandbox disabled' line. For the new candidate, this round-14 record is the domain gate record. It comes from a run under a working Bash sandbox (socat 1.8.0.0 and bwrap present, no direct network, no 'socat not installed' in my output). I re-ran a full domain review in this run (build, the P7 integration suites 102/102, A19 tests, T-C17 11/11, release and handover checks, ar/en e2e), and every step exited as recorded. The expected result, that each specialist gate record comes from a successful run on the gate candidate, holds for the domain role as far as a reviewer can show it. The auditor must confirm this run's own meta.exit_code = 0 after it ends.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5/meta.json",
+        "docs/delivery/decisions.md"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1152",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified in round 14 on candidate sha256:663e5084...e378f (source c2c2b35bd). I am neither the reporter nor the owner. fix_revision 4f0e8fc27 is an ancestor of c2c2b35bd. I read docs/delivery/findings.json and each verifying run's meta.json and stderr.log (00-candidate-and-findings.log). All nine findings (F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053, 1091, 1092) are CLOSED_VERIFIED, and each verification is now bound to run DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5. That run has exit_code 0, bash_sandbox true, and no ENOSPC or 'Sandbox disabled' line in stderr.log. None of the nine is bound to an exit-1 run any more. Their fixes (2a346b864 for the seven round-1/2 findings, 16d961d03 for 1091/1092) are 40-hex, ancestors of c2c2b35bd and of that run's head_commit_at_start. The substance still holds on this candidate because its product tree is byte-identical to the one round 10 verified (git diff 453af0ead c2c2b35bd outside docs/delivery is empty). validate.mjs --stage DG7 (10-validate-stage-DG7.log) no longer reports any of the nine as 'did not complete successfully'.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log",
+        "docs/delivery/findings.json"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1153",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified in round 14 on candidate sha256:663e5084...e378f (source c2c2b35bd). I am neither the reporter nor the owner. fix_revision 4f0e8fc27 is an ancestor of c2c2b35bd. All twelve findings (F-DG7-1061, 1071, 1072, 1073, 1081, 1082, 1083, 1091, 1092, 1101, 1102, 1111) now carry a 40-hex fix_revision: b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b for 1061-1083 ('DO-D14 ... SA-ADR73') and 16d961d03c0f58065564ac692d4df3466e91f9ba for 1091, 1092, 1101, 1102 and 1111 ('DO-D15 ... SA-ADR74'). The commit subjects match the repairs the findings describe. Each fix is an ancestor of c2c2b35bd and of its verifying run's head_commit_at_start, and each verifying run (domain/cs/qa RG4, domain RG10, cs RG11, qa RG12) has exit_code 0. validate.mjs --stage DG7 no longer reports 'CLOSED_VERIFIED needs a full fix_revision' for any of them. D-288 discloses the mistyped first batch, which survives only in history notes.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log",
+        "docs/delivery/findings.json"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1155",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted as an observation in round 14 by domain-reviewer (a specialist who is neither the reporter nor the owner); the release-auditor's acceptance is also required. The finding is Low and not mandatory. I read decisions.md D-287 ('Untracked partial run and evidence directories of killed launches (never committed) were deleted (see F-DG7-1155)') and D-288, and progress.md l.7, which names 1155 as unrepairable and to be accepted. The deletion is disclosed. Those launches produced no record. No committed path was rewritten, and each role was re-run on the same candidate, so no decision depends on them. The remedy, keeping a killed run's directory as '<run-id>-orphaned', is the existing DG6 convention (31 such directories in runs/DG6). Nothing can be repaired after the fact.",
+      "evidence": [
+        "docs/delivery/decisions.md",
+        "docs/delivery/progress.md",
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1191",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Judged afresh in round 14 on candidate sha256:663e5084...e378f (source c2c2b35bd). I am neither the reporter (qa-verifier) nor the owner (delivery-orchestrator). The fix_revision 4f0e8fc27 is an ancestor of c2c2b35bd, and progress.md is unchanged between c2c2b35bd and HEAD. Round 13 failed on three points; each is now repaired. (1) The round-9 findings F-DG7-1151 to 1155 are imported into findings.json. progress.md l.7 now says the round-9 audit BLOCKED on them, that F-DG7-1191 is open, and that the round-13 acceptance FAILED. It no longer calls them 'repaired' or lists 1191 as the only open finding. (2) The next action is the one actually being taken: freeze a new candidate (round 14), all three reviewers review it in full and verify 1151-1154 and 1191, a specialist and the auditor accept 1155, then the re-audit, and the A28 seal only if APPROVED. It adds that DG7 is NOT approved until the release-auditor records APPROVED. stages.json agrees (REVIEWING, round 14 on 663e5084). (3) The D-288 line l.178 that said 'Then a re-audit (round 11)' now reads 'Then a re-audit (superseded by D-289: a new candidate and a re-audit after it)'. A resumer reading progress.md therefore reaches the true state and next action, which is what REQ-DLV-030 requires.",
+      "evidence": [
+        "docs/delivery/progress.md",
+        "docs/delivery/stages.json",
+        "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log"
+      ]
+    }
+  ]
+}
