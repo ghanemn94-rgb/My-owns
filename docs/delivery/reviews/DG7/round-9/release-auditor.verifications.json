@@ -1,0 +1,30 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1121",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted by the release-auditor as a Low, non-mandatory observation on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead2314312445b7ffb570a9256364f1462). I checked it myself in the clone: ADR-0066 has only Amendments 1 to 3, and A3.3's 'Verification status' (l.483) still reads 'None of this is built or tested at this amendment's base'. deploy/scripts/restore.sh does what A3.3 requires. Why acceptable: (1) it is documentation drift in an ADR, and every stale sentence is scoped to 'this amendment's base' or conditional on the merge, so there is no false claim of delivery; (2) no mandatory requirement is broken: REQ-S19-012/A19 concerns the backup-restore drill and its checks, which pass (restore suite, rg5 Compose drill C0-C11); (3) no behaviour, data or shipped artefact differs. Not listing it in docs/handover/known-limitations.md is acceptable: it is not a product limitation that a receiving team meets, only an internal record that lags the code, and the handover guide (backup-restore.md) already describes the built behaviour. Both round-8 specialists accepted it. Owner: solution-architect (record DO-D15 as built in a further ADR-0066 amendment in the next change window). This acceptance stands alone. It does not make the gate pass: DG7 is BLOCKED for other reasons (F-DG7-1151 to 1154).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/06-incidents.log",
+        "docs/delivery/test-evidence/DG7/qa/round-8/20-f1121-and-disclosure.log",
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "deploy/scripts/restore.sh"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1141",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted by the release-auditor as a Low, non-mandatory observation on the same candidate. I read the frozen scripts/verify-dependency-pins.mjs myself: semverSatisfies compares major versions only ('>=4.8.4 <6.1.0' against 6.0.2 gives majors 6 >= 4 and 6 < 6, so false), and ALLOWED_LICENCES has no MIT-0 and does not parse SPDX OR. The helper is reachable only as package.json 'deps:verify'. No CI job, tools/gates rule or docs/handover guide runs it. Why acceptable: (1) it is a false FAIL in a developer helper that needs the live registry, not a product or gate control; (2) REQ-S16-009 is met by the lockfile's exact pins and licenses/inventory.csv, and the licence tests pass; the two licence rows (jszip, nodemailer) were reviewed by humans in D-146 and D-197; (3) no shipped artefact or licence decision is wrong. Caveat for the owner: the same major-only logic can also false-PASS (qa round 8: '4.8.3' accepted against '>=4.8.4'), so the helper's OK rows are not evidence either; fix it with a real semver range check and an SPDX-expression-aware allow-list. Not listing it in known-limitations.md is acceptable because no handover guide asks a receiving team to run the helper. If a future guide does, it must be fixed or listed first. Owner: solution-architect (as recorded), with devops-engineer for the script. This acceptance does not make the gate pass: DG7 is BLOCKED for other reasons (F-DG7-1151 to 1154).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log",
+        "docs/delivery/test-evidence/DG7/qa/round-8/10-f1141-probe.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15c-static-deps-verify-writable-cache.log",
+        "scripts/verify-dependency-pins.mjs",
+        "package.json"
+      ]
+    }
+  ]
+}

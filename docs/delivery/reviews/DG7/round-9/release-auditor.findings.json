@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1151",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-013",
+      "severity": "High",
+      "mandatory_violation": true,
+      "title": "The gate's domain-reviewer record (round 5) is bound to a run that did not complete successfully (meta.exit_code 1, ENOSPC), so DG7 has no valid domain-reviewer review on candidate 21b50574",
+      "reproduction": "Read docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88/meta.json: exit_code 1, subtype success, is_error false. Its stderr.log ends with 'Error: Claude Code could not save all of the output sent to a file because the disk is full (ENOSPC).' In a complete clone at d64f1215c, give the validator a draft gate record (scratch only) that names docs/delivery/reviews/DG7/round-5/domain-reviewer.json, then run node tools/gates/validate.mjs --stage DG7. It reports: 'review domain-reviewer (docs/delivery/reviews/DG7/round-5/domain-reviewer.json): invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: did not complete successfully' (tools/gates/lib/rules.mjs l.279: meta.exit_code !== 0).",
+      "expected": "Each of the three specialist gate records comes from a successful run (exit_code 0) of its role on the gate candidate.",
+      "actual": "The record content is intact: its sha256 89be132a... equals the run's tool_authored hash, and the result.json is a PASS narrative. But the run exited 1 because the host disk was full, and the validator rejects any record from a run with a non-zero exit. The auditor cannot substitute for a missing specialist review or waive the validator rule. The same root cause (ENOSPC, exit 1) also hit all three round-3 runs (see F-DG7-1152). The host's / filesystem is at 91 % (6.8 GB free) during this audit.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/03-provenance-sandbox.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/11-draft-validate.log",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88/meta.json",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88/stderr.log"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9 (T-DG7-AUDIT-RG-R9). Remedy: free disk space, then run a new domain-reviewer full review of the same candidate (21b50574) in a new round from a run that exits 0; re-audit."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1152",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-026",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "Nine CLOSED_VERIFIED DG7 findings rest on verifications from runs that did not complete successfully (exit_code 1): F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053 (round 3) and F-DG7-1091, 1092 (domain round 5)",
+      "reproduction": "For each DG7 finding, read verification.invocation_reference.run_id in docs/delivery/findings.json and that run's meta.json. The round-3 runs DG7-T-DG7-REV-DOM-RG3-...-358ba01f, DG7-T-DG7-REV-CS-RG3-...-5764bad1 and DG7-T-DG7-REV-QA-RG3-...-8ee644b7 and the domain round-5 run ...-85862c88 have exit_code 1 (ENOSPC in stderr). The draft-gate validator run reports '... verification: invocation ...: did not complete successfully' for these nine findings.",
+      "expected": "A finding closes only through a verification sidecar bound to a successful reviewer run.",
+      "actual": "The verifications' substance is not in doubt (each fix was later exercised by the round-4/5/7 reviewers), but the validator rejects these nine closures, so the zero-unresolved-findings condition cannot be shown mechanically.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/11-draft-validate.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/03-provenance-sandbox.log"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9. Remedy: have a non-owner reviewer re-verify the nine findings on the current candidate in a successful run (a verifications sidecar of the new round), and import it."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1153",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-023",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "Twelve CLOSED_VERIFIED DG7 findings have no fix_revision: F-DG7-1061, 1071, 1072, 1073, 1081, 1082, 1083, 1091, 1092, 1101, 1102, 1111",
+      "reproduction": "In docs/delivery/findings.json at d64f1215c, these twelve findings have status CLOSED_VERIFIED and fix_revision null (the round-1/2 closures all carry 2a346b86... or another full commit id). The draft-gate validator run reports 'CLOSED_VERIFIED needs a full fix_revision commit id' for each (tools/gates/lib/rules.mjs l.742). Every earlier stage's closed findings (DG0-DG6, 214 of them) carry one.",
+      "expected": "Each CLOSED_VERIFIED finding records the full 40-hex fix commit, an ancestor of the verifying round's source_commit, of the verifying run's head_commit_at_start and of the gate candidate (D-039 to D-044).",
+      "actual": "The imports from round 4 onward did not pass --revision to tools/gates/import-findings.mjs. The fix commits exist in history (for example b2864f2ab DO-D14/SA-ADR73, 389482803 and 9b3547113 for the drill script, 16d961d03 DO-D15/SA-ADR74), but none is recorded, so the fix-anchor checks cannot run.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log",
+        "docs/delivery/test-evidence/DG7/audit/round-9/11-draft-validate.log"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9. Remedy: record the real fix commit of each finding (import-findings.mjs --fix ... --revision <40-hex>), check each against the three anchors, and disclose the edit in progress.md."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1154",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-003",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "Since the container rebuild, the Claude Code Bash sandbox (D-025) has been disabled in every DG7 review and audit run (socat missing): agent shells had network access, failIfUnavailable did not stop the runs, meta.bash_sandbox still says true, and nothing in environment.md, decisions.md or progress.md records it",
+      "reproduction": "grep 'Sandbox disabled' docs/delivery/runs/DG7/*/stderr.log: every review run from round 5 on (CS-RG5/6/7, DOM-RG5/RG8, QA-RG5/RG8) says 'Sandbox disabled: sandbox is enabled but dependencies are missing: socat not installed ... Commands will run WITHOUT sandboxing. Network and filesystem restrictions will NOT be enforced. sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container ... so it starts anyway.' No DG6 run and no DG7 run of rounds 1-4 says this. In this audit's own shell: `which socat` finds nothing, eth0 and a default route are present (no network namespace of its own). qa-verifier round 5 reached the live npm registry from its shell (logs 15b/15c) and records that bwrap --unshare-net is refused in the rebuilt container (QA-RG5-11/14/29). meta.json of each run says bash_sandbox: true, which is the settings summary, not the runtime state. environment.md's last socat entry is 2026-09-29.",
+      "expected": "D-025: agent shells run inside the Bash sandbox (enabled, failIfUnavailable, no network), and 'Reopen if: The sandbox becomes unavailable (the runner exits 65; failIfUnavailable stops the agent).' A change of the verified environment's capabilities is recorded (REQ-DLV-003), and the gate's review records come from sandboxed runs.",
+      "actual": "The outer process sandbox (D-030) still holds: this audit's shell write probes into docs/delivery and tools/gates fail with 'Read-only file system', every run's sandbox.json matches meta.process_sandbox_sha256, and nothing was discarded. So the reviewers' file writes stayed confined. What was lost is the inner layer: shell network isolation and the defence in depth of D-025. Its reopen condition was met and not acted on or disclosed. QA disclosed the symptoms (network reachable 'through the configured proxy'; bwrap namespace refused) but not that the Bash sandbox itself was off. The runner's preflight checks bwrap and setpriv but not socat.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/03-provenance-sandbox.log",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b/stderr.log",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603/stderr.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15b-npm-view-probe.log",
+        "docs/delivery/environment.md"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9. Remedy: reinstall socat (and restore the namespace capability the Bash sandbox and sandbox-run.sh need), prove it with tools/agents/probe-guard-live.sh, record the gap and the fix in environment.md and a decision, then re-run the gate's reviews and audit under a working Bash sandbox. If the user prefers to accept D-030 alone for these runs, that is the user's decision to record, not the auditor's."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1155",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-026",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "Run directories of reviewer launches killed by container restarts were deleted, not kept as '-orphaned' run evidence (the DG6 precedent)",
+      "reproduction": "progress.md D-287: 'the partial untracked run and evidence directories (never committed) were deleted and the reviewers re-launched on the same candidate.' The first round-5 launch (three reviewers) and the first QA run left no trace in runs/DG7. DG6 keeps five such directories as runs/DG6/*-orphaned.",
+      "expected": "Actual invocation outputs are kept, including those of runs that were killed, so the auditor can verify the full run set (REQ-DLV-026; DG6 precedent).",
+      "actual": "Nothing of those launches remains to be checked, only the orchestrator's account. No record came from them, no committed path was rewritten (write-once holds: 797 additions, 0 modifications or deletions), and each role was re-run on the same candidate, so no decision depends on them. Low, not mandatory.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-9/05-writeonce.log",
+        "docs/delivery/progress.md"
+      ],
+      "reported_by": "release-auditor",
+      "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T12:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by release-auditor in DG7 round 9. Remedy: from now on, keep a killed run's directory as '<run-id>-orphaned' and disclose it; this one can be closed by disclosure in progress.md."
+        }
+      ]
+    }
+  ]
+}

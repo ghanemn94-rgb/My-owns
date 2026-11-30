@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "stage_id": "DG7",
+  "decision": "BLOCKED",
+  "candidate_id": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "source_commit": "453af0ead2314312445b7ffb570a9256364f1462",
+  "manifest_path": "docs/delivery/candidates/DG7/21b505749cd1db68.manifest.json",
+  "previous_gate": "DG6",
+  "reviews": {
+    "domain-reviewer": "docs/delivery/reviews/DG7/round-5/domain-reviewer.json",
+    "code-security-reviewer": "docs/delivery/reviews/DG7/round-7/code-security-reviewer.json",
+    "qa-verifier": "docs/delivery/reviews/DG7/round-5/qa-verifier.json"
+  },
+  "release_audit": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
+  "requirements": {
+    "final_gate_ids": [
+      "REQ-DLV-005", "REQ-DLV-008", "REQ-DLV-009", "REQ-DLV-010", "REQ-DLV-011", "REQ-DLV-012", "REQ-DLV-014", "REQ-DLV-018", "REQ-DLV-021", "REQ-DLV-024",
+      "REQ-DLV-027", "REQ-DLV-028", "REQ-DLV-030", "REQ-DLV-031", "REQ-DLV-039", "REQ-DLV-040", "REQ-DLV-041", "REQ-S01-001", "REQ-S01-006", "REQ-S02-003",
+      "REQ-S02-005", "REQ-S16-008", "REQ-S16-009", "REQ-S16-024", "REQ-S16-031", "REQ-S16-033", "REQ-S17-004", "REQ-S19-001", "REQ-S19-002", "REQ-S19-003",
+      "REQ-S19-005", "REQ-S19-007", "REQ-S19-008", "REQ-S19-009", "REQ-S19-010", "REQ-S19-011", "REQ-S19-012", "REQ-S19-013", "REQ-S19-014", "REQ-S19-015",
+      "REQ-S19-016", "REQ-S19-017", "REQ-S19-018", "REQ-S19-019", "REQ-S20-018", "REQ-S20-019", "REQ-S20-023", "REQ-S20-026", "REQ-S20-027", "REQ-S20-028",
+      "REQ-S20-031", "REQ-S21-002", "REQ-S21-003", "REQ-S21-004"
+    ],
+    "notes": "All 54 register rows with final_gate DG7 are IMPLEMENTED and match the assignment list exactly. qa-verifier (round 5) and domain-reviewer (round 5) checked all 54, and so did code-security-reviewer (round 7). validate --register DG7 PASS. The domain-reviewer coverage rests on a record whose run exited 1 (F-DG7-1151), so it must be re-established by a valid domain review."
+  },
+  "tests": [
+    {
+      "name": "Complete clone and candidate recomputation (21b50574, 3160 files, matches: true); post-freeze diff meta-only; decisions.md unchanged since the freeze; the D-287 post-freeze edit reverted (833cc1449)",
+      "command": "git clone --no-local; git rev-parse --is-shallow-repository; git fsck --connectivity-only; node tools/gates/candidate.mjs --stage DG7 --diff; --ref 453af0ead2314312445b7ffb570a9256364f1462; git diff --quiet 453af0ead HEAD -- docs/delivery/decisions.md",
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/01-clone-identity.log"]
+    },
+    {
+      "name": "Gates DG6 to DG0 historical; DG7 register rules",
+      "command": "node tools/gates/validate.mjs --historical --stage DG6 .. DG0; node tools/gates/validate.mjs --register DG7",
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/02-validators.log"]
+    },
+    {
+      "name": "Specialist provenance: distinct sessions, sandbox.json hashes match, no config change; BUT the domain round-5 gate run exited 1 (ENOSPC), and every run from round 5 on ran without the D-025 Bash sandbox (socat missing)",
+      "command": "python3 over runs/DG7/*REV*/meta.json, sandbox.json, stderr.log; shell probes",
+      "result": "FAIL",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/03-provenance-sandbox.log"]
+    },
+    {
+      "name": "DG7 findings terminal and anchored: 12 CLOSED_VERIFIED without fix_revision; 9 closures from exit-1 runs; F-DG7-1121 and F-DG7-1141 accepted by the release-auditor",
+      "command": "python3 (04-findings.log); scratch draft-gate node tools/gates/validate.mjs --stage DG7 in the clone",
+      "result": "FAIL",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/04-findings.log", "docs/delivery/test-evidence/DG7/audit/round-9/11-draft-validate.log", "docs/delivery/reviews/DG7/round-9/release-auditor.verifications.json"]
+    },
+    {
+      "name": "Write-once since 944aaf810: 797 additions, 0 modifications or deletions, 0 duplicate adds",
+      "command": "git log -m --full-history --raw 944aaf810..HEAD -- reviews/DG7 runs/DG7 candidates/DG7 assignments/DG7/round-*",
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/05-writeonce.log"]
+    },
+    {
+      "name": "Incidents and orchestrator decisions judged from history (round 5-8 structure, tool edits D-282/D-283, drill-script edits D-285, allow-list changes, limited pre-freeze evidence, Compose drills rg3-rg5): sound and disclosed, except the undisclosed sandbox and ENOSPC conditions",
+      "command": "git log/show; drill run.txt and step lines; git diff 16d961d03 453af0ead outside docs/delivery",
+      "result": "FAIL",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/06-incidents.log"]
+    },
+    {
+      "name": "Requirements: 54/54 final_gate=DG7 IMPLEMENTED, each in qa's and domain's requirements_checked",
+      "command": "python3 (07-requirements.log); node tools/gates/validate.mjs --register DG7",
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/07-requirements.log"]
+    },
+    {
+      "name": "Decisions D-242 to D-286 recorded with rationale (quoted); progress.md D-287 section",
+      "command": "grep of decisions.md; sed of progress.md",
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/09-decisions.log"]
+    },
+    {
+      "name": "Evidence honesty: all cited paths exist; every non-zero exit and failure in the cited logs disclosed and explained",
+      "command": "python3 (08-evidence-honesty.log); spot checks",
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/08-evidence-honesty.log"]
+    },
+    {
+      "name": "Product gates G1-G6 separate from DG0-DG7; no certification or official PMI claims; #0078FF provisional; demo data synthetic and labelled",
+      "command": "git grep at 453af0ead",
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/10-gates-claims.log"]
+    },
+    {
+      "name": "Stage validation of DG7 with this gate record: errors beyond this in-flight run",
+      "command": "node tools/gates/validate.mjs --stage DG7",
+      "result": "FAIL",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-9/11-draft-validate.log", "docs/delivery/test-evidence/DG7/audit/round-9/12-validate-stage-DG7-final.log"]
+    }
+  ],
+  "blocking_conditions": [
+    "B1 (F-DG7-1151, High, mandatory): the gate's domain-reviewer record docs/delivery/reviews/DG7/round-5/domain-reviewer.json comes from run DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88, which exited 1 (ENOSPC, disk full). The validator rejects it ('did not complete successfully'), so there is no valid domain-reviewer review on 21b50574. Required: free disk space, then a new full domain-reviewer review of the same candidate in a new round from a run that exits 0.",
+    "B2 (F-DG7-1152, mandatory): nine CLOSED_VERIFIED findings (F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053, 1091, 1092) rest on verifications from exit-1 runs (round 3 and domain round 5). Required: re-verification by a non-owner reviewer in a successful run, imported into findings.json.",
+    "B3 (F-DG7-1153, mandatory): twelve CLOSED_VERIFIED findings (F-DG7-1061, 1071, 1072, 1073, 1081, 1082, 1083, 1091, 1092, 1101, 1102, 1111) have no fix_revision. Required: record each real 40-hex fix commit (an ancestor of the verifying round's source_commit, of the verifying run's head and of 453af0ead) and disclose the edit.",
+    "B4 (F-DG7-1154, mandatory): since the container rebuild, every DG7 review and audit run (rounds 5 to 9) ran with the D-025 Bash sandbox disabled ('socat not installed ... WITHOUT sandboxing'), so agent shells had network access. D-025's reopen condition was met, but it was not disclosed or recorded in environment.md, and meta.bash_sandbox says true. The D-030 process sandbox held. Required: restore the Bash sandbox (socat; the namespace capability), prove it with the live probe, record the gap and the fix, and re-run the gate's reviews and audit under it. Alternatively, the user can make and record a decision on accepting D-030 alone for these runs. The auditor cannot make that decision."
+  ],
+  "accepted_observations": ["F-DG7-1121", "F-DG7-1141"],
+  "decided_at": "2026-11-30T12:40:00Z",
+  "decided_by": "release-auditor",
+  "invocation_reference": {
+    "kind": "claude-code-cli-session",
+    "run_id": "DG7-T-DG7-AUDIT-RG-R9-release-auditor-20261130T121805Z-ac6448ea",
+    "session_id": "ac6448ea-a631-4297-ac5a-b7a8b5a22771"
+  },
+  "notes": "DG7 is an engineering delivery gate only. It grants no real business, Finance or IT approval and implies nothing about product gates G1-G6. Product G6 never implies DG7. The demo data and approvals in the evidence are synthetic and labelled as such.\n\nDecision: BLOCKED. The product candidate 21b50574 showed no new defect in this audit, and the substance of the three specialist PASS verdicts holds. The gate fails on four mandatory delivery-record and environment conditions (B1-B4). No majority, score or deadline was used, and none of them can be waived by the auditor.\n\nF-DG7-1121 (ADR-0066 drift; owner solution-architect) and F-DG7-1141 (deps:verify false failure; owner solution-architect, script by devops-engineer) are accepted as Low, non-mandatory observations by domain-reviewer and qa-verifier (round 8) and by the release-auditor (round 9 sidecar), with the rationale in the sidecar. These acceptances do not make the gate pass. F-DG7-1155 (Low, not mandatory: killed runs' directories deleted instead of kept as -orphaned) is open and is not a blocking condition on its own.\n\nLesson repeated from D-281: these defects were invisible to validate --stage DG7 until a gate record existed. Before assigning a re-audit, the orchestrator should run the validator against a draft gate record in a disposable clone (as in 11-draft-validate.log).\n\nThe assignment says Node 24 is absent, but /opt/node24 (v24.22.3) is present. This audit used Node 22.23.5."
+}
