@@ -1,0 +1,22 @@
+$ (repo HEAD 0d8f5b610, candidate unchanged; v22.23.5) node tools/gates/validate.mjs --register DG7
+PASS register rules at DG7
+exit=0
+$ node tools/gates/validate.mjs --stage DG7 (expected to fail while the DG7 gate is not yet audited; recorded for disclosure)
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1153, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1154, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1155, which is not in findings.json
+  - review release-auditor: finding F-DG7-1151 not in findings.json
+  - review release-auditor: finding F-DG7-1152 not in findings.json
+  - review release-auditor: finding F-DG7-1153 not in findings.json
+  - review release-auditor: finding F-DG7-1154 not in findings.json
+  - review release-auditor: finding F-DG7-1155 not in findings.json
+  - finding F-DG7-1151 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1152 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1153 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1154 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1155 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1121 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+  - finding F-DG7-1141 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+exit=1
+$ git diff 453af0ead HEAD -- docs/delivery/requirements.csv | wc -l
+0

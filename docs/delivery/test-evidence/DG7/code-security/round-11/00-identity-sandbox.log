@@ -1,0 +1,63 @@
+# 00 identity and sandbox (2026-11-30T13:17:51Z)
+$ git rev-parse HEAD
+0d8f5b610715d5386bcfea496a6c361cf9f561d2
+$ git diff --name-only 453af0ead..HEAD | grep -v '^docs/delivery/' | wc -l
+0
+$ node tools/gates/candidate.mjs --stage DG7
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --diff
+{
+  "frozen": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "working_tree": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+$ (clone at 453af0ead) node tools/gates/candidate.mjs --stage DG7
+453af0ead2314312445b7ffb570a9256364f1462
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit=0
+$ node --version
+v22.23.5
+ls: cannot access '/opt/nvm/versions/node': No such file or directory
+$ which socat bwrap
+/usr/bin/socat
+/usr/bin/bwrap
+$ cat run stderr.log
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+
+$ grep -c 'socat not installed' transcript.jsonl (hits are only the assignment text and this reviewer's own grep commands)
+5
+$ awk mountinfo (sandbox mounts)
+239 mounts
+/ ro,nosuid,nodev,relatime
+/tmp ro,nosuid,nodev,relatime
+/var/tmp ro,nosuid,nodev,relatime
+/home/user/My-owns ro,nosuid,nodev,relatime
+/home/user/My-owns ro,nosuid,nodev,relatime
+/home/user/My-owns/.git ro,nosuid,nodev,relatime
+/home/user/My-owns/deploy ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/reviews/DG7 ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/test-evidence/DG7/code-security ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/reviews/DG7 ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/test-evidence/DG7/code-security ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/reviews/DG7 ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/test-evidence/DG7/code-security ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/test-evidence/DG7/code-security ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/test-evidence/DG7/code-security ro,nosuid,nodev,relatime
+/home/user/My-owns/tools ro,nosuid,nodev,relatime
+/home/user/My-owns rw,nosuid,nodev,relatime
+/home/user/My-owns/.git ro,nosuid,nodev,relatime
+/home/user/My-owns/.git ro,nosuid,nodev,relatime
+/home/user/My-owns/deploy ro,nosuid,nodev,relatime
+/home/user/My-owns/deploy ro,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/reviews/DG7 rw,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/test-evidence/DG7/code-security rw,nosuid,nodev,relatime
+/home/user/My-owns/docs/delivery/reviews/DG7 ro,nosuid,nodev,relatime
+/home/user/My-owns/tools ro,nosuid,nodev,relatime
+/home/user/My-owns/tools ro,nosuid,nodev,relatime
+$ df -h $TMPDIR
+/dev/vda        252G   64G  5.3G  93% /var/tmp/mth-run.y4sg6g/claude-0

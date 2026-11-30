@@ -1,0 +1,18 @@
+# The clone's origin was the local path /home/user/My-owns, so scan-assets' gitIdentifiers() took 'user' as the repository owner (R2) and failed on 3962 hits of the word 'user' (07i). The clone's origin is now set to the repository's own origin URL, as in the candidate repository.
+$ (clone 453af0ead, origin = the repository's origin; v22.23.5) node tools/release/scan-assets.mjs --web apps/web/dist --runtime $TMPDIR/runtime --config .
+scan-assets: PASS (15737 files; T1 3570, T2 89, T3 12078)
+exit=0
+$ MTH_RELEASE_RUNTIME_DIR=$TMPDIR/runtime node --test --test-reporter=tap --test-name-pattern 'T-A11' tools/release/tests/scan-assets.test.mjs
+ok 1 - T-A11 the real built SPA, runtime tree and configuration scan exits 0
+  ---
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29548.415355
+exit=0

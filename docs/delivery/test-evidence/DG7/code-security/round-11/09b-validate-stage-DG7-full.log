@@ -1,0 +1,37 @@
+$ (repo HEAD 0d8f5b610; candidate --diff matches true; v22.23.5) node tools/gates/validate.mjs --stage DG7  [full output; the trailing exit line is the shell's]
+exit=1
+33
+FAIL gate DG7 (current) (32 problems)
+  - gate DG7: decision is BLOCKED
+  - gate DG7: blocking conditions recorded: B1 (F-DG7-1151, High, mandatory): the gate's domain-reviewer record docs/delivery/reviews/DG7/round-5/domain-reviewer.json comes from run DG7-T-DG7-REV-DOM-RG5-domain-reviewer-
+  - review domain-reviewer (docs/delivery/reviews/DG7/round-5/domain-reviewer.json): invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: did not complete successfully
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): verdict is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-03-provenance-sandbox is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-04-verdicts-and-scope is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-05-findings is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-07-incidents is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-12-validate-stage is FAIL
+  - gate DG7: test 'Specialist provenance: distinct sessions, sandbox.json hashes match, no config change; BUT the domain round-5 gate run exited 1 (ENOSPC), and every run from round 5 on ran without the D-025 Bash sandb
+  - gate DG7: test 'DG7 findings terminal and anchored: 12 CLOSED_VERIFIED without fix_revision; 9 closures from exit-1 runs; F-DG7-1121 and F-DG7-1141 accepted by the release-auditor' is FAIL
+  - gate DG7: test 'Incidents and orchestrator decisions judged from history (round 5-8 structure, tool edits D-282/D-283, drill-script edits D-285, allow-list changes, limited pre-freeze evidence, Compose drills rg3-rg5
+  - gate DG7: test 'Stage validation of DG7 with this gate record: errors beyond this in-flight run' is FAIL
+  - review rounds: DG7 round 11 code-security-reviewer: file not found (docs/delivery/reviews/DG7/round-11/code-security-reviewer.json)
+  - review rounds: DG7 round 12 qa-verifier: file not found (docs/delivery/reviews/DG7/round-12/qa-verifier.json)
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1151, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1152, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1153, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1154, which is not in findings.json
+  - docs/delivery/reviews/DG7/round-9/release-auditor.json: lists finding F-DG7-1155, which is not in findings.json
+  - review release-auditor: finding F-DG7-1151 not in findings.json
+  - review release-auditor: finding F-DG7-1152 not in findings.json
+  - review release-auditor: finding F-DG7-1153 not in findings.json
+  - review release-auditor: finding F-DG7-1154 not in findings.json
+  - review release-auditor: finding F-DG7-1155 not in findings.json
+  - finding F-DG7-1151 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1152 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1153 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1154 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1155 raised in docs/delivery/reviews/DG7/round-9/release-auditor.findings.json is missing from findings.json (dropped)
+  - finding F-DG7-1121 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+  - finding F-DG7-1141 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+

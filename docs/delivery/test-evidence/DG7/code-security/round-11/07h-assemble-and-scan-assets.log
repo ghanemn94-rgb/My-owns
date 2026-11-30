@@ -1,0 +1,44 @@
+$ (disposable copy $TMPDIR/ws of the built clone 453af0ead, without .git and docs/delivery; v22.23.5) bash deploy/scripts/assemble-runtime.sh --store-dir $TMPDIR/pnpm-store $TMPDIR/ws $TMPDIR/runtime
+Progress: resolved 186, reused 186, downloaded 0, added 186, done
+
+devDependencies: skipped
+
+Done in 2.5s using pnpm v10.33.0
+runtime workspace packages: apps/api apps/worker packages/config packages/db packages/design-tokens packages/reporting packages/shared
+virtual store: 186 package directories, all in the shipped set (186 runtime+bundled)
+resolve: @mth/api: 18 dependencies resolve; ./dist/index.js imports
+resolve: @mth/worker: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/config: 2 dependencies resolve; ./dist/index.js imports
+resolve: @mth/db: 5 dependencies resolve; ./dist/index.js imports
+resolve: @mth/design-tokens: 0 dependencies resolve; ./dist/index.js imports
+resolve: @mth/reporting: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/shared: 2 dependencies resolve; ./dist/index.js imports
+assemble-runtime: OK 186 packages, 205M -> /var/tmp/mth-run.y4sg6g/claude-0/runtime
+exit=0
+$ MTH_RELEASE_RUNTIME_DIR=$TMPDIR/runtime node --test --test-reporter=tap --test-name-pattern 'T-A11' tools/release/tests/scan-assets.test.mjs
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///var/tmp/mth-run.y4sg6g/claude-0/rv/tools/release/tests/scan-assets.test.mjs:175:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27321.893455
+exit=1

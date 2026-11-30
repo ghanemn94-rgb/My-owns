@@ -1,0 +1,398 @@
+$ (clone 453af0ead; v22.23.5) QA_PG_PORT=32451 MTH_PORT_POOL=32452-32470 tests/qa/support/with-pg.sh npx vitest run --configLoader runner --project integration apps/api/test/integration/transfer apps/api/test/integration/retention apps/api/test/integration/release apps/api/test/integration/platform apps/api/test/integration/identity/unbound-signin.test.ts apps/api/test/integration/organizations.test.ts apps/api/test/integration/aud-write-deny.test.ts apps/api/test/integration/kpi/kpi-aud-write-deny.test.ts apps/api/test/integration/access/sensitive-reach-sweep.test.ts apps/api/test/integration/contract apps/worker/test/integration/retention-archive.test.ts packages/db/test/integration
+port-policy: PostgreSQL listening on port 32451 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+
+ RUN  v3.2.7 /var/tmp/mth-run.y4sg6g/claude-0/rv
+
+[integration] PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1); database mth_test_mx3bao6b_45bc9d95 (server_encoding UTF8); applied 135 migrations to a fresh database
+ ✓ |integration| packages/db/test/integration/catalogue.test.ts (47 tests) 352ms
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts
+[BE-Z10 sweep] evidence referenced in: evidence_link=01995000-1050-7000-8000-000000000001
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts
+[BE-Z10 sweep] business_case referenced in: business_case_line=01995000-4305-7000-8000-000000000001 funding_decision=01995000-4305-7000-8000-000000000002
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts
+[BE-Z5 sweep] blocker escalation 1: {"outcome":"not_red_for_cycles","decisionId":null}
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts
+[BE-Z5 sweep] blocker escalation 8: {"outcome":"ask_created","decisionId":"01a22cac-4bdc-7208-b0df-954ca1b6ed0f"}
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts
+[BE-Z10B sweep] reference kinds: diagnostic_workstream_output.evidence_id; phase_step_evidence.evidence_id; inherited_record(kind evidence): NOT SEEDED (Modular only; covered via the prior_approval entry); rag_override.evidence_id (and the KPI status override); deliverable_external_change.evidence_id; gate_dispensation.evidence_id (and listInheritedRecords' prior_approval entry); agenda_item.materials_evidence_ids; evidence_link(tom_canvas_cell); day_ninety_response.evidence_id; health_assessment_answer: NOT SEEDED (no parent in the demo); gate_condition_closure: NOT SEEDED (no parent in the demo)
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts
+[BE-Z12 sweep] reference kinds: diagnostic_workstream_output.evidence_id; phase_step_evidence.evidence_id; inherited_record(kind evidence): NOT SEEDED (Modular only; covered via the prior_approval entry); rag_override.evidence_id (and the KPI status override); deliverable_external_change.evidence_id; gate_dispensation.evidence_id (and listInheritedRecords' prior_approval entry); agenda_item.materials_evidence_ids; evidence_link(tom_canvas_cell); day_ninety_response.evidence_id; health_assessment_answer: NOT SEEDED (no parent in the demo); gate_condition_closure: NOT SEEDED (no parent in the demo); benefit.parent_benefit_id; launch_task.output_record_id; meeting_output.record_id; action_item.corrective_case_id; kpi_actual_evidence.evidence_id; bau_handover_evidence.evidence_id
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts > ADR-0051 §2: a sensitive benefit's title, code-with-title and values over every GET (F-DG6-300 class) > TL and AUD (not admitted; AUD at the transformation and at the organization) never receive the title, the code-with-title or the planned value; the admitted TL does
+[BE-Z7 sweep] 579 requests per reader over 388 operations (544 ids); 84 operations not fillable
+[BE-Z7 sweep] not fillable: completeOidcLogin getTomWorkshop getTomCanvasCell listTomWorkshopParticipants listTomWorkshopItems getRoadmapWave getGroup listGroupMembers getDelegation getDecisionRight previewDecisionRightDueDate getBenefitOverlap getBenefitScenario getBudgetLine getInitiativeSchedule getMeetingSeries getMeetingMinutes getAdoptionMetricLink getAssessmentForm getAssessmentFormVersion listAssessmentInvitations getAssessmentRecord getTransitionDecision getPhaseStep listPhaseStepEvidence listGateCriterionReviews getGateException getRiskDisposition getChangeRequest getChangeRequestImpactPreview listImpactAssessments getImpactAssessment getWorkstreamDashboard getInheritedRecord getPortfolio listPortfolioTransformations getWorkstream listWorkstreamInitiatives getMethodologyMigration getFormDraft getProcedureDefinition getProcedureInstance getAutomationExecution getAutomationFailure getJobOperation getMeetingCutoffPack getMyNotificationDigest getExport downloadExport getOwnerUpdate listOwnerUpdateRevisions getKpiRestatement getKpiRestatementReconciliation listKpiRestatementReissueOffers getHealthCheck getHealthCheckScheme getMethodologyBlock listMethodologyBlockLinks listTemplateSourceLinks resolveDeepLink getOperationalException getNotificationChannel getIntegrationRun getImport listImportRows downloadImportTemplate getWebhookEndpoint getOutboundWrite getSavedView getHelpTopic getAssistantConversation getMigrationExport downloadMigrationExportManifest downloadMigrationExportAttachmentManifest getMigrationImport listMigrationReconciliations getMigrationReconciliation getConfigBundleExport downloadConfigBundleExport getConfigBundleImport getRetentionClass getRetentionRun listRetentionRunActions getRequirement
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts > ADR-0051 §2: a sensitive benefit's title, code-with-title and values over every GET (F-DG6-300 class) > TL and AUD (not admitted; AUD at the transformation and at the organization) never receive the title, the code-with-title or the planned value; the admitted TL does
+[BE-Z7 sweep] 2561 pages read
+[BE-Z10 sweep] id allowances used: getSensitiveGrant listAuditEvents listSensitiveGrants listTransformationAudit
+[BE-Z7 sweep] allowed errors: startOidcLogin:404 downloadEvidenceContent:403/404 getWorkItem:404 getBrandingLogo:404 getBrandingVersion:403/404 getBrandingVersionContrast:403/404 previewEvidenceContent:403/422/404
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts > ADR-0051 §2: a sensitive benefit's title, code-with-title and values over every GET (F-DG6-300 class) > TL and AUD (not admitted; AUD at the transformation and at the organization) never receive the title, the code-with-title or the planned value; the admitted TL does
+[BE-Z7 sweep] 381 operations read (2xx) by an admitted reader
+
+stdout | apps/api/test/integration/access/sensitive-reach-sweep.test.ts > ADR-0051 §2: a sensitive benefit's title, code-with-title and values over every GET (F-DG6-300 class) > TL and AUD (not admitted; AUD at the transformation and at the organization) never receive the title, the code-with-title or the planned value; the admitted TL does
+[BE-Z12 sweep] inventory rows exercised here but not seeded: none
+
+ ✓ |integration| apps/api/test/integration/access/sensitive-reach-sweep.test.ts (2 tests) 31416ms
+   ✓ ADR-0051 §2: a sensitive benefit's title, code-with-title and values over every GET (F-DG6-300 class) > TL and AUD (not admitted; AUD at the transformation and at the organization) never receive the title, the code-with-title or the planned value; the admitted TL does  25335ms
+ ✓ |integration| apps/api/test/integration/contract/contract.test.ts (111 tests) 89792ms
+   ✓ every operation, validated against the contract and the zod mirrors > transformations and audit  346ms
+   ✓ every operation, validated against the contract and the zod mirrors > kpi module operations (P2; kpi-exercises.ts, owned by kpi-benefits-engineer)  779ms
+   ✓ every operation, validated against the contract and the zod mirrors > P2 backend operations (p2-exercises.ts): every routed operation exercised with a success  2760ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-A operations (p3-exercises-be-a.ts): readiness, outcome hierarchy, gate dispensations  342ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-B operations (p3-exercises-be-b.ts)  833ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-C operations (p3-exercises-be-c.ts)  657ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-D operations (p3-exercises-be-d.ts)  835ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-E operations (p3-exercises-be-e.ts)  665ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 KBE-B operations (p3-exercises-kbe-b.ts)  458ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 KBE-C operations (p3-exercises-kbe-c.ts)  535ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-A operations (p4-exercises-be-a.ts)  401ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-B operations (p4-exercises-be-b.ts)  786ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-C operations (p4-exercises-be-c.ts)  542ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-D operations (p4-exercises-be-d.ts)  885ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-E operations (p4-exercises-be-e.ts)  480ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-F operations (p4-exercises-be-f.ts)  1495ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-G operations (p4-exercises-be-g.ts)  583ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-H operations (p4-exercises-be-h.ts)  980ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-I operations (p4-exercises-be-i.ts)  1111ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-J operations (p4-exercises-be-j.ts)  499ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-K operations (p4-exercises-be-k.ts)  1093ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-L operations (p4-exercises-be-l.ts)  960ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-M operations (p4-exercises-be-m.ts)  1230ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-B operations (p4-exercises-kbe-b.ts)  661ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-C operations (p4-exercises-kbe-c.ts)  1087ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-D operations (p4-exercises-kbe-d.ts)  702ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-D2 operations (p4-exercises-kbe-d2.ts)  698ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-E operations (p4-exercises-kbe-e.ts)  989ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-G operations (p4-exercises-kbe-g.ts)  1095ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-A operations (p5-exercises-be-a.ts)  482ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-B operations (p5-exercises-be-b.ts)  529ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-B3 operations (p5-exercises-be-b3.ts)  855ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-C operations (p5-exercises-be-c.ts)  1105ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-D operations (p5-exercises-be-d.ts)  454ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-E operations (p5-exercises-be-e.ts)  459ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-E2 operations (p5-exercises-be-e2.ts)  578ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-F operations (p5-exercises-be-f.ts)  549ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-F2 operations (p5-exercises-be-f2.ts)  1320ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-H operations (p5-exercises-be-h.ts)  635ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-H2 operations (p5-exercises-be-h2.ts)  590ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-I operations (p5-exercises-be-i.ts)  836ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-K operations (p5-exercises-be-k.ts)  609ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-L2 operations (p5-exercises-be-l2.ts)  447ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-C operations (p5-exercises-kbe-c.ts)  670ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-D operations (p5-exercises-kbe-d.ts)  563ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-M operations (p5-exercises-be-m.ts)  930ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-O operations (p5-exercises-be-o.ts)  657ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-E operations (p5-exercises-kbe-e.ts)  1011ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-E2 operations (p5-exercises-kbe-e2.ts)  1014ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-F operations (p5-exercises-kbe-f.ts)  568ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-P operations (p5-exercises-be-p.ts)  756ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-P2 operations (p5-exercises-be-p2.ts)  643ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-G2 operations (p5-exercises-kbe-g2.ts)  1138ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-R operations (p5-exercises-be-r.ts)  364ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-S operations (p5-exercises-be-s.ts)  3723ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-T2 operations (p5-exercises-be-t2.ts)  3983ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-B operations (p6-exercises-be-b.ts)  552ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-D operations (p6-exercises-be-d.ts)  549ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-H2 operations (p6-exercises-be-h2.ts)  349ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-I operations (p6-exercises-be-i.ts)  372ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-K operations (p6-exercises-be-k.ts)  397ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-L operations (p6-exercises-be-l.ts)  1359ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-M operations (p6-exercises-be-m.ts)  705ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-N operations (p6-exercises-be-n.ts)  1025ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-O operations (p6-exercises-be-o.ts)  339ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-Q operations (p6-exercises-be-q.ts)  751ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-T operations (p6-exercises-be-t.ts)  505ms
+   ✓ every operation, validated against the contract and the zod mirrors > P7 BE-C operations (p7-exercises-be-c.ts): migration exports  332ms
+   ✓ every operation, validated against the contract and the zod mirrors > P7 BE-F operations (p7-exercises-be-f.ts): configuration bundles  577ms
+   ✓ every operation, validated against the contract and the zod mirrors > P7 BE-G operations (p7-exercises-be-g.ts): retention classes, runs, actions, archived records, backup sets  501ms
+   ✓ every operation, validated against the contract and the zod mirrors > every GET operation with a path parameter: a malformed id is a declared 400 at /params/<name>; nothing written  3336ms
+   ✓ every operation, validated against the contract and the zod mirrors > every operation but the OIDC callback: U+0000 in the query is a declared 400 invalid_character  5193ms
+   ✓ every operation, validated against the contract and the zod mirrors > every operation: an undeclared request media type is a declared 400 validation.content_type; nothing written  12127ms
+   ✓ every operation, validated against the contract and the zod mirrors > the contract: every operation declares each platform status derived from its route (ADR-0007 §5b)  387ms
+   ✓ every operation, validated against the contract and the zod mirrors > every operation: the rate limiter's 429 is a declared RateLimited problem (live, limits of 1 per minute)  5012ms
+ ✓ |integration| apps/api/test/integration/transfer/config-bundle.test.ts (23 tests) 5288ms
+stdout | packages/db/test/integration/transfer-recheck-lineage.test.ts > T-R24: the KPI chain explained through its lineage links (A4.2-A4.5) > a journalled actor accepts one KPI actual through the route; the worker runs; mode 2 gives allowed
+T-R24 measured: audited ["kpi_actual","automation_execution","automation_action_result","corrective_case"]; chain depths [["kpi.actual_accepted",1],["kpi.deviation_evaluated",2],["kpi.deviation_evaluated",2],["kpi.values_recalculated",2]]; run 2 evaluations, 0 findings, 2 lineage outbox rows; 1 signals; acceptance by KDS (direct)
+
+ ✓ |integration| packages/db/test/integration/transfer-recheck-lineage.test.ts (11 tests) 26802ms
+   ✓ T-R24: the KPI chain explained through its lineage links (A4.2-A4.5) > a journalled actor accepts one KPI actual through the route; the worker runs; mode 2 gives allowed  2315ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > a chain of depth 6 (owner-built): the sixth execution is unexplained, with its depth line  1055ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > an action result whose event's request_id is another job's is unexplained  909ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > an extra action result (ordinal 2) on a starter execution makes its results unexplained, with the line  2052ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > an owner-inserted kpi.deviation_evaluated row 1 µs off, and the execution it triggers, are unexplained  1322ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > a run whose acceptance event is by an actor not in actors is unexplained  1123ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > a run whose trigger kind's map entry does not match its outbox row is never explained  979ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > a corrective_signal whose source_event_key names no explained outbox row is unexplained  1841ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > kpi_evaluation listed in tables (not in lineage) gives exact_ids unexplained added keys  743ms
+   ✓ T-R25: each negative is unexplained with its A4.7 line (A4.2-A4.5) > an owner-inserted extra kpi_evaluation on an explained run: the run's count differs (A4.3 line)  659ms
+ ✓ |integration| packages/db/test/integration/p7-transfer-guards.test.ts (22 tests) 13600ms
+ ✓ |integration| apps/api/test/integration/transfer/attachments.test.ts (15 tests) 5866ms
+   ✓ T-C16: copy-out reads the rows that name objects from PostgreSQL (scratch database) > the plan's storage_key columns are evidence_content and export_job; their rows are listed and copy-out exits 0 with their manifest  5081ms
+ ✓ |integration| apps/api/test/integration/transfer/config-bundle-roundtrip.test.ts (2 tests) 20745ms
+   ✓ T-D6 demo -> clean installation round trip > imports as drafts, publishes through the existing pipeline, and the published hashes equal the source's  889ms
+   ✓ T-D7 an imported draft is published, and migrated to, exactly as a hand-made one > the pin is unchanged by the commit and the publish; the publish and migration records equal a hand-made publish's  887ms
+stdout | packages/db/test/integration/transfer-load.test.ts > T-R13 + T-R4 + T-R3: the real load with carried events already present in the baseline (A2.2, A2.3) > imports (exit 0), never inserts P twice, records P, reconstructs the trail, keeps the triggers on
+T-R13 measured |P| = 45
+
+ ✓ |integration| packages/db/test/integration/transfer-load.test.ts (10 tests) 57008ms
+   ✓ T-R2: mth-db migrate --reserve-audit-seq-for > starts the target's audit trail at M + 1, fires once after 0003, and the plan defers no audit column  2960ms
+   ✓ T-R2: mth-db migrate --reserve-audit-seq-for > refuses on a database with an applied migration (exit-2 line), changing nothing  3080ms
+   ✓ T-R2: mth-db migrate --reserve-audit-seq-for > the CLI prints the line; a bad package is refused before any connection (unreachable URL)  5270ms
+   ✓ T-R1: the empty-target rule E1-E4 > a fresh target (with and without the reservation) satisfies E1, E2 and E4, measured  6930ms
+   ✓ T-R1: the empty-target rule E1-E4 > a plainly migrated target is refused by E3 (exit 2, exact line), unchanged  4526ms
+   ✓ T-R1: the empty-target rule E1-E4 > one organization: exit 3 with the detail line; one api audit row as mth_app: exit 3 with the E2 line  7299ms
+   ✓ T-R13 + T-R4 + T-R3: the real load with carried events already present in the baseline (A2.2, A2.3) > imports (exit 0), never inserts P twice, records P, reconstructs the trail, keeps the triggers on  5393ms
+   ✓ T-R14: a shared-id carried event that is not the same event refuses the import (A2.2, A2.7) > a differing reason, and a source copy that is not a baseline event: exit 1, both lines, nothing changed  4188ms
+   ✓ T-R5 (b): a changed loaded row at L8 makes the reconciliation mismatch and rolls everything back > exit 4 with the C.5 line; counts, trail and triggers unchanged; no migration_import  6252ms
+ ✓ |integration| packages/db/test/integration/demo-numbers.test.ts (10 tests) 9776ms
+   ✓ §J.3: recomputed values equal the seeded values (from the stored rows, with the engines) > is deterministic: a second seed into a fresh database gives the same counts and checksum  3690ms
+ ✓ |integration| apps/worker/test/integration/retention-archive.test.ts (8 tests) 4240ms
+ ✓ |integration| packages/db/test/integration/transfer-export.test.ts (11 tests) 25642ms
+   ✓ T-C3: the marker and the demo checksum (ADR-0064 §2.1; D-244 O2) > an unmarked source exports unmarked and a production source production, both with demoChecksum null  4600ms
+   ✓ mth-db export-migration and tools/migration/export.mjs (ADR-0064 §7; p7-work-split §2 rule 4, §C.5) > writes the package with a recorded cli export (requested, started, succeeded); refuses a non-empty --out (2)  8387ms
+stdout | apps/api/test/integration/contract/response-validation.test.ts > REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > every operation outside the pending aggregate returned at least one validated response in the contract suite
+[response-validation] 11482 validated responses; 965 of 965 live operations (0 pending excluded); 4462 distinct (operationId, status) pairs; operations without a validated response: 0
+
+stdout | apps/api/test/integration/contract/response-validation.test.ts > REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > every validated error response is application/problem+json and a Problem; every 400 is the uniform validation body
+[response-validation] 8500 validated error responses; 5681 validated 400 responses, all uniform validation bodies
+
+stdout | apps/api/test/integration/contract/response-validation.test.ts > REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > invalid input returns the uniform 400 body in every module (a validated 400 per OpenAPI tag)
+[response-validation] modules (OpenAPI tags) with a validated uniform 400: 123/123
+
+stdout | apps/api/test/integration/contract/response-validation.test.ts > REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > an explicit invalid body per module: 400 urn:mth:problem:validation with JSON-pointer errors
+[response-validation] explicit invalid-body: modules without a 400: none
+[response-validation] explicit invalid-body samples: 75 modules with a uniform 400 (access:createRoleAssignment, adoption-indicators:createAdoptionMetricLink, adoption-interventions:createAdoptionIntervention, approvals:requestApproval, assessment-forms:createAssessmentForm, assessment-records:createAssessmentRecord, assistant:putAssistantSetting, automation:createAutomationRule, bau-handovers:createBauHandover, benefit-formulas:checkBenefitFormula, benefit-groups:createBenefitGroup, benefit-overlaps:createBenefitOverlap, benefit-scenarios:createBenefitScenario, benefit-valuation-methods:createBenefitValuationMethod, benefits:createBenefit, branding:putBrandingSettings, business-cases:createBusinessCase, capacity:createResourceRole, change-requests:putChangeControlPolicy, charter:createCharter, closure:closeTransformation, controls:createControl, corrective-actions:createCorrectiveCase, decision-rights:createDecisionRight, decisions:createDependency, delegations:createDelegation, dependencies:createT08Dependency, design:createTomGap, diagnose:createValuePool, direction:createStrategicGuardrail, escalations:createEscalationRule, evidence:createEvidence, executive-decisions:createExecutiveDecision, exports:createExport, financial-metrics:putFinancialMetricEnablement, forms:createFormDraft, formula-previews:previewFormula, forums:createForum, gate-exceptions:createGateException, health-checks:createHealthCheck, improvement-items:createImprovementItem, integrations:createConnector, kpi:createKpiDefinition, launch-plans:generateLaunchPlan, lessons:createLesson, me:updateMyPreferences, meeting-series:createMeetingSeries, meetings:createMeeting, methodology-migrations:createMethodologyMigration, modular-entry:createInheritedRecord, notifications:putMyNotificationPreferences, organizations:createOrganization, owner-updates:createOwnerUpdate, performance-areas:createPerformanceArea, platform-admin:putStorageSetting, portfolio:createInitiative, prioritization:createWeightSet, procedures:validateProcedureDefinition, raci:createRaciDeliverable, raid:createRaidEntry, retention:createRetentionRun, risk-dispositions:createRiskDisposition, roadmap:createRoadmapWave, role-mappings:createRoleMapping, scale:createScaleTransition, search:createSavedView, security:putUploadPolicy, stakeholder-groups:createStakeholderGroup, studio:createConfigDraft, traceability:createTraceLink, transfer:createMigrationExport, transformations:createTransformation, transition-decisions:createTransitionDecision, users:createUser, workstreams:createWorkstream); refused before validation (authorization first): none
+
+stdout | apps/api/test/integration/contract/response-validation.test.ts > REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > an unauthorized call returns 403 (or the ADR-0006 404 for an unreadable record): every transformation read by a user without an assignment
+[response-validation] unauthorized transformation reads: 124 operations; statuses {"403":1,"404":123}
+
+stdout | apps/api/test/integration/contract/response-validation.test.ts > REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > an unauthorized call returns 403: the auditor (AUD, read-only) is refused every write that needs a business permission
+[response-validation] auditor write sweep: 486 permissioned writes; statuses {"400":35,"403":317,"404":134}; modules with a 403 forbidden: 96
+
+stdout | apps/api/test/integration/contract/response-validation.test.ts > REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > an unauthorized call is refused in every module with a business-permission route (the two sweeps and the suite)
+[response-validation] modules with a business-permission route: 115; refused an unauthorized call: 115; not reached: none
+
+stdout | apps/api/test/integration/contract/response-validation.test.ts > REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > pagination: every list operation declares nextCursor, and every validated list success carries it
+[response-validation] list operations: 231; cursor-paginated 210 (292 validated 200s, all with nextCursor); unpaginated, pinned and reported: 21
+
+ ✓ |integration| apps/api/test/integration/contract/response-validation.test.ts (119 tests) 119413ms
+   ✓ every operation, validated against the contract and the zod mirrors > transformations and audit  306ms
+   ✓ every operation, validated against the contract and the zod mirrors > kpi module operations (P2; kpi-exercises.ts, owned by kpi-benefits-engineer)  923ms
+   ✓ every operation, validated against the contract and the zod mirrors > P2 backend operations (p2-exercises.ts): every routed operation exercised with a success  3271ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-A operations (p3-exercises-be-a.ts): readiness, outcome hierarchy, gate dispensations  434ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-B operations (p3-exercises-be-b.ts)  944ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-C operations (p3-exercises-be-c.ts)  768ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-D operations (p3-exercises-be-d.ts)  914ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 BE-E operations (p3-exercises-be-e.ts)  733ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 KBE-B operations (p3-exercises-kbe-b.ts)  539ms
+   ✓ every operation, validated against the contract and the zod mirrors > P3 KBE-C operations (p3-exercises-kbe-c.ts)  534ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-A operations (p4-exercises-be-a.ts)  429ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-B operations (p4-exercises-be-b.ts)  953ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-C operations (p4-exercises-be-c.ts)  789ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-D operations (p4-exercises-be-d.ts)  1018ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-E operations (p4-exercises-be-e.ts)  524ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-F operations (p4-exercises-be-f.ts)  1828ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-G operations (p4-exercises-be-g.ts)  681ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-H operations (p4-exercises-be-h.ts)  1181ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-I operations (p4-exercises-be-i.ts)  1322ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-J operations (p4-exercises-be-j.ts)  587ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-K operations (p4-exercises-be-k.ts)  1265ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-L operations (p4-exercises-be-l.ts)  1026ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 BE-M operations (p4-exercises-be-m.ts)  1377ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-B operations (p4-exercises-kbe-b.ts)  833ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-C operations (p4-exercises-kbe-c.ts)  1251ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-D operations (p4-exercises-kbe-d.ts)  695ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-D2 operations (p4-exercises-kbe-d2.ts)  706ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-E operations (p4-exercises-kbe-e.ts)  1271ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-F operations (p4-exercises-kbe-f.ts)  326ms
+   ✓ every operation, validated against the contract and the zod mirrors > P4 KBE-G operations (p4-exercises-kbe-g.ts)  1191ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-A operations (p5-exercises-be-a.ts)  529ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-B operations (p5-exercises-be-b.ts)  672ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-B3 operations (p5-exercises-be-b3.ts)  864ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-C operations (p5-exercises-be-c.ts)  1281ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-A operations (p5-exercises-kbe-a.ts)  336ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-D operations (p5-exercises-be-d.ts)  540ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-E operations (p5-exercises-be-e.ts)  481ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-E2 operations (p5-exercises-be-e2.ts)  673ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-F operations (p5-exercises-be-f.ts)  954ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-F2 operations (p5-exercises-be-f2.ts)  1952ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-H operations (p5-exercises-be-h.ts)  889ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-H2 operations (p5-exercises-be-h2.ts)  839ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-I operations (p5-exercises-be-i.ts)  1244ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-J operations (p5-exercises-be-j.ts)  303ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-K operations (p5-exercises-be-k.ts)  1091ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-L operations (p5-exercises-be-l.ts)  403ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-L2 operations (p5-exercises-be-l2.ts)  622ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-C operations (p5-exercises-kbe-c.ts)  860ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-D operations (p5-exercises-kbe-d.ts)  881ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-M operations (p5-exercises-be-m.ts)  1058ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-O operations (p5-exercises-be-o.ts)  754ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-E operations (p5-exercises-kbe-e.ts)  2090ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-E2 operations (p5-exercises-kbe-e2.ts)  1521ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-F operations (p5-exercises-kbe-f.ts)  729ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-P operations (p5-exercises-be-p.ts)  1084ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-P2 operations (p5-exercises-be-p2.ts)  870ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 KBE-G2 operations (p5-exercises-kbe-g2.ts)  1722ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-R operations (p5-exercises-be-r.ts)  352ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-S operations (p5-exercises-be-s.ts)  4627ms
+   ✓ every operation, validated against the contract and the zod mirrors > P5 BE-T2 operations (p5-exercises-be-t2.ts)  4087ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-B operations (p6-exercises-be-b.ts)  624ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-D operations (p6-exercises-be-d.ts)  456ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-H2 operations (p6-exercises-be-h2.ts)  338ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-I operations (p6-exercises-be-i.ts)  452ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-K operations (p6-exercises-be-k.ts)  474ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-L operations (p6-exercises-be-l.ts)  1436ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-M operations (p6-exercises-be-m.ts)  968ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-N operations (p6-exercises-be-n.ts)  1128ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-O operations (p6-exercises-be-o.ts)  395ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-Q operations (p6-exercises-be-q.ts)  625ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-T operations (p6-exercises-be-t.ts)  529ms
+   ✓ every operation, validated against the contract and the zod mirrors > P6 BE-X1 declared 403s of the evidence reads (p6-exercises-be-x1.ts)  461ms
+   ✓ every operation, validated against the contract and the zod mirrors > P7 BE-F operations (p7-exercises-be-f.ts): configuration bundles  770ms
+   ✓ every operation, validated against the contract and the zod mirrors > P7 BE-G operations (p7-exercises-be-g.ts): retention classes, runs, actions, archived records, backup sets  505ms
+   ✓ every operation, validated against the contract and the zod mirrors > every GET operation with a path parameter: a malformed id is a declared 400 at /params/<name>; nothing written  3616ms
+   ✓ every operation, validated against the contract and the zod mirrors > every operation but the OIDC callback: U+0000 in the query is a declared 400 invalid_character  7825ms
+   ✓ every operation, validated against the contract and the zod mirrors > every operation: an undeclared request media type is a declared 400 validation.content_type; nothing written  18662ms
+   ✓ every operation, validated against the contract and the zod mirrors > the contract: every operation declares each platform status derived from its route (ADR-0007 §5b)  326ms
+   ✓ every operation, validated against the contract and the zod mirrors > every operation: the rate limiter's 429 is a declared RateLimited problem (live, limits of 1 per minute)  4918ms
+   ✓ REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > an explicit invalid body per module: 400 urn:mth:problem:validation with JSON-pointer errors  1097ms
+   ✓ REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > an unauthorized call returns 403 (or the ADR-0006 404 for an unreadable record): every transformation read by a user without an assignment  725ms
+   ✓ REQ-S16-027: every operation's responses validated against the contract (ADR-0052 §7) > an unauthorized call returns 403: the auditor (AUD, read-only) is refused every write that needs a business permission  5279ms
+ ✓ |integration| packages/db/test/integration/demo-roaming.test.ts (69 tests) 13639ms
+   ✓ REQ-S18-001 (with BE-S): the roaming dataset is deterministic > a second seed into a fresh database gives identical record counts and checksum  6781ms
+ ✓ |integration| packages/db/test/integration/transfer-recheck-automation.test.ts (4 tests) 20833ms
+   ✓ T-R19: the automation chain (A3.2) > a journalled actor's mutation chains its starter execution and the job's rows (audit_explained)  1218ms
+   ✓ T-R19: the automation chain (A3.2) > negatives 1-4: an off-by-a-microsecond outbox row, a non-journalled user, a foreign recorded user and a schedule trigger leave their executions unexplained  1944ms
+   ✓ T-R20: the counter basis (A3.3) > one RAID issue by a journalled actor moves I by one and is explained  988ms
+   ✓ T-R20: the counter basis (A3.3) > a counter moved by 2 for one row, moved with no row, moved by an unexplained row, a row without its step and an unmapped prefix are unexplained  931ms
+ ✓ |integration| packages/db/test/integration/p7-retention-guards.test.ts (15 tests) 362ms
+ ✓ |integration| apps/api/test/integration/platform/readiness-storage-worker.test.ts (10 tests) 5630ms
+   ✓ T-B2: the evidence-storage probe > a store that accepts the connection and never answers -> fail Timeout within 2 500 ms  2009ms
+ ✓ |integration| packages/db/test/integration/demo.test.ts (9 tests) 97078ms
+   ✓ REQ-S18-003: the empty production initialization and the seed-demo refusals > after the production path, demo_seed_record is empty and no demo user exists  5762ms
+   ✓ REQ-S18-003: the empty production initialization and the seed-demo refusals > seed-demo with MTH_ENV=production exits 3 and changes nothing (on an empty, a production-marked and a non-empty database)  11730ms
+   ✓ REQ-S18-003: the empty production initialization and the seed-demo refusals > seed-demo on an unmarked database that is not empty exits 3 and changes nothing  5263ms
+   ✓ REQ-S18-003: the empty production initialization and the seed-demo refusals > a second seed-demo exits 3 (use reset-demo), and bootstrap refuses a demo database (exit 3)  9751ms
+   ✓ REQ-S18-003: the empty production initialization and the seed-demo refusals > the guard refuses in the library too (DemoRefused, exit code 3), before any write  3154ms
+   ✓ REQ-S18-001: seed, then reset twice: identical record counts and checksums > with the synthetic test dataset (library): counts and checksum identical across seed, reset, reset  12837ms
+   ✓ REQ-S18-001: seed, then reset twice: identical record counts and checksums > through the CLI (the shipped dataset): seed-demo, then reset-demo twice gives identical counts and checksums  22129ms
+   ✓ REQ-S18-001: seed, then reset twice: identical record counts and checksums > reset-demo refusals exit 3 and drop nothing: MTH_ENV not demo, no admin URL, a production target  14827ms
+   ✓ REQ-S18-001: seed, then reset twice: identical record counts and checksums > the checksum depends on the registered rows' content (a changed value changes it)  3757ms
+stdout | packages/db/test/integration/demo-periods.test.ts > T-R30 (measurement, not a gate; A4.9 residual 4): --as-of 2027-03-15, one accepted actual per demo KPI > records each KPI's status in 2027-03 after the worker's recalculation
+T-R30 measurement: [{"step":"seed","periodAnchor":"2027-03","generated":6},{"kpi":"attach_rate","submit":201,"submittedStatus":"accepted","accept":"accepted on submit","status":200,"valueStatus":"ok","calculatedRag":"red","explanation":"kpi.rag.red_threshold"},{"kpi":"complaint_rate","submit":201,"submittedStatus":"accepted","accept":"accepted on submit","status":200,"valueStatus":"ok","calculatedRag":"red","explanation":"kpi.rag.red_threshold"},{"kpi":"cost_per_mb","submit":201,"submittedStatus":"accepted","accept":"accepted on submit","status":200,"valueStatus":"ok","calculatedRag":"amber","explanation":"kpi.rag.amber_band"}]
+
+ ✓ |integration| packages/db/test/integration/demo-periods.test.ts (9 tests) 28499ms
+   ✓ T-R28: seed-demo --as-of 2026-11-13 (ADR-0064 A4.6) > seed, then reset twice with the same --as-of: identical counts and checksum  10632ms
+   ✓ T-R30 (measurement, not a gate; A4.9 residual 4): --as-of 2027-03-15, one accepted actual per demo KPI > records each KPI's status in 2027-03 after the worker's recalculation  6004ms
+ ✓ |integration| packages/db/test/integration/demo-numbers-spec.test.ts (51 tests) 83ms
+ ✓ |integration| packages/db/test/integration/dry-run.test.ts (9 tests) 21529ms
+   ✓ mth-db migrate --dry-run on a restored DG6-level copy (ADR-0068 §1, §5) > T-E30/T-E31/T-E32: reports exactly the later files with their catalogue class and seconds, the P7 tables and grants; the copy is unchanged and the throw-away database is dropped  1596ms
+   ✓ mth-db migrate --dry-run on a restored DG6-level copy (ADR-0068 §1, §5) > T-E32: a failing migration names the file and the PostgreSQL error, lists the rest as not attempted, leaves the copy unchanged and drops the throw-away database  1238ms
+   ✓ mth-db migrate --dry-run on a restored DG6-level copy (ADR-0068 §1, §5) > refuses (exit 2) when the copy has another session, which CREATE DATABASE … TEMPLATE forbids; nothing is left behind  5487ms
+   ✓ mth-db migrate --dry-run on a restored DG6-level copy (ADR-0068 §1, §5) > ADR-0068 §5: the real migrate upgrades the restored copy to the same schema as a fresh database; a dry run then has nothing pending  4321ms
+ ✓ |integration| apps/api/test/integration/release/register.test.ts (9 tests) 2033ms
+   ✓ T-I6 (G4): a missing or corrupt snapshot > list and get -> 503 release.register_snapshot_unavailable (never an empty 200); fixed without a restart  311ms
+ ✓ |integration| packages/db/test/integration/transfer-recheck.test.ts (9 tests) 22663ms
+   ✓ T-R17: tableDigest equals the export's contentDigest > for exported tables; --rows hashes each line; a non-exported table is refused with its line  778ms
+   ✓ T-R6: mode 1 after the import and a rebind > matched with audit_baseline, audit_already_present, audit_additions and rebind deltas, all allowed  880ms
+   ✓ T-R6: mode 1 after the import and a rebind > a further edit of the rebound identity's pair is unexplained (exit 4)  1124ms
+   ✓ T-R6: mode 1 after the import and a rebind > an owner UPDATE of one non-audit row: exit 4 naming the table  476ms
+   ✓ T-R7 + T-R15: mode 2 (--after-use) with mth-recheck-allowance/4 > audited: the change by a listed actor is explained (exit 0 and the line); by another actor it is not  1430ms
+   ✓ T-R7 + T-R15: mode 2 (--after-use) with mth-recheck-allowance/4 > audited mustInclude: a key not changed gives 'expected but not'  761ms
+   ✓ T-R7 + T-R15: mode 2 (--after-use) with mth-recheck-allowance/4 > tables (exact_ids): exactly the keys pass; a missing listing is unexpected; an extra listing is expected but not  2204ms
+   ✓ T-R7 + T-R15: mode 2 (--after-use) with mth-recheck-allowance/4 > a table not listed is unexplained (exit 4 with the per-table line)  626ms
+   ✓ T-R7 + T-R15: mode 2 (--after-use) with mth-recheck-allowance/4 > every allowance refusal exits 2 with its line (A1.9 rule 7, A2.6 rule 6)  1324ms
+ ✓ |integration| apps/api/test/integration/organizations.test.ts (15 tests) 1862ms
+ ✓ |integration| packages/db/test/integration/transfer-roundtrip.test.ts (12 tests) 22193ms
+   ✓ T-C10 and T-C12 (refusals): each refusal exits with its code and line and changes nothing > schema version: exit 2  420ms
+   ✓ T-C10 and T-C12 (refusals): each refusal exits with its code and line and changes nothing > migration level: exit 2  396ms
+   ✓ T-C10 and T-C12 (refusals): each refusal exits with its code and line and changes nothing > app version: exit 2  378ms
+   ✓ T-C10 and T-C12 (refusals): each refusal exits with its code and line and changes nothing > non-empty target (the seeded demo source itself): exit 3  362ms
+   ✓ the reconciliation (step 8) of the package against its live source > matches table for table; a change after the export is reported, never hidden  1002ms
+   ✓ E3 (ADR-0064 A1.3): a target migrated without the reservation is refused > its audit events start at seq 1, at or below the package's M: exit 2 with the remedy; nothing changes  369ms
+   ✓ the CLI lines and the wrappers (p7-work-split §C.5, §2 rule 4), as subprocesses > import.mjs passes mth-db's refusal through; reconcile.mjs exits 2; usage errors are 2  3167ms
+   ✓ the CLI lines and the wrappers (p7-work-split §C.5, §2 rule 4), as subprocesses > mth-db rebind-identity refuses an invalid file with exit 2 and one line per problem; nothing changes  1289ms
+ ✓ |integration| apps/api/test/integration/transfer/export.test.ts (10 tests) 10325ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition  2580ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > the same Idempotency-Key returns the existing request with 200; a failed export is 422 on both manifests  580ms
+ ✓ |integration| apps/api/test/integration/platform.test.ts (13 tests) 3108ms
+   ✓ health and readiness > reports 503 not_ready/pending when the build ships a migration the database lacks, and fail on checksum drift  483ms
+   ✓ readiness requires a UTF8 database (ADR-0003 'Database encoding', T-DG2-BE9) > reports 503 database: fail on a SQL_ASCII database, and database: ok on a UTF8 one created the same way  827ms
+   ✓ rate limiting (ADR-0007 T-3) > limits general API traffic per session, never the health endpoints  344ms
+   ✓ rate limiting (ADR-0007 T-3) > keys a validated session by its user, so it is not starved by an IP flood, and a revoked one falls back to the IP  360ms
+ ✓ |integration| apps/api/test/integration/retention/runs.test.ts (7 tests) 5743ms
+   ✓ the run request (createRetentionRun, createRetentionDryRun) > 403 on both requests for every role but ADM_TECH (AUD and ADM_ACCESS included); reads for ADM_TECH, ADM_ACCESS, AUD  306ms
+ ✓ |integration| apps/api/test/integration/platform/deployment-status.test.ts (9 tests) 11999ms
+   ✓ T-B5: no storage endpoint, bucket or SecretRef name in the body > with an S3 setting holding canary names, the body names none of them (storage: fail, driver s3)  5147ms
+   ✓ T-B6: APP_BASE_URL with a sub-path > a configuration with the path /hub/ reaching buildServer: it starts, logs the B.5 warning exactly once, reports basePath /hub/  351ms
+ ✓ |integration| apps/api/test/integration/retention/classes.test.ts (8 tests) 7138ms
+ ✓ |integration| apps/api/test/integration/identity/unbound-signin.test.ts (5 tests) 5613ms
+ ✓ |integration| packages/db/test/integration/db-tls.test.ts (4 tests) 3272ms
+ ✓ |integration| apps/api/test/integration/aud-write-deny.test.ts (128 tests) 4333ms
+   ✓ read-only auditor (AUD) write-deny over every P2 mutating operation (generated from the contract) > createStrategicGuardrail (POST /api/v1/transformations/{transformationId}/strategic-guardrails): AUD gets 403 and nothing is written  615ms
+ ✓ |integration| apps/api/test/integration/platform/cursor-microsecond-ties.test.ts (12 tests) 8080ms
+   ✓ cursor order is total when many rows share a timestamp or its millisecond (T-DG6-BE-X7) > listInitiatives with sort absent, limit 1: all 240 rows once, in updated_at desc, id desc  2959ms
+   ✓ cursor order is total when many rows share a timestamp or its millisecond (T-DG6-BE-X7) > listInitiatives with sort absent, limit 7: all 240 rows once, in updated_at desc, id desc  345ms
+   ✓ cursor order is total when many rows share a timestamp or its millisecond (T-DG6-BE-X7) > listInitiatives sort=updatedAt, limit 7: all 240 rows once, in the database's order  344ms
+   ✓ cursor order is total when many rows share a timestamp or its millisecond (T-DG6-BE-X7) > listInitiatives sort=-updatedAt, limit 7: all 240 rows once, in the database's order  347ms
+   ✓ cursor order is total when many rows share a timestamp or its millisecond (T-DG6-BE-X7) > listDependencies, limit 1: all 240 rows once, in updated_at desc, id desc  2136ms
+   ✓ cursor order is total when many rows share a timestamp or its millisecond (T-DG6-BE-X7) > listDependencies, limit 7: all 240 rows once, in updated_at desc, id desc  342ms
+   ✓ cursor order is total when many rows share a timestamp or its millisecond (T-DG6-BE-X7) > the cursor carries the microsecond; a millisecond cursor from before the repair is still accepted  699ms
+ ✓ |integration| apps/api/test/integration/transfer/import-routes.test.ts (5 tests) 5645ms
+   ✓ T-C14: the read-only migration-import routes > every other role, a user without grants and a narrower AUD grant get 403 on all five  308ms
+ ✓ |integration| packages/db/test/integration/migrate.test.ts (9 tests) 10151ms
+   ✓ mth-db migrate on a fresh database > applies every shipped migration, then reports up to date  4233ms
+ ✓ |integration| apps/api/test/integration/transfer/export-scope.test.ts (4 tests) 5638ms
+ ✓ |integration| apps/api/test/integration/release/about.test.ts (4 tests) 762ms
+   ✓ T-I7: getReleaseAbout > appVersion and contractVersion equal getDeploymentStatus's values (BE-B is merged)  300ms
+ ✓ |integration| packages/db/test/integration/protection.test.ts (17 tests) 191ms
+ ✓ |integration| packages/db/test/integration/pool-bounds.test.ts (7 tests) 2874ms
+   ✓ bounded checkout (connectionTimeoutMillis) > a checkout from an exhausted pool fails after the timeout (never hangs) and is recognised  304ms
+   ✓ bounded checkout (connectionTimeoutMillis) > through Kysely the same error reaches the caller  307ms
+   ✓ bounded idle-in-transaction time (idle_in_transaction_session_timeout) > PostgreSQL ends a transaction left idle past the limit, releasing its row lock; the pool recovers  1224ms
+   ✓ bounded idle-in-transaction time (idle_in_transaction_session_timeout) > a transaction that keeps running statements is not affected  1027ms
+ ✓ |integration| apps/api/test/integration/kpi/kpi-aud-write-deny.test.ts (18 tests) 1565ms
+ ✓ |integration| packages/db/test/integration/encoding.test.ts (8 tests) 11991ms
+   ✓ a SQL_ASCII database is refused before anything is created > mth-db migrate: exit 1, the message on stderr, nothing applied, no schema_migration table  1023ms
+   ✓ a SQL_ASCII database is refused before anything is created > mth-db status: exit 1 with the same message, nothing written  1377ms
+   ✓ a SQL_ASCII database is refused before anything is created > mth-db seed-dev: exit 1 with the same message, nothing written  1251ms
+   ✓ a SQL_ASCII database is refused before anything is created > mth-db bootstrap: exit 1 with the same message (checked before the arguments are used)  1256ms
+   ✓ a SQL_ASCII database is refused before anything is created > control: the same CLI migrates a UTF8 scratch database created the same way  6796ms
+ ✓ |integration| packages/db/test/integration/demo-dev-binding.test.ts (4 tests) 21888ms
+   ✓ D-165: mth-db seed-demo and the dev issuer (the real CLI) > AUTH_MODE=dev binds every demo user to the dev issuer too; the demo IdP identities are unchanged  9198ms
+   ✓ D-165: mth-db seed-demo and the dev issuer (the real CLI) > NODE_ENV=production (even with AUTH_MODE=dev) creates no dev-issuer identity  4723ms
+   ✓ D-165: mth-db seed-demo and the dev issuer (the real CLI) > a non-dev auth mode (AUTH_MODE=oidc) creates no dev-issuer identity; the demo IdP identities are unchanged  7687ms
+ ✓ |integration| packages/db/test/integration/bootstrap.test.ts (5 tests) 17115ms
+   ✓ mth-db bootstrap > creates the first organization and a technical/access admin with no business permission, fully audited  4778ms
+   ✓ mth-db bootstrap > refuses to run twice  3916ms
+   ✓ mth-db bootstrap > validates its input and refuses the dev-login issuer  4137ms
+   ✓ mth-db seed-dev (synthetic, development only) > seeds synthetic users bound to urn:mth:dev-local once, idempotently  3979ms
+ ✓ |integration| packages/db/test/integration/audit-required-index.test.ts (8 tests) 78ms
+ ✓ |integration| apps/api/test/integration/retention/backups.test.ts (2 tests) 6673ms
+ ✓ |integration| packages/db/test/integration/cli-stdout-drain.test.ts (1 test) 23258ms
+   ✓ T-R23: mth-db drains a piped stdout before it exits (DO-D3 Q1) > table-digest --rows piped through a slow reader equals the file output, byte for byte, above 256 KiB  2729ms
+ ✓ |integration| packages/db/test/integration/load-dataset.test.ts (9 tests) 37882ms
+   ✓ deploy/load/generate.mjs (ADR-0058 §2) > two runs with one seed give identical row hashes  15877ms
+   ✓ deploy/load/generate.mjs (ADR-0058 §2) > a different seed gives different rows  5428ms
+   ✓ mth-db refuses a load database (ADR-0058 §2) > bootstrap: exit 3, the exact refusal, nothing changed  6154ms
+   ✓ mth-db refuses a load database (ADR-0058 §2) > seed-demo: exit 3, the exact refusal, nothing changed (also with MTH_ENV=demo)  2559ms
+   ✓ mth-db refuses a load database (ADR-0058 §2) > an empty database without the marker is not refused by this rule (bootstrap still works)  4980ms
+ ✓ |integration| packages/db/test/integration/transfer-locks.test.ts (3 tests) 3768ms
+ ✓ |integration| packages/db/test/integration/scratch-drop.test.ts (3 tests) 11317ms
+   ✓ dropScratchDatabase never terminates a live client (F-DG1-009) > a drop right after pool.end() raises no 57P01 on the closing pool (40 rounds, 8 clients each)  10689ms
+   ✓ dropScratchDatabase never terminates a live client (F-DG1-009) > a client that is still connected is NOT terminated: the drop refuses, names it, and succeeds once it ends  627ms
+ ✓ |integration| apps/api/test/integration/contract/benefit-register-mirror.test.ts (1 test) 974ms
+
+ Test Files  51 passed (51)
+      Tests  916 passed (916)
+   Start at  13:36:39
+   Duration  977.02s (transform 9.76s, setup 0ms, collect 104.12s, tests 867.72s, environment 0ms, prepare 53ms)
+
+exit=0

@@ -1,0 +1,144 @@
+$ (clone 453af0ead; v22.23.5) node --test tools/release/tests/*.test.mjs (excluding dictionary-coverage, which needs PostgreSQL and runs in 07b)
+ok 93 - F-DG7-1012: the backup profile's /backups bind needs an existing MTH_BACKUP_ROOT and never falls back to /tmp
+# Subtest: T-A3 GNU tar extracts the archive and sha256sum -c SHA256SUMS passes
+ok 94 - T-A3 GNU tar extracts the archive and sha256sum -c SHA256SUMS passes
+# Subtest: T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed)
+ok 95 - T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed) # SKIP bsdtar not installed
+# Subtest: writer: byte-order sort, explicit directories first, fixed metadata, 10240-byte record
+ok 96 - writer: byte-order sort, explicit directories first, fixed metadata, 10240-byte record
+# Subtest: writer: a pax header only for long or non-ASCII paths, with exactly one path record
+ok 97 - writer: a pax header only for long or non-ASCII paths, with exactly one path record
+# Subtest: writer refuses absolute, '..', control-character and empty-segment paths
+ok 98 - writer refuses absolute, '..', control-character and empty-segment paths
+# Subtest: gzip header: OS byte 255 and mtime 0
+ok 99 - gzip header: OS byte 255 and mtime 0
+# Subtest: T-M9 L1–L4 on the real DG0–DG6 gate records: the hit set is exactly the reported one
+ok 100 - T-M9 L1–L4 on the real DG0–DG6 gate records: the hit set is exactly the reported one
+# Subtest: T-M9 (DO-J2) the shipped acknowledgement list clears exactly the reported hits, and no gate record is edited
+ok 101 - T-M9 (DO-J2) the shipped acknowledgement list clears exactly the reported hits, and no gate record is edited
+# Subtest: T-M9 (DO-J2) an acknowledgement matches only the exact sentence: an edited sentence is a hit again and the entry is stale
+ok 102 - T-M9 (DO-J2) an acknowledgement matches only the exact sentence: an edited sentence is a hit again and the entry is stale
+# Subtest: T-M9 (DO-J2) acknowledgements cover gate-record L3/L4 only: never DG7, a field rule, the README or the final report
+ok 103 - T-M9 (DO-J2) acknowledgements cover gate-record L3/L4 only: never DG7, a field rule, the README or the final report
+# Subtest: T-M9 each rule fails on its SYNTHETIC case and passes the separation wording
+ok 104 - T-M9 each rule fails on its SYNTHETIC case and passes the separation wording
+# Subtest: T-M10 the untampered envelope passes archive mode; R10 a release-mode verify of it fails V14 only
+ok 105 - T-M10 the untampered envelope passes archive mode; R10 a release-mode verify of it fails V14 only
+# Subtest: T-M10 R1: a source/ entry rewritten inside the payload archive fails V4 and V1; recomputed: V4 alone
+ok 106 - T-M10 R1: a source/ entry rewritten inside the payload archive fails V4 and V1; recomputed: V4 alone
+# Subtest: T-M10 R2: gates/DG3.json removed from the envelope fails V3 and V6 (and V1)
+ok 107 - T-M10 R2: gates/DG3.json removed from the envelope fails V3 and V6 (and V1)
+# Subtest: T-M10 R3: an agent definition altered in evidence/ fails V3 and V8 (and V1)
+ok 108 - T-M10 R3: an agent definition altered in evidence/ fails V3 and V8 (and V1)
+# Subtest: T-M10 R4: the register in evidence/ differing by one byte fails V3 and V9 (and V1)
+ok 109 - T-M10 R4: the register in evidence/ differing by one byte fails V3 and V9 (and V1)
+# Subtest: T-M10 R5 and R6: DG7 stage_id G6, and a product_gate key, fail V12 (with V3 for the changed bytes)
+ok 110 - T-M10 R5 and R6: DG7 stage_id G6, and a product_gate key, fail V12 (with V3 for the changed bytes)
+# Subtest: T-M10 (DO-J2) V12 takes the acknowledgement list from the sealed payload: untampered it acknowledges DG3's sentence; emptied, the L3 hit fails V12
+ok 111 - T-M10 (DO-J2) V12 takes the acknowledgement list from the sealed payload: untampered it acknowledges DG3's sentence; emptied, the L3 hit fails V12
+# Subtest: T-M10 R7: a demo-data row with gate_code DG7 fails V12 L5 (the tamperer covers every checksum)
+ok 112 - T-M10 R7: a demo-data row with gate_code DG7 fails V12 L5 (the tamperer covers every checksum)
+# Subtest: T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256
+ok 113 - T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256
+# Subtest: T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run
+ok 114 - T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run
+# Subtest: T-M12 the filled SYNTHETIC report passes V18; the template's section 2 is M0074 verbatim
+ok 115 - T-M12 the filled SYNTHETIC report passes V18; the template's section 2 is M0074 verbatim
+# Subtest: T-M12 every §7.3 rule has a failing fixture
+ok 116 - T-M12 every §7.3 rule has a failing fixture
+# Subtest: T-M12 R12 through verify-seal: V18 fails for a missing evidence path and for an altered section 2
+ok 117 - T-M12 R12 through verify-seal: V18 fails for a missing evidence path and for an altered section 2
+# Subtest: T-M12 the template's section 8 guides exist in the tree (DOC-B's guides: strict with MTH_STRICT_GUIDES=1)
+ok 118 - T-M12 the template's section 8 guides exist in the tree (DOC-B's guides: strict with MTH_STRICT_GUIDES=1)
+1..118
+# tests 451
+# suites 48
+# pass 448
+# fail 1
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 1244285.002271
+exit=1
+$ node --test tools/migration/tests/wrappers.test.mjs deploy/scripts/tests/check-ci-needs.test.mjs deploy/scripts/tests/check-virtual-store.test.mjs deploy/scripts/tests/dockerfile-context.test.mjs deploy/scripts/tests/image-bundle.test.mjs deploy/scripts/tests/log-scan.test.mjs deploy/scripts/tests/offline-drill.test.mjs deploy/scripts/tests/pin-images.test.mjs
+# Subtest: build-image.sh refuses a bad --network, a missing value and a missing CA file (exit 64)
+ok 64 - build-image.sh refuses a bad --network, a missing value and a missing CA file (exit 64)
+# Subtest: the Dockerfile declares no proxy ARG or ENV (proxy values are never baked into the image)
+ok 65 - the Dockerfile declares no proxy ARG or ENV (proxy values are never baked into the image)
+# Subtest: T-B12 image-bundle.sh with a stub docker
+ok 66 - T-B12 image-bundle.sh with a stub docker
+# Subtest: the fixture covers every fixed pattern class plus the canary, store-host and storage-path classes
+ok 67 - the fixture covers every fixed pattern class plus the canary, store-host and storage-path classes
+# Subtest: FAIL on a line with the private-key class (exit 1, file and line reported, the match masked)
+ok 68 - FAIL on a line with the private-key class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the aws-access-key-id class (exit 1, file and line reported, the match masked)
+ok 69 - FAIL on a line with the aws-access-key-id class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the x-amz-signature class (exit 1, file and line reported, the match masked)
+ok 70 - FAIL on a line with the x-amz-signature class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the x-amz-credential class (exit 1, file and line reported, the match masked)
+ok 71 - FAIL on a line with the x-amz-credential class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the bearer-token class (exit 1, file and line reported, the match masked)
+ok 72 - FAIL on a line with the bearer-token class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the jwt class (exit 1, file and line reported, the match masked)
+ok 73 - FAIL on a line with the jwt class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the deep-link-token class (exit 1, file and line reported, the match masked)
+ok 74 - FAIL on a line with the deep-link-token class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the canary-secret class (exit 1, file and line reported, the match masked)
+ok 75 - FAIL on a line with the canary-secret class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the object-store-host class (exit 1, file and line reported, the match masked)
+ok 76 - FAIL on a line with the object-store-host class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on a line with the evidence-storage-path class (exit 1, file and line reported, the match masked)
+ok 77 - FAIL on a line with the evidence-storage-path class (exit 1, file and line reported, the match masked)
+# Subtest: FAIL on the whole fixture: every line is reported
+ok 78 - FAIL on the whole fixture: every line is reported
+# Subtest: PASS on a clean run (redacted lines only), scanning a directory recursively
+ok 79 - PASS on a clean run (redacted lines only), scanning a directory recursively
+# Subtest: canaries come from every mth-canary-* environment value; store hosts from MTH_LOG_SCAN_STORE_HOSTS
+ok 80 - canaries come from every mth-canary-* environment value; store hosts from MTH_LOG_SCAN_STORE_HOSTS
+# Subtest: BLOCKED (exit 2, never a pass): no input, an empty directory, a docs/delivery path, no canary when required
+ok 81 - BLOCKED (exit 2, never a pass): no input, an empty directory, a docs/delivery path, no canary when required
+# Subtest: T-B13 connection-check.mjs on fixture logs
+ok 82 - T-B13 connection-check.mjs on fixture logs
+# Subtest: T-B13 offline-drill.sh: BLOCKED and isolation paths
+not ok 83 - T-B13 offline-drill.sh: BLOCKED and isolation paths
+# Subtest: C1 an unpinned lock: --check exits 1 and reports every null digest as NOT PINNED (honest, never a pass)
+ok 84 - C1 an unpinned lock: --check exits 1 and reports every null digest as NOT PINNED (honest, never a pass)
+# Subtest: C2 all digests recorded: --apply then --check exits 0; only image reference lines change
+ok 85 - C2 all digests recorded: --apply then --check exits 0; only image reference lines change
+# Subtest: C3 keycloak BLOCKED (blockedReason, null digest), others pinned: --apply skips it, --check still exits 1
+ok 86 - C3 keycloak BLOCKED (blockedReason, null digest), others pinned: --apply skips it, --check still exits 1
+# Subtest: C4 structure: blockedReason together with a digest is contradictory
+ok 87 - C4 structure: blockedReason together with a digest is contradictory
+# Subtest: C5 structure: missing blockedReason field, bad scope, digest without verifiedAt, malformed digest
+ok 88 - C5 structure: missing blockedReason field, bad scope, digest without verifiedAt, malformed digest
+# Subtest: C6 completeness: an image referenced in Compose but absent from the lock fails
+ok 89 - C6 completeness: an image referenced in Compose but absent from the lock fails
+# Subtest: C7 completeness: a file using an image but missing from its usedIn fails
+ok 90 - C7 completeness: a file using an image but missing from its usedIn fails
+# Subtest: C8 a file digest that differs from the lock fails
+ok 91 - C8 a file digest that differs from the lock fails
+# Subtest: C9 --resolve with a denied registry (stub docker): reachable images recorded, quay.io BLOCKED, exit 1
+ok 92 - C9 --resolve with a denied registry (stub docker): reachable images recorded, quay.io BLOCKED, exit 1
+# Subtest: C10 runner WITH quay.io: --resolve --missing pins ONLY keycloak, --apply, --check exits 0
+ok 93 - C10 runner WITH quay.io: --resolve --missing pins ONLY keycloak, --apply, --check exits 0
+# Subtest: C11 runner WITHOUT quay.io: --resolve --missing exits 1, keycloak stays null/BLOCKED, --check still exits 1
+ok 94 - C11 runner WITHOUT quay.io: --resolve --missing exits 1, keycloak stays null/BLOCKED, --check still exits 1
+# Subtest: C12 nothing missing: --resolve --missing calls no registry, leaves the lock byte-identical, exits 0
+ok 95 - C12 nothing missing: --resolve --missing calls no registry, leaves the lock byte-identical, exits 0
+# Subtest: C13 CI images job: resolve --missing, then --apply, then --check, in that order
+ok 96 - C13 CI images job: resolve --missing, then --apply, then --check, in that order
+# Subtest: T-R18: prepare-target.mjs
+ok 97 - T-R18: prepare-target.mjs
+# Subtest: T-R18: import.mjs
+ok 98 - T-R18: import.mjs
+# Subtest: T-R18: reconcile.mjs --from
+ok 99 - T-R18: reconcile.mjs --from
+# tests 131
+# suites 6
+# pass 129
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7969.47319
+exit=1

@@ -1,0 +1,153 @@
+$ (clone 453af0ead; v22.23.5; uid 0; inside the Claude Code Bash sandbox) node --test --test-reporter=tap deploy/scripts/tests/offline-drill.test.mjs
+TAP version 13
+# Subtest: T-B13 connection-check.mjs on fixture logs
+    # Subtest: loopback addresses and hosts are loopback; anything else is not
+    ok 1 - loopback addresses and hosts are loopback; anything else is not
+      ---
+      duration_ms: 1.110099
+      type: 'test'
+      ...
+    # Subtest: a log of loopback and socket entries passes, with the counts by category
+    ok 2 - a log of loopback and socket entries passes, with the counts by category
+      ---
+      duration_ms: 1.036042
+      type: 'test'
+      ...
+    # Subtest: a fixture line with a non-loopback address fails with the B.5 line naming address, port and process
+    ok 3 - a fixture line with a non-loopback address fails with the B.5 line naming address, port and process
+      ---
+      duration_ms: 0.290162
+      type: 'test'
+      ...
+    # Subtest: a host name that is not loopback fails even when it was never dialled (failed lookup: null address and port)
+    ok 4 - a host name that is not loopback fails even when it was never dialled (failed lookup: null address and port)
+      ---
+      duration_ms: 0.23841
+      type: 'test'
+      ...
+    # Subtest: a loopback host name that resolved to an outside address fails (every known value must be loopback)
+    ok 5 - a loopback host name that resolved to an outside address fails (every known value must be loopback)
+      ---
+      duration_ms: 0.100848
+      type: 'test'
+      ...
+    # Subtest: a port with no host or address is not provably local; a socket-directory path is a socket
+    ok 6 - a port with no host or address is not provably local; a socket-directory path is a socket
+      ---
+      duration_ms: 0.193331
+      type: 'test'
+      ...
+    # Subtest: a log with no line of the API process fails (an empty or switched-off log is never a pass)
+    ok 7 - a log with no line of the API process fails (an empty or switched-off log is never a pass)
+      ---
+      duration_ms: 0.258859
+      type: 'test'
+      ...
+    # Subtest: the CLI: exit 0 / 1 with the summary file; a missing log or a non-JSON line is BLOCKED (exit 2)
+    ok 8 - the CLI: exit 0 / 1 with the summary file; a missing log or a non-JSON line is BLOCKED (exit 2)
+      ---
+      duration_ms: 212.288029
+      type: 'test'
+      ...
+    1..8
+ok 1 - T-B13 connection-check.mjs on fixture logs
+  ---
+  duration_ms: 216.627029
+  type: 'suite'
+  ...
+# Subtest: T-B13 offline-drill.sh: BLOCKED and isolation paths
+    # Subtest: usage without --out is BLOCKED (exit 2)
+    ok 1 - usage without --out is BLOCKED (exit 2)
+      ---
+      duration_ms: 15.548277
+      type: 'test'
+      ...
+    # Subtest: a non-empty output directory is BLOCKED (exit 2): two runs never mix their logs
+    not ok 2 - a non-empty output directory is BLOCKED (exit 2): two runs never mix their logs
+      ---
+      duration_ms: 472.476383
+      type: 'test'
+      location: '/var/tmp/mth-run.y4sg6g/claude-0/rv/deploy/scripts/tests/offline-drill.test.mjs:116:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        offline-drill: BLOCKED: no installed Chromium for Playwright (it is never downloaded)
+        
+        
+        3 !== 2
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 2
+      actual: 3
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///var/tmp/mth-run.y4sg6g/claude-0/rv/deploy/scripts/tests/offline-drill.test.mjs:121:12)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1442:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: no installed Chromium: exit 3 with the B.5 line, and nothing is downloaded
+    ok 3 - no installed Chromium: exit 3 with the B.5 line, and nothing is downloaded
+      ---
+      duration_ms: 471.950783
+      type: 'test'
+      ...
+    # Subtest: without bwrap (stub PATH) it exits 3 with the BLOCKED line
+    not ok 4 - without bwrap (stub PATH) it exits 3 with the BLOCKED line
+      ---
+      duration_ms: 529.780464
+      type: 'test'
+      location: '/var/tmp/mth-run.y4sg6g/claude-0/rv/deploy/scripts/tests/offline-drill.test.mjs:140:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input did not match the regular expression /^offline-drill: BLOCKED: no network namespace with loopback \(bwrap unavailable\)$/m. Input:
+        
+        'offline-drill: BLOCKED: no installed Chromium for Playwright (it is never downloaded)\n'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: |-
+        offline-drill: BLOCKED: no installed Chromium for Playwright (it is never downloaded)
+        
+      operator: 'match'
+      stack: |-
+        TestContext.<anonymous> (file:///var/tmp/mth-run.y4sg6g/claude-0/rv/deploy/scripts/tests/offline-drill.test.mjs:153:12)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: a probe that connects exits 1 with the isolation line, before any spec runs
+    ok 5 - a probe that connects exits 1 with the isolation line, before any spec runs
+      ---
+      duration_ms: 646.077351
+      type: 'test'
+      ...
+    1..5
+not ok 2 - T-B13 offline-drill.sh: BLOCKED and isolation paths
+  ---
+  duration_ms: 2136.266147
+  type: 'suite'
+  location: '/var/tmp/mth-run.y4sg6g/claude-0/rv/deploy/scripts/tests/offline-drill.test.mjs:109:1'
+  failureType: 'subtestsFailed'
+  error: '2 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..2
+# tests 13
+# suites 2
+# pass 11
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2473.187663
+exit=1

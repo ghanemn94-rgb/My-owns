@@ -1,0 +1,2117 @@
+$ (clone 453af0ead; v22.23.5; uid 0) node --test --test-reporter=tap tools/release/tests/*.test.mjs (minus dictionary-coverage) — rerun with full TAP to name the failure
+TAP version 13
+# Subtest: T-H6 automation job table
+    # Subtest: --check exits 0: the generated table equals the worker registry
+    ok 1 - --check exits 0: the generated table equals the worker registry
+      ---
+      ...
+    # Subtest: every DOMAIN_HANDLERS queue and every platform handler appears, and no other name
+    ok 2 - every DOMAIN_HANDLERS queue and every platform handler appears, and no other name
+      ---
+      ...
+    # Subtest: the platform handlers pinned here are exactly the ones worker.ts registers
+    ok 3 - the platform handlers pinned here are exactly the ones worker.ts registers
+      ---
+      ...
+    # Subtest: a guide missing a registered job, or listing a job the worker does not register, fails --check (exit 1)
+    ok 4 - a guide missing a registered job, or listing a job the worker does not register, fails --check (exit 1)
+      ---
+      ...
+    # Subtest: --write restores a damaged copy; a guide without the markers is BLOCKED (exit 2)
+    ok 5 - --write restores a damaged copy; a guide without the markers is BLOCKED (exit 2)
+      ---
+      ...
+    # Subtest: without an installed workspace the tool is BLOCKED (exit 3), never a pass
+    ok 6 - without an installed workspace the tool is BLOCKED (exit 3), never a pass
+      ---
+      ...
+    # Subtest: each seeded schedule is shown with its cron and state; retention.archive ships disabled; transfer.export is unscheduled
+    ok 7 - each seeded schedule is shown with its cron and state; retention.archive ships disabled; transfer.export is unscheduled
+      ---
+      ...
+    # Subtest: the guide covers the retention job, the transfer export, the failure queue and the heartbeat
+    ok 8 - the guide covers the retention job, the transfer export, the failure queue and the heartbeat
+      ---
+      ...
+    # Subtest: the Arabic summary carries the provisional marker under its first heading, RTL, and the §H.3 texts
+    ok 9 - the Arabic summary carries the provisional marker under its first heading, RTL, and the §H.3 texts
+      ---
+      ...
+    1..9
+ok 1 - T-H6 automation job table
+  ---
+  ...
+# Subtest: T-A1 two builds of the same inputs are byte-identical (.tar and .tar.gz)
+ok 2 - T-A1 two builds of the same inputs are byte-identical (.tar and .tar.gz)
+  ---
+  ...
+# Subtest: layout, manifest and README: four role directories, copies, exclusions, no wall clock
+ok 3 - layout, manifest and README: four role directories, copies, exclusions, no wall clock
+  ---
+  ...
+# Subtest: T-A2 --verify passes a fresh archive (CLI exit 0, 7 checks)
+ok 4 - T-A2 --verify passes a fresh archive (CLI exit 0, 7 checks)
+  ---
+  ...
+# Subtest: T-A2 tamper: one changed byte in a source/ file fails sha256sums and candidate-id
+ok 5 - T-A2 tamper: one changed byte in a source/ file fails sha256sums and candidate-id
+  ---
+  ...
+# Subtest: T-A2 tamper: a removed file fails sha256sums
+ok 6 - T-A2 tamper: a removed file fails sha256sums
+  ---
+  ...
+# Subtest: T-A2 tamper: an added top-level directory fails layout
+ok 7 - T-A2 tamper: an added top-level directory fails layout
+  ---
+  ...
+# Subtest: T-A2 tamper: a missing role directory fails layout
+ok 8 - T-A2 tamper: a missing role directory fails layout
+  ---
+  ...
+# Subtest: T-A2 tamper: a wrong --expect-sha256 fails archive-checksum (CLI exit 1)
+ok 9 - T-A2 tamper: a wrong --expect-sha256 fails archive-checksum (CLI exit 1)
+  ---
+  ...
+# Subtest: T-A2 tamper: a wrong --candidate fails candidate-id
+ok 10 - T-A2 tamper: a wrong --candidate fails candidate-id
+  ---
+  ...
+# Subtest: T-A2 tamper: an infra/ copy differing from source/ fails copies
+ok 11 - T-A2 tamper: an infra/ copy differing from source/ fails copies
+  ---
+  ...
+# Subtest: --verify is BLOCKED (exit 2) for a missing argument, an unreadable file or a non-gzip file
+ok 12 - --verify is BLOCKED (exit 2) for a missing argument, an unreadable file or a non-gzip file
+  ---
+  ...
+# Subtest: refusals: demo-data without manifest (2), fixture in a release build (1), wrong marker (1)
+ok 13 - refusals: demo-data without manifest (2), fixture in a release build (1), wrong marker (1)
+  ---
+  ...
+# Subtest: refusals: a wrong --candidate (1), a symlink in the commit (1)
+ok 14 - refusals: a wrong --candidate (1), a symlink in the commit (1)
+  ---
+  ...
+# Subtest: refusal: a path with a control character in the commit (1)
+ok 15 - refusal: a path with a control character in the commit (1)
+  ---
+  ...
+# Subtest: T-A4 source/ hashes to `node tools/gates/candidate.mjs --stage DG7` on a disposable clone
+ok 16 - T-A4 source/ hashes to `node tools/gates/candidate.mjs --stage DG7` on a disposable clone
+  ---
+  ...
+# Subtest: checksum mismatch exits 1 before unpacking; usage error exits 2
+ok 17 - checksum mismatch exits 1 before unpacking; usage error exits 2
+  ---
+  ...
+# Subtest: T-A5 the build from the archive inside a network namespace exits 0
+not ok 18 - T-A5 the build from the archive inside a network namespace exits 0
+  ---
+  location: '/var/tmp/mth-run.y4sg6g/claude-0/rv/tools/release/tests/build-from-archive.test.mjs:38:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    install
+    store /root/.local/share/pnpm/store
+    checksum ok 8194a0be5ba2b4e898cea483508c18474f886c7897412f8a41633d5a9d2a95ff
+    step unpack         exit 0     0.9s  (no source/.git)
+    namespace unshare --user --map-root-user --net (unshare from util-linux 2.39.3)
+    probe tcp 1.1.1.1:443: failed (ENETUNREACH)
+    probe dns registry.npmjs.org: failed (EAI_AGAIN)
+    step install        exit 226     0.9s  (log /var/tmp/mth-run.y4sg6g/claude-0/mth-bfa-build-nq6t2L/logs/install.log)
+        | Scope: all 9 workspace projects
+        |  EROFS  EROFS: read-only file system, symlink '../../../../../../../var/tmp/mth-run.y4sg6g/claude-0/mth-bfa-build-nq6t2L/unpacked/mth-transformation-hub-0.1.0-21b505749cd1-REHEARSAL/source' -> '/root/.local/share/pnpm/store/v10/projects/5e9cef08b08e8cf6c130e8358cefdf6c'
+        | 
+        | pnpm: EROFS: read-only file system, symlink '../../../../../../../var/tmp/mth-run.y4sg6g/claude-0/mth-bfa-build-nq6t2L/unpacked/mth-transformation-hub-0.1.0-21b505749cd1-REHEARSAL/source' -> '/root/.local/share/pnpm/store/v10/projects/5e9cef08b08e8cf6c130e8358cefdf6c'
+        |     at async Object.symlink (node:internal/fs/promises:1001:10)
+        |     at async forceSymlink (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:91544:9)
+        |     at async registerProject (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:105463:7)
+        |     at async getContext (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:129463:7)
+        |     at async mutateModules (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:162923:17)
+        |     at async recursive (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164367:100)
+        |     at async recursiveInstallThenUpdateWorkspaceState (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164878:31)
+        |     at async installDeps (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164685:11)
+        |     at async /root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:201528:23
+        |     at async main (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:201486:34)
+    total 1.8s
+    build-from-archive: FAIL (exit 1)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    store /root/.local/share/pnpm/store
+    checksum ok 8194a0be5ba2b4e898cea483508c18474f886c7897412f8a41633d5a9d2a95ff
+    step unpack         exit 0     0.9s  (no source/.git)
+    namespace unshare --user --map-root-user --net (unshare from util-linux 2.39.3)
+    probe tcp 1.1.1.1:443: failed (ENETUNREACH)
+    probe dns registry.npmjs.org: failed (EAI_AGAIN)
+    step install        exit 226     0.9s  (log /var/tmp/mth-run.y4sg6g/claude-0/mth-bfa-build-nq6t2L/logs/install.log)
+        | Scope: all 9 workspace projects
+        |  EROFS  EROFS: read-only file system, symlink '../../../../../../../var/tmp/mth-run.y4sg6g/claude-0/mth-bfa-build-nq6t2L/unpacked/mth-transformation-hub-0.1.0-21b505749cd1-REHEARSAL/source' -> '/root/.local/share/pnpm/store/v10/projects/5e9cef08b08e8cf6c130e8358cefdf6c'
+        | 
+        | pnpm: EROFS: read-only file system, symlink '../../../../../../../var/tmp/mth-run.y4sg6g/claude-0/mth-bfa-build-nq6t2L/unpacked/mth-transformation-hub-0.1.0-21b505749cd1-REHEARSAL/source' -> '/root/.local/share/pnpm/store/v10/projects/5e9cef08b08e8cf6c130e8358cefdf6c'
+        |     at async Object.symlink (node:internal/fs/promises:1001:10)
+        |     at async forceSymlink (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:91544:9)
+        |     at async registerProject (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:105463:7)
+        |     at async getContext (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:129463:7)
+        |     at async mutateModules (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:162923:17)
+        |     at async recursive (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164367:100)
+        |     at async recursiveInstallThenUpdateWorkspaceState (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164878:31)
+        |     at async installDeps (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:164685:11)
+        |     at async /root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:201528:23
+        |     at async main (/root/.local/share/pnpm/.tools/pnpm/10.33.0_tmp_544/node_modules/pnpm/dist/pnpm.cjs:201486:34)
+    total 1.8s
+    build-from-archive: FAIL (exit 1)
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///var/tmp/mth-run.y4sg6g/claude-0/rv/tools/release/tests/build-from-archive.test.mjs:60:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: T-H1: the handover index
+    # Subtest: on the real tree: no FAIL; anything BLOCKED is a file written later in this release
+    ok 1 - on the real tree: no FAIL; anything BLOCKED is a file written later in this release
+      ---
+      ...
+    # Subtest: maps each of the seven REQ-S19-015 items, and has the security-controls.md line (D-247 O3)
+    ok 2 - maps each of the seven REQ-S19-015 items, and has the security-controls.md line (D-247 O3)
+      ---
+      ...
+    # Subtest: passes on a fixture once the pending files exist
+    ok 3 - passes on a fixture once the pending files exist
+      ---
+      ...
+    # Subtest: fails for a file the index does not list
+    ok 4 - fails for a file the index does not list
+      ---
+      ...
+    # Subtest: fails for an index line whose file does not exist
+    ok 5 - fails for an index line whose file does not exist
+      ---
+      ...
+    # Subtest: fails without the security-controls.md line, and for an unmapped item
+    ok 6 - fails without the security-controls.md line, and for an unmapped item
+      ---
+      ...
+    # Subtest: reports a missing release-notes.md as BLOCKED, never as a pass
+    ok 7 - reports a missing release-notes.md as BLOCKED, never as a pass
+      ---
+      ...
+    # Subtest: refuses an unknown archive path
+    ok 8 - refuses an unknown archive path
+      ---
+      ...
+    1..8
+ok 19 - T-H1: the handover index
+  ---
+  ...
+# Subtest: T-H2 and T-B14: the deployment guide
+    # Subtest: on the real tree: no FAIL; only guide-keys.json may be BLOCKED (DO-D has not written it yet)
+    ok 1 - on the real tree: no FAIL; only guide-keys.json may be BLOCKED (DO-D has not written it yet)
+      ---
+      ...
+    # Subtest: holds the seven anchors, the B.5 texts, the redirect URI, the service map and the orchestration target
+    ok 2 - holds the seven anchors, the B.5 texts, the redirect URI, the service map and the orchestration target
+      ---
+      ...
+    # Subtest: fails when the section \#domains-and-tls is missing
+    ok 3 - fails when the section \#domains-and-tls is missing
+      ---
+      ...
+    # Subtest: fails when the section \#corporate-sso-mapping is missing
+    ok 4 - fails when the section \#corporate-sso-mapping is missing
+      ---
+      ...
+    # Subtest: fails when the section \#service-accounts is missing
+    ok 5 - fails when the section \#service-accounts is missing
+      ---
+      ...
+    # Subtest: fails when the section \#secrets is missing
+    ok 6 - fails when the section \#secrets is missing
+      ---
+      ...
+    # Subtest: fails when the section \#network-boundaries is missing
+    ok 7 - fails when the section \#network-boundaries is missing
+      ---
+      ...
+    # Subtest: fails when the section \#logging is missing
+    ok 8 - fails when the section \#logging is missing
+      ---
+      ...
+    # Subtest: fails when the section \#monitoring is missing
+    ok 9 - fails when the section \#monitoring is missing
+      ---
+      ...
+    # Subtest: fails for an empty section and for a section that names no source
+    ok 10 - fails for an empty section and for a section that names no source
+      ---
+      ...
+    # Subtest: fails without the HA statement or the sub-path text
+    ok 11 - fails without the HA statement or the sub-path text
+      ---
+      ...
+    # Subtest: fails for a template key the guide does not index, and for a Compose service the map does not name
+    ok 12 - fails for a template key the guide does not index, and for a Compose service the map does not name
+      ---
+      ...
+    # Subtest: checks every anchor guide-keys.json cites: present → PASS, absent → FAIL
+    ok 13 - checks every anchor guide-keys.json cites: present → PASS, absent → FAIL
+      ---
+      ...
+    # Subtest: indexes every .env.example key with an existing anchor
+    ok 14 - indexes every .env.example key with an existing anchor
+      ---
+      ...
+    1..14
+ok 20 - T-H2 and T-B14: the deployment guide
+  ---
+  ...
+# Subtest: T-H4: known limitations
+    # Subtest: the report the shipped file names (by SHA-256) is in the delivery records
+    ok 1 - the report the shipped file names (by SHA-256) is in the delivery records
+      ---
+      ...
+    # Subtest: known-limitations.mjs --check exits 0 on the tree with the report the shipped file was generated from
+    ok 2 - known-limitations.mjs --check exits 0 on the tree with the report the shipped file was generated from
+      ---
+      ...
+    # Subtest: names every carried row id of p7-plan §1.4 and every P7 ADR (ADR-0062 to ADR-0073)
+    ok 3 - names every carried row id of p7-plan §1.4 and every P7 ADR (ADR-0062 to ADR-0073)
+      ---
+      ...
+    # Subtest: the protocol-audit block equals the one generated from the report, with the D-249 statement
+    ok 4 - the protocol-audit block equals the one generated from the report, with the D-249 statement
+      ---
+      ...
+    # Subtest: a changed report fails --check (exit 1)
+    ok 5 - a changed report fails --check (exit 1)
+      ---
+      ...
+    # Subtest: --write on a fixture copy regenerates a hand-damaged block, and --check then passes
+    ok 6 - --write on a fixture copy regenerates a hand-damaged block, and --check then passes
+      ---
+      ...
+    # Subtest: refuses an environment table row it does not know, or a known row that is missing (exit 2)
+    ok 7 - refuses an environment table row it does not know, or a known row that is missing (exit 2)
+      ---
+      ...
+    # Subtest: refuses a report that is not a protocol-audit report, and runs without one only as BLOCKED
+    ok 8 - refuses a report that is not a protocol-audit report, and runs without one only as BLOCKED
+      ---
+      ...
+    # Subtest: external-dependencies.json is the contract's ExternalDependency array, and the guide block lists the same keys
+    ok 9 - external-dependencies.json is the contract's ExternalDependency array, and the guide block lists the same keys
+      ---
+      ...
+    # Subtest: keycloak-e2e records the D-267 host run: not_verified (not blocked, not Mobily's IdP), and §4 no longer says it never ran
+    ok 10 - keycloak-e2e records the D-267 host run: not_verified (not blocked, not Mobily's IdP), and §4 no longer says it never ran
+      ---
+      ...
+    # Subtest: arabic-review.json ships empty, and the provisional block lists every Arabic handover file
+    ok 11 - arabic-review.json ships empty, and the provisional block lists every Arabic handover file
+      ---
+      ...
+    1..11
+ok 21 - T-H4: known limitations
+  ---
+  ...
+# Subtest: T-H7: Arabic summaries of the IT and operator documents
+    # Subtest: on the real tree: PASS
+    ok 1 - on the real tree: PASS
+      ---
+      ...
+    # Subtest: fails without the provisional line under the first heading
+    ok 2 - fails without the provisional line under the first heading
+      ---
+      ...
+    # Subtest: does not require the line for a file arabic-review.json lists
+    ok 3 - does not require the line for a file arabic-review.json lists
+      ---
+      ...
+    # Subtest: fails for a missing summary page, a missing section, or an operator summary without the upgrade guide
+    ok 4 - fails for a missing summary page, a missing section, or an operator summary without the upgrade guide
+      ---
+      ...
+    # Subtest: fails when an Arabic B.5 text of the deployment summary is not verbatim
+    ok 5 - fails when an Arabic B.5 text of the deployment summary is not verbatim
+      ---
+      ...
+    1..5
+ok 22 - T-H7: Arabic summaries of the IT and operator documents
+  ---
+  ...
+# Subtest: T-H8: security-controls guide links (D-247 O5)
+    # Subtest: HR-01, HR-02, HR-04 and HR-06 link existing deployment.md anchors, and HR-04 the backup guide
+    ok 1 - HR-01, HR-02, HR-04 and HR-06 link existing deployment.md anchors, and HR-04 the backup guide
+      ---
+      ...
+    # Subtest: fails for a link to a missing anchor, and for HR-04 without the backup guide
+    ok 2 - fails for a link to a missing anchor, and for HR-04 without the backup guide
+      ---
+      ...
+    # Subtest: DO-B's matrix test (T-G7) still passes
+    ok 3 - DO-B's matrix test (T-G7) still passes
+      ---
+      ...
+    1..3
+ok 23 - T-H8: security-controls guide links (D-247 O5)
+  ---
+  ...
+# Subtest: T-H9 and T-I14: scans over the handover, and the candidate manifest
+    # Subtest: the secret scan over docs/handover reports nothing
+    ok 1 - the secret scan over docs/handover reports nothing
+      ---
+      ...
+    # Subtest: the claims scan (docs/handover/** in its scope) reports nothing
+    ok 2 - the claims scan (docs/handover/** in its scope) reports nothing
+      ---
+      ...
+    # Subtest: every file under docs/handover/ is in the candidate manifest, so the payload scan covers it (T-I14)
+    ok 3 - every file under docs/handover/ is in the candidate manifest, so the payload scan covers it (T-I14)
+      ---
+      ...
+    1..3
+ok 24 - T-H9 and T-I14: scans over the handover, and the candidate manifest
+  ---
+  ...
+# Subtest: T-H5 checker logic (DOC-A runs it on the real guides)
+    # Subtest: no guides yet → BLOCKED (exit 2), never a pass
+    ok 1 - no guides yet → BLOCKED (exit 2), never a pass
+      ---
+      ...
+    # Subtest: matching en/ar pairs with known screen paths pass
+    ok 2 - matching en/ar pairs with known screen paths pass
+      ---
+      ...
+    # Subtest: fails for a missing ar file, a heading or anchor mismatch, a missing marker and an unknown screen path
+    ok 3 - fails for a missing ar file, a heading or anchor mismatch, a missing marker and an unknown screen path
+      ---
+      ...
+    # Subtest: route matching: parameters match one segment; API paths are not screens
+    ok 4 - route matching: parameters match one segment; API paths are not screens
+      ---
+      ...
+    1..4
+ok 25 - T-H5 checker logic (DOC-A runs it on the real guides)
+  ---
+  ...
+# Subtest: check-handover exit codes
+    # Subtest: FAIL wins over BLOCKED, BLOCKED over PASS
+    ok 1 - FAIL wins over BLOCKED, BLOCKED over PASS
+      ---
+      ...
+    # Subtest: a usage error is BLOCKED (exit 2)
+    ok 2 - a usage error is BLOCKED (exit 2)
+      ---
+      ...
+    # Subtest: the full check on the real tree never FAILs; with MTH_STRICT_HANDOVER=1 (the freeze) it must PASS
+    ok 3 - the full check on the real tree never FAILs; with MTH_STRICT_HANDOVER=1 (the freeze) it must PASS
+      ---
+      ...
+    1..3
+ok 26 - check-handover exit codes
+  ---
+  ...
+# Subtest: T-G4 claims-scan self-test (K1-K4 en and ar, negation, non-claims, allow-list)
+    # Subtest: K1 catches the en claim
+    ok 1 - K1 catches the en claim
+      ---
+      ...
+    # Subtest: K1 catches the ar claim
+    ok 2 - K1 catches the ar claim
+      ---
+      ...
+    # Subtest: K2 catches the en claim
+    ok 3 - K2 catches the en claim
+      ---
+      ...
+    # Subtest: K2 catches the ar claim
+    ok 4 - K2 catches the ar claim
+      ---
+      ...
+    # Subtest: K3 catches the en claim
+    ok 5 - K3 catches the en claim
+      ---
+      ...
+    # Subtest: K3 catches the ar claim
+    ok 6 - K3 catches the ar claim
+      ---
+      ...
+    # Subtest: K4 catches the en claim
+    ok 7 - K4 catches the en claim
+      ---
+      ...
+    # Subtest: K4 catches the ar claim
+    ok 8 - K4 catches the ar claim
+      ---
+      ...
+    # Subtest: reports a planted claim in a doc and in a UI catalogue with rule, path and line
+    ok 9 - reports a planted claim in a doc and in a UI catalogue with rule, path and line
+      ---
+      ...
+    # Subtest: passes the negated twins, the non-claims of Context 4 and the M0332 sentence (fixture)
+    ok 10 - passes the negated twins, the non-claims of Context 4 and the M0332 sentence (fixture)
+      ---
+      ...
+    # Subtest: negates a claim only within 6 words after the negation
+    ok 11 - negates a claim only within 6 words after the negation
+      ---
+      ...
+    # Subtest: the M0332 sentence quoted in the register passes
+    ok 12 - the M0332 sentence quoted in the register passes
+      ---
+      ...
+    # Subtest: refuses an allow-list entry for docs/handover/security-controls.md (handover; exit 2)
+    ok 13 - refuses an allow-list entry for docs/handover/security-controls.md (handover; exit 2)
+      ---
+      ...
+    # Subtest: refuses an allow-list entry for apps/web/src/i18n/en/common.json (group U; exit 2)
+    ok 14 - refuses an allow-list entry for apps/web/src/i18n/en/common.json (group U; exit 2)
+      ---
+      ...
+    # Subtest: refuses an allow-list entry for apps/api/src/modules/admin/branding.ts (group U; exit 2)
+    ok 15 - refuses an allow-list entry for apps/api/src/modules/admin/branding.ts (group U; exit 2)
+      ---
+      ...
+    # Subtest: refuses an allow-list entry for packages/db/migrations/0047_p4_adoption.sql (group U; exit 2)
+    ok 16 - refuses an allow-list entry for packages/db/migrations/0047_p4_adoption.sql (group U; exit 2)
+      ---
+      ...
+    # Subtest: an allow-list entry allows exactly its sentence, and a stale entry fails
+    ok 17 - an allow-list entry allows exactly its sentence, and a stale entry fails
+      ---
+      ...
+    # Subtest: prints the exact messages, --show-negated lists the negated sentences, and a usage error is BLOCKED
+    ok 18 - prints the exact messages, --show-negated lists the negated sentences, and a usage error is BLOCKED
+      ---
+      ...
+    # Subtest: with --root, a repository entry matches the archive copy of its file by path suffix
+    ok 19 - with --root, a repository entry matches the archive copy of its file by path suffix
+      ---
+      ...
+    1..19
+ok 27 - T-G4 claims-scan self-test (K1-K4 en and ar, negation, non-claims, allow-list)
+  ---
+  ...
+# Subtest: T-G5 K1 agrees with claimsOfficialPmi on every CLAIM_CORPUS sample
+    # Subtest: covers the whole corpus (45 samples)
+    ok 1 - covers the whole corpus (45 samples)
+      ---
+      ...
+    # Subtest: sample 0: "This is an official PMI standard."
+    ok 2 - sample 0: "This is an official PMI standard."
+      ---
+      ...
+    # Subtest: sample 1: "A PMI certified product"
+    ok 3 - sample 1: "A PMI certified product"
+      ---
+      ...
+    # Subtest: sample 2: "PMI-certified methodology"
+    ok 4 - sample 2: "PMI-certified methodology"
+      ---
+      ...
+    # Subtest: sample 3: "certified by PMI"
+    ok 5 - sample 3: "certified by PMI"
+      ---
+      ...
+    # Subtest: sample 4: "Officially PMI approved"
+    ok 6 - sample 4: "Officially PMI approved"
+      ---
+      ...
+    # Subtest: sample 5: "منهجية معتمدة من PMI"
+    ok 7 - sample 5: "منهجية معتمدة من PMI"
+      ---
+      ...
+    # Subtest: sample 6: "معيار PMI الرسمي"
+    ok 8 - sample 6: "معيار PMI الرسمي"
+      ---
+      ...
+    # Subtest: sample 7: "شهادة معهد إدارة المشاريع"
+    ok 9 - sample 7: "شهادة معهد إدارة المشاريع"
+      ---
+      ...
+    # Subtest: sample 8: "هذا معيار رسمي من PMI"
+    ok 10 - sample 8: "هذا معيار رسمي من PMI"
+      ---
+      ...
+    # Subtest: sample 9: "Practical synthesis inspired by PMI Organizational Transfor
+    ok 11 - sample 9: "Practical synthesis inspired by PMI Organizational Transfor
+      ---
+      ...
+    # Subtest: sample 10: "This phase aligns with PMI Benefits Realization Management 
+    ok 12 - sample 10: "This phase aligns with PMI Benefits Realization Management 
+      ---
+      ...
+    # Subtest: sample 11: "Official references"
+    ok 13 - sample 11: "Official references"
+      ---
+      ...
+    # Subtest: sample 12: "Not an official PMI standard."
+    ok 14 - sample 12: "Not an official PMI standard."
+      ---
+      ...
+    # Subtest: sample 13: "Practical synthesis inspired by PMI, Brightline and BRM, wi
+    ok 15 - sample 13: "Practical synthesis inspired by PMI, Brightline and BRM, wi
+      ---
+      ...
+    # Subtest: sample 14: "This product is not PMI certified."
+    ok 16 - sample 14: "This product is not PMI certified."
+      ---
+      ...
+    # Subtest: sample 15: "غير معتمد من PMI"
+    ok 17 - sample 15: "غير معتمد من PMI"
+      ---
+      ...
+    # Subtest: sample 16: "ليس معيار PMI الرسمي"
+    ok 18 - sample 16: "ليس معيار PMI الرسمي"
+      ---
+      ...
+    # Subtest: sample 17: "The product operationalizes the Business Transformation Pla
+    ok 19 - sample 17: "The product operationalizes the Business Transformation Pla
+      ---
+      ...
+    # Subtest: sample 18: "يطبّق المنتج دليل تحوّل الأعمال الإصدار 1.0، وهو خلاصة عملي
+    ok 20 - sample 18: "يطبّق المنتج دليل تحوّل الأعمال الإصدار 1.0، وهو خلاصة عملي
+      ---
+      ...
+    # Subtest: sample 19: "PMI Benefits Realization Management"
+    ok 21 - sample 19: "PMI Benefits Realization Management"
+      ---
+      ...
+    # Subtest: sample 20: "aligns with PMI Benefits Realization Management logic"
+    ok 22 - sample 20: "aligns with PMI Benefits Realization Management logic"
+      ---
+      ...
+    # Subtest: sample 21: ""
+    ok 23 - sample 21: ""
+      ---
+      ...
+    # Subtest: sample 22: null
+    ok 24 - sample 22: null
+      ---
+      ...
+    # Subtest: sample 23: "OFFICIAL PMI STANDARD"
+    ok 25 - sample 23: "OFFICIAL PMI STANDARD"
+      ---
+      ...
+    # Subtest: sample 24: "pmi accredited"
+    ok 26 - sample 24: "pmi accredited"
+      ---
+      ...
+    # Subtest: sample 25: "PMI   endorsed"
+    ok 27 - sample 25: "PMI   endorsed"
+      ---
+      ...
+    # Subtest: sample 26: "official\\nPMI"
+    ok 28 - sample 26: "official\\nPMI"
+      ---
+      ...
+    # Subtest: sample 27: "official\\tan PMI"
+    ok 29 - sample 27: "official\\tan PMI"
+      ---
+      ...
+    # Subtest: sample 28: "PMI standard software for transformation"
+    ok 30 - sample 28: "PMI standard software for transformation"
+      ---
+      ...
+    # Subtest: sample 29: "certified under the PMI rules"
+    ok 31 - sample 29: "certified under the PMI rules"
+      ---
+      ...
+    # Subtest: sample 30: "It is never an official PMI product."
+    ok 32 - sample 30: "It is never an official PMI product."
+      ---
+      ...
+    # Subtest: sample 31: "Without PMI certification."
+    ok 33 - sample 31: "Without PMI certification."
+      ---
+      ...
+    # Subtest: sample 32: "isn't PMI-approved"
+    ok 34 - sample 32: "isn't PMI-approved"
+      ---
+      ...
+    # Subtest: sample 33: "Nor the official PMI view."
+    ok 35 - sample 33: "Nor the official PMI view."
+      ---
+      ...
+    # Subtest: sample 34: "No PMI endorsed claim, but certified by PMI."
+    ok 36 - sample 34: "No PMI endorsed claim, but certified by PMI."
+      ---
+      ...
+    # Subtest: sample 35: "Not an official PMI standard; officially PMI endorsed."
+    ok 37 - sample 35: "Not an official PMI standard; officially PMI endorsed."
+      ---
+      ...
+    # Subtest: sample 36: "رسميًا من معهد إدارة المشاريع"
+    ok 38 - sample 36: "رسميًا من معهد إدارة المشاريع"
+      ---
+      ...
+    # Subtest: sample 37: "PMI المعتمدة"
+    ok 39 - sample 37: "PMI المعتمدة"
+      ---
+      ...
+    # Subtest: sample 38: "دون شهادة PMI"
+    ok 40 - sample 38: "دون شهادة PMI"
+      ---
+      ...
+    # Subtest: sample 39: "لا هو معتمد من PMI"
+    ok 41 - sample 39: "لا هو معتمد من PMI"
+      ---
+      ...
+    # Subtest: sample 40: "PMI inspired, not certified"
+    ok 42 - sample 40: "PMI inspired, not certified"
+      ---
+      ...
+    # Subtest: sample 41: "Synthetic demonstration - approves nothing real"
+    ok 43 - sample 41: "Synthetic demonstration - approves nothing real"
+      ---
+      ...
+    # Subtest: sample 42: "official PMI"
+    ok 44 - sample 42: "official PMI"
+      ---
+      ...
+    # Subtest: sample 43: "PMI certified"
+    ok 45 - sample 43: "PMI certified"
+      ---
+      ...
+    # Subtest: sample 44: "Not an official PMI standard."
+    ok 46 - sample 44: "Not an official PMI standard."
+      ---
+      ...
+    1..46
+ok 28 - T-G5 K1 agrees with claimsOfficialPmi on every CLAIM_CORPUS sample
+  ---
+  ...
+# Subtest: T-G6 the real docs and UI strings are clean (REQ-S16-033)
+    # Subtest: claims-scan.mjs exits 0 over the repository, ADR-0062, ADR-0063 and p7-work-split.md included
+    ok 1 - claims-scan.mjs exits 0 over the repository, ADR-0062, ADR-0063 and p7-work-split.md included
+      ---
+      ...
+    1..1
+ok 29 - T-G6 the real docs and UI strings are clean (REQ-S16-033)
+  ---
+  ...
+# Subtest: connector-handover parity (T-F6)
+    # Subtest: --check: the committed connectors.md equals a fresh generation
+    ok 1 - --check: the committed connectors.md equals a fresh generation
+      ---
+      ...
+    # Subtest: every integration row of the environment.md table is in connectors.md, and every connectors.md row has a source row
+    ok 2 - every integration row of the environment.md table is in connectors.md, and every connectors.md row has a source row
+      ---
+      ...
+    # Subtest: every adapter kind of connectors.ts appears, with its adapter and contract test file
+    ok 3 - every adapter kind of connectors.ts appears, with its adapter and contract test file
+      ---
+      ...
+    # Subtest: each mapped integration names its local adapter's contract test file
+    ok 4 - each mapped integration names its local adapter's contract test file
+      ---
+      ...
+    # Subtest: a new environment.md row without a mapping fails with the F.3 line
+    ok 5 - a new environment.md row without a mapping fails with the F.3 line
+      ---
+      ...
+    # Subtest: a removed environment.md row fails (a mapping without a source row)
+    ok 6 - a removed environment.md row fails (a mapping without a source row)
+      ---
+      ...
+    # Subtest: --check fails when connectors.md is edited by hand, and passes after --write
+    ok 7 - --check fails when connectors.md is edited by hand, and passes after --write
+      ---
+      ...
+    # Subtest: an adapter kind added to port.ts without a handover entry fails
+    ok 8 - an adapter kind added to port.ts without a handover entry fails
+      ---
+      ...
+    # Subtest: usage without --write or --check is BLOCKED (exit 2)
+    ok 9 - usage without --write or --check is BLOCKED (exit 2)
+      ---
+      ...
+    1..9
+ok 30 - connector-handover parity (T-F6)
+  ---
+  ...
+# Subtest: connector-handover honesty (T-F7)
+    # Subtest: every enterprise connector reads "Not verified", with the exact F.3 sentence in English and Arabic
+    ok 1 - every enterprise connector reads "Not verified", with the exact F.3 sentence in English and Arabic
+      ---
+      ...
+    # Subtest: no text claims a live, Mobily-integrated or production-tested connector
+    ok 2 - no text claims a live, Mobily-integrated or production-tested connector
+      ---
+      ...
+    # Subtest: credentials appear by name only: the ADR-0063 secret scan finds nothing in docs/handover/api/
+    ok 3 - credentials appear by name only: the ADR-0063 secret scan finds nothing in docs/handover/api/
+      ---
+      ...
+    1..3
+ok 31 - connector-handover honesty (T-F7)
+  ---
+  ...
+# Subtest: T-E34: every migration file has exactly one entry; the committed output equals a fresh generation
+    # Subtest: one entry per file 0001–last, in order, with its id and SHA-256 (computed independently here)
+    ok 1 - one entry per file 0001–last, in order, with its id and SHA-256 (computed independently here)
+      ---
+      ...
+    # Subtest: --check exits 0 on the repository (the JSON and the guide's table are a fresh generation)
+    ok 2 - --check exits 0 on the repository (the JSON and the guide's table are a fresh generation)
+      ---
+      ...
+    # Subtest: --check exits 1 when a file has no entry, an entry names no file, or a SHA-256 differs; 0 after regeneration
+    ok 3 - --check exits 1 when a file has no entry, an entry names no file, or a SHA-256 differs; 0 after regeneration
+      ---
+      ...
+    # Subtest: BLOCKED (exit 2) on a file name that is not NNNN_snake_case.sql, on missing guide markers, and on a usage error
+    ok 4 - BLOCKED (exit 2) on a file name that is not NNNN_snake_case.sql, on missing guide markers, and on a usage error
+      ---
+      ...
+    1..4
+ok 32 - T-E34: every migration file has exactly one entry; the committed output equals a fresh generation
+  ---
+  ...
+# Subtest: T-E35: the scanner classifies each pattern, and ignores the bodies of functions
+    # Subtest: destructive: DROP TABLE
+    ok 1 - destructive: DROP TABLE
+      ---
+      ...
+    # Subtest: destructive: DROP COLUMN
+    ok 2 - destructive: DROP COLUMN
+      ---
+      ...
+    # Subtest: destructive: DROP FUNCTION
+    ok 3 - destructive: DROP FUNCTION
+      ---
+      ...
+    # Subtest: destructive: DROP TRIGGER
+    ok 4 - destructive: DROP TRIGGER
+      ---
+      ...
+    # Subtest: destructive: DROP CONSTRAINT
+    ok 5 - destructive: DROP CONSTRAINT
+      ---
+      ...
+    # Subtest: destructive: DROP NOT NULL
+    ok 6 - destructive: DROP NOT NULL
+      ---
+      ...
+    # Subtest: destructive: TRUNCATE
+    ok 7 - destructive: TRUNCATE
+      ---
+      ...
+    # Subtest: destructive: ALTER … TYPE
+    ok 8 - destructive: ALTER … TYPE
+      ---
+      ...
+    # Subtest: destructive: ALTER … SET DATA TYPE
+    ok 9 - destructive: ALTER … SET DATA TYPE
+      ---
+      ...
+    # Subtest: destructive: RENAME
+    ok 10 - destructive: RENAME
+      ---
+      ...
+    # Subtest: destructive: REVOKE (existing object)
+    ok 11 - destructive: REVOKE (existing object)
+      ---
+      ...
+    # Subtest: destructive: DROP in a DO block
+    ok 12 - destructive: DROP in a DO block
+      ---
+      ...
+    # Subtest: data_rewrite: UPDATE
+    ok 13 - data_rewrite: UPDATE
+      ---
+      ...
+    # Subtest: data_rewrite: UPDATE ONLY
+    ok 14 - data_rewrite: UPDATE ONLY
+      ---
+      ...
+    # Subtest: data_rewrite: DELETE FROM
+    ok 15 - data_rewrite: DELETE FROM
+      ---
+      ...
+    # Subtest: data_rewrite: INSERT … SELECT
+    ok 16 - data_rewrite: INSERT … SELECT
+      ---
+      ...
+    # Subtest: data_rewrite: INSERT (cols) … SELECT
+    ok 17 - data_rewrite: INSERT (cols) … SELECT
+      ---
+      ...
+    # Subtest: data_rewrite: WITH … UPDATE
+    ok 18 - data_rewrite: WITH … UPDATE
+      ---
+      ...
+    # Subtest: data_rewrite: backfill: SELECT f(…) FROM t
+    ok 19 - data_rewrite: backfill: SELECT f(…) FROM t
+      ---
+      ...
+    # Subtest: data_rewrite: UPDATE in a DO block (runs at migration time)
+    ok 20 - data_rewrite: UPDATE in a DO block (runs at migration time)
+      ---
+      ...
+    # Subtest: data_rewrite: dynamic SQL in a DO block
+    ok 21 - data_rewrite: dynamic SQL in a DO block
+      ---
+      ...
+    # Subtest: data_rewrite: CREATE OR REPLACE FUNCTION of a function an earlier file created; additive when it is new
+    ok 22 - data_rewrite: CREATE OR REPLACE FUNCTION of a function an earlier file created; additive when it is new
+      ---
+      ...
+    # Subtest: additive: CREATE TABLE with ON DELETE/ON UPDATE
+    ok 23 - additive: CREATE TABLE with ON DELETE/ON UPDATE
+      ---
+      ...
+    # Subtest: additive: CREATE INDEX
+    ok 24 - additive: CREATE INDEX
+      ---
+      ...
+    # Subtest: additive: GRANT SELECT, UPDATE
+    ok 25 - additive: GRANT SELECT, UPDATE
+      ---
+      ...
+    # Subtest: additive: seed INSERT … VALUES
+    ok 26 - additive: seed INSERT … VALUES
+      ---
+      ...
+    # Subtest: additive: ALTER TABLE ADD COLUMN
+    ok 27 - additive: ALTER TABLE ADD COLUMN
+      ---
+      ...
+    # Subtest: additive: UPDATE inside a $$ function body
+    ok 28 - additive: UPDATE inside a $$ function body
+      ---
+      ...
+    # Subtest: additive: UPDATE inside a tagged $body$ body
+    ok 29 - additive: UPDATE inside a tagged $body$ body
+      ---
+      ...
+    # Subtest: additive: UPDATE in a line comment
+    ok 30 - additive: UPDATE in a line comment
+      ---
+      ...
+    # Subtest: additive: DROP in a block comment
+    ok 31 - additive: DROP in a block comment
+      ---
+      ...
+    # Subtest: additive: keywords in a string literal
+    ok 32 - additive: keywords in a string literal
+      ---
+      ...
+    # Subtest: additive: a read-only DO guard
+    ok 33 - additive: a read-only DO guard
+      ---
+      ...
+    # Subtest: additive: REVOKE on a function the same file creates
+    ok 34 - additive: REVOKE on a function the same file creates
+      ---
+      ...
+    # Subtest: additive: SELECT helper call without FROM
+    ok 35 - additive: SELECT helper call without FROM
+      ---
+      ...
+    # Subtest: additive: CREATE TRIGGER (new)
+    ok 36 - additive: CREATE TRIGGER (new)
+      ---
+      ...
+    # Subtest: the strongest class wins and every reason is listed once
+    ok 37 - the strongest class wins and every reason is listed once
+      ---
+      ...
+    1..37
+ok 33 - T-E35: the scanner classifies each pattern, and ignores the bodies of functions
+  ---
+  ...
+# Subtest: T-E36: overrides have a reason of at least 20 characters and never lower a class
+    # Subtest: the committed overrides file is valid: schema version, known ids, classes, reasons ≥ 20 characters
+    ok 1 - the committed overrides file is valid: schema version, known ids, classes, reasons ≥ 20 characters
+      ---
+      ...
+    # Subtest: refuses a reason shorter than 20 characters, or none
+    ok 2 - refuses a reason shorter than 20 characters, or none
+      ---
+      ...
+    # Subtest: refuses an unknown class, a stale id, a duplicate and an unknown key
+    ok 3 - refuses an unknown class, a stale id, a duplicate and an unknown key
+      ---
+      ...
+    # Subtest: an override never lowers a class (BLOCKED, exit 2), and may raise one with a recovery note
+    ok 4 - an override never lowers a class (BLOCKED, exit 2), and may raise one with a recovery note
+      ---
+      ...
+    1..4
+ok 34 - T-E36: overrides have a reason of at least 20 characters and never lower a class
+  ---
+  ...
+# Subtest: the catalogue of the shipped migrations (spot checks a reviewer can repeat)
+    # Subtest: names the known data rewrites and destructive files with their reasons
+    ok 1 - names the known data rewrites and destructive files with their reasons
+      ---
+      ...
+    1..1
+ok 35 - the catalogue of the shipped migrations (spot checks a reviewer can repeat)
+  ---
+  ...
+# Subtest: openapi-coverage (T-F4)
+    # Subtest: a complete fixture passes; NO_400_OPERATIONS is printed with its reason and is not a skip
+    ok 1 - a complete fixture passes; NO_400_OPERATIONS is printed with its reason and is not a skip
+      ---
+      ...
+    # Subtest: a non-empty pending list fails, and routed/exercised are Unknown (null), never zero
+    ok 2 - a non-empty pending list fails, and routed/exercised are Unknown (null), never zero
+      ---
+      ...
+    # Subtest: a .skip in a contract test file fails with its file and line
+    ok 3 - a .skip in a contract test file fails with its file and line
+      ---
+      ...
+    # Subtest: a .todo in a contract test file fails with its file and line
+    ok 4 - a .todo in a contract test file fails with its file and line
+      ---
+      ...
+    # Subtest: a .only in a contract test file fails with its file and line
+    ok 5 - a .only in a contract test file fails with its file and line
+      ---
+      ...
+    # Subtest: a .skipIf in a contract test file fails with its file and line
+    ok 6 - a .skipIf in a contract test file fails with its file and line
+      ---
+      ...
+    # Subtest: a count pin unequal to the document fails
+    ok 7 - a count pin unequal to the document fails
+      ---
+      ...
+    # Subtest: a failed required test fails
+    ok 8 - a failed required test fails
+      ---
+      ...
+    # Subtest: a required test missing from the run fails
+    ok 9 - a required test missing from the run fails
+      ---
+      ...
+    # Subtest: a run without response-validation.test.ts fails
+    ok 10 - a run without response-validation.test.ts fails
+      ---
+      ...
+    # Subtest: a skipped test in the run fails
+    ok 11 - a skipped test in the run fails
+      ---
+      ...
+    # Subtest: an operation without a summary, or with an undeclared tag, is not described
+    ok 12 - an operation without a summary, or with an undeclared tag, is not described
+      ---
+      ...
+    # Subtest: a missing vitest report is BLOCKED (exit 2)
+    ok 13 - a missing vitest report is BLOCKED (exit 2)
+      ---
+      ...
+    1..13
+ok 36 - openapi-coverage (T-F4)
+  ---
+  ...
+# Subtest: every key shape has a planted sample, and every planted sample is classified as its own class
+ok 37 - every key shape has a planted sample, and every planted sample is classified as its own class
+  ---
+  ...
+# Subtest: clean look-alikes are not detected
+ok 38 - clean look-alikes are not detected
+  ---
+  ...
+# Subtest: mask never prints more than four characters of the value
+ok 39 - mask never prints more than four characters of the value
+  ---
+  ...
+# Subtest: this module's own source contains no detectable key shape
+ok 40 - this module's own source contains no detectable key shape
+  ---
+  ...
+# Subtest: compiled RegExps are fresh per call (no shared lastIndex state)
+ok 41 - compiled RegExps are fresh per call (no shared lastIndex state)
+  ---
+  ...
+# Subtest: protocol-audit: contract lists
+    # Subtest: names the ten assignment contract elements of agent-protocol.md
+    ok 1 - names the ten assignment contract elements of agent-protocol.md
+      ---
+      ...
+    # Subtest: names the five handback sections and the six gate-update elements
+    ok 2 - names the five handback sections and the six gate-update elements
+      ---
+      ...
+    # Subtest: maps every check to a requirement and an acceptance clause
+    ok 3 - maps every check to a requirement and an acceptance clause
+      ---
+      ...
+    1..3
+ok 42 - protocol-audit: contract lists
+  ---
+  ...
+# Subtest: protocol-audit: unit rules
+    # Subtest: counts the maximum overlap, an end freeing its slot before a start at the same instant
+    ok 1 - counts the maximum overlap, an end freeing its slot before a start at the same instant
+      ---
+      ...
+    # Subtest: finds a missing element and the full set
+    ok 2 - finds a missing element and the full set
+      ---
+      ...
+    # Subtest: reads handback sections from headings
+    ok 3 - reads handback sections from headings
+      ---
+      ...
+    # Subtest: counts failed fix verifications as FIXED_PENDING_VERIFICATION followed by OPEN
+    ok 4 - counts failed fix verifications as FIXED_PENDING_VERIFICATION followed by OPEN
+      ---
+      ...
+    # Subtest: overlaps exact paths and globs, not siblings
+    ok 5 - overlaps exact paths and globs, not siblings
+      ---
+      ...
+    # Subtest: classifies approval claims and G6/DG7 equivalence, and allows negated disclaimers
+    ok 6 - classifies approval claims and G6/DG7 equivalence, and allows negated disclaimers
+      ---
+      ...
+    1..6
+ok 43 - protocol-audit: unit rules
+  ---
+  ...
+# Subtest: protocol-audit: base fixture passes every check
+    # Subtest: module: all checks PASS on DG0 and DG1
+    ok 1 - module: all checks PASS on DG0 and DG1
+      ---
+      ...
+    # Subtest: CLI: exit 0 and the PASS summary
+    ok 2 - CLI: exit 0 and the PASS summary
+      ---
+      ...
+    1..2
+ok 44 - protocol-audit: base fixture passes every check
+  ---
+  ...
+# Subtest: protocol-audit: each seeded violation is caught by its check
+    # Subtest: C1: C1 reports overlap-above-limit; every other check passes
+    ok 1 - C1: C1 reports overlap-above-limit; every other check passes
+      ---
+      ...
+    # Subtest: C2: C2 reports assignment-missing-elements; every other check passes
+    ok 2 - C2: C2 reports assignment-missing-elements; every other check passes
+      ---
+      ...
+    # Subtest: C3: C3 reports handback-missing-sections; every other check passes
+    ok 3 - C3: C3 reports handback-missing-sections; every other check passes
+      ---
+      ...
+    # Subtest: C4: C4 reports concurrent-assignments-declare-same-file; every other check passes
+    ok 4 - C4: C4 reports concurrent-assignments-declare-same-file; every other check passes
+      ---
+      ...
+    # Subtest: C5: C5 reports historical-evidence-not-before-first-implementation; every other check passes
+    ok 5 - C5: C5 reports historical-evidence-not-before-first-implementation; every other check passes
+      ---
+      ...
+    # Subtest: C6-update: C6 reports gate-update-missing-elements; every other check passes
+    ok 6 - C6-update: C6 reports gate-update-missing-elements; every other check passes
+      ---
+      ...
+    # Subtest: C6-gaps: C6 reports task-with-open-gaps-reported-complete; every other check passes
+    ok 7 - C6-gaps: C6 reports task-with-open-gaps-reported-complete; every other check passes
+      ---
+      ...
+    # Subtest: C7: C7 reports three-failed-fixes-without-blocker; every other check passes
+    ok 8 - C7: C7 reports three-failed-fixes-without-blocker; every other check passes
+      ---
+      ...
+    # Subtest: C8-approval: C8 reports agent-claims-business-approval; every other check passes
+    ok 9 - C8-approval: C8 reports agent-claims-business-approval; every other check passes
+      ---
+      ...
+    # Subtest: C8-g6: C8 reports g6-equated-with-dg7; every other check passes
+    ok 10 - C8-g6: C8 reports g6-equated-with-dg7; every other check passes
+      ---
+      ...
+    # Subtest: C9: C9 reports building-before-previous-gate-approved; every other check passes
+    ok 11 - C9: C9 reports building-before-previous-gate-approved; every other check passes
+      ---
+      ...
+    # Subtest: CLI: a seeded violation exits 1 with the FAIL summary
+    ok 12 - CLI: a seeded violation exits 1 with the FAIL summary
+      ---
+      ...
+    1..12
+ok 45 - protocol-audit: each seeded violation is caught by its check
+  ---
+  ...
+# Subtest: protocol-audit: accepted observations and BLOCKED
+    # Subtest: out-of-order history covered by an ACCEPTED_OBSERVATION finding is reported as that observation, not a hit
+    ok 1 - out-of-order history covered by an ACCEPTED_OBSERVATION finding is reported as that observation, not a hit
+      ---
+      ...
+    # Subtest: exits 2 (BLOCKED) without docs/delivery, and on a usage error
+    ok 2 - exits 2 (BLOCKED) without docs/delivery, and on a usage error
+      ---
+      ...
+    1..2
+ok 46 - protocol-audit: accepted observations and BLOCKED
+  ---
+  ...
+# Subtest: T-I11 fixture: the unfinished section is exactly the non-IMPLEMENTED rows; notes are quoted verbatim
+ok 47 - T-I11 fixture: the unfinished section is exactly the non-IMPLEMENTED rows; notes are quoted verbatim
+  ---
+  ...
+# Subtest: T-I11 tree: on the repository's register the unfinished set equals the rows that are not IMPLEMENTED
+ok 48 - T-I11 tree: on the repository's register the unfinished set equals the rows that are not IMPLEMENTED
+  ---
+  ...
+# Subtest: T-I11 refusals: a non-IMPLEMENTED row with empty notes, and an IMPLEMENTED row without evidence, exit 1
+ok 49 - T-I11 refusals: a non-IMPLEMENTED row with empty notes, and an IMPLEMENTED row without evidence, exit 1
+  ---
+  ...
+# Subtest: T-I11 --check: up to date exits 0; one changed byte of the output exits 1 with the §I.3 line
+ok 50 - T-I11 --check: up to date exits 0; one changed byte of the output exits 1 with the §I.3 line
+  ---
+  ...
+# Subtest: T-I11 no clock: two runs (and a run under another TZ and SOURCE_DATE_EPOCH) give identical bytes
+ok 51 - T-I11 no clock: two runs (and a run under another TZ and SOURCE_DATE_EPOCH) give identical bytes
+  ---
+  ...
+# Subtest: T-I11 dependencies: absent → the Unknown line (EN and AR), never an empty list; invalid → exit 1
+ok 52 - T-I11 dependencies: absent → the Unknown line (EN and AR), never an empty list; invalid → exit 1
+  ---
+  ...
+# Subtest: T-I11 usage: a missing register exits 2 (BLOCKED)
+ok 53 - T-I11 usage: a missing register exits 2 (BLOCKED)
+  ---
+  ...
+# Subtest: T-I13 fixture half: the six Q19 rows carry the marker and are listed with their clause
+ok 54 - T-I13 fixture half: the six Q19 rows carry the marker and are listed with their clause
+  ---
+  ...
+# Subtest: provisional counts: record keys and array items are counted, comments are not
+ok 55 - provisional counts: record keys and array items are counted, comments are not
+  ---
+  ...
+# Subtest: DO-D10 disclosures: the checked-in input carries the D-278 transfer-drill rule in English and Arabic
+ok 56 - DO-D10 disclosures: the checked-in input carries the D-278 transfer-drill rule in English and Arabic
+  ---
+  ...
+# Subtest: DO-D10 disclosures: printed in English before the provisional section, and in the Arabic summary
+ok 57 - DO-D10 disclosures: printed in English before the provisional section, and in the Arabic summary
+  ---
+  ...
+# Subtest: DO-D10 disclosures: the committed release notes carry the section (regenerated with --write)
+ok 58 - DO-D10 disclosures: the committed release notes carry the section (regenerated with --write)
+  ---
+  ...
+# Subtest: DO-D10 disclosures: an empty list prints the None line in both languages, never an empty heading
+ok 59 - DO-D10 disclosures: an empty list prints the None line in both languages, never an empty heading
+  ---
+  ...
+# Subtest: DO-D10 disclosures: a missing or invalid input is BLOCKED (exit 2) and nothing is written
+ok 60 - DO-D10 disclosures: a missing or invalid input is BLOCKED (exit 2) and nothing is written
+  ---
+  ...
+# Subtest: T-H3 role matrix
+    # Subtest: --check exits 0 on the tree (docs/handover/role-matrix.md is current)
+    ok 1 - --check exits 0 on the tree (docs/handover/role-matrix.md is current)
+      ---
+      ...
+    # Subtest: --check exits 1 after a permission is added to a fixture copy, and 0 again after --write
+    ok 2 - --check exits 1 after a permission is added to a fixture copy, and 0 again after --write
+      ---
+      ...
+    # Subtest: --check exits 1 when a role loses a permission in the fixture copy
+    ok 3 - --check exits 1 when a role loses a permission in the fixture copy
+      ---
+      ...
+    # Subtest: a permission without a seeded label is BLOCKED (exit 2), never rendered with a guessed label
+    ok 4 - a permission without a seeded label is BLOCKED (exit 2), never rendered with a guessed label
+      ---
+      ...
+    # Subtest: a usage error and a missing permissions.ts are BLOCKED (exit 2)
+    ok 5 - a usage error and a missing permissions.ts are BLOCKED (exit 2)
+      ---
+      ...
+    # Subtest: the output is deterministic, has no timestamp and is sorted by code
+    ok 6 - the output is deterministic, has no timestamp and is sorted by code
+      ---
+      ...
+    # Subtest: covers the 14 roles and every permission of permissions.ts, with one ✓ per default grant
+    ok 7 - covers the 14 roles and every permission of permissions.ts, with one ✓ per default grant
+      ---
+      ...
+    # Subtest: names and descriptions are the seeded rows, in English and Arabic
+    ok 8 - names and descriptions are the seeded rows, in English and Arabic
+      ---
+      ...
+    # Subtest: carries the §H.3 header and provisional marker (EN and AR) and no claim wording
+    ok 9 - carries the §H.3 header and provisional marker (EN and AR) and no claim wording
+      ---
+      ...
+    1..9
+ok 61 - T-H3 role matrix
+  ---
+  ...
+# Subtest: T-A10 the clean twins pass (exit 0) and the allow-list entry is used
+ok 62 - T-A10 the clean twins pass (exit 0) and the allow-list entry is used
+  ---
+  ...
+# Subtest: T-A10 one planted hit per rule and target is reported with its rule and target, masked
+ok 63 - T-A10 one planted hit per rule and target is reported with its rule and target, masked
+  ---
+  ...
+# Subtest: T-A10 the repository slug and owner are R2 identifiers
+ok 64 - T-A10 the repository slug and owner are R2 identifiers
+  ---
+  ...
+# Subtest: T-A10 a stale allow-list entry fails the scan
+ok 65 - T-A10 a stale allow-list entry fails the scan
+  ---
+  ...
+# Subtest: T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason
+ok 66 - T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason
+  ---
+  ...
+# Subtest: T-A10 a T3 hit is accepted only by an entry naming package, file and sha256
+ok 67 - T-A10 a T3 hit is accepted only by an entry naming package, file and sha256
+  ---
+  ...
+# Subtest: T-A10 a missing target is BLOCKED (exit 2), never a pass
+ok 68 - T-A10 a missing target is BLOCKED (exit 2), never a pass
+  ---
+  ...
+# Subtest: T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED
+ok 69 - T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED
+  ---
+  ...
+# Subtest: T-A11 the real built SPA, runtime tree and configuration scan exits 0
+ok 70 - T-A11 the real built SPA, runtime tree and configuration scan exits 0 # SKIP BLOCKED: no assembled runtime tree; set MTH_RELEASE_RUNTIME_DIR (deploy/scripts/assemble-runtime.sh)
+  ---
+  ...
+# Subtest: T-M1 the sparse scratch clone has the repository's DG7 candidate id at that commit
+ok 71 - T-M1 the sparse scratch clone has the repository's DG7 candidate id at that commit
+  ---
+  ...
+# Subtest: T-M2 R0: rehearsal seal exit 0; verify REHEARSAL-PASS with V16 DG7 SKIPPED (DG0–DG6 PASS or BLOCKED, never FAIL)
+ok 72 - T-M2 R0: rehearsal seal exit 0; verify REHEARSAL-PASS with V16 DG7 SKIPPED (DG0–DG6 PASS or BLOCKED, never FAIL)
+  ---
+  ...
+# Subtest: T-M3 the envelope .tar bytes are identical across two seals of the same inputs; manifest key order and sorting
+ok 73 - T-M3 the envelope .tar bytes are identical across two seals of the same inputs; manifest key order and sorting
+  ---
+  ...
+# Subtest: T-M4 refusals: R9, R8, S1 missing, S1 not APPROVED, missing --evidence, evidence outside DG7/, uncommitted file
+ok 74 - T-M4 refusals: R9, R8, S1 missing, S1 not APPROVED, missing --evidence, evidence outside DG7/, uncommitted file
+  ---
+  ...
+# Subtest: T-M5 R11 and the re-seal rule
+ok 75 - T-M5 R11 and the re-seal rule
+  ---
+  ...
+# Subtest: T-M6 S5/V14: a release seal refuses a synthetic record; a rehearsal refuses a missing DG7 marker and a marker on DG0–DG6
+ok 76 - T-M6 S5/V14: a release seal refuses a synthetic record; a rehearsal refuses a missing DG7 marker and a marker on DG0–DG6
+  ---
+  ...
+# Subtest: T-M7 S7: a demo-data input with one changed byte is refused
+ok 77 - T-M7 S7: a demo-data input with one changed byte is refused
+  ---
+  ...
+# Subtest: T-M13 R13: after a rehearsal seal the clone's DG7 candidate id is unchanged
+ok 78 - T-M13 R13: after a rehearsal seal the clone's DG7 candidate id is unchanged
+  ---
+  ...
+# Subtest: T-M8 S10: a planted secret in an envelope-listed file, and a planted claim in the payload docs/, fail the seal
+ok 79 - T-M8 S10: a planted secret in an envelope-listed file, and a planted claim in the payload docs/, fail the seal
+  ---
+  ...
+# Subtest: T-M2 (end) the repository's git status is unchanged by the whole rehearsal
+ok 80 - T-M2 (end) the repository's git status is unchanged by the whole rehearsal
+  ---
+  ...
+# Subtest: T-G1 secret-scan self-test (S1-S6, non-matches, allow-list, masking)
+    # Subtest: reports one planted hit per rule S1-S6, each with its rule
+    ok 1 - reports one planted hit per rule S1-S6, each with its rule
+      ---
+      ...
+    # Subtest: does not report the placeholders and non-secrets of ADR-0063 §1.2
+    ok 2 - does not report the placeholders and non-secrets of ADR-0063 §1.2
+      ---
+      ...
+    # Subtest: its own masked output in a committed log is not a hit again, but a real credential URL beside it still is (T-DG7-DO-J2)
+    ok 3 - its own masked output in a committed log is not a hit again, but a real credential URL beside it still is (T-DG7-DO-J2)
+      ---
+      ...
+    # Subtest: prints the exact messages and never a planted value whole (masking)
+    ok 4 - prints the exact messages and never a planted value whole (masking)
+      ---
+      ...
+    # Subtest: an allow-list entry (rule, path glob, value hash) allows exactly its hit
+    ok 5 - an allow-list entry (rule, path glob, value hash) allows exactly its hit
+      ---
+      ...
+    # Subtest: a stale entry fails the scan with its message (exit 1)
+    ok 6 - a stale entry fails the scan with its message (exit 1)
+      ---
+      ...
+    # Subtest: refuses an entry that can cover the protected path .env.example (exit 2)
+    ok 7 - refuses an entry that can cover the protected path .env.example (exit 2)
+      ---
+      ...
+    # Subtest: refuses an entry that can cover the protected path deploy/compose/** (exit 2)
+    ok 8 - refuses an entry that can cover the protected path deploy/compose/** (exit 2)
+      ---
+      ...
+    # Subtest: refuses an entry that can cover the protected path deploy/docker/Dockerfile (exit 2)
+    ok 9 - refuses an entry that can cover the protected path deploy/docker/Dockerfile (exit 2)
+      ---
+      ...
+    # Subtest: refuses an entry that can cover the protected path deploy/keycloak/*.json (exit 2)
+    ok 10 - refuses an entry that can cover the protected path deploy/keycloak/*.json (exit 2)
+      ---
+      ...
+    # Subtest: refuses an entry that can cover the protected path docs/handover/** (exit 2)
+    ok 11 - refuses an entry that can cover the protected path docs/handover/** (exit 2)
+      ---
+      ...
+    # Subtest: refuses an entry that can cover the protected path apps/api/src/server.ts (exit 2)
+    ok 12 - refuses an entry that can cover the protected path apps/api/src/server.ts (exit 2)
+      ---
+      ...
+    # Subtest: refuses an entry that can cover the protected path packages/*/src/** (exit 2)
+    ok 13 - refuses an entry that can cover the protected path packages/*/src/** (exit 2)
+      ---
+      ...
+    # Subtest: refuses an entry that can cover the protected path ** (exit 2)
+    ok 14 - refuses an entry that can cover the protected path ** (exit 2)
+      ---
+      ...
+    # Subtest: accepts an entry for a test file under src/ (not protected)
+    ok 15 - accepts an entry for a test file under src/ (not protected)
+      ---
+      ...
+    # Subtest: is BLOCKED (exit 2) for a usage error and an unreadable list
+    ok 16 - is BLOCKED (exit 2) for a usage error and an unreadable list
+      ---
+      ...
+    # Subtest: history scope outside a git repository is BLOCKED through the module API
+    ok 17 - history scope outside a git repository is BLOCKED through the module API
+      ---
+      ...
+    # Subtest: envelope scope reads exactly the listed files
+    ok 18 - envelope scope reads exactly the listed files
+      ---
+      ...
+    1..18
+ok 81 - T-G1 secret-scan self-test (S1-S6, non-matches, allow-list, masking)
+  ---
+  ...
+# Subtest: F-DG7-1011 S3: a generated lower-case or hex secret is reported, a real i18n key is not
+    # Subtest: the derived values are high-entropy secret shapes (ADR-0063 §1.2: >= 16 chars, >= 3.5 bits/char)
+    ok 1 - the derived values are high-entropy secret shapes (ADR-0063 §1.2: >= 16 chars, >= 3.5 bits/char)
+      ---
+      ...
+    # Subtest: reports hex48 under a secret-named key in compose.override.yaml as S3 (exit 1, masked)
+    ok 2 - reports hex48 under a secret-named key in compose.override.yaml as S3 (exit 1, masked)
+      ---
+      ...
+    # Subtest: reports hex32 under a secret-named key in values.yaml as S3 (exit 1, masked)
+    ok 3 - reports hex32 under a secret-named key in values.yaml as S3 (exit 1, masked)
+      ---
+      ...
+    # Subtest: reports lower24 under a secret-named key in deploy.conf as S3 (exit 1, masked)
+    ok 4 - reports lower24 under a secret-named key in deploy.conf as S3 (exit 1, masked)
+      ---
+      ...
+    # Subtest: the mixed-case control is reported as before
+    ok 5 - the mixed-case control is reported as before
+      ---
+      ...
+    # Subtest: no random lower-case or hex string is an i18n key (500 samples per shape)
+    ok 6 - no random lower-case or hex string is an i18n key (500 samples per shape)
+      ---
+      ...
+    # Subtest: every real i18n key of the web dictionaries (en, ar) stays exempt
+    ok 7 - every real i18n key of the web dictionaries (en, ar) stays exempt
+      ---
+      ...
+    1..7
+ok 82 - F-DG7-1011 S3: a generated lower-case or hex secret is reported, a real i18n key is not
+  ---
+  ...
+# Subtest: T-G2 the real repository: payload and history are clean (REQ-S16-031)
+    # Subtest: --scope payload exits 0
+    ok 1 - --scope payload exits 0
+      ---
+      ...
+    # Subtest: --scope history exits 0 (every blob reachable from HEAD)
+    ok 2 - --scope history exits 0 (every blob reachable from HEAD)
+      ---
+      ...
+    1..2
+ok 83 - T-G2 the real repository: payload and history are clean (REQ-S16-031)
+  ---
+  ...
+# Subtest: T-G3 the environment template contains placeholders only (S5)
+    # Subtest: the real .env.example passes
+    ok 1 - the real .env.example passes
+      ---
+      ...
+    # Subtest: the placeholder-only fixture passes
+    ok 2 - the placeholder-only fixture passes
+      ---
+      ...
+    # Subtest: a value fails S5
+    ok 3 - a value fails S5
+      ---
+      ...
+    # Subtest: a quoted empty value fails S5
+    ok 4 - a quoted empty value fails S5
+      ---
+      ...
+    # Subtest: a lower-case name fails S5
+    ok 5 - a lower-case name fails S5
+      ---
+      ...
+    1..5
+ok 84 - T-G3 the environment template contains placeholders only (S5)
+  ---
+  ...
+# Subtest: T-G7 the security-controls matrix (REQ-S16-033)
+    # Subtest: the header equals ADR-0063 §4.1 verbatim
+    ok 1 - the header equals ADR-0063 §4.1 verbatim
+      ---
+      ...
+    # Subtest: Section 1 has the exact columns of ADR-0063 §4.2, in order
+    ok 2 - Section 1 has the exact columns of ADR-0063 §4.2, in order
+      ---
+      ...
+    # Subtest: Section 1 holds at least SC-01…SC-17, each id once
+    ok 3 - Section 1 holds at least SC-01…SC-17, each id once
+      ---
+      ...
+    # Subtest: SC-01 (line 33)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 4 - SC-01 (line 33)
+      ---
+      ...
+    # Subtest: SC-02 (line 34)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 5 - SC-02 (line 34)
+      ---
+      ...
+    # Subtest: SC-03 (line 35)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 6 - SC-03 (line 35)
+      ---
+      ...
+    # Subtest: SC-04 (line 36)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 7 - SC-04 (line 36)
+      ---
+      ...
+    # Subtest: SC-05 (line 37)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 8 - SC-05 (line 37)
+      ---
+      ...
+    # Subtest: SC-06 (line 38)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 9 - SC-06 (line 38)
+      ---
+      ...
+    # Subtest: SC-07 (line 39)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 10 - SC-07 (line 39)
+      ---
+      ...
+    # Subtest: SC-08 (line 40)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 11 - SC-08 (line 40)
+      ---
+      ...
+    # Subtest: SC-09 (line 41)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 12 - SC-09 (line 41)
+      ---
+      ...
+    # Subtest: SC-10 (line 42)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 13 - SC-10 (line 42)
+      ---
+      ...
+    # Subtest: SC-11 (line 43)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 14 - SC-11 (line 43)
+      ---
+      ...
+    # Subtest: SC-12 (line 44)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 15 - SC-12 (line 44)
+      ---
+      ...
+    # Subtest: SC-13 (line 45)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 16 - SC-13 (line 45)
+      ---
+      ...
+    # Subtest: SC-14 (line 46)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 17 - SC-14 (line 46)
+      ---
+      ...
+    # Subtest: SC-15 (line 47)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 18 - SC-15 (line 47)
+      ---
+      ...
+    # Subtest: SC-16 (line 48)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 19 - SC-16 (line 48)
+      ---
+      ...
+    # Subtest: SC-17 (line 49)
+        # Subtest: has 8 cells and a control text
+        ok 1 - has 8 cells and a control text
+          ---
+          ...
+        # Subtest: links at least one existing test file
+        ok 2 - links at least one existing test file
+          ---
+          ...
+        # Subtest: names Source ids that exist (M-anchor or register id)
+        ok 3 - names Source ids that exist (M-anchor or register id)
+          ---
+          ...
+        # Subtest: has a valid Level (integration-level only carries its reason)
+        ok 4 - has a valid Level (integration-level only carries its reason)
+          ---
+          ...
+        # Subtest: every Evidence path exists
+        ok 5 - every Evidence path exists
+          ---
+          ...
+        1..5
+    ok 20 - SC-17 (line 49)
+      ---
+      ...
+    # Subtest: SC-07 is marked integration-level only (REQ-S16-030 carry-forward)
+    ok 21 - SC-07 is marked integration-level only (REQ-S16-030 carry-forward)
+      ---
+      ...
+    # Subtest: Section 2 has the exact columns of ADR-0063 §4.3, in order
+    ok 22 - Section 2 has the exact columns of ADR-0063 §4.3, in order
+      ---
+      ...
+    # Subtest: Section 2 holds HR-01…HR-07
+    ok 23 - Section 2 holds HR-01…HR-07
+      ---
+      ...
+    # Subtest: HR-01: every guide link resolves to an existing file, and named test files exist
+    ok 24 - HR-01: every guide link resolves to an existing file, and named test files exist
+      ---
+      ...
+    # Subtest: HR-02: every guide link resolves to an existing file, and named test files exist
+    ok 25 - HR-02: every guide link resolves to an existing file, and named test files exist
+      ---
+      ...
+    # Subtest: HR-03: every guide link resolves to an existing file, and named test files exist
+    ok 26 - HR-03: every guide link resolves to an existing file, and named test files exist
+      ---
+      ...
+    # Subtest: HR-04: every guide link resolves to an existing file, and named test files exist
+    ok 27 - HR-04: every guide link resolves to an existing file, and named test files exist
+      ---
+      ...
+    # Subtest: HR-05: every guide link resolves to an existing file, and named test files exist
+    ok 28 - HR-05: every guide link resolves to an existing file, and named test files exist
+      ---
+      ...
+    # Subtest: HR-06: every guide link resolves to an existing file, and named test files exist
+    ok 29 - HR-06: every guide link resolves to an existing file, and named test files exist
+      ---
+      ...
+    # Subtest: HR-07: every guide link resolves to an existing file, and named test files exist
+    ok 30 - HR-07: every guide link resolves to an existing file, and named test files exist
+      ---
+      ...
+    # Subtest: HR-02 names the database TLS test (T-G9), not a claim
+    ok 31 - HR-02 names the database TLS test (T-G9), not a claim
+      ---
+      ...
+    1..31
+ok 85 - T-G7 the security-controls matrix (REQ-S16-033)
+  ---
+  ...
+# Subtest: T-G8 both scans pass over the matrix
+    # Subtest: the claims scan passes
+    ok 1 - the claims scan passes
+      ---
+      ...
+    # Subtest: the secret scan passes
+    ok 2 - the secret scan passes
+      ---
+      ...
+    1..2
+ok 86 - T-G8 both scans pass over the matrix
+  ---
+  ...
+# Subtest: T-A6 the real service list equals the Compose services and is current (--check exit 0)
+ok 87 - T-A6 the real service list equals the Compose services and is current (--check exit 0)
+  ---
+  ...
+# Subtest: T-A6 fixture: an added service without a role fails generation and --check
+ok 88 - T-A6 fixture: an added service without a role fails generation and --check
+  ---
+  ...
+# Subtest: T-A6 fixture: a changed image fails --check
+ok 89 - T-A6 fixture: a changed image fails --check
+  ---
+  ...
+# Subtest: T-A6 fixture: an image outside images.lock.json fails generation
+ok 90 - T-A6 fixture: an image outside images.lock.json fails generation
+  ---
+  ...
+# Subtest: T-A6 fixture: a changed profile fails --check
+ok 91 - T-A6 fixture: a changed profile fails --check
+  ---
+  ...
+# Subtest: T-A6 every optional external row has a restricted-network.md row; every required row is in Runtime
+ok 92 - T-A6 every optional external row has a restricted-network.md row; every required row is in Runtime
+  ---
+  ...
+# Subtest: F-DG7-1012: the backup profile's /backups bind needs an existing MTH_BACKUP_ROOT and never falls back to /tmp
+ok 93 - F-DG7-1012: the backup profile's /backups bind needs an existing MTH_BACKUP_ROOT and never falls back to /tmp
+  ---
+  ...
+# Subtest: T-A3 GNU tar extracts the archive and sha256sum -c SHA256SUMS passes
+ok 94 - T-A3 GNU tar extracts the archive and sha256sum -c SHA256SUMS passes
+  ---
+  ...
+# Subtest: T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed)
+ok 95 - T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed) # SKIP bsdtar not installed
+  ---
+  ...
+# Subtest: writer: byte-order sort, explicit directories first, fixed metadata, 10240-byte record
+ok 96 - writer: byte-order sort, explicit directories first, fixed metadata, 10240-byte record
+  ---
+  ...
+# Subtest: writer: a pax header only for long or non-ASCII paths, with exactly one path record
+ok 97 - writer: a pax header only for long or non-ASCII paths, with exactly one path record
+  ---
+  ...
+# Subtest: writer refuses absolute, '..', control-character and empty-segment paths
+ok 98 - writer refuses absolute, '..', control-character and empty-segment paths
+  ---
+  ...
+# Subtest: gzip header: OS byte 255 and mtime 0
+ok 99 - gzip header: OS byte 255 and mtime 0
+  ---
+  ...
+# Subtest: T-M9 L1–L4 on the real DG0–DG6 gate records: the hit set is exactly the reported one
+ok 100 - T-M9 L1–L4 on the real DG0–DG6 gate records: the hit set is exactly the reported one
+  ---
+  ...
+# Subtest: T-M9 (DO-J2) the shipped acknowledgement list clears exactly the reported hits, and no gate record is edited
+ok 101 - T-M9 (DO-J2) the shipped acknowledgement list clears exactly the reported hits, and no gate record is edited
+  ---
+  ...
+# Subtest: T-M9 (DO-J2) an acknowledgement matches only the exact sentence: an edited sentence is a hit again and the entry is stale
+ok 102 - T-M9 (DO-J2) an acknowledgement matches only the exact sentence: an edited sentence is a hit again and the entry is stale
+  ---
+  ...
+# Subtest: T-M9 (DO-J2) acknowledgements cover gate-record L3/L4 only: never DG7, a field rule, the README or the final report
+ok 103 - T-M9 (DO-J2) acknowledgements cover gate-record L3/L4 only: never DG7, a field rule, the README or the final report
+  ---
+  ...
+# Subtest: T-M9 each rule fails on its SYNTHETIC case and passes the separation wording
+ok 104 - T-M9 each rule fails on its SYNTHETIC case and passes the separation wording
+  ---
+  ...
+# Subtest: T-M10 the untampered envelope passes archive mode; R10 a release-mode verify of it fails V14 only
+ok 105 - T-M10 the untampered envelope passes archive mode; R10 a release-mode verify of it fails V14 only
+  ---
+  ...
+# Subtest: T-M10 R1: a source/ entry rewritten inside the payload archive fails V4 and V1; recomputed: V4 alone
+ok 106 - T-M10 R1: a source/ entry rewritten inside the payload archive fails V4 and V1; recomputed: V4 alone
+  ---
+  ...
+# Subtest: T-M10 R2: gates/DG3.json removed from the envelope fails V3 and V6 (and V1)
+ok 107 - T-M10 R2: gates/DG3.json removed from the envelope fails V3 and V6 (and V1)
+  ---
+  ...
+# Subtest: T-M10 R3: an agent definition altered in evidence/ fails V3 and V8 (and V1)
+ok 108 - T-M10 R3: an agent definition altered in evidence/ fails V3 and V8 (and V1)
+  ---
+  ...
+# Subtest: T-M10 R4: the register in evidence/ differing by one byte fails V3 and V9 (and V1)
+ok 109 - T-M10 R4: the register in evidence/ differing by one byte fails V3 and V9 (and V1)
+  ---
+  ...
+# Subtest: T-M10 R5 and R6: DG7 stage_id G6, and a product_gate key, fail V12 (with V3 for the changed bytes)
+ok 110 - T-M10 R5 and R6: DG7 stage_id G6, and a product_gate key, fail V12 (with V3 for the changed bytes)
+  ---
+  ...
+# Subtest: T-M10 (DO-J2) V12 takes the acknowledgement list from the sealed payload: untampered it acknowledges DG3's sentence; emptied, the L3 hit fails V12
+ok 111 - T-M10 (DO-J2) V12 takes the acknowledgement list from the sealed payload: untampered it acknowledges DG3's sentence; emptied, the L3 hit fails V12
+  ---
+  ...
+# Subtest: T-M10 R7: a demo-data row with gate_code DG7 fails V12 L5 (the tamperer covers every checksum)
+ok 112 - T-M10 R7: a demo-data row with gate_code DG7 fails V12 L5 (the tamperer covers every checksum)
+  ---
+  ...
+# Subtest: T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256
+ok 113 - T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256
+  ---
+  ...
+# Subtest: T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run
+ok 114 - T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run
+  ---
+  ...
+# Subtest: T-M12 the filled SYNTHETIC report passes V18; the template's section 2 is M0074 verbatim
+ok 115 - T-M12 the filled SYNTHETIC report passes V18; the template's section 2 is M0074 verbatim
+  ---
+  ...
+# Subtest: T-M12 every §7.3 rule has a failing fixture
+ok 116 - T-M12 every §7.3 rule has a failing fixture
+  ---
+  ...
+# Subtest: T-M12 R12 through verify-seal: V18 fails for a missing evidence path and for an altered section 2
+ok 117 - T-M12 R12 through verify-seal: V18 fails for a missing evidence path and for an altered section 2
+  ---
+  ...
+# Subtest: T-M12 the template's section 8 guides exist in the tree (DOC-B's guides: strict with MTH_STRICT_GUIDES=1)
+ok 118 - T-M12 the template's section 8 guides exist in the tree (DOC-B's guides: strict with MTH_STRICT_GUIDES=1)
+  ---
+  ...
+1..118
+# tests 451
+# suites 48
+# pass 448
+# fail 1
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 1098352.247551
+exit=1

@@ -1,0 +1,19 @@
+$ (clone 453af0ead; v22.23.5) node tools/release/secret-scan.mjs --scope payload
+secret-scan: PASS (payload; 3160 files; allowed 33; canary (documented) 22)
+exit=0
+$ (clone 453af0ead; v22.23.5) node tools/release/secret-scan.mjs --scope history
+secret-scan: PASS (history; 37099 files; allowed 225; canary (documented) 28)
+exit=0
+$ (clone 453af0ead; v22.23.5) node tools/release/claims-scan.mjs
+claims-scan: PASS (891 files; D 141, U 750; negated 28; allowed 19)
+exit=0
+$ (clone 453af0ead; v22.23.5) node scripts/check-no-cdn.mjs
+PASS no-cdn: scanned apps, packages
+exit=0
+$ (clone 453af0ead; v22.23.5) node scripts/verify-dependency-pins.mjs
+exit=124
+$ (clone 453af0ead; v22.23.5) bash -n deploy/scripts/restore.sh deploy/scripts/backup.sh deploy/scripts/image-bundle.sh
+exit=0
+$ (clone 453af0ead; v22.23.5) shellcheck deploy/scripts/restore.sh deploy/scripts/backup.sh deploy/scripts/image-bundle.sh deploy/scripts/transfer-drill.sh deploy/scripts/offline-drill.sh deploy/scripts/build-image.sh deploy/scripts/assemble-runtime.sh
+timeout: failed to run command ‘shellcheck’: No such file or directory
+exit=127
