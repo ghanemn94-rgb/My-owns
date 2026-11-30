@@ -1,0 +1,22 @@
+// Classify secret-scan hits WITHOUT printing values (printing a masked value re-creates a history hit, F-DG7-1211).
+import { scanSecrets } from "./tools/release/secret-scan.mjs";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+const [path, allow] = process.argv.slice(2);
+const r = await scanSecrets({ paths: [path], allowlist: allow });
+const lines = readFileSync(path, "utf8").split("\n");
+const want = new Set(["2cff303ea8e1a221830821e6e5877e07f570a6c98e495325ff0fe97e873c1851", "cdbd014c41fd3b28e6c806c7d3ad445f89f0851f762563365a24272173a6ce2d", "c8acf362c7bc183f69d679a7161f0ad1a4a8b22987fc12ddd0b031318f0579e2"]);
+console.log(`ok=${r.ok} hits=${r.hits.length} files=${r.files}`);
+const seen = new Map();
+for (const h of r.hits) seen.set(`${h.rule} ${h.valueSha256}`, (seen.get(`${h.rule} ${h.valueSha256}`) || 0) + 1);
+for (const [k, n] of seen) console.log(`  ${k} x${n} allow-listed-by-D-291=${want.has(k.split(" ")[1])}`);
+// Features of the matched value, recovered by re-hashing candidate substrings of the hit line (never printed).
+for (const h of r.hits.filter((x, i, a) => a.findIndex((y) => y.valueSha256 === x.valueSha256) === i)) {
+  const line = lines[h.line - 1] || "";
+  let val = null;
+  for (let i = 0; i < line.length && !val; i++) for (let j = i + 1; j <= Math.min(line.length, i + 400); j++) {
+    if (createHash("sha256").update(line.slice(i, j)).digest("hex") === h.valueSha256) { val = line.slice(i, j); break; }
+  }
+  const f = val == null ? "value not recovered on line" : `len=${val.length} hasEllipsis=${val.includes("…")} hasMaskBracket=${/\[[A-Z]\d+:/.test(val) || val.endsWith("]")} hasDocumented=${/documented/.test(val)} alnumRun>=16=${/[A-Za-z0-9+/=_-]{16,}/.test(val)}`;
+  console.log(`  ${h.rule} line ${h.line} ${h.valueSha256.slice(0, 12)}: ${f}`);
+}

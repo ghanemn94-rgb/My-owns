@@ -1,0 +1,20 @@
+## 2026-11-30T22:44:49Z clone at ea6fe389926320adae778cad6fc9afc20144d7b9, built, node v22.23.5, node_modules restored
+$ QA_PG_PORT=32460 MTH_PORT_POOL=32461-32475 tests/qa/support/with-pg.sh node --test --test-reporter=tap deploy/scripts/tests/backup-restore.test.mjs
+exit=0
+# tests 26
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+131:ok 22 - T-E14c (F-DG7-1082): as root, the restore hands the evidence to the root's owner (uid 10001 as in Compose) # SKIP not runnable here: chown to 10001:10001 failed (chown: changing ownership of '/var/tmp/mth-run.B1YE7Z/claude-0/mth-backup-test-NYg56v/t14c-evidence': Invalid argument)
+143:ok 24 - T-E15b (F-DG7-1101): the default owner is the link target's owner, not the link's (uid 10001 as in Compose) # SKIP not runnable here: chown to 10001:10001 failed (chown: changing ownership of '/var/tmp/mth-run.B1YE7Z/claude-0/mth-backup-test-NYg56v/t15b-real-evidence': Invalid argument)
+155:ok 26 - T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched # SKIP not runnable here: the runner is root, which may change owners; the case needs a non-root runner
+$ QA_PG_PORT=32480 MTH_PORT_POOL=32481-32495 tests/qa/support/with-pg.sh node --test --test-reporter=tap deploy/scripts/tests/transfer-drill.test.mjs tools/release/tests/dictionary-coverage.test.mjs
+exit=0
+# tests 83
+# pass 83
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

@@ -1,0 +1,88 @@
+## 2026-11-30T21:24:54Z clone at ea6fe389926320adae778cad6fc9afc20144d7b9; adversarial D-291 re-listing probes; node v22.23.5
+$ node --test tools/gates/tests/cs16-relist.test.mjs   (disposable file in the clone: first 266 lines of validator.test.mjs as helper prelude + 8 CS16 tests; source copy saved as 04a-relist-probes.test.mjs.txt)
+TAP version 13
+# [baseline] 0 errors
+#   
+# [A] 0 errors
+#   
+# [B] 3 errors
+#   docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json: finding F-DG0-101 severity ("Low") differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json ("High"); a later round cannot reclassify a finding
+#   docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json: finding F-DG0-101 mandatory_violation (false) differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json (true); a later round cannot reclassify a finding
+#   docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json: finding F-DG0-101 title ("cosmetic") differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json ("validator accepted a missing reviewer"); a later round cannot reclassify a finding
+# [C] 0 errors
+#   
+# [D] 5 errors
+#   review code-security-reviewer (docs/delivery/reviews/DG0/round-2/code-security-reviewer.json): invocation DG0-T-REV-R2-code-security-reviewer-20260928T123000Z-00000071: docs/delivery/reviews/DG0/round-2/code-security-reviewer.findings.json differs from what the run wrote (edited after the run?)
+#   review code-security-reviewer (docs/delivery/reviews/DG0/round-2/code-security-reviewer.json): invocation DG0-T-REV-R2-code-security-reviewer-20260928T123000Z-00000071: docs/delivery/reviews/DG0/round-2/code-security-reviewer.findings.json was not written by this run's file tools
+#   review code-security-reviewer (docs/delivery/reviews/DG0/round-2/code-security-reviewer.json): invocation DG0-T-REV-R2-code-security-reviewer-20260928T123000Z-00000071: docs/delivery/reviews/DG0/round-2/code-security-reviewer.findings.json cannot be reconstructed from this run's own successful Write/Edit calls in its transcript
+#   docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json: finding F-DG0-102 reported_by code-security-reviewer but the sidecar belongs to qa-verifier
+#   finding F-DG0-102 raised in docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json is missing from findings.json (dropped)
+# [E1] 2 errors
+#   docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json: finding F-DG0-777 reported_by code-security-reviewer but the sidecar belongs to qa-verifier
+#   finding F-DG0-777 raised in docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json is missing from findings.json (dropped)
+# [E2] 1 errors
+#   finding F-DG0-778 raised in docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json is missing from findings.json (dropped)
+# [F] 3 errors
+#   review domain-reviewer (docs/delivery/reviews/DG0/round-2/domain-reviewer.json): invocation DG0-T-REV-R2-domain-reviewer-20260928T123000Z-00000108: docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json differs from what the run wrote (edited after the run?)
+#   review domain-reviewer (docs/delivery/reviews/DG0/round-2/domain-reviewer.json): invocation DG0-T-REV-R2-domain-reviewer-20260928T123000Z-00000108: docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json was not written by this run's file tools
+#   review domain-reviewer (docs/delivery/reviews/DG0/round-2/domain-reviewer.json): invocation DG0-T-REV-R2-domain-reviewer-20260928T123000Z-00000108: docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json cannot be reconstructed from this run's own successful Write/Edit calls in its transcript
+# [G] 1 errors
+#   docs/delivery/reviews/DG0/round-1/qa-verifier.findings.json: finding F-DG0-101 reported_by ("qa-verifier") differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json ("code-security-reviewer"); a later round cannot reclassify a finding
+# Subtest: CS16-0 baseline: the approved fixture validates clean
+ok 1 - CS16-0 baseline: the approved fixture validates clean
+  ---
+  duration_ms: 460.705258
+  type: 'test'
+  ...
+# Subtest: CS16-A same-round foreign re-listing (round-1 domain re-lists code-security's round-1 finding) is accepted by the reporter check
+ok 2 - CS16-A same-round foreign re-listing (round-1 domain re-lists code-security's round-1 finding) is accepted by the reporter check
+  ---
+  duration_ms: 515.604169
+  type: 'test'
+  ...
+# Subtest: CS16-B foreign re-listing that downgrades severity / mandatory_violation / title is rejected (immutable fields)
+ok 3 - CS16-B foreign re-listing that downgrades severity / mandatory_violation / title is rejected (immutable fields)
+  ---
+  duration_ms: 407.826661
+  type: 'test'
+  ...
+# Subtest: CS16-C foreign re-listing with changed MUTABLE fields has no effect: earliest version kept, same error set as no re-listing
+ok 4 - CS16-C foreign re-listing with changed MUTABLE fields has no effect: earliest version kept, same error set as no re-listing
+  ---
+  duration_ms: 727.901869
+  type: 'test'
+  ...
+# Subtest: CS16-D re-listing placed in an EARLIER round than the original raising is rejected (nothing raised yet)
+ok 5 - CS16-D re-listing placed in an EARLIER round than the original raising is rejected (nothing raised yet)
+  ---
+  duration_ms: 397.236696
+  type: 'test'
+  ...
+# Subtest: CS16-E an invented finding id in a foreign sidecar is rejected; under the sidecar's own role it is only an extra unresolved finding
+ok 6 - CS16-E an invented finding id in a foreign sidecar is rejected; under the sidecar's own role it is only an extra unresolved finding
+  ---
+  duration_ms: 753.42079
+  type: 'test'
+  ...
+# Subtest: CS16-F a re-listing in the GATE round that no run wrote is caught by the run binding
+ok 7 - CS16-F a re-listing in the GATE round that no run wrote is caught by the run binding
+  ---
+  duration_ms: 397.619478
+  type: 'test'
+  ...
+# Subtest: CS16-G a re-listing with reported_by = the sidecar's own role but a different original reporter is rejected (reporter immutability)
+ok 8 - CS16-G a re-listing with reported_by = the sidecar's own role but a different original reporter is rejected (reporter immutability)
+  ---
+  duration_ms: 341.269376
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4082.289034
+exit=0

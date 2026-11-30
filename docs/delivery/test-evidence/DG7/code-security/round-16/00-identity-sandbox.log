@@ -1,0 +1,78 @@
+## 2026-11-30T21:22:29Z code-security-reviewer DG7 round 16 identity + sandbox
+$ sha256sum assignment
+0d698bd5bfe82b55c29f887a18ee23efcfe868782e98540811f7ded0392a6e36  docs/delivery/assignments/DG7/round-16/code-security-reviewer.md
+$ git rev-parse HEAD
+bb4e6c91d0e4086e1ece590c6288c0ea9e4b643b
+$ git rev-parse --is-shallow-repository
+false
+$ git diff --name-status ea6fe389926320adae778cad6fc9afc20144d7b9 HEAD
+A	docs/delivery/assignments/DG7/round-16/code-security-reviewer.md
+A	docs/delivery/assignments/DG7/round-16/domain-reviewer.md
+A	docs/delivery/assignments/DG7/round-16/qa-verifier.md
+A	docs/delivery/candidates/DG7/eac196a18471e17a.manifest.json
+M	docs/delivery/stages.json
+$ node tools/gates/candidate.mjs --stage DG7
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --diff
+{
+  "frozen": "sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b",
+  "working_tree": "sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref ea6fe389...
+{"stage":"DG7","source":"ea6fe389926320adae778cad6fc9afc20144d7b9","candidate_id":"sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b","files":3160}
+exit=0
+$ (clone $TMPDIR/cs16 at ea6fe389, shallow=false, commits=1618) node tools/gates/candidate.mjs --stage DG7
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b","files":3160}
+exit=0
+$ python3 manifest file count
+{'stage_id': 'DG7', 'candidate_id': 'sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b', 'hash_algorithm': 'mth-candidate-v2', 'source_commit': 'ea6fe389926320adae778cad6fc9afc20144d7b9', 'frozen_at': '2026-11-30T21:17:31Z', 'spec': 2, 'meta_excluded': 'see tools/gates/lib/candidate.mjs META_EXCLUDES', 'entries': 3160}
+$ git diff --stat e50825082 ea6fe389 (tail)
+ tools/gates/lib/rules.mjs                          |     7 +-
+ tools/gates/tests/validator.test.mjs               |    17 +
+ tools/release/secret-allowlist.json                |    27 +
+ 137 files changed, 36942 insertions(+), 14 deletions(-)
+$ manifest-scoped diff e50825082..ea6fe389
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+TypeError: 'NoneType' object is not iterable
+$ git diff 453af0ead ea6fe389 -- . ':!docs/delivery' ':!tools' | wc -c
+0
+$ node --version / which
+v22.23.5
+/opt/node22/bin/node
+ls: cannot access '/opt/nvm/versions/node': No such file or directory
+v24.22.3
+$ command -v socat bwrap
+/usr/bin/socat
+/usr/bin/bwrap
+$ grep -c 'socat not installed|Sandbox disabled' run stderr.log
+0
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+$ touch /tmp/cs16probe
+touch: cannot touch '/tmp/cs16probe': Read-only file system
+exit=1
+$ curl -sS -m 6 https://registry.npmjs.org/
+curl: (56) CONNECT tunnel failed, response 403
+exit=56
+$ id; df -h $TMPDIR
+uid=0(root) gid=0(root) groups=0(root)
+/dev/vda        252G   64G  5.1G  93% /var/tmp/mth-run.B1YE7Z/claude-0
+$ manifest-scoped comparison: round-15 manifest (7af76dac) vs round-16 manifest (eac196a1)
+21b505749cd1db68.manifest.json
+33266ccd9ce4ec44.manifest.json
+663e50842a0abac7.manifest.json
+7af76dacdd73394d.manifest.json
+9822d8fe947b572d.manifest.json
+9d3d5f62c921eb8f.manifest.json
+cf1fb7d59a04e2f0.manifest.json
+eac196a18471e17a.manifest.json
+r15 entries 3160 r16 entries 3160
+added []
+removed []
+changed ['docs/delivery/decisions.md', 'tools/gates/lib/rules.mjs', 'tools/gates/tests/validator.test.mjs', 'tools/release/secret-allowlist.json']

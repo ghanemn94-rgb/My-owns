@@ -1,0 +1,21 @@
+## 2026-11-30T22:04:54Z clone at ea6fe389926320adae778cad6fc9afc20144d7b9, built, node v22.23.5; bsdtar: absent
+$ node --test --test-reporter=tap $(ls tools/release/tests/*.test.mjs | grep -v dictionary-coverage)
+exit=1
+# tests 451
+# suites 48
+# pass 448
+# fail 1
+# cancelled 0
+# skipped 2
+# todo 0
+-- not ok / SKIP / TODO lines:
+160:not ok 18 - T-A5 the build from the archive inside a network namespace exits 0
+1889:ok 70 - T-A11 the real built SPA, runtime tree and configuration scan exits 0 # SKIP BLOCKED: no assembled runtime tree; set MTH_RELEASE_RUNTIME_DIR (deploy/scripts/assemble-runtime.sh)
+2962:ok 95 - T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed) # SKIP bsdtar not installed
+$ node --test --test-reporter=tap licenses/tests/*.mjs
+exit=0
+# tests 16
+# pass 16
+# fail 0
+# skipped 0
+# todo 0

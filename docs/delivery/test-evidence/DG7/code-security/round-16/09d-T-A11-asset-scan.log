@@ -1,0 +1,53 @@
+## 2026-11-30T22:29:25Z clone at ea6fe389926320adae778cad6fc9afc20144d7b9 (built), node v22.23.5
+$ deploy/scripts/assemble-runtime.sh --store-dir $TMPDIR/pnpm-store . $TMPDIR/runtime
+resolve: @mth/db: 5 dependencies resolve; ./dist/index.js imports
+resolve: @mth/design-tokens: 0 dependencies resolve; ./dist/index.js imports
+resolve: @mth/reporting: 9 dependencies resolve; ./dist/index.js imports
+resolve: @mth/shared: 2 dependencies resolve; ./dist/index.js imports
+assemble-runtime: OK 186 packages, 205M -> /var/tmp/mth-run.B1YE7Z/claude-0/runtime
+exit=0
+$ MTH_RELEASE_RUNTIME_DIR=$TMPDIR/runtime node --test --test-reporter=tap tools/release/tests/scan-assets.test.mjs
+exit=1
+ok 1 - T-A10 the clean twins pass (exit 0) and the allow-list entry is used
+ok 2 - T-A10 one planted hit per rule and target is reported with its rule and target, masked
+ok 3 - T-A10 the repository slug and owner are R2 identifiers
+ok 4 - T-A10 a stale allow-list entry fails the scan
+ok 5 - T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason
+ok 6 - T-A10 a T3 hit is accepted only by an entry naming package, file and sha256
+ok 7 - T-A10 a missing target is BLOCKED (exit 2), never a pass
+ok 8 - T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED
+not ok 9 - T-A11 the real built SPA, runtime tree and configuration scan exits 0
+# tests 9
+# pass 8
+# fail 1
+# skipped 0
+$ node tools/release/scan-assets.mjs --web apps/web/dist --runtime $TMPDIR/runtime --config .
+T1 R2 packages/db/dist/demo/data/finance.js:9: //     [R2:user…]. It is submitted value, never
+T1 R2 packages/db/dist/demo/data/finance.js:11: HETIC DEMONSTRATION by a demo [R2:user…] and approves nothing real (M0
+T1 R2 packages/db/dist/demo/data/kpis.d.ts:37: transformation, the demo role [R2:user…]s (`roaming.user.<role>`) and 
+exit=1
+$ node scripts/check-no-cdn.mjs; node tools/release/claims-scan.mjs
+PASS no-cdn: scanned apps, packages
+exit=0
+claims-scan: PASS (891 files; D 141, U 750; negated 28; allowed 19)
+exit=0
+
+## 2026-11-30T22:30:53Z RE-RUN after fixing a clone artifact: the clone's origin was the local path /home/user/My-owns, so scan-assets derived the R2 owner 'user' from it and flagged the common word 'user' in demo text (3 T1 hits above). Set the clone's origin to the repository's own origin URL (git remote set-url origin "$(git -C /home/user/My-owns remote get-url origin)"), as in the real repository.
+$ MTH_RELEASE_RUNTIME_DIR=$TMPDIR/runtime node --test --test-reporter=tap tools/release/tests/scan-assets.test.mjs
+exit=0
+ok 1 - T-A10 the clean twins pass (exit 0) and the allow-list entry is used
+ok 2 - T-A10 one planted hit per rule and target is reported with its rule and target, masked
+ok 3 - T-A10 the repository slug and owner are R2 identifiers
+ok 4 - T-A10 a stale allow-list entry fails the scan
+ok 5 - T-A10 the loader refuses R1/R3/R5 entries for T1/T2, T3 entries without file+sha256, and entries without reason
+ok 6 - T-A10 a T3 hit is accepted only by an entry naming package, file and sha256
+ok 7 - T-A10 a missing target is BLOCKED (exit 2), never a pass
+ok 8 - T-A10 R1 is a superset of scripts/check-no-cdn.mjs BANNED
+ok 9 - T-A11 the real built SPA, runtime tree and configuration scan exits 0
+# tests 9
+# pass 9
+# fail 0
+# skipped 0
+$ node tools/release/scan-assets.mjs --web apps/web/dist --runtime $TMPDIR/runtime --config .
+scan-assets: PASS (15737 files; T1 3570, T2 89, T3 12078)
+exit=0

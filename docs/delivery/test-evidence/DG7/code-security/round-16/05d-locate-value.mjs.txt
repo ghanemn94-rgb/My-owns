@@ -1,0 +1,15 @@
+// Locate where a hit's exact value also occurs in the committed tree (git grep -F), never printing the value.
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+const [path, lineNo, hash] = process.argv.slice(2);
+const line = readFileSync(path, "utf8").split("\n")[Number(lineNo) - 1];
+let val = null;
+for (let i = 0; i < line.length && !val; i++) for (let j = i + 1; j <= Math.min(line.length, i + 60); j++)
+  if (createHash("sha256").update(line.slice(i, j)).digest("hex") === hash) { val = line.slice(i, j); break; }
+if (!val) { console.log("value not recovered"); process.exit(3); }
+const shape = val.replace(/[a-z]/g, "a").replace(/[A-Z]/g, "A").replace(/[0-9]/g, "9");
+console.log(`shape=${shape}`);
+let out = "";
+try { out = execFileSync("git", ["grep", "-F", "-c", "-e", val, "HEAD", "--", ":!docs/delivery/runs"], { encoding: "utf8", maxBuffer: 1 << 26 }); } catch (e) { out = e.stdout || ""; }
+console.log("occurrences outside docs/delivery/runs (path:count):\n" + out.split("\n").filter(Boolean).map((l) => "  " + l.replace(/^HEAD:/, "")).join("\n"));

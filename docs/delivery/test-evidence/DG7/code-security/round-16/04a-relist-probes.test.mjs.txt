@@ -1,0 +1,87 @@
+
+// ---- code-security-reviewer DG7 round 16: adversarial probes of the D-291 re-listing rule (disposable clone only) ----
+const CS_ORIG = "docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json";
+const rel = (r, role) => `docs/delivery/reviews/DG0/round-${r}/${role}.findings.json`;
+const reporterErr = (errs) => errs.filter((e) => /reported_by .* but the sidecar belongs to/.test(e));
+const fresh = () => { const { repo } = buildValidRepo(); approveAndCommit(repo); return repo; };
+const show = (label, errs) => console.log(`[${label}] ${errs.length} errors\n  ` + errs.join("\n  "));
+
+test("CS16-0 baseline: the approved fixture validates clean", () => {
+  const repo = fresh();
+  const errs = validateGate(repo, "DG0");
+  show("baseline", errs);
+  assert.equal(errs.length, 0);
+});
+
+test("CS16-A same-round foreign re-listing (round-1 domain re-lists code-security's round-1 finding) is accepted by the reporter check", () => {
+  const repo = fresh();
+  const orig = get(repo, CS_ORIG).findings[0];
+  put(repo, rel(1, "domain-reviewer"), { findings: [orig] });
+  const errs = validateGate(repo, "DG0");
+  show("A", errs);
+  assert.equal(reporterErr(errs).length, 0, "same-round re-listing passes the reporter check (code allows any EARLIER-PROCESSED sidecar, comment says 'earlier round')");
+});
+
+test("CS16-B foreign re-listing that downgrades severity / mandatory_violation / title is rejected (immutable fields)", () => {
+  const repo = fresh();
+  const orig = get(repo, CS_ORIG).findings[0];
+  put(repo, rel(1, "qa-verifier"), { findings: [{ ...orig, severity: "Low", mandatory_violation: false, title: "cosmetic" }] });
+  const errs = validateGate(repo, "DG0");
+  show("B", errs);
+  for (const k of ["severity", "mandatory_violation", "title"]) expectError(errs, new RegExp(`F-DG0-101 ${k} .* differs from its first raising sidecar`));
+});
+
+test("CS16-C foreign re-listing with changed MUTABLE fields has no effect: earliest version kept, same error set as no re-listing", () => {
+  const base = fresh();
+  const baseErrs = validateGate(base, "DG0");
+  const repo = fresh();
+  const orig = get(repo, CS_ORIG).findings[0];
+  put(repo, rel(1, "qa-verifier"), { findings: [{ ...orig, reproduction: "x", expected: "y", actual: "z", evidence: ["nowhere"], owner: "devops-engineer", status: "CLOSED_VERIFIED", reported_in: "docs/delivery/reviews/DG0/round-1/qa-verifier.json", history: [{ at: "2026-01-01T00:00:00Z", status: "CLOSED_VERIFIED", note: "laundered" }] }] });
+  const errs = validateGate(repo, "DG0");
+  show("C", errs);
+  assert.deepEqual(errs, baseErrs);
+});
+
+test("CS16-D re-listing placed in an EARLIER round than the original raising is rejected (nothing raised yet)", () => {
+  const repo = fresh();
+  const orig = get(repo, CS_ORIG).findings[0];
+  const later = { ...orig, id: "F-DG0-102", reported_in: "docs/delivery/reviews/DG0/round-2/code-security-reviewer.json" };
+  put(repo, rel(2, "code-security-reviewer"), { findings: [later] });
+  put(repo, rel(1, "qa-verifier"), { findings: [later] });
+  const errs = validateGate(repo, "DG0");
+  show("D", errs);
+  expectError(errs, /round-1\/qa-verifier\.findings\.json: finding F-DG0-102 reported_by code-security-reviewer but the sidecar belongs to qa-verifier/);
+});
+
+test("CS16-E an invented finding id in a foreign sidecar is rejected; under the sidecar's own role it is only an extra unresolved finding", () => {
+  const repo = fresh();
+  const orig = get(repo, CS_ORIG).findings[0];
+  put(repo, rel(1, "qa-verifier"), { findings: [{ ...orig, id: "F-DG0-777" }] });
+  let errs = validateGate(repo, "DG0");
+  show("E1", errs);
+  expectError(errs, /F-DG0-777 reported_by code-security-reviewer but the sidecar belongs to qa-verifier/);
+  const repo2 = fresh();
+  put(repo2, rel(1, "qa-verifier"), { findings: [{ ...orig, id: "F-DG0-778", reported_by: "qa-verifier" }] });
+  errs = validateGate(repo2, "DG0");
+  show("E2", errs);
+  expectError(errs, /F-DG0-778 raised in .* is missing from findings.json/);
+});
+
+test("CS16-F a re-listing in the GATE round that no run wrote is caught by the run binding", () => {
+  const repo = fresh();
+  const orig = get(repo, CS_ORIG).findings[0];
+  put(repo, rel(2, "domain-reviewer"), { findings: [orig] });
+  const errs = validateGate(repo, "DG0");
+  show("F", errs);
+  assert.equal(reporterErr(errs).length, 0);
+  assert.ok(errs.length > 0, "an unbound gate-round sidecar must still fail validation");
+});
+
+test("CS16-G a re-listing with reported_by = the sidecar's own role but a different original reporter is rejected (reporter immutability)", () => {
+  const repo = fresh();
+  const orig = get(repo, CS_ORIG).findings[0];
+  put(repo, rel(1, "qa-verifier"), { findings: [{ ...orig, reported_by: "qa-verifier" }] });
+  const errs = validateGate(repo, "DG0");
+  show("G", errs);
+  expectError(errs, /F-DG0-101 reported_by .* differs from its first raising sidecar/);
+});

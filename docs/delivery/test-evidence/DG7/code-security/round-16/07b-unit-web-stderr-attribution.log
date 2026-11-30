@@ -1,0 +1,10 @@
+## 2026-11-30T22:49:00Z attribution of the React error-boundary lines in 07 (unit-web): re-ran the three RACI-touching web test files
+$ npx vitest run --configLoader runner --project unit-web apps/web/src/pages/raci/governance.test.tsx apps/web/src/components/form-framework/extension-fields.test.tsx apps/web/src/pages/my-work/my-work.test.tsx
+exit=0
+31:stderr | src/components/form-framework/extension-fields.test.tsx > REQ-PB-011 template header on the native forms (en) > T12: the form header carries the template's provenance strip (/raci)
+85:stderr | src/components/form-framework/extension-fields.test.tsx > REQ-PB-011 template header on the native forms (en) > T14: the form header carries the template's provenance strip (/benefits)
+139:stderr | src/components/form-framework/extension-fields.test.tsx > REQ-PB-011 template header on the native forms (ar) > T12: the form header carries the template's provenance strip (/raci)
+193:stderr | src/components/form-framework/extension-fields.test.tsx > REQ-PB-011 template header on the native forms (ar) > T14: the form header carries the template's provenance strip (/benefits)
+272: Test Files  3 passed (3)
+273:      Tests  80 passed (80)
+Explanation: extension-fields.test.tsx 'REQ-PB-011 template header on the native forms' (en, ar) T12 (/raci) and T14 (/benefits) mock only a shared handler set (p4Handlers + source links); the page body throws on the absent RACI deliverables / benefits list and React Router's error boundary catches it, after the asserted [data-template-provenance] strip has rendered. Fixture noise in a header-only test (P4/P5 web test code, unchanged in DG7), not a product defect; 80/80 pass.
