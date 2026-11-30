@@ -1,0 +1,42 @@
+# Round-6 precondition checks, 2026-11-30T09:07:33Z, host sandbox, cwd /home/user/My-owns
+$ git rev-parse HEAD
+c9a6cfad5dfb90e349e7eda6c66a464a300e7484
+exit=0
+$ git rev-parse --is-shallow-repository
+false
+$ git log --oneline 453af0ead..HEAD
+c9a6cfad5 DG7: round 6 (code-security only, same candidate) and D-287
+4ee9adcd1 DG7 round 5: domain and code-security records and evidence; historical DG0-DG6 validation (full history)
+d6e39eb6d run: DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88 (review evidence, auto-committed by run-agent.sh)
+a35edb087 run: DG7-T-DG7-REV-CS-RG5-code-security-reviewer-20261130T062323Z-05293c2d (review evidence, auto-committed by run-agent.sh)
+828139fe1 DG7 round 5: freeze candidate 21b50574 and assignments
+$ git diff --name-only 453af0ead..HEAD (outside META_EXCLUDES)
+docs/delivery/decisions.md
+$ PATH=/opt/nvm/versions/node/v24.21.0/bin:$PATH; ls /opt/nvm/versions/node/; node --version
+ls: cannot access '/opt/nvm/versions/node/': No such file or directory
+exit=2
+v22.23.5
+$ node tools/gates/candidate.mjs --stage DG7
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:2303e26262c1c4c53cd38b1880a2e72c495b6ac51eee6bcb330907d816f47a75","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref HEAD
+{"stage":"DG7","source":"HEAD","candidate_id":"sha256:2303e26262c1c4c53cd38b1880a2e72c495b6ac51eee6bcb330907d816f47a75","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref 453af0ead2314312445b7ffb570a9256364f1462
+{"stage":"DG7","source":"453af0ead2314312445b7ffb570a9256364f1462","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --diff
+{
+  "frozen": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "working_tree": "sha256:2303e26262c1c4c53cd38b1880a2e72c495b6ac51eee6bcb330907d816f47a75",
+  "matches": false,
+  "added": [],
+  "removed": [],
+  "changed": [
+    "docs/delivery/decisions.md"
+  ]
+}
+exit=1
+$ git diff 453af0ead..HEAD --stat -- docs/delivery/decisions.md
+ docs/delivery/decisions.md | 1 +
+ 1 file changed, 1 insertion(+)
