@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "stage_id": "DG7",
+  "round": 8,
+  "candidate_id": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
+  "source_commit": "453af0ead2314312445b7ffb570a9256364f1462",
+  "reviewer_role": "qa-verifier",
+  "invocation_reference": {
+    "kind": "claude-code-cli-session",
+    "run_id": "DG7-T-DG7-REV-QA-RG8-qa-verifier-20261130T120922Z-2fb03774",
+    "session_id": "2fb03774-9e9f-4dc3-bbbb-0fe3ced1ce8d"
+  },
+  "implementation_author": [
+    "solution-architect",
+    "backend-workflow-engineer",
+    "kpi-benefits-engineer",
+    "frontend-ux-engineer",
+    "transformation-analyst",
+    "devops-engineer",
+    "delivery-orchestrator"
+  ],
+  "independence_declaration": {
+    "reviewer_authored_reviewed_scope": false,
+    "statement": "In this run (session 2fb03774) qa-verifier authored no product implementation in the DG7 scope and changed no candidate file; the candidate recomputes to sha256:21b50574 at the start and at the end (logs 00 and 90). scripts/verify-dependency-pins.mjs (F-DG7-1141) was written by the solution-architect in DG1; ADR-0066 Amendment 3 (F-DG7-1121) by the solution-architect (SA-ADR74) and restore.sh's DO-D15 change by the devops-engineer. I reported F-DG7-1141 in round 5 myself, which the protocol allows for accepting an observation (the reporting specialist); F-DG7-1121 was reported by the domain-reviewer, and I judged it from the ADR, the code and the guide, not from that record's conclusions. I read the two finding entries in findings.json (their reproduction text, which the orchestrator imported) and did not read any other reviewer's round-8 record, which does not exist in my view during this run. My only executed code was an offline probe that extracts two definitions from the frozen script, run against a disposable clone under $TMPDIR, which I removed (log 90). I grant no business, Finance or IT approval; product gate G6 does not imply DG7."
+  },
+  "assignment": "docs/delivery/assignments/DG7/round-8/qa-verifier.md",
+  "requirements_checked": [
+    "REQ-S16-009",
+    "REQ-S19-012"
+  ],
+  "checks_run": [
+    {
+      "id": "QA-RG8-00-candidate",
+      "procedure": "Verify the assignment hash, the repository is complete, HEAD descends from the source commit with only delivery records in between, and the frozen candidate recomputes, at the start and at the end.",
+      "command": "sha256sum docs/delivery/assignments/DG7/round-8/qa-verifier.md; git rev-parse HEAD; git rev-parse --is-shallow-repository; git merge-base --is-ancestor 453af0ead HEAD; git diff --name-only 453af0ead HEAD | grep -v ^docs/delivery/; node tools/gates/candidate.mjs --stage DG7 --diff; node tools/gates/candidate.mjs --stage DG7 --ref 453af0ead2314312445b7ffb570a9256364f1462",
+      "environment": "main repository /home/user/My-owns (read-only use), Node v22.23.5",
+      "expected": "assignment sha256 58987703...; not shallow; source commit is an ancestor and only docs/delivery/** changed after it; --diff matches true with nothing added/removed/changed; --ref gives sha256:21b50574...",
+      "actual": "Assignment sha256 58987703107cd1ef3bbe7c3528bf22124015cdb60615269bf5e613d02758bb5a (matches). HEAD 5d0792da4d03a706f64dd93f1ee0d5ab863bd55d, is-shallow false, 453af0ead is an ancestor (exit 0), no path outside docs/delivery/ changed since it. --diff: frozen = working_tree = sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4, matches true, empty lists, exit 0. --ref 453af0ead: the same id, 3160 files. The same --diff result at the end (log 90).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-8/00-candidate.log",
+        "docs/delivery/test-evidence/DG7/qa/round-8/90-end-checks.log"
+      ]
+    },
+    {
+      "id": "QA-RG8-01-F-DG7-1141",
+      "procedure": "Re-read scripts/verify-dependency-pins.mjs at the candidate and reproduce its peer-range and licence rules offline: extract semverSatisfies and ALLOWED_LICENCES verbatim from the frozen file in a disposable clone and evaluate them on the typescript-eslint/typescript row, boundary cases and the jszip/nodemailer licences. Check whether the helper is wired into CI, the release tooling or the handover documents, whether it was ever a required gate check, and where its limitation is disclosed.",
+      "command": "node docs/delivery/test-evidence/DG7/qa/round-8/probe-semver.mjs $TMPDIR/review-rg8/scripts/verify-dependency-pins.mjs; git show 453af0ead:package.json | grep typescript; grep -E '^(jszip|nodemailer),' licenses/inventory.csv; grep -rlnE 'deps:verify|verify-dependency-pins' docs/handover tools/release .github deploy; grep -n verify-dependency-pins ADR-0062; grep -n deps docs/delivery/stages.json",
+      "environment": "disposable clone $TMPDIR/review-rg8 (script byte-identical to 453af0ead, sha256 4e5b1911...), removed afterwards; Node v22.23.5; no network (the live-registry run is my round-5 log 15c)",
+      "expected": "Decide whether the finding is a genuine Low, non-mandatory observation (developer-helper false result, no product effect, REQ-S16-009 acceptance met) or must be fixed.",
+      "actual": "semverSatisfies('6.0.2', '>=4.8.4 <6.1.0') = false (semver: true), also 6.0.9; '4.8.3' vs '>=4.8.4' = true (semver: false; same major-only root cause, no current pin affected); 3 disagreements in 7 cases. ALLOWED_LICENCES lacks MIT-0 and '(MIT OR GPL-3.0-or-later)'. Pins: typescript 6.0.2, typescript-eslint 8.71.0. Inventory: jszip and nodemailer procurement not_required (D-146, D-197). No reference from docs/handover, tools/release, CI or deploy (grep exit 1). ADR-0062 l.303/l.392 say it needs network and is not re-run in P7. deps:verify has been a D-057 environmental residual, not a required gate check, in every stage. Judgement: genuine Low, not mandatory; accepted as an observation. Disclosure gap: known-limitations.md and ADR-0062 do not say the helper gives false FAILs, while scripts/ ships in the archive's source/; recommended (not a gate condition) for the next re-freeze or post-release fix (sidecar note).",
+      "exit_status": 0,
+      "result": "PASS",
+      "requirements": [
+        "REQ-S16-009"
+      ],
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-8/10-f1141-probe.log",
+        "docs/delivery/test-evidence/DG7/qa/round-8/probe-semver.mjs",
+        "docs/delivery/test-evidence/DG7/qa/round-8/20-f1121-and-disclosure.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/15c-static-deps-verify-writable-cache.log"
+      ]
+    },
+    {
+      "id": "QA-RG8-02-F-DG7-1121",
+      "procedure": "Read ADR-0066 Amendment 3 (A3.3, A3.5 item 2, residual 11) against deploy/scripts/restore.sh l.141-169, the T-E15 tests and docs/handover/backup-restore.md; confirm there is no later amendment; check what known-limitations.md and the release archive layout expose to IT; reuse my own round-5 execution of T-E15 (no full re-run, per the assignment).",
+      "command": "grep -c 'Amendment 4' ADR-0066; sed -n '483p;520p;528p;530p' ADR-0066; sed -n 141,169p deploy/scripts/restore.sh; grep -n '^test(\"T-E15' deploy/scripts/tests/backup-restore.test.mjs; sed -n '136p;150p;159p;239p;254p' docs/handover/backup-restore.md; grep -n ADR-0066 docs/handover/known-limitations.md; grep accepted tools/release/known-limitations.mjs; sed -n 70,89p tools/release/build-archive.mjs",
+      "environment": "main repository at HEAD 5d0792da4 (candidate files identical to 453af0ead, log 00), read-only",
+      "expected": "Decide whether the ADR lag is a genuine Low documentation observation (code, tests and guide correct; no false claim of delivery) or must be fixed.",
+      "actual": "No Amendment 4. A3.3 l.483, A3.5 item 2 l.520 and residual 11 l.528-530 still describe DO-D15's rules as not built or conditional on its merge. restore.sh resolves a symlinked root before step 4, refuses dangling and non-directory links, takes the target's owner, and without root refuses another owner or an unwritable root before step 4 (exit 2). T-E15a-d exist; in my round-5 run T-E15a/c passed, T-E15b/d skipped with reasons, and T-E15d's rule passed with an id shim. backup-restore.md documents the built behaviour and messages. known-limitations.md's ADR-0066 row does not mention the lag; its generator lists only protocol-audit accepted observations; the archive ships docs/architecture (ADR-0066) and docs/handover, not findings.json. Judgement: genuine Low documentation drift, every stale sentence scoped to the amendment's base, no behaviour, security or data effect; accepted as an observation, with a later ADR amendment or decision recommended (sidecar note).",
+      "exit_status": 0,
+      "result": "PASS",
+      "requirements": [
+        "REQ-S19-012"
+      ],
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-8/20-f1121-and-disclosure.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/73b-backup-restore-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-5/84-restore-symlink-root.log"
+      ]
+    }
+  ],
+  "findings": [],
+  "verdict": "PASS",
+  "evidence_paths": [
+    "docs/delivery/test-evidence/DG7/qa/round-8/00-candidate.log",
+    "docs/delivery/test-evidence/DG7/qa/round-8/10-f1141-probe.log",
+    "docs/delivery/test-evidence/DG7/qa/round-8/probe-semver.mjs",
+    "docs/delivery/test-evidence/DG7/qa/round-8/20-f1121-and-disclosure.log",
+    "docs/delivery/test-evidence/DG7/qa/round-8/90-end-checks.log",
+    "docs/delivery/reviews/DG7/round-8/qa-verifier.verifications.json"
+  ],
+  "reviewed_at": "2026-11-30T12:14:00Z",
+  "summary": "Round 8 acceptance on the same DG7 candidate sha256:21b50574 (source 453af0ead2314312445b7ffb570a9256364f1462). Both open Low findings accepted as observations (sidecar): F-DG7-1141 (deps:verify helper's major-only peer comparison, also wrong for 4.8.3 vs >=4.8.4, and a licence allow-list that disagrees with the reviewed inventory) and F-DG7-1121 (ADR-0066 Amendment 3 not updated after DO-D15 merged; code, tests and guide correct). Neither violates a mandatory requirement or affects product behaviour, security, data or users. Disclosure gap noted, not a gate condition: neither appears in docs/handover/known-limitations.md, and the shipped ADR-0062/ADR-0066 do not describe them as they now stand; a later note or fix is recommended. No new finding. Full suites not re-run (rounds 5 and 7 are the full reviews). This is not a business, Finance or IT approval; G6 does not imply DG7."
+}
