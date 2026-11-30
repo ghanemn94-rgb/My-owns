@@ -1,0 +1,18 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1281",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted as a Low, non-mandatory record-keeping observation by domain-reviewer (a specialist, not the reporter and not an owner; session 0e8a7234-f358-4cc9-9135-0290ed0c2887, T-DG7-REV-DOM-RG17). This is part 1 of D-140 option 1; part 2 is the release-auditor's (round 18). Candidate sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b (source ea6fe389926320adae778cad6fc9afc20144d7b9) is unchanged: candidate.mjs --diff says matches: true, the clone is not shallow, and the source is an ancestor of HEAD 0bb3c9897.\n\nWhy acceptance is the right route: progress.md is a delivery record, not a candidate file. A fix committed after the freeze cannot be an ancestor of ea6fe389, so on this candidate the finding can end only as an accepted observation. The defect never affected the product, the candidate or any gate decision. The progress.md header tells a resuming session to reconcile with stages.json, findings.json and the latest round first, and those were correct throughout.\n\nThe correction exists and is accurate. Commit 0bb3c9897 (2026-11-30T23:40:46Z) rewrote only line 7, the DG7 checkpoint. I checked every factual claim in it independently (log 01):\n(a) candidate eac196a1, source ea6fe3899, 3160 files, frozen in round 16: matches stages.json (REVIEWING) and the manifest's 3160 entries. D-291 exists in decisions.md.\n(b) PASS full reviews from domain, code-security and qa: all three round-16 records say PASS on eac196a1. All three run meta.json files say exit_code 0, bash_sandbox true and runtime active.\n(c) Product tree outside tools/ and docs/delivery/ byte-identical since round 5: 2972 product entries in both the eac196a1 and 21b50574 manifests, 0 differing.\n(d) Closed by reviewers (1151-1154, 1191, 1211, 1212, 1221-1223, 1231, 1232): all 12 are CLOSED_VERIFIED in findings.json. Accepted (1121, 1141, 1155, and 1271 'by code-security'): all 4 are ACCEPTED_OBSERVATION. The 1271 parenthesis correctly states that only the specialist half exists so far, and the next action names the round-18 auditor half. Open: only F-DG7-1281, which matches findings.json (the sole unresolved DG7 finding, Low, mandatory false). 0 mismatches.\n(e) No approval is claimed. The line says DG7 is NOT approved until the release-auditor records APPROVED in gates/DG7.json, and the A28 seal comes only if the gate is APPROVED. gates/DG7.json currently says BLOCKED on the old candidate 21b50574, which is consistent.\n(f) The next action (round 17, then round 18, then the findings.json acceptance blocks, then the A28 seal if APPROVED) matches the actual sequence and the round-17 entry in stages.json.\n\nResiduals, not defects:\n- The 'Status (2026-12-01)' date is UTC 2026-11-30 23:40, which is 2026-12-01 in Asia/Riyadh. It matches D-291's dating.\n- The 'closed' list covers the findings since the round-9 audit, not every CLOSED_VERIFIED DG7 finding (1001-1111 are also closed). That under-states rather than overstates.\n- The class of drift has recurred twice (F-DG7-1191, then this). The orchestrator should update the checkpoint at each freeze.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-17/01-f1281-acceptance-checks.log",
+        "docs/delivery/progress.md",
+        "docs/delivery/findings.json",
+        "docs/delivery/stages.json",
+        "docs/delivery/gates/DG7.json",
+        "docs/delivery/candidates/DG7/eac196a18471e17a.manifest.json"
+      ]
+    }
+  ]
+}
