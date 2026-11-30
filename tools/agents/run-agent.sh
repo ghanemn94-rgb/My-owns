@@ -47,6 +47,7 @@ done
 [[ -f "$REPO_ROOT/.claude/agents/$ROLE.md" ]] || { echo "no agent definition for $ROLE" >&2; exit 65; }
 [[ -f "$REPO_ROOT/tools/agents/settings/$ROLE.settings.json" ]] || { echo "no guard settings for $ROLE" >&2; exit 65; }
 command -v bwrap >/dev/null || { echo "bubblewrap (bwrap) is required for the agent Bash sandbox (D-025)" >&2; exit 65; }
+command -v socat >/dev/null || { echo "socat is required for the agent Bash sandbox (D-025); without it the Claude Code CLI silently runs Bash UNSANDBOXED (F-DG7-1154, F-DG7-1212)" >&2; exit 65; }
 command -v setpriv >/dev/null || { echo "setpriv (util-linux) is required for the agent process sandbox (D-030)" >&2; exit 65; }
 CLAUDE_BIN="$(readlink -f "$(command -v claude)")" && [[ -x "$CLAUDE_BIN" ]] || { echo "claude CLI not found" >&2; exit 65; }
 ASSIGNMENT_ABS="$(cd "$(dirname "$ASSIGNMENT")" && pwd)/$(basename "$ASSIGNMENT")"

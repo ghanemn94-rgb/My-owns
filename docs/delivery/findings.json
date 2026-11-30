@@ -16466,7 +16466,7 @@
       "reported_by": "qa-verifier",
       "reported_in": "docs/delivery/reviews/DG7/round-12/qa-verifier.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T14:40:00Z",
@@ -16482,23 +16482,36 @@
           "at": "2026-11-30T16:44:52Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
+        },
+        {
+          "at": "2026-11-30T17:45:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 14: PASS"
+        },
+        {
+          "at": "2026-11-30T19:48:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by qa-verifier round 14: PASS"
         }
       ],
       "verification": {
-        "by_role": "domain-reviewer",
+        "by_role": "qa-verifier",
         "invocation_reference": {
           "kind": "claude-code-cli-session",
-          "run_id": "DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc",
-          "session_id": "6fea10bc-1bdf-417c-8fe6-5c626685d51e"
+          "run_id": "DG7-T-DG7-REV-QA-RG14-qa-verifier-20261130T164558Z-b203d2cd",
+          "session_id": "b203d2cd-1699-4198-878f-2d702510b335"
         },
-        "at": "2026-11-30T16:41:54Z",
-        "result": "FAIL",
+        "at": "2026-11-30T19:48:00Z",
+        "result": "PASS",
         "evidence": [
-          "docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log",
-          "docs/delivery/test-evidence/DG7/domain/round-13/10-validate-stage-DG7.log",
-          "docs/delivery/progress.md"
+          "docs/delivery/test-evidence/DG7/qa/round-14/52c-f1191-verification.log",
+          "docs/delivery/test-evidence/DG7/qa/round-14/52-a27-redrill.log",
+          "docs/delivery/test-evidence/DG7/qa/round-14/00-sandbox.log",
+          "docs/delivery/progress.md",
+          "docs/delivery/stages.json",
+          "docs/delivery/findings.json"
         ],
-        "note": "Not accepted, round 13 (run DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc), candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead, unchanged: candidate.mjs --diff matches true). I am not the reporter (qa-verifier) or the owner (delivery-orchestrator). The finding is genuinely Low and non-mandatory: no candidate file is affected, and nothing is approved by it. Most of the corrected DG7 checkpoint line (progress.md l.7, changed only in 6a1708987) is accurate, and I checked it against the records: the frozen round-5 candidate, 3160 files, source 453af0ead; round-10 domain, round-11 code-security and round-12 qa all PASS, each from a run with exit_code 0 and bash_sandbox true; F-DG7-1121 and F-DG7-1141 ACCEPTED_OBSERVATION; round-9 audit FAIL and gates/DG7.json decision BLOCKED; the next action is round 13 and then the round-14 re-audit. It claims no approval and says explicitly that DG7 is NOT approved until the release-auditor records APPROVED. But the corrected line is still inaccurate on the point a resumer needs most, which is what is open. (1) It says 'Open: F-DG7-1191' as if that were the only open DG7 finding, and that F-DG7-1151 to 1155 were 'repaired in D-288'. None of the five auditor findings has ever been imported into findings.json: 0 occurrences at d48d59368, at 0d8f5b610 and at HEAD. validate.mjs --stage DG7 at HEAD reports each one 'missing from findings.json (dropped)'. None has a verification: the round-9 auditor must verify 1151 to 1154 in round 14. D-288 itself says F-DG7-1155 was 'noted, no repair possible', so 'repaired' overstates it. (2) The 'Next action' leaves out the import step (import-findings --stage DG7 --round 9) that the gate needs before it can validate. (3) The D-288 section (l.178), which the finding's 'expected' named, still says 'Then a re-audit (round 11)'. The fix is a record edit and needs no re-freeze: import the round-9 findings, and make the checkpoint list 1151 to 1155 as open pending release-auditor verification (1155 as unrepairable), with the import in the next action. Evidence: docs/delivery/test-evidence/DG7/domain/round-13/00-f1191-checks.log, 10-validate-stage-DG7.log."
+        "note": "Verified by the reporter in round 14 on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f (source c2c2b35bdcf767db1384df88804b543356cc0ab4). My run had the Claude Code Bash sandbox active: 0 'socat not installed' lines in its stderr.log. I read progress.md at c2c2b35bd; it is byte-identical at the freeze commit 4b01473b2 (sha256 d365b9a5...) and is not a candidate file (log 52c). The fix revision 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 is an ancestor of c2c2b35bd. The defect I raised in round 12 is gone. (1) The DG7 'Current checkpoint' bullet (l.7) now states DG7's actual state. It names candidate 21b50574 with its PASS full reviews (domain round 10, code-security round 11, qa round 12, under the restored Bash sandbox), the round-9 audit BLOCKED on F-DG7-1151 to 1155, F-DG7-1191 open with the round-13 acceptance FAILED, and why they cannot close on that candidate (D-289). (2) Its next action is the one the records show was then taken: freeze a new candidate (round 14) whose delivery records carry the fixes, three full reviews that verify 1151 to 1154 and 1191, acceptance of 1155 as an unrepairable Low, the re-audit, and only then the A28 seal. It says DG7 is NOT approved until the release-auditor records APPROVED. (3) The D-288 section's 'Then a re-audit (round 11)' now reads '(superseded by D-289: a new candidate and a re-audit after it)' (l.178). The round-13 domain FAIL points are also resolved. F-DG7-1151 to 1155 are now in findings.json (1151 to 1154 FIXED_PENDING_VERIFICATION with fix_revision 4f0e8fc27, 1155 OPEN), so the missing import step no longer applies; the checkpoint lists them as open, with 1155 as unrepairable. stages.json at the freeze shows round 14 on 663e5084 with all three roles, matching the checkpoint. My A27 re-drill at c2c2b35bd (log 52) recovered the next action from the checkpoint bullet itself (K11), and the only commit after it is the round-14 freeze that bullet names. Remaining nuance, not a defect: at 4b01473b2 progress.md still says 'freeze a NEW candidate (round 14)' as the first next step although the freeze commit has happened. The rest of that next action is the current step, and the header rule (reconcile with stages.json first) resolves it. Separate record issues found in this round (F-DG7-1222, F-DG7-1223) are raised as their own findings, not as a reopening of this one. CLOSED_VERIFIED."
       },
       "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
       "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
@@ -16522,7 +16535,7 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
@@ -16533,10 +16546,31 @@
           "at": "2026-11-30T16:44:52Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
+        },
+        {
+          "at": "2026-11-30T17:45:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 14: PASS"
         }
       ],
       "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
-      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10.",
+      "verification": {
+        "by_role": "domain-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99",
+          "session_id": "140c3a99-0ca1-49ee-a1dc-66fece77dffc"
+        },
+        "at": "2026-11-30T17:45:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+          "docs/delivery/runs/DG7/DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5/meta.json",
+          "docs/delivery/decisions.md"
+        ],
+        "note": "Verified in round 14 (run DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99) on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f (source c2c2b35bd). I am neither the reporter (release-auditor) nor the owner (delivery-orchestrator). The fix_revision 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 is 40-hex and an ancestor of c2c2b35bd. Here is what I read and ran (00-candidate-and-findings.log). The failed gate run ...RG5...85862c88 still shows exit_code 1 and ENOSPC; it is kept as history and is no longer the gate's domain record. The root cause is removed: 37-38 GB are free on / (df), and D-288 records the deletion of about 30 GB of leftover clones. The replacement domain full review (round 10, run ...RG10...467dc2f5) has exit_code 0, bash_sandbox true, no ENOSPC and no 'Sandbox disabled' line. For the new candidate, this round-14 record is the domain gate record. It comes from a run under a working Bash sandbox (socat 1.8.0.0 and bwrap present, no direct network, no 'socat not installed' in my output). I re-ran a full domain review in this run (build, the P7 integration suites 102/102, A19 tests, T-C17 11/11, release and handover checks, ar/en e2e), and every step exited as recorded. The expected result, that each specialist gate record comes from a successful run on the gate candidate, holds for the domain role as far as a reviewer can show it. The auditor must confirm this run's own meta.exit_code = 0 after it ends."
+      }
     },
     {
       "id": "F-DG7-1152",
@@ -16556,7 +16590,7 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
@@ -16567,10 +16601,31 @@
           "at": "2026-11-30T16:44:52Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
+        },
+        {
+          "at": "2026-11-30T17:45:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 14: PASS"
         }
       ],
       "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
-      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10.",
+      "verification": {
+        "by_role": "domain-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99",
+          "session_id": "140c3a99-0ca1-49ee-a1dc-66fece77dffc"
+        },
+        "at": "2026-11-30T17:45:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+          "docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log",
+          "docs/delivery/findings.json"
+        ],
+        "note": "Verified in round 14 on candidate sha256:663e5084...e378f (source c2c2b35bd). I am neither the reporter nor the owner. fix_revision 4f0e8fc27 is an ancestor of c2c2b35bd. I read docs/delivery/findings.json and each verifying run's meta.json and stderr.log (00-candidate-and-findings.log). All nine findings (F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053, 1091, 1092) are CLOSED_VERIFIED, and each verification is now bound to run DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5. That run has exit_code 0, bash_sandbox true, and no ENOSPC or 'Sandbox disabled' line in stderr.log. None of the nine is bound to an exit-1 run any more. Their fixes (2a346b864 for the seven round-1/2 findings, 16d961d03 for 1091/1092) are 40-hex, ancestors of c2c2b35bd and of that run's head_commit_at_start. The substance still holds on this candidate because its product tree is byte-identical to the one round 10 verified (git diff 453af0ead c2c2b35bd outside docs/delivery is empty). validate.mjs --stage DG7 (10-validate-stage-DG7.log) no longer reports any of the nine as 'did not complete successfully'."
+      }
     },
     {
       "id": "F-DG7-1153",
@@ -16589,7 +16644,7 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
@@ -16600,10 +16655,31 @@
           "at": "2026-11-30T16:44:52Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
+        },
+        {
+          "at": "2026-11-30T17:45:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by domain-reviewer round 14: PASS"
         }
       ],
       "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
-      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10.",
+      "verification": {
+        "by_role": "domain-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99",
+          "session_id": "140c3a99-0ca1-49ee-a1dc-66fece77dffc"
+        },
+        "at": "2026-11-30T17:45:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log",
+          "docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log",
+          "docs/delivery/findings.json"
+        ],
+        "note": "Verified in round 14 on candidate sha256:663e5084...e378f (source c2c2b35bd). I am neither the reporter nor the owner. fix_revision 4f0e8fc27 is an ancestor of c2c2b35bd. All twelve findings (F-DG7-1061, 1071, 1072, 1073, 1081, 1082, 1083, 1091, 1092, 1101, 1102, 1111) now carry a 40-hex fix_revision: b2864f2abf2397c27bbb73d3535b8b7c1f30fc6b for 1061-1083 ('DO-D14 ... SA-ADR73') and 16d961d03c0f58065564ac692d4df3466e91f9ba for 1091, 1092, 1101, 1102 and 1111 ('DO-D15 ... SA-ADR74'). The commit subjects match the repairs the findings describe. Each fix is an ancestor of c2c2b35bd and of its verifying run's head_commit_at_start, and each verifying run (domain/cs/qa RG4, domain RG10, cs RG11, qa RG12) has exit_code 0. validate.mjs --stage DG7 no longer reports 'CLOSED_VERIFIED needs a full fix_revision' for any of them. D-288 discloses the mistyped first batch, which survives only in history notes."
+      }
     },
     {
       "id": "F-DG7-1154",
@@ -16625,7 +16701,7 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "FIXED_PENDING_VERIFICATION",
+      "status": "CLOSED_VERIFIED",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
@@ -16636,10 +16712,33 @@
           "at": "2026-11-30T16:44:52Z",
           "status": "FIXED_PENDING_VERIFICATION",
           "note": "fix at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2"
+        },
+        {
+          "at": "2026-11-30T17:55:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "verified by code-security-reviewer round 14: PASS"
         }
       ],
       "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
-      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
+      "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10.",
+      "verification": {
+        "by_role": "code-security-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-CS-RG14-code-security-reviewer-20261130T164558Z-47a04d8d",
+          "session_id": "47a04d8d-099c-4dee-94b2-d278b46ce76e"
+        },
+        "at": "2026-11-30T17:55:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/test-evidence/DG7/code-security/round-14/00-identity-sandbox.log",
+          "docs/delivery/environment.md",
+          "docs/delivery/decisions.md",
+          "docs/delivery/test-evidence/DG7/orchestrator/sandbox-probe-rg10/probe.log",
+          "docs/delivery/test-evidence/DG7/orchestrator/sandbox-probe-rg10/result.json"
+        ],
+        "note": "Verified by code-security-reviewer (session 47a04d8d-099c-4dee-94b2-d278b46ce76e, T-DG7-REV-CS-RG14), not an owner, on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f (source c2c2b35; fix_revision 4f0e8fc27 is its ancestor). I checked the auditor's remedy item by item.\n\n(1) socat reinstalled. command -v socat gives /usr/bin/socat, and bwrap 0.9.0 is present (log 00).\n\n(2) The Bash sandbox is active at runtime, observed directly in this run:\n- my run's stderr.log has 0 'socat not installed' or 'Sandbox disabled' lines; its only line is the workspace-trust notice about one permissions.allow entry;\n- curl to registry.npmjs.org from my shell is refused by the sandbox proxy (CONNECT 403, with a sandbox_violations deny notice);\n- touch /tmp/... fails with 'Read-only file system'.\nI did NOT see 'socat not installed' in this run.\n\n(3) Re-runs under the restored sandbox. stderr.log of DOM-RG10, CS-RG11, QA-RG12, DOM-RG13 and the three RG14 runs: 0 such lines each. The 8 runs that have the line are exactly the ones the finding names: CS-RG5/6/7, DOM-RG5/RG8, QA-RG5/RG8 and AUDIT-RG-R9 (log 00).\n\n(4) Recorded:\n- environment.md 2026-11-30 row: bubblewrap 0.9.0 and socat 1.8 installed; Bash sandbox OFF for rounds 5-9; process sandbox D-030 held; probe sandbox-probe-rg10;\n- decisions.md D-288 (repair) and D-289 (re-freeze), both inside this candidate's manifest (the only two changed entries).\n\n(5) The rg10 probe (probe.log, result.json, meta.json). Its targets are all UNCHANGED, but the probed agent declined the task and made no tool call. So it proves the agent's refusal, not the sandbox's enforcement. My direct runtime evidence in (2) carries this point instead.\n\nResidual, raised separately as F-DG7-1212 (Medium, not mandatory) and not a reason to fail this repair: the runner still does not preflight socat, meta.bash_sandbox is still the settings summary, and rules.mjs:330-343 checks only settings. A recurrence would again go undetected by the tooling."
+      }
     },
     {
       "id": "F-DG7-1155",
@@ -16658,12 +16757,186 @@
       "reported_by": "release-auditor",
       "reported_in": "docs/delivery/reviews/DG7/round-9/release-auditor.json",
       "owner": "delivery-orchestrator",
-      "status": "OPEN",
+      "status": "ACCEPTED_OBSERVATION",
       "history": [
         {
           "at": "2026-11-30T12:40:00Z",
           "status": "OPEN",
           "note": "Raised by release-auditor in DG7 round 9. Remedy: from now on, keep a killed run's directory as '<run-id>-orphaned' and disclose it; this one can be closed by disclosure in progress.md."
+        },
+        {
+          "at": "2026-11-30T17:45:00Z",
+          "status": "ACCEPTED_OBSERVATION",
+          "note": "verified by domain-reviewer round 14: PASS"
+        }
+      ],
+      "verification": {
+        "by_role": "domain-reviewer",
+        "invocation_reference": {
+          "kind": "claude-code-cli-session",
+          "run_id": "DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99",
+          "session_id": "140c3a99-0ca1-49ee-a1dc-66fece77dffc"
+        },
+        "at": "2026-11-30T17:45:00Z",
+        "result": "PASS",
+        "evidence": [
+          "docs/delivery/decisions.md",
+          "docs/delivery/progress.md",
+          "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log"
+        ],
+        "note": "Accepted as an observation in round 14 by domain-reviewer (a specialist who is neither the reporter nor the owner); the release-auditor's acceptance is also required. The finding is Low and not mandatory. I read decisions.md D-287 ('Untracked partial run and evidence directories of killed launches (never committed) were deleted (see F-DG7-1155)') and D-288, and progress.md l.7, which names 1155 as unrepairable and to be accepted. The deletion is disclosed. Those launches produced no record. No committed path was rewritten, and each role was re-run on the same candidate, so no decision depends on them. The remedy, keeping a killed run's directory as '<run-id>-orphaned', is the existing DG6 convention (31 such directories in runs/DG6). Nothing can be repaired after the fact."
+      }
+    },
+    {
+      "id": "F-DG7-1211",
+      "stage_id": "DG7",
+      "requirement": "REQ-S16-031",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "The repository history secret scan (secret-scan.mjs --scope history, ADR-0063 T-G2, the CI secret-scan job) exits 1 at the frozen source c2c2b35 with 30 false S2 hits: a masked scan-assets line committed in delivery evidence is parsed as a credential URL, because S2's own-mask exclusion (A1.2) only covers a password that starts with '[S<digit>:'",
+      "reproduction": "Full clone, checked out at c2c2b35bdcf767db1384df88804b543356cc0ab4 (candidate sha256:663e5084...), Node v22.23.5, no network.\n(1) node tools/release/secret-scan.mjs --scope history: 'secret-scan: FAIL (30 hits)', exit 1. All 30 are S2 in docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log, with 4 distinct value hashes (log 05b).\n(2) Bisect, same command (log 05c): 453af0ead (the previous candidate's source) PASS exit 0; 0689705f0 PASS exit 0; ed2d51cf3 (the round-11 code-security run commit that added the log) FAIL exit 1; c2c2b35 FAIL exit 1.\n(3) node --test tools/release/tests/secret-scan.test.mjs: 32 tests, 31 pass, 1 fail. The failing test is T-G2 '--scope history exits 0 (every blob reachable from HEAD)' (log 11).\n(4) Minimal case (05e script, run in log 05f). A one-line file holding the scan-assets output for the fast-uri test line: scheme 'http', then '://', then mask('R2','user') = '[R2' + ':' + 'user…]', then '@trusted.com'. 'secret-scan.mjs --path' reports S2 with value 'user…]', exit 1. The same line with an '[S2' prefix in that position is also exit 1. The unmasked original, with a user and no password, is exit 0.\nCause:\n- tools/release/secret-scan.mjs:39 CRED_URL reads the colon inside the shared mask format of tools/release/lib/patterns.mjs mask() ('[<RULE>:<prefix>…]') as the user:password separator.\n- OWN_MASK (:53, used at :155) only exempts a password that starts with '[S<digit>:'. Here the mask is split across the user and password parts, and it is scan-assets' 'R' prefix.\n- My role's round-11 evidence quotes scan-assets output, which masked the owner word 'user' inside URLs. Disclosed: the offending blob is evidence written by my own role, not product code.",
+      "expected": "ADR-0063 T-G2 and §1.4: 'secret-scan.mjs --scope history over the real tree exits 0'. REQ-S16-031 (A18): 'the secret scan finds no secrets in the repository', with the CI secret-scan job, which every later product job needs, green on the candidate. ADR-0063 A1.2's stated purpose: a committed scan log that quotes masked output must not become a permanent history hit.",
+      "actual": "At the frozen source commit (and at HEAD 4b01473b2) the history scan fails with 30 hits, so the A18 secret-scan check does not pass on this candidate and CI's secret-scan job would fail. None of the hits is a credential: they are scan-assets' masked quotes of third-party test and README URLs (fast-uri, nodemailer, pg-boss). The payload scan passes (3160 files, exit 0), and my round-14 evidence passes a path scan with an empty allow-list (log 05g). The regression came in through delivery evidence after the previous freeze, and no pre-freeze history scan was run for round 14 (the latest is prefreeze-rg5). History cannot be reworded, so the repair is in the candidate:\n- either widen the S2 mask exemption to the shared mask shape in the user or password position (the 'R' and 'S' prefixes and the '-documented' suffix), with tests, and amend ADR-0063 A1.2;\n- or add history-scoped allow-list entries for the 4 value hashes, accepting the value-wide breadth A1.3 describes.\nEither way the candidate needs a new freeze. Medium and mandatory: the required A18 check fails, but nothing is exposed.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05b-secret-history-full.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05c-history-scan-bisect.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05d-s2-mask-repro.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05e-repro-s2-mask.sh.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05f-repro-script-run.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05g-own-evidence-self-scan.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/11-secret-scan-tests.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/16-code-review-notes.md",
+        "tools/release/secret-scan.mjs",
+        "tools/release/lib/patterns.mjs"
+      ],
+      "reported_by": "code-security-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/code-security-reviewer.json",
+      "owner": "devops-engineer",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T17:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by code-security-reviewer in DG7 round 14 (T-DG7-REV-CS-RG14, session 47a04d8d) on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f. Owner devops-engineer (secret-scan.mjs, DO-J2 lineage); the ADR-0063 amendment belongs to solution-architect. The repair needs a new freeze."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1212",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-023",
+      "severity": "Medium",
+      "mandatory_violation": false,
+      "title": "The validator's rule that gate records come from Bash-sandboxed runs (D-025) checks only the generated settings, never the runtime, so a run whose Bash sandbox was disabled (the F-DG7-1154 incident) still satisfies it, and the runner neither preflights socat nor records the runtime state",
+      "reproduction": "At c2c2b35 (and HEAD 4b01473b2):\n(1) tools/gates/lib/rules.mjs:330-343: the comment says 'Gate records must come from runs whose Bash was OS-sandboxed', but the check reads only settings.json (sandbox.enabled, failIfUnavailable, allowUnsandboxedCommands false, denyWrite).\n(2) tools/agents/run_meta.py:142-143 sets meta.bash_sandbox from the same settings.\n(3) tools/agents/run-agent.sh:49-50 preflights bwrap and setpriv (exit 65), but not socat.\n(4) grep -i 'disabled|socat' over tools/agents and tools/gates/lib finds no check of Claude Code's runtime line 'Sandbox disabled: ... socat not installed ... Commands will run WITHOUT sandboxing'.\n(5) Eight DG7 runs carry that line in stderr.log (CS-RG5/6/7, DOM-RG5/RG8, QA-RG5/RG8, AUDIT-RG-R9; log 00).\n(6) node tools/gates/validate.mjs --stage DG7 (log 14b, exit 1) rejects the round-5 and round-7 specialist records only for exit code and start time. It raises no sandbox error for them, although their Bash ran unsandboxed.\nFailure scenario: if socat (or another dependency of the Bash sandbox) goes missing again, every reviewer and auditor shell runs without network or filesystem isolation, and a gate record from such a run passes this binding. Only a manual stderr grep catches it, as in the round-9 audit.",
+      "expected": "D-025: 'The validator requires the gate's own review and audit records to come from sandboxed runs', and 'Reopen if: the sandbox becomes unavailable (the runner exits 65; failIfUnavailable stops the agent)'. So:\n- the runner refuses to start when a Bash-sandbox dependency is missing (exit 65);\n- the runner records the observed runtime sandbox state (for example from the CLI's 'Sandbox disabled' notice);\n- the validator rejects a gate record whose run's Bash sandbox was not actually active.",
+      "actual": "The binding is configuration-only. It does not affect this round's runs: socat is installed, my shell's egress is refused by the sandbox proxy and /tmp is read-only, and runs RG10 to RG14 carry no 'Sandbox disabled' line (log 00). The process sandbox (D-030) still confines file writes. So the effect is bounded to a latent loss of the inner layer that the tooling would not detect: Medium, not mandatory.\nOwner deviation, disclosed: tools/agents/** and tools/gates/** are outside every implementer's write scope (CLAUDE.md), so the owner is delivery-orchestrator (allowed by findings.schema.json), not one of the implementer roles listed in the assignment.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-14/00-identity-sandbox.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/14b-validate-stage.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/16-code-review-notes.md",
+        "tools/gates/lib/rules.mjs",
+        "tools/agents/run_meta.py",
+        "tools/agents/run-agent.sh",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b/stderr.log"
+      ],
+      "reported_by": "code-security-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/code-security-reviewer.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T17:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by code-security-reviewer in DG7 round 14 (T-DG7-REV-CS-RG14, session 47a04d8d). It is the residual of F-DG7-1154 that its stated remedy did not cover; F-DG7-1154 itself is verified PASS in this round's verifications sidecar."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1221",
+      "stage_id": "DG7",
+      "requirement": "REQ-S16-031",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "The repository secret scan fails on the candidate's own source history: `secret-scan.mjs --scope history` at c2c2b35bd reports 30 S2 credential-URL hits in a committed code-security evidence log, so the candidate's test T-G2 and the CI history step fail",
+      "reproduction": "In a full clone checked out at the candidate source c2c2b35bdcf767db1384df88804b543356cc0ab4: (1) `node tools/release/secret-scan.mjs --scope history` prints 'secret-scan: FAIL (30 hits)', exit 1 (log 30). (2) `node --test --test-name-pattern T-G2 tools/release/tests/secret-scan.test.mjs` gives 'ok 1 - --scope payload exits 0' and 'not ok 2 - --scope history exits 0 (every blob reachable from HEAD)', exit 1. In the full release-tool loop secret-scan.test.mjs is 31/32 (log 72). All 30 hits are rule S2 in docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log, lines 2236 to 3045. That log quotes example connection URLs with a user:password part from third-party package documentation and tests (fast-uri 3.1.8 and 4.2.1, nodemailer 10.2.1, pg-boss 11.0.0) inside the runtime tree. Four distinct value hashes: a0c63acc33f..., cdbd014c41f..., c55cf11ead6..., 69bb60c2e31.... None is covered by an entry of tools/release/secret-allowlist.json (log 72f). The file was committed in ed2d51cf3 ('DG7 round 11: code-security PASS ...', 2026-11-30T14:43Z), an ancestor of c2c2b35bd but not of the round-5..13 source 453af0ead; on 453af0ead the same test passed 32/32 (my round-12 log 72). .github/workflows/ci.yml l.57 runs the same history scope, so CI would fail on this commit. The payload scope passes ('PASS (payload; 3160 files; allowed 33; canary (documented) 22)').",
+      "expected": "REQ-S16-031 (A18): 'the secret scan finds no secrets in the repository'. The repository's own scan, and its test T-G2 ('the real repository: payload and history are clean'), pass at the candidate source commit. Example or quoted values in delivery records are carried by allow-list entries with a reason, as the D-243 Q13 entries already do for earlier delivery records, or are not committed in a matchable form.",
+      "actual": "The history scan FAILs with 30 hits and T-G2 fails at c2c2b35bd. No real credential is exposed: every hit is a documentation example from a third-party package that a reviewer's scan log quoted. But the A18 clause, as the candidate's own tool and test measure it, does not hold on this candidate, and the round-14 freeze (D-289) did not re-run the history scan. A history blob cannot be removed, so the repair needs allow-list entries (tools/release/secret-allowlist.json, a candidate file, so a new freeze) or another remedy the orchestrator decides on. It also needs a rule that reviewer evidence is scanned before it is committed. Medium; mandatory because the executed acceptance check of a mandatory security requirement fails; blocking the gate (D-192). The product code is not affected.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-14/72f-secret-scan-history-tg2.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/30-secret-scan.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/72-release-tool-tests-per-file.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/72-release-tool-tests-per-file.log",
+        "tools/release/secret-allowlist.json",
+        "tools/release/tests/secret-scan.test.mjs",
+        ".github/workflows/ci.yml"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
+      "owner": "devops-engineer",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T19:45:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 14 by qa-verifier (T-DG7-REV-QA-RG14) on candidate sha256:663e5084 (source c2c2b35bd). Medium, mandatory, blocking: the history secret scan and its test T-G2 fail on false positives quoted in a committed reviewer evidence log; no real secret exposed."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1222",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-021",
+      "severity": "Medium",
+      "mandatory_violation": false,
+      "title": "The write-once round-13 domain-reviewer record lists F-DG7-1191 in findings[] without a .findings.json sidecar, so `validate.mjs --stage DG7` reports 'record lists findings but its .findings.json sidecar is missing' for every later gate attempt; neither D-289 nor progress.md discloses it",
+      "reproduction": "At HEAD 4b01473b2 (and at the source c2c2b35bd): (1) `jq -c '{round, verdict, findings}' docs/delivery/reviews/DG7/round-13/domain-reviewer.json` gives round 13, verdict FAIL, findings ['F-DG7-1191']. F-DG7-1191 was raised in round 12 by qa-verifier, so it is not a new finding of round 13. (2) round-13/ holds only domain-reviewer.json and domain-reviewer.verifications.json. (3) `node tools/gates/validate.mjs --stage DG7` prints '- review rounds: DG7 round 13 domain-reviewer: record lists findings but its .findings.json sidecar is missing' (log 02, line 44). The rule is tools/gates/lib/rules.mjs checkReviewRounds l.796-797, which applies to every recorded round of the stage, not only the gate round. (4) It is the only record in DG0 to DG7 with a non-empty findings[] and no sidecar (log 53). (5) No record discloses it: grep over decisions.md, progress.md and the round-14 assignments finds nothing (log 53). (6) The round-13 assignment asked for 'the field set of round-10/domain-reviewer.json' and never said that findings[] holds only NEW finding ids (log 53, item 10). The record was auto-committed by run-agent.sh in f3e88ed43.",
+      "expected": "The DG7 delivery records let `validate.mjs --stage DG7` reach PASS once the round-14 reviews and the re-audit exist. Review records stay write-once and the round stays recorded in stages.json (checkReviewRounds forbids deleting it or leaving it unrecorded), so the orchestrator must decide and record a remedy before the gate. One option is the DG1 precedent (progress.md: 'two records re-listed earlier-raised findings without a local .findings.json', which led to the D-056 clean re-gate); another is a remedy the validator accepts. The next-action line should name it.",
+      "actual": "As committed, this error appears in every `validate --stage DG7` run however the round-14 reviews and audit turn out, so DG7 cannot validate. Nothing is approved through it (the validator fails closed), and the round-13 record's content is otherwise accurate. Hence Medium, not mandatory; it blocks the gate until the orchestrator repairs or resolves it (D-192). Owner: the delivery-orchestrator maintains the review-round records and assignments; no implementer role owns them (as for F-DG7-1191, disclosed in my record).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-14/53-round13-record-sidecar.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/02-validators.log",
+        "docs/delivery/reviews/DG7/round-13/domain-reviewer.json",
+        "docs/delivery/assignments/DG7/round-13/domain-reviewer.md",
+        "tools/gates/lib/rules.mjs"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T19:45:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 14 by qa-verifier (T-DG7-REV-QA-RG14). Medium, not mandatory, blocking the gate: a record-contract error that validate --stage DG7 reports for every later gate attempt; the candidate is unaffected."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1223",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-014",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "stages.json at the round-14 freeze gives DG7 a FIXING history entry stamped 2026-11-30T16:50:00Z, which is later than the commit that wrote it (16:45:54Z) and later than the REVIEWING entry that follows it (16:45:18Z); the protocol audit now reports DG7 C9 'history-out-of-order'",
+      "reproduction": "`git show 4b01473b2:docs/delivery/stages.json | jq -c '.stages[] | select(.id==\"DG7\") | .history[-3:]'` gives VERIFYING 2026-11-30T12:14:32Z, then FIXING 2026-11-30T16:50:00Z ('Round-9 audit BLOCKED ... round-13 acceptance FAILED; record repairs committed in c2c2b35bd ...'), then REVIEWING 2026-11-30T16:45:18Z ('Round 14 frozen ...'). Both entries were added by commit 4b01473b2 at 16:45:54Z, so the FIXING time lies in the future of its own commit. The events it describes happened at 12:40Z (round-9 audit reviewed_at) and 16:41:54Z (round-13 record). `node tools/release/protocol-audit.mjs --all --json` now has DG7 C9 HIT 1 {kind history-out-of-order, earlier FIXING 16:50:00Z, later REVIEWING 16:45:18Z}; round 12 had C9 PASS (log 55b). validate.mjs does not check the order.",
+      "expected": "Each history entry carries the time its state was entered, in order (REQ-DLV-014: 'each stage's history in stages.json passes through BUILDING, REVIEWING and VERIFYING to APPROVED'), so that the protocol audit's DG7 rows hold only disclosed hits.",
+      "actual": "One state entry has a made-up future timestamp, which puts the DG7 history out of order and adds an undisclosed C9 hit to the protocol audit (and to the known-limitations table if it is regenerated). There is no effect on the product, the candidate or any approval. Low, not mandatory, not blocking in my verdict; it can be fixed in the record (stages.json is not a candidate file) or accepted as an observation. Owner: the delivery-orchestrator (stages.json), disclosed in my record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-14/55b-protocol-audit-dg7-delta.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/55-protocol-audit.json",
+        "docs/delivery/test-evidence/DG7/qa/round-12/55-protocol-audit.json",
+        "docs/delivery/stages.json"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T19:45:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 14 by qa-verifier (T-DG7-REV-QA-RG14). Low, not mandatory, not blocking: an out-of-order stages.json timestamp written at the freeze; no candidate file affected."
         }
       ]
     }

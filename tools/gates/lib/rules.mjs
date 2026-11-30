@@ -339,6 +339,12 @@ export function checkInvocation(repo, stageId, ref, role, errors, label, binding
       } catch {
         /* reported below */
       }
+      // The settings say what the runner asked for. The CLI runs Bash UNSANDBOXED, with a notice on stderr, when a
+      // dependency such as socat is missing (F-DG7-1154); a gate record from such a run is refused (F-DG7-1212).
+      if (meta.bash_sandbox_runtime === "disabled") bad("its Bash sandbox was disabled at run time (meta.bash_sandbox_runtime)");
+      const stderrRel = `docs/delivery/runs/${stageId}/${ref.run_id}/stderr.log`;
+      if (repoFile(repo, stderrRel) && /Sandbox disabled|WITHOUT sandboxing/.test(readFileSync(join(repo, stderrRel), "utf8")))
+        bad("its stderr.log reports 'Sandbox disabled ... WITHOUT sandboxing': its Bash ran unsandboxed");
       const deny = (sb.filesystem && sb.filesystem.denyWrite) || [];
       if (!(sb.enabled === true && sb.failIfUnavailable === true && sb.allowUnsandboxedCommands === false)) bad("its Bash sandbox was not enforced (enabled, failIfUnavailable, no unsandboxed commands)");
       // The deny entries must protect the repository the run actually worked in (F-DG0-230).

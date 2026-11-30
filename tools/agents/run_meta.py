@@ -16,6 +16,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import sys
 
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
@@ -141,6 +142,14 @@ def build_meta(argv):
             sandbox = json.load(f).get("sandbox") or {}
         meta["bash_sandbox"] = bool(sandbox.get("enabled") and sandbox.get("failIfUnavailable")
                                     and sandbox.get("allowUnsandboxedCommands") is False)
+    # The settings above say what the runner ASKED for. The Claude Code CLI falls back to UNSANDBOXED Bash with a notice
+    # on stderr when a dependency (socat, bubblewrap) is missing; record what actually happened (F-DG7-1212).
+    stderr_log = f"{out}/stderr.log"
+    runtime = "unknown"
+    if os.path.exists(stderr_log):
+        with open(stderr_log, encoding="utf-8", errors="replace") as f:
+            runtime = "disabled" if re.search(r"Sandbox disabled|WITHOUT sandboxing", f.read()) else "active"
+    meta["bash_sandbox_runtime"] = runtime
     process_sandbox = f"{out}/sandbox.json"
     if os.path.exists(process_sandbox):
         # The process sandbox that confined the whole agent (agent_sandbox.py, D-030).

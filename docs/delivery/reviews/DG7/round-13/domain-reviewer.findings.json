@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1191",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-030",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "progress.md's 'Current checkpoint' still states the 2026-11-16 next action ('pre-freeze checks, freeze round 1 ...') twelve review rounds later, and progress.md does not record the DG7 round-11 (code-security) and round-12 (qa) re-runs that stages.json and the HEAD commit record; its own D-288 note says the step after round 10 is 'a re-audit (round 11)'",
+      "reproduction": "At HEAD 0d8f5b610715d5386bcfea496a6c361cf9f561d2 (delivery records; the candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 is unaffected): (1) sed -n 3p docs/delivery/progress.md: '_Updated by the delivery-orchestrator at every step change. ... reconcile this file with stages.json ...'. (2) sed -n 7p docs/delivery/progress.md, the first bullet of '## Current checkpoint': 'DG7 ... is being re-gated on a clean base (2026-11-16, D-281) ... **Next action:** pre-freeze checks, freeze round 1, all three reviewers (full reviews), then the release audit (D-140 option 1), then the A28 seal.' It is byte-identical to the same line at e44dcd90e (2026-11-16); since then DG7 went through rounds 1 to 12, a round-9 audit BLOCKED decision (gates/DG7.json decision BLOCKED) and the D-287/D-288 repairs. (3) The D-288 section (l.173-180) says the step after round 10 is 'Then a re-audit (round 11)'. stages.json instead records round 11 = code-security-reviewer and round 12 = qa-verifier re-runs under the restored Bash sandbox, and the HEAD commit says the same; progress.md has no line about them (grep 'round 12|rounds 11' finds only a DG6 line). (4) In my A27 resumption re-drill at checkpoints 833cc1449 and d48d59368 the next action was recoverable from the latest dated progress.md section (D-287: round 7 code-security; D-288: round 10 domain) and was then taken, but at HEAD a reader of progress.md gets two wrong next actions (the 'Current checkpoint' bullet and 'a re-audit (round 11)') and must fall back to stages.json and the assignments. The orchestrator's own A27 drill report (2026-11-14) recorded the same gap as 'REQ-DLV-030 work continues from progress.md: PARTIAL' and proposed keeping the checkpoint section current. Log: docs/delivery/test-evidence/DG7/qa/round-12/52b-progress-checkpoint.log.",
+      "expected": "progress.md is updated at every step change as its header says: the 'Current checkpoint' section states DG7's actual state (VERIFYING on sha256:21b50574; gate record BLOCKED by the round-9 audit; rounds 10-12 re-run under D-288) and the actual next action, and the D-288 plan records the change from 'a re-audit (round 11)' to the round-11 code-security and round-12 qa re-runs, so that REQ-DLV-030's 'work continues from progress.md' holds at the current checkpoint and not only through stages.json.",
+      "actual": "The checkpoint bullet is 14 days and 12 rounds stale, and the latest plan in progress.md disagrees with stages.json about what round 11 is. No product file, candidate file, review record or gate record is affected, nothing is approved by it, and a resumer that follows the header's own rule (reconcile with stages.json first) reaches the right state; my drills show that the dated sections carried the next action at the two earlier checkpoints. A record lag with no behavioural effect: Low, not mandatory, not blocking in my verdict. progress.md is not a candidate file, so the repair needs no re-freeze. Owner: the delivery-orchestrator maintains progress.md; no implementer role owns it (disclosed in my record).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-12/52b-progress-checkpoint.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/52-a27-redrill.log",
+        "docs/delivery/progress.md",
+        "docs/delivery/stages.json",
+        "docs/delivery/test-evidence/DG7/orchestrator/a27/drill-report.md"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-12/qa-verifier.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T14:40:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 12 by qa-verifier (T-DG7-REV-QA-RG12) on candidate sha256:21b50574. Low, not mandatory, not blocking: a progress.md record lag; the candidate is unaffected."
+        }
+      ]
+    }
+  ]
+}

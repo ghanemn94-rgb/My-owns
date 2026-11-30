@@ -55,6 +55,17 @@ class RunMetaTest(_RunMetaBase):
         self.assertEqual(meta["tool_authored"], {})
         self.assertFalse(meta["is_error"])
 
+    def test_bash_sandbox_runtime_state_is_recorded_from_stderr(self):
+        # F-DG7-1212: the settings say what was asked for; the CLI's notice says what happened.
+        done = [{"type": "result", "session_id": "sid", "is_error": False}]
+        self.assertEqual(self.run_meta(done, {}, {})["bash_sandbox_runtime"], "unknown")
+        with open(os.path.join(self.out, "stderr.log"), "w", encoding="utf-8") as f:
+            f.write("Ignoring 1 permissions.allow entry\n")
+        self.assertEqual(self.run_meta(done, {}, {})["bash_sandbox_runtime"], "active")
+        with open(os.path.join(self.out, "stderr.log"), "w", encoding="utf-8") as f:
+            f.write("Sandbox disabled: socat not installed. Commands will run WITHOUT sandboxing\n")
+        self.assertEqual(self.run_meta(done, {}, {})["bash_sandbox_runtime"], "disabled")
+
     def test_write_then_edit_is_replayed_and_bound(self):
         p = os.path.join(self.root, "docs/r.json")
         events = [self.tool_use("u1", "Write", file_path=p, content='{"a": 1}'),

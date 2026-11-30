@@ -925,6 +925,21 @@ test("D-025: gate records must come from Bash-sandboxed runs", () => {
   expectError(errs, /does not deny writes to .*\/tools\/gates/);
 });
 
+test("F-DG7-1212: a gate record from a run whose Bash sandbox was disabled at run time is rejected", () => {
+  const a = buildValidRepo();
+  const ref = get(a.repo, a.records["qa-verifier"]).invocation_reference;
+  put(a.repo, `docs/delivery/runs/DG0/${ref.run_id}/stderr.log`, Buffer.from("Sandbox disabled: socat not installed. Commands will run WITHOUT sandboxing\n"));
+  expectError(validateGate(a.repo, "DG0"), /Bash ran unsandboxed/);
+  const b = buildValidRepo();
+  const refB = get(b.repo, b.records["domain-reviewer"]).invocation_reference;
+  edit(b.repo, `docs/delivery/runs/DG0/${refB.run_id}/meta.json`, (m) => (m.bash_sandbox_runtime = "disabled"));
+  expectError(validateGate(b.repo, "DG0"), /Bash sandbox was disabled at run time/);
+  const c = buildValidRepo();
+  const refC = get(c.repo, c.records["qa-verifier"]).invocation_reference;
+  put(c.repo, `docs/delivery/runs/DG0/${refC.run_id}/stderr.log`, Buffer.from("Ignoring 1 permissions.allow entry\n"));
+  assert.ok(!validateGate(c.repo, "DG0").some((e) => /unsandboxed|disabled at run time/.test(e)));
+});
+
 test("F-DG0-145/D-030: gate records must come from runs whose whole agent process was confined to the role's own areas", () => {
   const missing = buildValidRepo();
   const refM = get(missing.repo, missing.records["domain-reviewer"]).invocation_reference;
