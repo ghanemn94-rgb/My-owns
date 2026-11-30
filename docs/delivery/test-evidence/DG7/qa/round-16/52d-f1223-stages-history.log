@@ -1,0 +1,39 @@
+## F-DG7-1223: DG7 history in stages.json at HEAD bb4e6c91d, and at fix ff233fdf0
+# HEAD
+entries 18 out-of-order []
+   FIXING 2026-11-30T16:44:52Z Round-9 audit BLOCKED (F-DG7-1151 to 1155) and round-13 acceptance FAILED; record repairs committed in c2c2b35
+   REVIEWING 2026-11-30T16:45:18Z Round 14 frozen on sha256:663e50842a0abac7 (D-289).
+   FIXING 2026-11-30T19:54:17Z Round 14: domain PASS, code-security FAIL, qa FAIL (F-DG7-1211/1221 history scan, 1212 sandbox runtime check, 
+   REVIEWING 2026-11-30T19:57:21Z Round 15 frozen on sha256:7af76dacdd73394d (D-290).
+   FIXING 2026-11-30T21:04:51Z Round 15: domain FAIL (F-DG7-1231, 1232); code-security and qa killed by a container restart. Repairs at b1a03
+   REVIEWING 2026-11-30T21:17:31Z Round 16 frozen on sha256:eac196a18471e17a (D-291).
+# ff233fdf0
+entries 14 out-of-order []
+   REVIEWING 2026-11-25T08:16:28Z Round 4 frozen on sha256:9d3d5f62 (D-285).
+   FIXING 2026-11-29T08:00:00Z Round 4 (9d3d5f62): domain PASS, qa PASS, code-security FAIL. Seven round-3 findings verified closed; new F-DG
+   REVIEWING 2026-11-29T14:48:17Z Round 5 frozen on sha256:21b505749cd1db68 (D-286).
+   VERIFYING 2026-11-30T12:14:32Z All three specialists PASS on sha256:21b50574 (domain and qa round 5, code-security round 7); acceptance round
+   FIXING 2026-11-30T16:44:52Z Round-9 audit BLOCKED (F-DG7-1151 to 1155) and round-13 acceptance FAILED; record repairs committed in c2c2b35
+   REVIEWING 2026-11-30T16:45:18Z Round 14 frozen on sha256:663e50842a0abac7 (D-289).
+# ea6fe3899
+entries 16 out-of-order []
+   REVIEWING 2026-11-29T14:48:17Z Round 5 frozen on sha256:21b505749cd1db68 (D-286).
+   VERIFYING 2026-11-30T12:14:32Z All three specialists PASS on sha256:21b50574 (domain and qa round 5, code-security round 7); acceptance round
+   FIXING 2026-11-30T16:44:52Z Round-9 audit BLOCKED (F-DG7-1151 to 1155) and round-13 acceptance FAILED; record repairs committed in c2c2b35
+   REVIEWING 2026-11-30T16:45:18Z Round 14 frozen on sha256:663e50842a0abac7 (D-289).
+   FIXING 2026-11-30T19:54:17Z Round 14: domain PASS, code-security FAIL, qa FAIL (F-DG7-1211/1221 history scan, 1212 sandbox runtime check, 
+   REVIEWING 2026-11-30T19:57:21Z Round 15 frozen on sha256:7af76dacdd73394d (D-290).
+# commit time of ff233fdf0: 2026-11-30T19:54:17+00:00 ; freeze bb4e6c91d: 2026-11-30T21:18:25+00:00
+# merge-base ancestry
+ff233fdf0 ancestor of ea6fe3899: yes
+b1a03524f ancestor of ea6fe3899: yes
+# entry time vs. the commit that first introduced each DG7 history entry (an entry must not lie in its own commit's future)
+d64f1215c 2026-11-30T12:18:00+00:00 VERIFYING 2026-11-30T12:14:32Z ok
+4b01473b2 2026-11-30T16:45:54+00:00 FIXING 2026-11-30T16:50:00Z FUTURE
+4b01473b2 2026-11-30T16:45:54+00:00 REVIEWING 2026-11-30T16:45:18Z ok
+ff233fdf0 2026-11-30T19:54:17+00:00 FIXING 2026-11-30T16:44:52Z ok
+ebb132c6d 2026-11-30T19:58:00+00:00 FIXING 2026-11-30T19:54:17Z ok
+ebb132c6d 2026-11-30T19:58:00+00:00 REVIEWING 2026-11-30T19:57:21Z ok
+bb4e6c91d 2026-11-30T21:18:25+00:00 FIXING 2026-11-30T21:04:51Z ok
+bb4e6c91d 2026-11-30T21:18:25+00:00 REVIEWING 2026-11-30T21:17:31Z ok
+# c2c2b35bd commit time: 2026-11-30T16:44:53+00:00

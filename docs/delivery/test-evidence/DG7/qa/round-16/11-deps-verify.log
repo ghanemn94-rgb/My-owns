@@ -1,0 +1,15 @@
+### 11-deps-verify start clone /var/tmp/mth-run.TcRh1V/claude-0/rv 2026-11-30T23:23:36Z node v22.23.5 HEAD ea6fe389926320adae778cad6fc9afc20144d7b9 LANG=unset LC_ALL=unset free=44238MB load=2.62 3.57 4.10
+### $ bash -c echo "### pnpm deps:verify with timeout 180 (no network in this sandbox)"; npm_config_cache="$TMPDIR/npm-cache" timeout 180 pnpm deps:verify 2>&1 | tail -6; echo "rc=${PIPESTATUS[0]}"; echo "### offline exact-pin probe"; node -e "const fs=require(\"fs\"),cp=require(\"child_process\");const fl=cp.execSync(\"git ls-files \\\"package.json\\\" \\\"*/package.json\\\" \\\"*/*/package.json\\\"\").toString().trim().split(\"\\n\").filter(f=>!f.includes(\"node_modules\")&&!f.startsWith(\"trading_agent\"));let n=0,bad=[];for(const f of fl){const j=JSON.parse(fs.readFileSync(f));for(const k of [\"dependencies\",\"devDependencies\",\"optionalDependencies\"])for(const [d,v] of Object.entries(j[k]||{})){n++;if(!/^(\\d+\\.\\d+\\.\\d+(-[\\w.]+)?|workspace:\\*)$/.test(v))bad.push(f+\" \"+d+\" \"+v)}}console.log(\"manifests\",fl.length,\"pins\",n,\"non-exact\",bad.length,bad.join(\"; \"))"; echo "### sbom --check"; node licenses/generate-sbom.mjs --check; echo "rc=$?"
+### pnpm deps:verify with timeout 180 (no network in this sandbox)
+
+> mobily-transformation-hub@0.1.0 deps:verify /var/tmp/mth-run.TcRh1V/claude-0/rv
+> node scripts/verify-dependency-pins.mjs
+
+ ELIFECYCLE  Command failed.
+rc=124
+### offline exact-pin probe
+manifests 14 pins 87 non-exact 0 
+### sbom --check
+OK: packages=483 runtime=171 bundled=15 development=297 containers=4 shipped-without-licence-id=0 procurement(not_required=428 review=59 required=0) direct-dependency-problems=0 lockfile-sha256=4dd7e22dedf2640216767b594af3d1765aa966bb0f229edeac84ba544364ba65
+rc=0
+### 11-deps-verify end 2026-11-30T23:26:36Z exit=0 free=44102MB load=0.26 2.18 3.48

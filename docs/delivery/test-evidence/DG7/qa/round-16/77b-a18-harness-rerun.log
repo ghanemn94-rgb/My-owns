@@ -1,0 +1,23 @@
+### 77b-a18-harness-rerun start clone /var/tmp/mth-run.TcRh1V/claude-0/rv 2026-11-30T23:28:11Z node v22.23.5 HEAD ea6fe389926320adae778cad6fc9afc20144d7b9 LANG=unset LC_ALL=unset free=43894MB load=1.18 1.95 3.26
+### $ bash tests/qa/support/with-pg.sh bash /home/user/My-owns/docs/delivery/test-evidence/DG7/qa/round-16/scripts/a18-harness-rerun.sh
+port-policy: PostgreSQL listening on port 32548 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+archive mth-transformation-hub-0.1.0-eac196a18471.tar.gz sha256 53980364893cf638e35f9ae2f6836017b2dbccfeb05ccbff061c9b5e7d011f2b; recorded: 53980364893cf638e35f9ae2f6836017b2dbccfeb05ccbff061c9b5e7d011f2b
+
+ RUN  v3.2.7 /var/tmp/mth-run.TcRh1V/claude-0/rv
+
+[integration] PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1); database mth_test_mx3wfftw_9e664af4 (server_encoding UTF8); applied 135 migrations to a fresh database
+stdout | tests/qa/integration/a18-transfer-drill.test.ts > A18 transfer drill: restored records, files and configuration work on another origin, offline (DO-D)
+A18-TIMINGS {"drillSeconds":261.112423004,"exit":0}
+
+ ✓ |integration| tests/qa/integration/a18-transfer-drill.test.ts (10 tests) 264333ms
+   ✓ A18 clean environment starts: an empty, freshly migrated installation is ready (REQ-S20-018) > ready with database, migrations and storage ok; the worker without a heartbeat is unknown, never alive  368ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  23:28:13
+   Duration  276.57s (transform 4.79s, setup 0ms, collect 8.69s, tests 264.33s, environment 0ms, prepare 55ms)
+
+A18 harness exit 0 in 277 s
+removed /var/tmp/mth-run.TcRh1V/claude-0/qa-a18
+### 77b-a18-harness-rerun end 2026-11-30T23:32:50Z exit=0 free=44116MB load=1.07 1.76 2.88

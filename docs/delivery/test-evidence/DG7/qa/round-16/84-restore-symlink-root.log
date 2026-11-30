@@ -1,0 +1,73 @@
+### 84-restore-symlink-root start clone /var/tmp/mth-run.TcRh1V/claude-0/rv 2026-11-30T23:16:08Z node v22.23.5 HEAD ea6fe389926320adae778cad6fc9afc20144d7b9 LANG=unset LC_ALL=unset free=44109MB load=6.01 4.55 4.40
+### $ bash tests/qa/support/with-pg.sh node --test deploy/scripts/tests/qa-dg7-rg5-restore-symlink-root.test.mjs
+port-policy: PostgreSQL listening on port 32557 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+TAP version 13
+# chain: exit 0: restore: qa-rg5-link restored and ready in 7.1 s; all checks passed
+# chain: R7 {"owner":"0:0","verified":0,"mismatches":0,"otherOwner":0,"retentionFiles":0,"groupOrOtherBits":0} PASS
+# relative 0755: R7 {"owner":"0:0","verified":0,"mismatches":0,"otherOwner":0,"retentionFiles":0,"groupOrOtherBits":0} PASS
+# trailing slash: R7 {"owner":"0:0","verified":0,"mismatches":0,"otherOwner":0,"retentionFiles":0,"groupOrOtherBits":0} PASS
+# non-empty via link: exit 2: restore: refused: the target evidence store is not empty
+# dangling chain: exit 2: restore: refused: the target evidence path /var/tmp/mth-run.TcRh1V/claude-0/qa-rg5-link-O4CwI8/d-link2 is a symbolic link whose target does not exist (/var/tmp/mth-run.TcRh1V/claude-0/qa-rg5-link-O4CwI8/d-link1); create the target directory or pass it directly
+# non-root other owner: exit 2: restore: refused: the evidence owner 10001:10001 is not the account running restore.sh (1000:1000); run the restore as that account or as root
+# non-root default owner of another account: exit 2: restore: refused: the evidence owner 0:0 is not the account running restore.sh (1000:1000); run the restore as that account or as root
+# non-root foreign gid: exit 2: restore: refused: the evidence owner 1000:2000 is not the account running restore.sh (1000:1000); run the restore as that account or as root
+# Subtest: QA-RG5-a (F-DG7-1101): a CHAIN of two links to an empty 0700 directory restores into the directory; R7 PASS; links untouched
+ok 1 - QA-RG5-a (F-DG7-1101): a CHAIN of two links to an empty 0700 directory restores into the directory; R7 PASS; links untouched
+  ---
+  duration_ms: 7713.567868
+  type: 'test'
+  ...
+# Subtest: QA-RG5-b (F-DG7-1101): a RELATIVE link to a 0755 directory: the target is normalised to 0700, R7 PASS
+ok 2 - QA-RG5-b (F-DG7-1101): a RELATIVE link to a 0755 directory: the target is normalised to 0700, R7 PASS
+  ---
+  duration_ms: 7898.276744
+  type: 'test'
+  ...
+# Subtest: QA-RG5-b2 (F-DG7-1101): the link given WITH a trailing slash (link/) is restored into its target; R7 PASS
+ok 3 - QA-RG5-b2 (F-DG7-1101): the link given WITH a trailing slash (link/) is restored into its target; R7 PASS
+  ---
+  duration_ms: 7689.900406
+  type: 'test'
+  ...
+# Subtest: QA-RG5-c (F-DG7-1101): a link to a NON-EMPTY directory is refused (exit 2) before the database is touched; contents kept
+ok 4 - QA-RG5-c (F-DG7-1101): a link to a NON-EMPTY directory is refused (exit 2) before the database is touched; contents kept
+  ---
+  duration_ms: 484.341129
+  type: 'test'
+  ...
+# Subtest: QA-RG5-d (F-DG7-1101): a dangling CHAIN (link -> link -> missing) is refused (exit 2); nothing is created
+ok 5 - QA-RG5-d (F-DG7-1101): a dangling CHAIN (link -> link -> missing) is refused (exit 2); nothing is created
+  ---
+  duration_ms: 513.083447
+  type: 'test'
+  ...
+# Subtest: QA-RG5-e (DO-D14 Q3, T-E15d's rule executed with an id shim): non-root + --evidence-owner of another account -> exit 2, database empty
+ok 6 - QA-RG5-e (DO-D14 Q3, T-E15d's rule executed with an id shim): non-root + --evidence-owner of another account -> exit 2, database empty
+  ---
+  duration_ms: 499.716933
+  type: 'test'
+  ...
+# Subtest: QA-RG5-f (DO-D14 Q3, id shim): non-root, no --evidence-owner, an existing empty root owned by another account (here 0:0) -> exit 2
+ok 7 - QA-RG5-f (DO-D14 Q3, id shim): non-root, no --evidence-owner, an existing empty root owned by another account (here 0:0) -> exit 2
+  ---
+  duration_ms: 566.780854
+  type: 'test'
+  ...
+# Subtest: QA-RG5-g (DO-D14 Q3, id shim): non-root, the owner's gid not among the runner's groups -> exit 2
+ok 8 - QA-RG5-g (DO-D14 Q3, id shim): non-root, the owner's gid not among the runner's groups -> exit 2
+  ---
+  duration_ms: 471.972322
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35497.774967
+### 84-restore-symlink-root end 2026-11-30T23:16:45Z exit=0 free=44063MB load=5.58 4.63 4.44
+copy removed: yes; test exit=0

@@ -1,0 +1,171 @@
+### 73b-backup-restore-tests start clone /var/tmp/mth-run.TcRh1V/claude-0/rv 2026-11-30T23:11:40Z node v22.23.5 HEAD ea6fe389926320adae778cad6fc9afc20144d7b9 LANG=unset LC_ALL=unset free=44050MB load=3.51 3.72 4.22
+### $ bash tests/qa/support/with-pg.sh node --test deploy/scripts/tests/backup-restore.test.mjs
+port-policy: PostgreSQL listening on port 32544 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+TAP version 13
+# Subtest: T-E1: the set has exactly the ADR-0066 §1 layout, schemaVersion mth-backup/1, every listed SHA-256 matches
+ok 1 - T-E1: the set has exactly the ADR-0066 §1 layout, schemaVersion mth-backup/1, every listed SHA-256 matches
+  ---
+  duration_ms: 12.91219
+  type: 'test'
+  ...
+# Subtest: T-E2: table-counts.tsv equals the dump's snapshot: a row committed during the dump is in neither
+ok 2 - T-E2: table-counts.tsv equals the dump's snapshot: a row committed during the dump is in neither
+  ---
+  duration_ms: 35.831087
+  type: 'test'
+  ...
+# Subtest: T-E3: config/ holds no secret value; the keys and the *_FILE pointers are kept
+ok 3 - T-E3: config/ holds no secret value; the keys and the *_FILE pointers are kept
+  ---
+  duration_ms: 0.658381
+  type: 'test'
+  ...
+# Subtest: T-E4: a changed byte in any set file -> restore exit 2 naming the file; the target stays empty
+ok 4 - T-E4: a changed byte in any set file -> restore exit 2 naming the file; the target stays empty
+  ---
+  duration_ms: 1707.036106
+  type: 'test'
+  ...
+# Subtest: T-E5: a manifest from another PostgreSQL major -> exit 2 with the §E.5 line
+ok 5 - T-E5: a manifest from another PostgreSQL major -> exit 2 with the §E.5 line
+  ---
+  duration_ms: 463.474485
+  type: 'test'
+  ...
+# Subtest: T-E6: a non-empty target database or evidence store -> exit 2; nothing written
+ok 6 - T-E6: a non-empty target database or evidence store -> exit 2; nothing written
+  ---
+  duration_ms: 952.6855
+  type: 'test'
+  ...
+# Subtest: T-E7: a restore into a fresh database passes R1–R8 and writes restore-report.json with every step's seconds
+ok 7 - T-E7: a restore into a fresh database passes R1–R8 and writes restore-report.json with every step's seconds
+  ---
+  duration_ms: 6316.769071
+  type: 'test'
+  ...
+# Subtest: T-E8: a failing step records a `failed` set with its reason through backup_set_record()
+ok 8 - T-E8: a failing step records a `failed` set with its reason through backup_set_record()
+  ---
+  duration_ms: 1088.385628
+  type: 'test'
+  ...
+# Subtest: T-E9: the backup_set_record() argument has exactly the 19 keys of ADR-0066 §6
+ok 9 - T-E9: the backup_set_record() argument has exactly the 19 keys of ADR-0066 §6
+  ---
+  duration_ms: 0.678971
+  type: 'test'
+  ...
+# Subtest: T-E10 (F-DG7-1012): a set taken under umask 022 is owner-only: directories 0700, files 0600
+ok 10 - T-E10 (F-DG7-1012): a set taken under umask 022 is owner-only: directories 0700, files 0600
+  ---
+  duration_ms: 0.724358
+  type: 'test'
+  ...
+# Subtest: T-E11 (F-DG7-1012): the Compose sequence (database, a copy-out under umask 022, finish) ends owner-only
+ok 11 - T-E11 (F-DG7-1012): the Compose sequence (database, a copy-out under umask 022, finish) ends owner-only
+  ---
+  duration_ms: 2153.344718
+  type: 'test'
+  ...
+# Subtest: T-E11b (F-DG7-1081): --phase finish refuses a set whose config/ listing is missing or whose config/ changed
+ok 12 - T-E11b (F-DG7-1081): --phase finish refuses a set whose config/ listing is missing or whose config/ changed
+  ---
+  duration_ms: 2284.473293
+  type: 'test'
+  ...
+# Subtest: T-E12 (F-DG7-1012): a backup root that is world-writable like /tmp (1777) is refused (exit 2); nothing is written
+ok 13 - T-E12 (F-DG7-1012): a backup root that is world-writable like /tmp (1777) is refused (exit 2); nothing is written
+  ---
+  duration_ms: 11.828215
+  type: 'test'
+  ...
+# Subtest: T-E12 (F-DG7-1012): a backup root that is group-writable (0770) is refused (exit 2); nothing is written
+ok 14 - T-E12 (F-DG7-1012): a backup root that is group-writable (0770) is refused (exit 2); nothing is written
+  ---
+  duration_ms: 10.978673
+  type: 'test'
+  ...
+# Subtest: T-E13a (F-DG7-1053): a symbolic link (and a chain of two) to an owner-only directory is accepted
+ok 15 - T-E13a (F-DG7-1053): a symbolic link (and a chain of two) to an owner-only directory is accepted
+  ---
+  duration_ms: 1897.573062
+  type: 'test'
+  ...
+# Subtest: T-E13b (F-DG7-1053): a symbolic link to a world-writable like /tmp (1777) directory is refused, naming the target
+ok 16 - T-E13b (F-DG7-1053): a symbolic link to a world-writable like /tmp (1777) directory is refused, naming the target
+  ---
+  duration_ms: 12.360831
+  type: 'test'
+  ...
+# Subtest: T-E13b (F-DG7-1053): a symbolic link to a group-writable (0770) directory is refused, naming the target
+ok 17 - T-E13b (F-DG7-1053): a symbolic link to a group-writable (0770) directory is refused, naming the target
+  ---
+  duration_ms: 12.013333
+  type: 'test'
+  ...
+# Subtest: T-E13c (F-DG7-1053): a dangling symbolic link is refused (exit 2) and nothing is created
+ok 18 - T-E13c (F-DG7-1053): a dangling symbolic link is refused (exit 2) and nothing is created
+  ---
+  duration_ms: 13.823586
+  type: 'test'
+  ...
+# Subtest: T-E13d (F-DG7-1053): a symbolic link to a regular file is refused as not a directory
+ok 19 - T-E13d (F-DG7-1053): a symbolic link to a regular file is refused as not a directory
+  ---
+  duration_ms: 12.176431
+  type: 'test'
+  ...
+# Subtest: T-E14 (F-DG7-1072/1082): restored evidence belongs to the evidence root's owner, directories 0700, files 0600
+ok 20 - T-E14 (F-DG7-1072/1082): restored evidence belongs to the evidence root's owner, directories 0700, files 0600
+  ---
+  duration_ms: 6167.150395
+  type: 'test'
+  ...
+# Subtest: T-E14b (F-DG7-1082): --evidence-owner must be <uid>:<gid> (exit 2, nothing written)
+ok 21 - T-E14b (F-DG7-1082): --evidence-owner must be <uid>:<gid> (exit 2, nothing written)
+  ---
+  duration_ms: 103.974505
+  type: 'test'
+  ...
+# Subtest: T-E14c (F-DG7-1082): as root, the restore hands the evidence to the root's owner (uid 10001 as in Compose)
+ok 22 - T-E14c (F-DG7-1082): as root, the restore hands the evidence to the root's owner (uid 10001 as in Compose) # SKIP not runnable here: chown to 10001:10001 failed (chown: changing ownership of '/var/tmp/mth-run.TcRh1V/claude-0/mth-backup-test-O0Zvvj/t14c-evidence': Invalid argument)
+  ---
+  duration_ms: 3.270641
+  type: 'test'
+  ...
+# Subtest: T-E15a (F-DG7-1101): a symbolic link to an empty 0700 directory is restored like that directory; R7 passes
+ok 23 - T-E15a (F-DG7-1101): a symbolic link to an empty 0700 directory is restored like that directory; R7 passes
+  ---
+  duration_ms: 6263.201204
+  type: 'test'
+  ...
+# Subtest: T-E15b (F-DG7-1101): the default owner is the link target's owner, not the link's (uid 10001 as in Compose)
+ok 24 - T-E15b (F-DG7-1101): the default owner is the link target's owner, not the link's (uid 10001 as in Compose) # SKIP not runnable here: chown to 10001:10001 failed (chown: changing ownership of '/var/tmp/mth-run.TcRh1V/claude-0/mth-backup-test-O0Zvvj/t15b-real-evidence': Invalid argument)
+  ---
+  duration_ms: 3.491094
+  type: 'test'
+  ...
+# Subtest: T-E15c (F-DG7-1101): a dangling link or a link to a regular file is refused (exit 2); the database stays empty
+ok 25 - T-E15c (F-DG7-1101): a dangling link or a link to a regular file is refused (exit 2); the database stays empty
+  ---
+  duration_ms: 833.851767
+  type: 'test'
+  ...
+# Subtest: T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched
+ok 26 - T-E15d (F-DG7-1101, DO-D14 Q3): without root, another evidence owner is refused before the database is touched # SKIP not runnable here: the runner is root, which may change owners; the case needs a non-root runner
+  ---
+  duration_ms: 0.293548
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 39757.540663
+### 73b-backup-restore-tests end 2026-11-30T23:12:21Z exit=0 free=44050MB load=2.94 3.58 4.15

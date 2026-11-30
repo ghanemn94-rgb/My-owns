@@ -1,0 +1,28 @@
+### 10-static start clone /var/tmp/mth-run.TcRh1V/claude-0/rv 2026-11-30T21:24:28Z node v22.23.5 HEAD ea6fe389926320adae778cad6fc9afc20144d7b9 LANG=unset LC_ALL=unset free=5112MB load=2.77 2.26 1.33
+### $ bash -c for c in typecheck lint openapi:lint check:no-cdn format:check; do s=$(date +%s); pnpm $c > "$TMPDIR/st.out" 2>&1; rc=$?; echo "## pnpm $c exit=$rc $(( $(date +%s)-s ))s"; tail -4 "$TMPDIR/st.out"; done; rm -f "$TMPDIR/st.out"
+## pnpm typecheck exit=0 488s
+apps/api typecheck$ tsc -p tsconfig.json
+apps/worker typecheck$ tsc -p tsconfig.json
+apps/worker typecheck: Done
+apps/api typecheck: Done
+## pnpm lint exit=0 82s
+
+> mobily-transformation-hub@0.1.0 lint /var/tmp/mth-run.TcRh1V/claude-0/rv
+> eslint . --max-warnings=0
+
+## pnpm openapi:lint exit=0 3s
+> mobily-transformation-hub@0.1.0 openapi:lint /var/tmp/mth-run.TcRh1V/claude-0/rv
+> node scripts/openapi-lint.mjs docs/api/openapi.yaml
+
+PASS docs/api/openapi.yaml: OpenAPI 3.1.1, 965 operations
+## pnpm check:no-cdn exit=0 1s
+> mobily-transformation-hub@0.1.0 check:no-cdn /var/tmp/mth-run.TcRh1V/claude-0/rv
+> node scripts/check-no-cdn.mjs
+
+PASS no-cdn: scanned apps, packages
+## pnpm format:check exit=0 99s
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+### 10-static end 2026-11-30T21:35:41Z exit=0 free=31866MB load=10.95 9.16 5.54

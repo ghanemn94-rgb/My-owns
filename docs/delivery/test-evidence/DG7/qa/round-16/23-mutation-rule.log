@@ -1,0 +1,76 @@
+## P7 mutation routes and their tests at ea6fe3899 (product tree identical to 453af0ead)
+apps/api/src/modules/retention/classes/routes.ts
+apps/api/src/modules/retention/runs/routes.ts
+apps/api/src/modules/transfer/attachments.ts
+apps/api/src/modules/transfer/export/routes.ts
+apps/api/src/modules/transfer/config-bundle/service.ts
+apps/api/src/modules/transfer/config-bundle/routes.ts
+## test titles (authorization 403 / validation 400-422 / If-Match 428-409 / audit)
+# apps/api/test/integration/forms/form-export-illustrative.test.ts
+# apps/api/test/integration/reporting/export-labels.test.ts
+# apps/api/test/integration/reporting/exports-assembly.test.ts
+it("202 with snapshotId null; the job, its stored selection, progress and audit event; no snapshot, no outbox event"
+it("the request-time refusals stay synchronous: 422 report.subject_invalid / report.parameters_invalid, 403 for AUD"
+it("same key and selection -> 200 with the same job (pending, then assembled); other parameters -> 422 idempotency.key_reused"
+it("two concurrent steps over 6 pending jobs assemble each exactly once (one snapshot, one outbox event, one assemble audit each)"
+it("a cancelled pending job is never assembled (cancel with If-Match 1)"
+# apps/api/test/integration/reporting/exports-orphan.test.ts
+# apps/api/test/integration/reporting/exports-paged.test.ts
+# apps/api/test/integration/reporting/exports-xml-chars.test.ts
+# apps/api/test/integration/reporting/exports.test.ts
+it("the same Idempotency-Key gives one job (202, then 200 with the same job); another request with it -> 422"
+it("a transient failure before the last attempt requeues (audited) and rethrows; the retry succeeds once"
+it("the last attempt fails the job with export.retries_exhausted and rethrows (the worker captures it); download -> 422"
+it("AUD gets 403 on POST /exports (whatever it sends) and on cancel; a stranger 404; nothing written"
+it("commit-time authorization: export.create revoked while the request waits -> 403; nothing written"
+it("cancel: 428 without If-Match, 409 stale, 200 queued -> cancelled (audited), the worker then stores nothing; 422 when finished"
+it("cancel of a succeeded job -> 422 export.not_cancellable; cancel while running stops the render without a file"
+it("a live selection is accepted with no snapshot yet (202, D-207), assembled by the watch, then exported; without a subject -> 422 report.subject_invalid"
+# apps/api/test/integration/text-scan/export-templates.test.ts
+# apps/api/test/integration/transfer/config-bundle-roundtrip.test.ts
+# apps/api/test/integration/transfer/config-bundle.test.ts
+it("writes the published configuration of every registered kind, stable keys only, and audits it"
+it("refuses an unportable reference at export (422 naming kind, key and field), never dropping it"
+it("re-hashes on download: an altered object is 422 checksum_mismatch"
+it("automation_rule named in the request is 422 unportable_reference (ADR-0065 §2, Residual 1), never left out"
+it("422 nothing_published when the chosen kinds have nothing published"
+it("a changed content under the old contentSha256 is 422 checksum_mismatch"
+it("an invalid item is 422 item_invalid with its pointer"
+it("writes each item through its kind's path with its own audit event"
+it("AUD and a user without grants get 403 on all nine operations"
+it("validate and commit need If-Match (428) and refuse a stale one (409); unknown ids are 404"
+# apps/api/test/integration/transfer/export-scope.test.ts
+it("neither narrower-scope principal wrote anything to the audit trail but its own sign-in"
+# apps/api/test/integration/transfer/export.test.ts
+it("validates the request: 400 without a reason, with a short one, or with an unknown field"
+it("ADM_TECH requests an export: 202 queued, Location, ETag, audit migration_export.requested, the outbox event"
+it("refuses a second request while one is queued (422 migration.export_in_progress) and the manifests before it ran (409)"
+it("every role but ADM_TECH (AUD included) and a user without grants gets 403 on all five operations"
+it("the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition"
+it("the two manifest downloads: attachment, ETag = SHA-256, the stored bytes, no row data"
+it("the same Idempotency-Key returns the existing request with 200; a failed export is 422 on both manifests"
+# apps/api/test/integration/retention/backups.test.ts
+it("200 for ADM_TECH and AUD; 403 for every role without backup.read (ADM_ACCESS included) and a user without grants"
+# apps/api/test/integration/retention/runs.test.ts
+it("validates the request: 400 without a reason, with a short one, or with an unknown field; nothing written"
+it("202 queued, Location, ETag, as_of = now(), audit retention_run.requested, outbox event keyed by the run id"
+it("T-E13: 422 retention.run_in_progress while a run is queued, for a run and a dry run"
+it("403 on both requests for every role but ADM_TECH (AUD and ADM_ACCESS included); reads for ADM_TECH, ADM_ACCESS, AUD"
+it("T-E13: 422 while the run is running; then the job finishes it and a new request is accepted"
+it("404 for an unknown run (get, actions); 400 for a malformed id or cursor"
+# apps/api/test/integration/retention/classes.test.ts
+it("pages by code with a cursor, and getRetentionClass returns one class with its ETag"
+it("428 without If-Match, 400 on a malformed body, 404 for an unknown class; nothing written"
+it("each E.5 422 code, with its exact text"
+it("422 retention.run_in_progress while a run is queued"
+it("200 with the new version and ETag; audit with before/after and the reason; then 409 on the stale If-Match"
+it("403 on updateRetentionClass for every role but ADM_TECH (AUD and ADM_ACCESS included); nothing written"
+it("reads for ADM_TECH, ADM_ACCESS and AUD only; 403 for every other role and a user without grants"
+# apps/api/test/integration/evidence/ownership-transfer.test.ts
+it("(e) sensitive evidence: the new owner is refused with 403 until granted; the WL (named party) reads it"
+it("(e) a sensitive parent benefit: 403 on the download URL for an in-scope reader without access to it"
+# apps/api/test/integration/transfer/attachments.test.ts
+# apps/api/test/integration/transfer/import-routes.test.ts
+it("ADM_TECH, ADM_ACCESS and AUD read all five; the reads write no audit event"
+it("every other role, a user without grants and a narrower AUD grant get 403 on all five"
+## note: transfer/attachments.ts and config-bundle/service.ts match only object-store .put() calls (l.234; l.499, l.617), not HTTP routes; attachments.ts is used by the operator CLI apps/api/src/cli/transfer-attachments.ts (migration import, D4/D5 of the A18 drill), not an API mutation.

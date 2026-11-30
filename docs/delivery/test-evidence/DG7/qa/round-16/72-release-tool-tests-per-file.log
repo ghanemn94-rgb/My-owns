@@ -1,0 +1,82 @@
+### 72-release-tool-tests-per-file start clone /var/tmp/mth-run.TcRh1V/claude-0/rv 2026-11-30T22:59:03Z node v22.23.5 HEAD ea6fe389926320adae778cad6fc9afc20144d7b9 LANG=unset LC_ALL=unset free=44036MB load=2.12 3.67 4.80
+### $ bash -c for f in tools/release/tests/*.test.mjs licenses/tests/*.test.mjs; do s=$(date +%s); MTH_PNPM_STORE="$TMPDIR/pnpm-store" node --test "$f" > "$TMPDIR/t.out" 2>&1; rc=$?; echo "$f exit=$rc $(( $(date +%s)-s ))s $(grep -E "^# (pass|fail|cancelled|skipped|todo)" "$TMPDIR/t.out" | tr "\n" " ")"; grep -E "^not ok|# SKIP|BLOCKED" "$TMPDIR/t.out" | head -8; done; rm -f "$TMPDIR/t.out"
+tools/release/tests/automation-guide.test.mjs exit=0 7s # pass 9 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: --write restores a damaged copy; a guide without the markers is BLOCKED (exit 2)
+    ok 5 - --write restores a damaged copy; a guide without the markers is BLOCKED (exit 2)
+    # Subtest: without an installed workspace the tool is BLOCKED (exit 3), never a pass
+    ok 6 - without an installed workspace the tool is BLOCKED (exit 3), never a pass
+tools/release/tests/build-archive.test.mjs exit=0 35s # pass 15 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+# Subtest: --verify is BLOCKED (exit 2) for a missing argument, an unreadable file or a non-gzip file
+ok 11 - --verify is BLOCKED (exit 2) for a missing argument, an unreadable file or a non-gzip file
+tools/release/tests/build-from-archive.test.mjs exit=0 217s # pass 2 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+tools/release/tests/check-handover.test.mjs exit=0 10s # pass 51 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: on the real tree: no FAIL; anything BLOCKED is a file written later in this release
+    ok 1 - on the real tree: no FAIL; anything BLOCKED is a file written later in this release
+    # Subtest: reports a missing release-notes.md as BLOCKED, never as a pass
+    ok 7 - reports a missing release-notes.md as BLOCKED, never as a pass
+    # Subtest: on the real tree: no FAIL; only guide-keys.json may be BLOCKED (DO-D has not written it yet)
+    ok 1 - on the real tree: no FAIL; only guide-keys.json may be BLOCKED (DO-D has not written it yet)
+    # Subtest: refuses a report that is not a protocol-audit report, and runs without one only as BLOCKED
+    ok 8 - refuses a report that is not a protocol-audit report, and runs without one only as BLOCKED
+tools/release/tests/claims-scan.test.mjs exit=0 10s # pass 66 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: prints the exact messages, --show-negated lists the negated sentences, and a usage error is BLOCKED
+    ok 18 - prints the exact messages, --show-negated lists the negated sentences, and a usage error is BLOCKED
+tools/release/tests/connector-handover.test.mjs exit=0 1s # pass 12 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: usage without --write or --check is BLOCKED (exit 2)
+    ok 9 - usage without --write or --check is BLOCKED (exit 2)
+tools/release/tests/dictionary-coverage.test.mjs exit=0 3s # pass 13 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: T-F2: a database that is not fully migrated is BLOCKED (exit 2) with the F.3 line
+    ok 9 - T-F2: a database that is not fully migrated is BLOCKED (exit 2) with the F.3 line
+    # Subtest: T-F2: an unreachable database is BLOCKED (exit 2)
+    ok 10 - T-F2: an unreachable database is BLOCKED (exit 2)
+    # Subtest: no --database-url is BLOCKED (exit 2)
+    ok 1 - no --database-url is BLOCKED (exit 2)
+tools/release/tests/migration-catalogue.test.mjs exit=0 1s # pass 46 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: BLOCKED (exit 2) on a file name that is not NNNN_snake_case.sql, on missing guide markers, and on a usage error
+    ok 4 - BLOCKED (exit 2) on a file name that is not NNNN_snake_case.sql, on missing guide markers, and on a usage error
+    # Subtest: an override never lowers a class (BLOCKED, exit 2), and may raise one with a recovery note
+    ok 4 - an override never lowers a class (BLOCKED, exit 2), and may raise one with a recovery note
+tools/release/tests/openapi-coverage.test.mjs exit=0 2s # pass 13 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: a missing vitest report is BLOCKED (exit 2)
+    ok 13 - a missing vitest report is BLOCKED (exit 2)
+tools/release/tests/patterns.test.mjs exit=0 0s # pass 5 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+tools/release/tests/protocol-audit.test.mjs exit=0 1s # pass 25 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+# Subtest: protocol-audit: accepted observations and BLOCKED
+    # Subtest: exits 2 (BLOCKED) without docs/delivery, and on a usage error
+    ok 2 - exits 2 (BLOCKED) without docs/delivery, and on a usage error
+ok 5 - protocol-audit: accepted observations and BLOCKED
+tools/release/tests/release-notes.test.mjs exit=0 0s # pass 14 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+# Subtest: T-I11 usage: a missing register exits 2 (BLOCKED)
+ok 7 - T-I11 usage: a missing register exits 2 (BLOCKED)
+# Subtest: DO-D10 disclosures: a missing or invalid input is BLOCKED (exit 2) and nothing is written
+ok 14 - DO-D10 disclosures: a missing or invalid input is BLOCKED (exit 2) and nothing is written
+tools/release/tests/role-matrix.test.mjs exit=0 2s # pass 9 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: a permission without a seeded label is BLOCKED (exit 2), never rendered with a guessed label
+    ok 4 - a permission without a seeded label is BLOCKED (exit 2), never rendered with a guessed label
+    # Subtest: a usage error and a missing permissions.ts are BLOCKED (exit 2)
+    ok 5 - a usage error and a missing permissions.ts are BLOCKED (exit 2)
+tools/release/tests/scan-assets.test.mjs exit=0 1s # pass 8 # fail 0 # cancelled 0 # skipped 1 # todo 0 
+# Subtest: T-A10 a missing target is BLOCKED (exit 2), never a pass
+ok 7 - T-A10 a missing target is BLOCKED (exit 2), never a pass
+ok 9 - T-A11 the real built SPA, runtime tree and configuration scan exits 0 # SKIP BLOCKED: no assembled runtime tree; set MTH_RELEASE_RUNTIME_DIR (deploy/scripts/assemble-runtime.sh)
+tools/release/tests/seal.test.mjs exit=0 816s # pass 10 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+# Subtest: T-M2 R0: rehearsal seal exit 0; verify REHEARSAL-PASS with V16 DG7 SKIPPED (DG0–DG6 PASS or BLOCKED, never FAIL)
+ok 2 - T-M2 R0: rehearsal seal exit 0; verify REHEARSAL-PASS with V16 DG7 SKIPPED (DG0–DG6 PASS or BLOCKED, never FAIL)
+tools/release/tests/secret-scan.test.mjs exit=0 182s # pass 32 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+    # Subtest: is BLOCKED (exit 2) for a usage error and an unreadable list
+    ok 16 - is BLOCKED (exit 2) for a usage error and an unreadable list
+    # Subtest: history scope outside a git repository is BLOCKED through the module API
+    ok 17 - history scope outside a git repository is BLOCKED through the module API
+tools/release/tests/security-controls.test.mjs exit=0 0s # pass 101 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+tools/release/tests/service-list.test.mjs exit=0 2s # pass 7 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+tools/release/tests/tar.test.mjs exit=0 0s # pass 5 # fail 0 # cancelled 0 # skipped 1 # todo 0 
+ok 2 - T-A3 bsdtar extracts the archive (SKIP when bsdtar is not installed) # SKIP bsdtar not installed
+tools/release/tests/verify-seal.test.mjs exit=0 171s # pass 19 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+# Subtest: T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256
+ok 14 - T-M10 BLOCKED: a missing envelope, a non-gzip file, a missing --expect-sha256
+# Subtest: T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run
+ok 15 - T-M11 V16 runs validate.mjs --historical per gate, records exit codes, FAILs on non-zero, BLOCKED when it cannot run
+licenses/tests/direct-dependencies.test.mjs exit=0 2s # pass 6 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+licenses/tests/procurement.test.mjs exit=0 0s # pass 6 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+licenses/tests/runtime-licences.test.mjs exit=0 1s # pass 3 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+### 72-release-tool-tests-per-file end 2026-11-30T23:23:27Z exit=0 free=44272MB load=2.39 3.56 4.10
