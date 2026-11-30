@@ -2065,7 +2065,7 @@
       "id": "DG7",
       "stage": "P7",
       "name": "Independent transfer and release",
-      "state": "VERIFYING",
+      "state": "REVIEWING",
       "depends_on": [
         "DG6"
       ],
@@ -2082,10 +2082,10 @@
         ]
       },
       "candidate": {
-        "candidate_id": "sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4",
-        "source_commit": "453af0ead2314312445b7ffb570a9256364f1462",
-        "frozen_at": "2026-11-29T14:48:17Z",
-        "manifest_path": "docs/delivery/candidates/DG7/21b505749cd1db68.manifest.json"
+        "candidate_id": "sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f",
+        "source_commit": "c2c2b35bdcf767db1384df88804b543356cc0ab4",
+        "frozen_at": "2026-11-30T16:45:18Z",
+        "manifest_path": "docs/delivery/candidates/DG7/663e50842a0abac7.manifest.json"
       },
       "review_rounds": [
         {
@@ -2228,6 +2228,18 @@
             "domain-reviewer": "docs/delivery/reviews/DG7/round-13/domain-reviewer.json"
           },
           "note": "DG7 round 13: short acceptance of F-DG7-1191 (Low), same candidate."
+        },
+        {
+          "round": 14,
+          "candidate_id": "sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f",
+          "frozen_at": "2026-11-30T16:45:18Z",
+          "source_commit": "c2c2b35bdcf767db1384df88804b543356cc0ab4",
+          "records": {
+            "domain-reviewer": "docs/delivery/reviews/DG7/round-14/domain-reviewer.json",
+            "code-security-reviewer": "docs/delivery/reviews/DG7/round-14/code-security-reviewer.json",
+            "qa-verifier": "docs/delivery/reviews/DG7/round-14/qa-verifier.json"
+          },
+          "note": "DG7 round 14: domain, code-security, qa on the re-frozen candidate whose delivery records carry the round-9 repairs (D-289)."
         }
       ],
       "gate_record": "docs/delivery/gates/DG7.json",
@@ -2291,6 +2303,16 @@
           "state": "VERIFYING",
           "at": "2026-11-30T12:14:32Z",
           "note": "All three specialists PASS on sha256:21b50574 (domain and qa round 5, code-security round 7); acceptance round 8 for F-DG7-1121 and F-DG7-1141; release audit round 9."
+        },
+        {
+          "state": "FIXING",
+          "at": "2026-11-30T16:50:00Z",
+          "note": "Round-9 audit BLOCKED (F-DG7-1151 to 1155) and round-13 acceptance FAILED; record repairs committed in c2c2b35bd; a new candidate is needed so the fixes lie inside it (D-289)."
+        },
+        {
+          "state": "REVIEWING",
+          "at": "2026-11-30T16:45:18Z",
+          "note": "Round 14 frozen on sha256:663e50842a0abac7 (D-289)."
         }
       ]
     }
