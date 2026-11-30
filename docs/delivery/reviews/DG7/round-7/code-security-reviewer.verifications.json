@@ -1,0 +1,36 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1101",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified by its originating reviewer role (code-security-reviewer, session ef56b33b, T-DG7-REV-CS-RG7) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead; --diff matches true). The repair is T-DG7-DO-D15 (devops-engineer); I authored none of it.\n\nCode (deploy/scripts/restore.sh, step 3, before pg_restore):\n- A symbolic-link --target-evidence-path is resolved once with readlink -e (a chain of links too). A dangling link or a link to a non-directory is refused with exit 2.\n- An existing root is re-resolved, and the default owner is read with stat -L from the resolved directory.\n- Every later use (mkdir, copy-in, chown -R, find -exec chmod, the R7 counts and the owner stat) works on the resolved path.\n- Without root, another evidence owner, or an existing root the runner cannot write, is refused with exit 2 before the database is touched.\n\nBehaviour, re-run this round in a full disposable clone on a disposable PostgreSQL 16:\n- Suite: 26 tests, 23 pass, 0 fail, 3 skipped with stated reasons (uid 10001 unmappable; runner is root). T-E15a and T-E15c pass.\n- My probes: 10/10 pass.\n  - P1: a relative chain of two links to an empty 0755 directory restores with R7 PASS and groupOrOtherBits 0, which is the round-4 failure case.\n  - P2: a missing root below a symlinked parent passes R7.\n  - P3: a link to a non-empty directory is refused (exit 2) with 0 tables.\n  - P4-P7 run as non-root uid 1000 in a user namespace. Another owner is refused (exit 2, 0 tables). A 0500 root is refused (exit 2, 0 tables). A symlinked root restores with R7 PASS and owner 1000:1000. A dangling link is refused (exit 2, nothing created).\n  - New P9: a trailing-slash link to a directory whose name contains spaces passes R7.\n  - New P10: a sibling of the link target is untouched.\n- Control: the candidate's T-E15 run against the round-4 restore.sh (2fd69c37) fails T-E15a with the exact R7 'groupOrOtherBits': 1 failure, and fails T-E15c. So the test detects the defect, and the fix removes it.\n- Compose: rg5 (source 16d961d03, code identical to the candidate's) passes C0-C11, with R7 owner 10001:10001, 2 verified, otherOwner 0 and groupOrOtherBits 0. It shows no regression on the named-volume path.\n\nResidual, an observation and not a reopening: probe P8 (a non-root runner, a missing root, and a parent it cannot write) still exits 1 after the database commit. That is the step-5 case ADR-0066 A3.2 item 4 and backup-restore.md §5 document, and it is not one of the two cases this finding names.",
+      "evidence": [
+        "deploy/scripts/restore.sh",
+        "deploy/scripts/tests/backup-restore.test.mjs",
+        "docs/delivery/test-evidence/DG7/code-security/round-7/03-backup-restore-tests.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-7/05-probe-cs-rg7.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-7/05-probe-cs-rg7.tail.mjs.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-7/05b-control-t-e15-on-round4-restore.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-7/02-round-diff.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restore/restore-report.json"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1102",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified by its originating reviewer role (code-security-reviewer, session ef56b33b, T-DG7-REV-CS-RG7) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4. The repairs are SA-ADR74 (solution-architect: ADR-0066 Amendment 3) and DO-D15 (devops-engineer: backup-restore.md); I authored none of it.\n\nWhat the finding required, and what is there now:\n- A dated ADR-0066 amendment recording DO-D14 as built. Amendment 3 (2026-11-25):\n  - A3.1 covers the .backup-state config listing and the four finish-phase refusal reasons.\n  - A3.2 covers --evidence-owner and its validation message, the default owner, the step-5 chown, 0700/0600, and the R7 row with owner, otherOwner and groupOrOtherBits. Re-read against restore.sh on this candidate, it matches.\n  - §7 step 5, the R7 row of §8, A2.6, A2.7 and residual 9 point to it.\n- A2.6 restated from rg4c: A3.4 records rg4, rg4b (FAIL at C2b, cause given) and rg4c (PASS).\n- backup-restore.md §8 records rg4c (PASS, C0-C11, timings row) and no longer says the extended drill has not been run. §10 and the Arabic summary are updated too.\n\nTwo remaining drifts make no claim false, so this is not a reopening. A3.2 item 1 quotes `stat -c` for the default owner, but A3.3 item 1 states the resolved-target rule for a link, and the code (stat -L) follows A3.3. The 'next amendment' recording DO-D15's exact messages is explicitly deferred by A3.3.",
+      "evidence": [
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "docs/handover/backup-restore.md",
+        "deploy/scripts/restore.sh",
+        "docs/delivery/handbacks/DG7/T-DG7-SA-ADR74-solution-architect.md",
+        "docs/delivery/handbacks/DG7/T-DG7-DO-D15-devops-engineer.md",
+        "docs/delivery/test-evidence/DG7/code-security/round-7/02-round-diff.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-compose-backup-drill.log"
+      ]
+    }
+  ]
+}
