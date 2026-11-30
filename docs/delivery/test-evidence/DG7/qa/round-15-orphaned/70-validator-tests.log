@@ -1,0 +1,379 @@
+### 70-validator-tests start clone /var/tmp/mth-run.3znvQ1/claude-0/rv 2026-11-30T20:26:24Z node v22.23.5 HEAD e508250829395fe2694ed54ca3bad031880c34f1 LANG=unset LC_ALL=unset free=25813MB load=7.97 9.96 9.20
+### $ node --test tools/gates/tests/validator.test.mjs
+TAP version 13
+# Subtest: a fully evidenced DG0 gate passes in current and historical mode
+ok 1 - a fully evidenced DG0 gate passes in current and historical mode
+  ---
+  duration_ms: 1253.163665
+  type: 'test'
+  ...
+# Subtest: A24: a missing specialist reviewer fails the gate
+ok 2 - A24: a missing specialist reviewer fails the gate
+  ---
+  duration_ms: 70.076347
+  type: 'test'
+  ...
+# Subtest: A23: a reviewer who authored the scope, or who is an owner, is rejected
+ok 3 - A23: a reviewer who authored the scope, or who is an owner, is rejected
+  ---
+  duration_ms: 1042.754313
+  type: 'test'
+  ...
+# Subtest: A23: reviewers sharing one invocation are not independent
+ok 4 - A23: reviewers sharing one invocation are not independent
+  ---
+  duration_ms: 252.262953
+  type: 'test'
+  ...
+# Subtest: A24 / F-DG0-102: fabricated or incomplete provenance is rejected
+ok 5 - A24 / F-DG0-102: fabricated or incomplete provenance is rejected
+  ---
+  duration_ms: 1668.853475
+  type: 'test'
+  ...
+# Subtest: F-DG0-201: a review bound to an unrelated run of the same role is rejected
+ok 6 - F-DG0-201: a review bound to an unrelated run of the same role is rejected
+  ---
+  duration_ms: 734.305951
+  type: 'test'
+  ...
+# Subtest: A24: failed or BLOCKED checks and non-PASS verdicts fail the gate
+ok 7 - A24: failed or BLOCKED checks and non-PASS verdicts fail the gate
+  ---
+  duration_ms: 1317.678775
+  type: 'test'
+  ...
+# Subtest: A24: unresolved blocking findings fail the gate; owners cannot verify their own fix
+ok 8 - A24: unresolved blocking findings fail the gate; owners cannot verify their own fix
+  ---
+  duration_ms: 645.596545
+  type: 'test'
+  ...
+# Subtest: F-DG0-101: findings cannot escape by relabelling, dropping or downgrading
+ok 9 - F-DG0-101: findings cannot escape by relabelling, dropping or downgrading
+  ---
+  duration_ms: 1770.097139
+  type: 'test'
+  ...
+# Subtest: A24 / F-DG0-106 / F-DG0-202: incomplete requirements, placeholder evidence and coverage gaps fail
+ok 10 - A24 / F-DG0-106 / F-DG0-202: incomplete requirements, placeholder evidence and coverage gaps fail
+  ---
+  duration_ms: 4231.457272
+  type: 'test'
+  ...
+# Subtest: A25: a source change invalidates the approval; review metadata does not
+ok 11 - A25: a source change invalidates the approval; review metadata does not
+  ---
+  duration_ms: 1148.536734
+  type: 'test'
+  ...
+# Subtest: A25 / F-DG0-103: symlinks are part of the candidate identity; submodules are refused
+ok 12 - A25 / F-DG0-103: symlinks are part of the candidate identity; submodules are refused
+  ---
+  duration_ms: 141.669613
+  type: 'test'
+  ...
+# Subtest: F-DG0-104: the manifest spec must equal the stage spec and the approved policy
+ok 13 - F-DG0-104: the manifest spec must equal the stage spec and the approved policy
+  ---
+  duration_ms: 793.579429
+  type: 'test'
+  ...
+# Subtest: A25: a tampered manifest or a stale review candidate is detected
+ok 14 - A25: a tampered manifest or a stale review candidate is detected
+  ---
+  duration_ms: 891.187415
+  type: 'test'
+  ...
+# Subtest: F-DG0-102: approval records are immutable after approval (historical mode)
+ok 15 - F-DG0-102: approval records are immutable after approval (historical mode)
+  ---
+  duration_ms: 2646.507707
+  type: 'test'
+  ...
+# Subtest: the gate record must be written by the audited release-auditor invocation
+ok 16 - the gate record must be written by the audited release-auditor invocation
+  ---
+  duration_ms: 461.185701
+  type: 'test'
+  ...
+# Subtest: A24: the pipeline cannot advance past a gate that is not APPROVED
+ok 17 - A24: the pipeline cannot advance past a gate that is not APPROVED
+  ---
+  duration_ms: 1277.107616
+  type: 'test'
+  ...
+# Subtest: illegal stage transitions are rejected
+ok 18 - illegal stage transitions are rejected
+  ---
+  duration_ms: 162.566407
+  type: 'test'
+  ...
+# Subtest: an APPROVED gate with a BLOCKED decision or blocking conditions fails
+ok 19 - an APPROVED gate with a BLOCKED decision or blocking conditions fails
+  ---
+  duration_ms: 444.562936
+  type: 'test'
+  ...
+# Subtest: F-DG0-107: the CSV parser rejects text after a closing quote and ragged rows
+ok 20 - F-DG0-107: the CSV parser rejects text after a closing quote and ragged rows
+  ---
+  duration_ms: 0.716625
+  type: 'test'
+  ...
+# Subtest: F-DG0-110 / F-DG0-204: closure comes from the reviewer's own verification sidecar and bound run
+ok 21 - F-DG0-110 / F-DG0-204: closure comes from the reviewer's own verification sidecar and bound run
+  ---
+  duration_ms: 2430.478908
+  type: 'test'
+  ...
+# Subtest: F-DG0-101 residual: deleting an earlier review round is detected
+ok 22 - F-DG0-101 residual: deleting an earlier review round is detected
+  ---
+  duration_ms: 1014.668369
+  type: 'test'
+  ...
+# Subtest: F-DG0-205: evidence that is a symlink to a file outside the repository is rejected
+ok 23 - F-DG0-205: evidence that is a symlink to a file outside the repository is rejected
+  ---
+  duration_ms: 248.309136
+  type: 'test'
+  ...
+# Subtest: F-DG0-112 / F-DG0-206: file mode and entry type are part of the candidate identity
+ok 24 - F-DG0-112 / F-DG0-206: file mode and entry type are part of the candidate identity
+  ---
+  duration_ms: 46.36701
+  type: 'test'
+  ...
+# Subtest: F-DG0-115: reviewer artefacts cannot be edited after the run, committed or not
+ok 25 - F-DG0-115: reviewer artefacts cannot be edited after the run, committed or not
+  ---
+  duration_ms: 1473.22413
+  type: 'test'
+  ...
+# Subtest: F-DG0-208: round metadata must match the committed manifest of its candidate
+ok 26 - F-DG0-208: round metadata must match the committed manifest of its candidate
+  ---
+  duration_ms: 357.402835
+  type: 'test'
+  ...
+# Subtest: F-DG0-102 residual: a verifying record must be the round's listed, schema-valid record
+ok 27 - F-DG0-102 residual: a verifying record must be the round's listed, schema-valid record
+  ---
+  duration_ms: 640.951093
+  type: 'test'
+  ...
+# Subtest: F-DG0-117: observations are accepted only through specialist and auditor sidecars
+ok 28 - F-DG0-117: observations are accepted only through specialist and auditor sidecars
+  ---
+  duration_ms: 514.439296
+  type: 'test'
+  ...
+# Subtest: F-DG0-116: with core.fileMode=false tracked modes come from the index
+ok 29 - F-DG0-116: with core.fileMode=false tracked modes come from the index
+  ---
+  duration_ms: 71.597202
+  type: 'test'
+  ...
+# Subtest: F-DG0-115 residual: an evil merge cannot rewrite committed evidence
+ok 30 - F-DG0-115 residual: an evil merge cannot rewrite committed evidence
+  ---
+  duration_ms: 505.281619
+  type: 'test'
+  ...
+# Subtest: F-DG0-118: skip-worktree / assume-unchanged cannot hide edited evidence
+ok 31 - F-DG0-118: skip-worktree / assume-unchanged cannot hide edited evidence
+  ---
+  duration_ms: 312.888705
+  type: 'test'
+  ...
+# Subtest: F-DG0-119: only content replayed from the run's own successful Write/Edit calls is bound
+ok 32 - F-DG0-119: only content replayed from the run's own successful Write/Edit calls is bound
+  ---
+  duration_ms: 388.428647
+  type: 'test'
+  ...
+# Subtest: F-DG0-121 / F-DG0-211: the gate file must be what the auditor run wrote
+ok 33 - F-DG0-121 / F-DG0-211: the gate file must be what the auditor run wrote
+  ---
+  duration_ms: 382.95737
+  type: 'test'
+  ...
+# Subtest: F-DG0-212: a round manifest must describe its source commit; runs start from a commit containing it
+ok 34 - F-DG0-212: a round manifest must describe its source commit; runs start from a commit containing it
+  ---
+  duration_ms: 930.545018
+  type: 'test'
+  ...
+# Subtest: F-DG0-115 residual: a back-dated side branch merged in cannot replace committed evidence
+ok 35 - F-DG0-115 residual: a back-dated side branch merged in cannot replace committed evidence
+  ---
+  duration_ms: 630.821766
+  type: 'test'
+  ...
+# Subtest: F-DG0-115 defence in depth: meta.tool_authored cannot vouch for content the transcript never wrote
+ok 36 - F-DG0-115 defence in depth: meta.tool_authored cannot vouch for content the transcript never wrote
+  ---
+  duration_ms: 622.031101
+  type: 'test'
+  ...
+# Subtest: D-022: only a CLI-replayed prompt binds a transcript to its run; the same text in a tool result does not
+ok 37 - D-022: only a CLI-replayed prompt binds a transcript to its run; the same text in a tool result does not
+  ---
+  duration_ms: 377.734044
+  type: 'test'
+  ...
+# Subtest: F-DG0-132: an empty or newline-only transcript fails every transcript check
+ok 38 - F-DG0-132: an empty or newline-only transcript fails every transcript check
+  ---
+  duration_ms: 758.81821
+  type: 'test'
+  ...
+# Subtest: F-DG0-133: the assignment named in the replayed prompt must be the one recorded in meta
+ok 39 - F-DG0-133: the assignment named in the replayed prompt must be the one recorded in meta
+  ---
+  duration_ms: 329.731648
+  type: 'test'
+  ...
+# Subtest: F-DG0-223: a genuine prompt binds when the checkout path contains spaces
+ok 40 - F-DG0-223: a genuine prompt binds when the checkout path contains spaces
+  ---
+  duration_ms: 490.905824
+  type: 'test'
+  ...
+# Subtest: F-DG0-224: the validator loads its schemas from a path with spaces and non-ASCII characters
+ok 41 - F-DG0-224: the validator loads its schemas from a path with spaces and non-ASCII characters
+  ---
+  duration_ms: 76.992839
+  type: 'test'
+  ...
+# Subtest: D-024: a run that changed configuration outside the candidate is rejected
+ok 42 - D-024: a run that changed configuration outside the candidate is rejected
+  ---
+  duration_ms: 450.075994
+  type: 'test'
+  ...
+# Subtest: D-025: gate records must come from Bash-sandboxed runs
+ok 43 - D-025: gate records must come from Bash-sandboxed runs
+  ---
+  duration_ms: 607.705686
+  type: 'test'
+  ...
+# Subtest: F-DG7-1212: a gate record from a run whose Bash sandbox was disabled at run time is rejected
+ok 44 - F-DG7-1212: a gate record from a run whose Bash sandbox was disabled at run time is rejected
+  ---
+  duration_ms: 1382.325887
+  type: 'test'
+  ...
+# Subtest: F-DG0-145/D-030: gate records must come from runs whose whole agent process was confined to the role's own areas
+ok 45 - F-DG0-145/D-030: gate records must come from runs whose whole agent process was confined to the role's own areas
+  ---
+  duration_ms: 5178.716667
+  type: 'test'
+  ...
+# Subtest: F-DG0-230: the sandbox deny list must protect the run's own repository, not some other directory
+ok 46 - F-DG0-230: the sandbox deny list must protect the run's own repository, not some other directory
+  ---
+  duration_ms: 496.339791
+  type: 'test'
+  ...
+# Subtest: F-DG0-233: meta.cwd is bound to the transcript (the CLI init line and the replayed prompt)
+ok 47 - F-DG0-233: meta.cwd is bound to the transcript (the CLI init line and the replayed prompt)
+  ---
+  duration_ms: 1191.027265
+  type: 'test'
+  ...
+# Subtest: F-DG0-146/F-DG0-236: concurrent sandbox mount stubs do not perturb the working-tree candidate; anything else still does
+ok 48 - F-DG0-146/F-DG0-236: concurrent sandbox mount stubs do not perturb the working-tree candidate; anything else still does
+  ---
+  duration_ms: 335.894425
+  type: 'test'
+  ...
+# Subtest: D-035: findManifest tolerates a pruned (missing) source_commit but still enforces entries self-consistency
+ok 49 - D-035: findManifest tolerates a pruned (missing) source_commit but still enforces entries self-consistency
+  ---
+  duration_ms: 272.767545
+  type: 'test'
+  ...
+# Subtest: D-036: a gate whose source_commit does not exist is rejected in current mode too (F-DG0-240/155)
+ok 50 - D-036: a gate whose source_commit does not exist is rejected in current mode too (F-DG0-240/155)
+  ---
+  duration_ms: 458.06463
+  type: 'test'
+  ...
+# Subtest: D-037 / F-DG0-241: a gate source_commit that exists but is OFF this branch is rejected (D-036 only checked resolvability)
+ok 51 - D-037 / F-DG0-241: a gate source_commit that exists but is OFF this branch is rejected (D-036 only checked resolvability)
+  ---
+  duration_ms: 943.137343
+  type: 'test'
+  ...
+# Subtest: D-039/D-040 / F-DG0-164/166/246/249: checkClosure binds the fix to the verifying run's head, not forgeable round metadata
+ok 52 - D-039/D-040 / F-DG0-164/166/246/249: checkClosure binds the fix to the verifying run's head, not forgeable round metadata
+  ---
+  duration_ms: 1350.703966
+  type: 'test'
+  ...
+# Subtest: D-044 / F-DG0-250: a fix_revision that is an annotated tag object (not a commit) is rejected
+ok 53 - D-044 / F-DG0-250: a fix_revision that is an annotated tag object (not a commit) is rejected
+  ---
+  duration_ms: 694.529328
+  type: 'test'
+  ...
+# Subtest: D-044 / F-DG0-251: a head_commit_at_start that is an annotated tag object (not a commit) is rejected
+ok 54 - D-044 / F-DG0-251: a head_commit_at_start that is an annotated tag object (not a commit) is rejected
+  ---
+  duration_ms: 651.280981
+  type: 'test'
+  ...
+# Subtest: D-045 / F-DG0-171 / F-DG0-251: a review round's source_commit that is an annotated tag object (not a commit) is rejected
+ok 55 - D-045 / F-DG0-171 / F-DG0-251: a review round's source_commit that is an annotated tag object (not a commit) is rejected
+  ---
+  duration_ms: 804.383397
+  type: 'test'
+  ...
+# Subtest: D-042 / F-DG0-169: a closure verified in a round whose source_commit is absent is rejected (anchor 1 is unconditional)
+ok 56 - D-042 / F-DG0-169: a closure verified in a round whose source_commit is absent is rejected (anchor 1 is unconditional)
+  ---
+  duration_ms: 705.003038
+  type: 'test'
+  ...
+# Subtest: D-039 / F-DG0-164: checkInvocation requires a present head_commit_at_start that contains the manifest -- no absent-round escape
+ok 57 - D-039 / F-DG0-164: checkInvocation requires a present head_commit_at_start that contains the manifest -- no absent-round escape
+  ---
+  duration_ms: 906.115779
+  type: 'test'
+  ...
+# Subtest: D-039 / F-DG0-165: a later-round findings sidecar cannot reclassify a finding's immutable fields
+ok 58 - D-039 / F-DG0-165: a later-round findings sidecar cannot reclassify a finding's immutable fields
+  ---
+  duration_ms: 352.106888
+  type: 'test'
+  ...
+# Subtest: D-039 / F-DG0-248: validateGate refuses a shallow clone
+ok 59 - D-039 / F-DG0-248: validateGate refuses a shallow clone
+  ---
+  duration_ms: 900.936227
+  type: 'test'
+  ...
+# Subtest: D-038 / F-DG0-158: every finding a sidecar raises must be in findings.json; the record-less drop exemption is withdrawn
+ok 60 - D-038 / F-DG0-158: every finding a sidecar raises must be in findings.json; the record-less drop exemption is withdrawn
+  ---
+  duration_ms: 629.843001
+  type: 'test'
+  ...
+# Subtest: D-038 / F-DG0-163: the schema subset validator rejects extra keys named after Object.prototype members
+ok 61 - D-038 / F-DG0-163: the schema subset validator rejects extra keys named after Object.prototype members
+  ---
+  duration_ms: 0.459801
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55903.957288
+### 70-validator-tests end 2026-11-30T20:27:20Z exit=0 free=25798MB load=7.97 9.63 9.14

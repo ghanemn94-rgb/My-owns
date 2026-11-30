@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# qa-verifier DG7 round 15, lane C (after lane A): gate-tool tests, release/licence/deploy tool tests, dependency and
+# SBOM checks, secret scans, generated-document checks, handover tools, the protocol audit, OpenAPI coverage over the
+# contract suite, the A26 regression test on the candidate, and the A27 resumption re-drill. Ports 32520-32539.
+set -u
+. "$(dirname "$0")/env.sh"
+R="bash $S/run.sh"
+M=/home/user/My-owns
+# C1: port-free part (70/71 ran separately, before this script).
+$R 72-release-tool-tests-per-file bash -c 'for f in tools/release/tests/*.test.mjs licenses/tests/*.test.mjs; do s=$(date +%s); MTH_PNPM_STORE="$TMPDIR/pnpm-store" node --test "$f" > "$TMPDIR/t.out" 2>&1; rc=$?; echo "$f exit=$rc $(( $(date +%s)-s ))s $(grep -E "^# (pass|fail|cancelled|skipped|todo)" "$TMPDIR/t.out" | tr "\n" " ")"; grep -E "^not ok|# SKIP|BLOCKED" "$TMPDIR/t.out" | head -8; done; rm -f "$TMPDIR/t.out"'
+$R 73-deploy-tool-tests bash -c 'node --test $(ls deploy/scripts/tests/*.test.mjs | grep -v -e backup-restore -e transfer-drill)'
+$R 73c-backup-compose-layout npx vitest run --configLoader runner deploy/scripts/tests/backup-compose-layout.vitest.mjs
+$R 11-deps-verify bash -c 'echo "### pnpm deps:verify with timeout 180 (no network in this sandbox)"; npm_config_cache="$TMPDIR/npm-cache" timeout 180 pnpm deps:verify 2>&1 | tail -6; echo "rc=${PIPESTATUS[0]}"; echo "### offline exact-pin probe"; node -e "const fs=require(\"fs\"),cp=require(\"child_process\");const fl=cp.execSync(\"git ls-files \\\"package.json\\\" \\\"*/package.json\\\" \\\"*/*/package.json\\\"\").toString().trim().split(\"\\n\").filter(f=>!f.includes(\"node_modules\")&&!f.startsWith(\"trading_agent\"));let n=0,bad=[];for(const f of fl){const j=JSON.parse(fs.readFileSync(f));for(const k of [\"dependencies\",\"devDependencies\",\"optionalDependencies\"])for(const [d,v] of Object.entries(j[k]||{})){n++;if(!/^(\\d+\\.\\d+\\.\\d+(-[\\w.]+)?|workspace:\\*)$/.test(v))bad.push(f+\" \"+d+\" \"+v)}}console.log(\"manifests\",fl.length,\"pins\",n,\"non-exact\",bad.length,bad.join(\"; \"))"; echo "### sbom --check"; node licenses/generate-sbom.mjs --check; echo "rc=$?"'
+$R 59-generated-checks bash -c 'for c in "tools/release/service-list.mjs --check" "tools/release/role-matrix.mjs --check" "tools/release/migration-catalogue.mjs --check" "tools/release/connector-handover.mjs --check" "tools/release/automation-jobs.mjs --check" "deploy/scripts/generate-env-example.mjs --check"; do echo "## node $c"; node $c 2>&1 | tail -3; echo "exit=${PIPESTATUS[0]}"; done'
+RA=$M/docs/delivery/test-evidence/DG7/orchestrator/protocol-audit/protocol-audit-rg3.json
+$R 54-handover-tools bash -c 'echo "## claims-scan"; node tools/release/claims-scan.mjs 2>&1 | tail -3; echo "exit=${PIPESTATUS[0]}"; echo "## known-limitations names report sha256: $(grep -o "SHA-256 \`[0-9a-f]*\`" docs/handover/known-limitations.md | head -1); rg3 report: $(sha256sum '"$RA"' | cut -c1-64)"; echo "## known-limitations --check (rg3)"; node tools/release/known-limitations.mjs --protocol-audit '"$RA"' --check 2>&1 | tail -3; echo "exit=${PIPESTATUS[0]}"; echo "## check-handover strict (rg3)"; MTH_STRICT_HANDOVER=1 node tools/release/check-handover.mjs --protocol-audit '"$RA"' 2>&1 | tail -22; echo "exit=${PIPESTATUS[0]}"; echo "## release-notes --check"; node tools/release/release-notes.mjs --csv docs/delivery/requirements.csv --deps docs/handover/external-dependencies.json --provisional apps/web/src/i18n --out docs/handover/release-notes.md --disclosures tools/release/release-notes-disclosures.json --check 2>&1 | tail -3; echo "exit=${PIPESTATUS[0]}"'
+( cd "$M" && { echo "## protocol-audit --all on the main repository at HEAD $(git rev-parse HEAD) $(date -u +%FT%TZ)"; node tools/release/protocol-audit.mjs --all --json "$E/55-protocol-audit.json" 2>&1; echo "exit=$?"; } > "$E/55-protocol-audit.log" 2>&1 )
+bash $S/a27-redrill.sh > "$E/52-a27-redrill.log" 2>&1; echo "a27 exit=$?" >> "$E/52-a27-redrill.log"
+
+echo "laneC1 done $(date -u +%FT%TZ)"

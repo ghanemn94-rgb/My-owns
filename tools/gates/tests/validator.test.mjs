@@ -1237,6 +1237,23 @@ test("D-039 / F-DG0-165: a later-round findings sidecar cannot reclassify a find
     `a later-round downgrade of mandatory_violation must be rejected; got: ${errs.join(" | ")}`);
 });
 
+test("F-DG7-1231 / D-291: a later sidecar may re-list an earlier finding with its original reporter, nothing else", () => {
+  const { repo } = buildValidRepo();
+  approveAndCommit(repo);
+  const orig = get(repo, "docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json").findings.find((f) => f.id === "F-DG0-101");
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [orig] });
+  const relisted = validateGate(repo, "DG0");
+  assert.ok(!relisted.some((e) => /reported_by .* but the sidecar belongs to/.test(e)), `a verbatim re-listing must pass the reporter check; got: ${relisted.join(" | ")}`);
+  // A NEW finding whose reported_by is not the sidecar's role is still rejected.
+  put(repo, "docs/delivery/reviews/DG0/round-2/qa-verifier.findings.json", { findings: [{ ...orig, id: "F-DG0-9999" }] });
+  assert.ok(validateGate(repo, "DG0").some((e) => /finding F-DG0-9999 reported_by code-security-reviewer but the sidecar belongs to qa-verifier/.test(e)),
+    "a new finding with a foreign reported_by must still be rejected");
+  // A re-listing that claims a different reporter than the first sidecar is still rejected.
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [{ ...orig, reported_by: "qa-verifier" }] });
+  assert.ok(validateGate(repo, "DG0").some((e) => /reported_by qa-verifier but the sidecar belongs to domain-reviewer/.test(e)),
+    "a re-listing with another reporter must still be rejected");
+});
+
 test("D-039 / F-DG0-248: validateGate refuses a shallow clone", () => {
   const { repo } = buildValidRepo();
   approveAndCommit(repo);

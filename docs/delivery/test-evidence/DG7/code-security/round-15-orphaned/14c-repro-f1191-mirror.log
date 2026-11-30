@@ -1,0 +1,19 @@
+## clone HEAD ebb132c6dc7729a29b81db0e0f7a3504ee40858a, node v22.23.5
+## (A) as committed: F-DG7-1191 and round-13 sidecar errors
+  - docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json: finding F-DG7-1191 reported_by qa-verifier but the sidecar belongs to domain-reviewer
+  - finding F-DG7-1191 (Low): findings.json verification by qa-verifier, sidecar by domain-reviewer
+  - finding F-DG7-1191 (Low): verification invocation is not the verifying reviewer's own run for round-14
+  - finding F-DG7-1191 (Low): findings.json verification evidence differs from the sidecar
+  - finding F-DG7-1191 (Low): fix 4f0e8fc27e is not in the gate candidate
+## (B) tie rule: validator keeps the FIRST same-round PASS (rules.mjs:695, role order domain..qa); import-findings keeps the LAST (import-findings.mjs:37,67)
+695:        if (!prev || entry.round > prev.round || (entry.round === prev.round && v.result === "FAIL")) out.set(v.finding_id, entry);
+37:  for (const role of ["domain-reviewer", "code-security-reviewer", "qa-verifier", "release-auditor"]) {
+## (C) disposable edit: findings.json F-DG7-1191.verification := the round-14 domain-reviewer sidecar entry
+edited findings.json in the clone
+## (D) after the edit
+  - docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json: finding F-DG7-1191 reported_by qa-verifier but the sidecar belongs to domain-reviewer
+  - finding F-DG7-1191 (Low): fix 4f0e8fc27e is not in the gate candidate
+## (E) disposable removal of the orchestrator-authored round-13 sidecar
+  - review rounds: DG7 round 13 domain-reviewer: record lists findings but its .findings.json sidecar is missing
+  - write-once: docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json is missing from the working tree
+## done

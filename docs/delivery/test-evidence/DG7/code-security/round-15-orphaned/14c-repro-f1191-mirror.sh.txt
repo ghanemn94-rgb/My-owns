@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Reproduction for the round-15 code-security finding on validator errors left by the D-290 record repairs.
+# Runs ONLY in a disposable clone given as $1 (never in the candidate tree). Read-only for the real repository.
+set -u
+C="$1"; cd "$C" || exit 2
+echo "## clone HEAD $(git rev-parse HEAD), node $(node --version)"
+errs() { node tools/gates/validate.mjs --stage DG7 2>&1 | grep -E "F-DG7-1191|round-13/domain-reviewer" ; }
+echo "## (A) as committed: F-DG7-1191 and round-13 sidecar errors"; errs
+echo "## (B) tie rule: validator keeps the FIRST same-round PASS (rules.mjs:695, role order domain..qa); import-findings keeps the LAST (import-findings.mjs:37,67)"
+grep -n "entry.round === prev.round" tools/gates/lib/rules.mjs
+grep -n 'for (const role of \["domain-reviewer"' tools/gates/import-findings.mjs
+echo "## (C) disposable edit: findings.json F-DG7-1191.verification := the round-14 domain-reviewer sidecar entry"
+node -e '
+const fs=require("fs");const p="docs/delivery/findings.json";const d=JSON.parse(fs.readFileSync(p,"utf8"));
+const rec=JSON.parse(fs.readFileSync("docs/delivery/reviews/DG7/round-14/domain-reviewer.json","utf8"));
+const v=JSON.parse(fs.readFileSync("docs/delivery/reviews/DG7/round-14/domain-reviewer.verifications.json","utf8")).verifications.find(x=>x.finding_id==="F-DG7-1191");
+const f=d.findings.find(x=>x.id==="F-DG7-1191");
+f.verification={by_role:"domain-reviewer",invocation_reference:rec.invocation_reference,at:rec.reviewed_at,result:v.result,evidence:v.evidence||[],note:v.note||""};
+fs.writeFileSync(p,JSON.stringify(d,null,2)+"\n");console.log("edited findings.json in the clone");'
+echo "## (D) after the edit"; errs
+echo "## (E) disposable removal of the orchestrator-authored round-13 sidecar"
+git rm -q --cached docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json; rm docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json
+node tools/gates/validate.mjs --stage DG7 2>&1 | grep -E "round 13|round-13"
+echo "## done"

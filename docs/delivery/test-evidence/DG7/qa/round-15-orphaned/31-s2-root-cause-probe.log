@@ -1,0 +1,27 @@
+# qa-verifier DG7 round 15: S2 root-cause probe on candidate 7af76dac (clone at e50825082), secret-scan.mjs --scope path on four
+# synthetic one-line files built in $TMPDIR and deleted afterwards. EDITORIAL: every '://' in the quoted lines below is written ':/ /'
+# so that this committed log does not itself become an S2 history hit (the very defect class of F-DG7-1211/1221). The
+# literal password of case d was a synthetic word, shown as <literal>. Inputs: a = scheme, '://', mask('R2','user'), '@host'
+# (scan-assets' mask split over user and password); b = the scanner's own [S2:...] mask in the password; c = user only; d = a
+# literal password. Expected per ADR-0063 A1.2 as written: a FAIL (not covered), b PASS, c PASS, d FAIL (true positive).
+## a-split-R: http:/ /[R2:user…]@trusted.com/x
+S2 /var/tmp/mth-run.3znvQ1/claude-0/s2/a-split-R.txt:1: http:/ /[R2:[S2:user…]@trusted.com/x (value sha256 cdbd014c41fd)
+secret-scan: FAIL (1 hits)
+exit=1
+## b-own-S-password: postgres:/ /app:[S2:xsec…]@db:5432/x
+secret-scan: PASS (path; 1 files; allowed 0; canary (documented) 0)
+exit=0
+## c-unmasked-user-only: http:/ /user@trusted.com/x
+secret-scan: PASS (path; 1 files; allowed 0; canary (documented) 0)
+exit=0
+## d-real-password: postgres:/ /app:<literal>@db:5432/x
+S2 /var/tmp/mth-run.3znvQ1/claude-0/s2/d-real-password.txt:1: postgres:/ /app:[S2:hunt…]@db:5432/x (value sha256 2cff303ea8e1)
+secret-scan: FAIL (1 hits)
+exit=1
+# Reading of the allow-list match (tools/release/secret-scan.mjs l.382 at e50825082): an entry applies when its scopes
+# include the scan's scope, rule and valueSha256 match, and (scope === "history" || path glob matches). So the four D-290
+# entries are history-only and VALUE-WIDE in history (path is reason context only, as ADR-0063 A1.1/A1.3 document); they do
+# not apply in the path/payload/envelope scopes, which is why case a still FAILs above (its value sha256 cdbd014c41fd is one
+# of the four allow-listed values). The four allow-listed values are masked fragments ending in the ellipsis and ']' (4-char
+# prefix + U+2026 + ']'), not credentials, so value-wide acceptance in history admits no real password in practice.
+# Root cause (S2's OWN_MASK only exempts a password starting with [S<digit>:) is unchanged, as D-290 discloses.

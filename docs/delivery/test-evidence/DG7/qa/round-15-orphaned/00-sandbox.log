@@ -1,0 +1,28 @@
+### 2026-11-30T20:04:01Z sandbox self-check (session b2d71775)
+socat: /usr/bin/socat socat version 1.8.0.0 on 03 Jul 2026 12:45:49
+bwrap: /usr/bin/bwrap
+touch /tmp/x:
+touch: cannot touch '/tmp/qa-rg15-probe': Read-only file system
+rc=1
+write HOME:
+touch: cannot touch '/root/qa-rg15-probe': Read-only file system
+rc=1
+write tools/gates (protected):
+touch: cannot touch 'tools/gates/qa-probe': Read-only file system
+rc=1
+egress https://registry.npmjs.org:
+curl: (56) CONNECT tunnel failed, response 403
+000
+rc=0
+run dir:
+settings.json
+stderr.log
+transcript.jsonl
+stderr.log so far:
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+grep socat/Sandbox disabled in my run dir:
+docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG15-qa-verifier-20261130T195804Z-b2d71775/transcript.jsonl
+grep rc=0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG15-qa-verifier-20261130T195804Z-b2d71775/sandbox.json'

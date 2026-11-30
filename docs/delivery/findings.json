@@ -16492,26 +16492,28 @@
           "at": "2026-11-30T19:48:00Z",
           "status": "CLOSED_VERIFIED",
           "note": "verified by qa-verifier round 14: PASS"
+        },
+        {
+          "at": "2026-11-30T17:45:00Z",
+          "status": "CLOSED_VERIFIED",
+          "note": "findings.json verification block re-mirrored to the domain-reviewer round-14 sidecar, the one the validator selects (F-DG7-1232, D-291)"
         }
       ],
       "verification": {
-        "by_role": "qa-verifier",
+        "by_role": "domain-reviewer",
         "invocation_reference": {
           "kind": "claude-code-cli-session",
-          "run_id": "DG7-T-DG7-REV-QA-RG14-qa-verifier-20261130T164558Z-b203d2cd",
-          "session_id": "b203d2cd-1699-4198-878f-2d702510b335"
+          "run_id": "DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99",
+          "session_id": "140c3a99-0ca1-49ee-a1dc-66fece77dffc"
         },
-        "at": "2026-11-30T19:48:00Z",
+        "at": "2026-11-30T17:45:00Z",
         "result": "PASS",
         "evidence": [
-          "docs/delivery/test-evidence/DG7/qa/round-14/52c-f1191-verification.log",
-          "docs/delivery/test-evidence/DG7/qa/round-14/52-a27-redrill.log",
-          "docs/delivery/test-evidence/DG7/qa/round-14/00-sandbox.log",
           "docs/delivery/progress.md",
           "docs/delivery/stages.json",
-          "docs/delivery/findings.json"
+          "docs/delivery/test-evidence/DG7/domain/round-14/00-candidate-and-findings.log"
         ],
-        "note": "Verified by the reporter in round 14 on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f (source c2c2b35bdcf767db1384df88804b543356cc0ab4). My run had the Claude Code Bash sandbox active: 0 'socat not installed' lines in its stderr.log. I read progress.md at c2c2b35bd; it is byte-identical at the freeze commit 4b01473b2 (sha256 d365b9a5...) and is not a candidate file (log 52c). The fix revision 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 is an ancestor of c2c2b35bd. The defect I raised in round 12 is gone. (1) The DG7 'Current checkpoint' bullet (l.7) now states DG7's actual state. It names candidate 21b50574 with its PASS full reviews (domain round 10, code-security round 11, qa round 12, under the restored Bash sandbox), the round-9 audit BLOCKED on F-DG7-1151 to 1155, F-DG7-1191 open with the round-13 acceptance FAILED, and why they cannot close on that candidate (D-289). (2) Its next action is the one the records show was then taken: freeze a new candidate (round 14) whose delivery records carry the fixes, three full reviews that verify 1151 to 1154 and 1191, acceptance of 1155 as an unrepairable Low, the re-audit, and only then the A28 seal. It says DG7 is NOT approved until the release-auditor records APPROVED. (3) The D-288 section's 'Then a re-audit (round 11)' now reads '(superseded by D-289: a new candidate and a re-audit after it)' (l.178). The round-13 domain FAIL points are also resolved. F-DG7-1151 to 1155 are now in findings.json (1151 to 1154 FIXED_PENDING_VERIFICATION with fix_revision 4f0e8fc27, 1155 OPEN), so the missing import step no longer applies; the checkpoint lists them as open, with 1155 as unrepairable. stages.json at the freeze shows round 14 on 663e5084 with all three roles, matching the checkpoint. My A27 re-drill at c2c2b35bd (log 52) recovered the next action from the checkpoint bullet itself (K11), and the only commit after it is the round-14 freeze that bullet names. Remaining nuance, not a defect: at 4b01473b2 progress.md still says 'freeze a NEW candidate (round 14)' as the first next step although the freeze commit has happened. The rest of that next action is the current step, and the header rule (reconcile with stages.json first) resolves it. Separate record issues found in this round (F-DG7-1222, F-DG7-1223) are raised as their own findings, not as a reopening of this one. CLOSED_VERIFIED."
+        "note": "Judged afresh in round 14 on candidate sha256:663e5084...e378f (source c2c2b35bd). I am neither the reporter (qa-verifier) nor the owner (delivery-orchestrator). The fix_revision 4f0e8fc27 is an ancestor of c2c2b35bd, and progress.md is unchanged between c2c2b35bd and HEAD. Round 13 failed on three points; each is now repaired. (1) The round-9 findings F-DG7-1151 to 1155 are imported into findings.json. progress.md l.7 now says the round-9 audit BLOCKED on them, that F-DG7-1191 is open, and that the round-13 acceptance FAILED. It no longer calls them 'repaired' or lists 1191 as the only open finding. (2) The next action is the one actually being taken: freeze a new candidate (round 14), all three reviewers review it in full and verify 1151-1154 and 1191, a specialist and the auditor accept 1155, then the re-audit, and the A28 seal only if APPROVED. It adds that DG7 is NOT approved until the release-auditor records APPROVED. stages.json agrees (REVIEWING, round 14 on 663e5084). (3) The D-288 line l.178 that said 'Then a re-audit (round 11)' now reads 'Then a re-audit (superseded by D-289: a new candidate and a re-audit after it)'. A resumer reading progress.md therefore reaches the true state and next action, which is what REQ-DLV-030 requires."
       },
       "fix_revision": "4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2",
       "fix_summary": "Record repairs of D-288/D-289 at 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2: new domain, code-security and qa runs under the restored sandbox (rounds 10 to 12), fix_revisions recorded, decisions.md and environment.md updated, progress.md checkpoint corrected, sandbox probe sandbox-probe-rg10."
@@ -16974,6 +16976,68 @@
       ],
       "fix_revision": "ff233fdf0332a8c4ee8475261cfee97c231caf04",
       "fix_summary": "Repair at ff233fdf0332a8c4ee8475261cfee97c231caf04 (D-290): see decisions.md D-290."
+    },
+    {
+      "id": "F-DG7-1231",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-021",
+      "severity": "Medium",
+      "mandatory_violation": false,
+      "title": "The F-DG7-1222 repair does not work: the orchestrator-authored round-13 sidecar docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json holds a finding reported_by qa-verifier, so 'validate.mjs --stage DG7' now reports 'reported_by qa-verifier but the sidecar belongs to domain-reviewer' in place of the old 'sidecar is missing' error, and DG7 still cannot validate",
+      "reproduction": "At HEAD ebb132c6d (round-15 freeze on source e508250829395fe2694ed54ca3bad031880c34f1): (1) node tools/gates/validate.mjs --stage DG7 (exit 1, 46 problems; docs/delivery/test-evidence/DG7/domain/round-15/01b-validate-stage-DG7.log) includes '- docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json: finding F-DG7-1191 reported_by qa-verifier but the sidecar belongs to domain-reviewer'. (2) tools/gates/lib/rules.mjs l.498 raises this error for every findings sidecar whose finding's reported_by is not the sidecar's role. tools/gates/import-findings.mjs refuses the same mismatch ('reported_by ... != role'), so it applies to every round, not only to the gate round. (3) The sidecar was created by the delivery-orchestrator in ff233fdf0 (git log -- that path) as 'a verbatim copy of the F-DG7-1191 object' (D-290 item 3). F-DG7-1191 was raised by qa-verifier in round 12 (reported_in docs/delivery/reviews/DG7/round-12/qa-verifier.json). The round-13 domain record lists it in findings[] only because that run FAILED its verification, not because it raised it. (4) In the round-14 validator output (docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log) the same record produced 'record lists findings but its .findings.json sidecar is missing'. The repair swapped one permanent error for another.",
+      "expected": "Per F-DG7-1222's own expected text: once the round-15 reviews and the re-audit exist, the DG7 delivery records let 'validate.mjs --stage DG7' reach PASS. A sidecar named <role>.findings.json in a review round holds only findings that role raised, and is reviewer-authored (agent-protocol: sidecars are written by the reviewer's own run). Otherwise the orchestrator records a remedy the validator accepts, for example a decided and tested validator rule for a record that re-lists an earlier-raised finding after a FAIL verification (the DG1 precedent noted in F-DG7-1222), and discloses it for review.",
+      "actual": "The error in the round-13 record remains, in a new form, in every DG7 validation, however round 15 and the re-audit turn out. The new file also places a qa-verifier finding object, written by the orchestrator, in the domain-reviewer's sidecar slot of a write-once round. That file is now itself write-once history. Nothing is approved through it, because the validator fails closed, and the product is unaffected. So it is Medium, not mandatory. It blocks the gate until it is repaired or a validator-accepted remedy is decided (D-192). Owner: the delivery-orchestrator maintains review-round records and tools/gates; no implementer role can edit them. The assignment's owner list names implementer roles only, which contradicts this, and the contradiction is disclosed in my record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-15/01b-validate-stage-DG7.log",
+        "docs/delivery/test-evidence/DG7/domain/round-14/10-validate-stage-DG7.log",
+        "docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json",
+        "docs/delivery/reviews/DG7/round-13/domain-reviewer.json",
+        "tools/gates/lib/rules.mjs",
+        "tools/gates/import-findings.mjs",
+        "docs/delivery/decisions.md"
+      ],
+      "reported_by": "domain-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-15/domain-reviewer.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T20:45:00Z",
+          "status": "OPEN",
+          "note": "Raised by domain-reviewer in DG7 round 15 (T-DG7-REV-DOM-RG15) on candidate sha256:7af76dac. Medium, not mandatory, blocking the gate (D-192): a delivery-record defect left by the F-DG7-1222 repair. The product is unaffected."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1232",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-014",
+      "severity": "Medium",
+      "mandatory_violation": false,
+      "title": "findings.json's verification block for F-DG7-1191 mirrors qa-verifier's round-14 sidecar while the validator selects domain-reviewer's, because import-findings (last role wins) and rules.mjs collectVerifications (first file in the round wins) break a same-round tie in opposite directions; 'validate --stage DG7' reports three errors for it",
+      "reproduction": "(1) node tools/gates/validate.mjs --stage DG7 at HEAD ebb132c6d reports 'finding F-DG7-1191 (Low): findings.json verification by qa-verifier, sidecar by domain-reviewer', '... verification invocation is not the verifying reviewer's own run for round-14' and '... findings.json verification evidence differs from the sidecar' (01b-validate-stage-DG7.log). (2) In round 14, domain-reviewer and qa-verifier both wrote PASS/CLOSED_VERIFIED for F-DG7-1191. tools/gates/import-findings.mjs loops domain, code-security, qa, auditor and overwrites f.verification each time, so qa-verifier's (the last) is kept. tools/gates/lib/rules.mjs collectVerifications reads the round's files in sorted order and replaces an entry only for a higher round or a same-round FAIL, so domain-reviewer's (the first) is kept. checkClosure then compares the two. (3) Reproduction in a disposable copy at HEAD: replacing only F-DG7-1191's findings.json verification block with the one import-findings would write from domain-reviewer's round-14 record and sidecar made exactly these three errors disappear (46 to 43 problems; docs/delivery/test-evidence/DG7/domain/round-15/06-validator-1191-mirror-patched.log). This is the same class of defect as the old-branch F-DG7-998 (D-018 mirror), recurring.",
+      "expected": "When two non-owner reviewers verify one finding in the same round, the validator accepts the findings.json mirror that the orchestrator's own import tool writes, or both tools apply one documented tie-break, with a test. Once the round-15 reviews and the re-audit exist, 'validate.mjs --stage DG7' shows no F-DG7-1191 error.",
+      "actual": "Three errors remain in every DG7 validation unless findings.json is hand-edited or the tools are aligned. The next round in which two reviewers verify the same finding will hit the same mismatch. The closure itself is sound: both sidecars PASS and the reviewers are non-owners. Nothing is approved through it, because the validator fails closed, and the product is unaffected. So it is Medium, not mandatory, and it blocks the gate until repaired (D-192). Owner: the delivery-orchestrator (tools/gates, findings.json); no implementer role may edit them. The contradiction with the assignment's owner list is disclosed in my record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/domain/round-15/01b-validate-stage-DG7.log",
+        "docs/delivery/test-evidence/DG7/domain/round-15/06-validator-1191-mirror-patched.log",
+        "docs/delivery/findings.json",
+        "docs/delivery/reviews/DG7/round-14/domain-reviewer.verifications.json",
+        "docs/delivery/reviews/DG7/round-14/qa-verifier.verifications.json",
+        "tools/gates/import-findings.mjs",
+        "tools/gates/lib/rules.mjs"
+      ],
+      "reported_by": "domain-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-15/domain-reviewer.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T20:45:00Z",
+          "status": "OPEN",
+          "note": "Raised by domain-reviewer in DG7 round 15 (T-DG7-REV-DOM-RG15) on candidate sha256:7af76dac. Medium, not mandatory, blocking the gate (D-192): a findings-mirror inconsistency between import-findings and the validator. The product is unaffected."
+        }
+      ]
     }
   ]
 }

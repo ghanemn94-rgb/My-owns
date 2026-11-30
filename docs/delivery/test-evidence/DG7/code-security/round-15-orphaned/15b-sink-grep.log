@@ -1,0 +1,25 @@
+## clone e50825082; P7 range d8868b2a5..e508250 (non-test files under apps packages deploy tools scripts)
+190
+## sink grep (sql.raw, eval, new Function, child_process exec with shell, innerHTML, dangerouslySetInnerHTML, http(s) CDN urls)
+apps/api/src/modules/transfer/attachments.ts:278:        const r = await sql<{ id: string; key: string; sha: string | null; size: string | null }>`${sql.raw(
+apps/worker/src/handlers/retention/archive.ts:210:                 ${sql.raw(age)}::text AS __age, ${sql.raw(select)}
+apps/worker/src/handlers/retention/archive.ts:211:            FROM ${sql.raw(`public.${ident(e.table_name)}`)} r
+apps/worker/src/handlers/retention/archive.ts:212:           WHERE ${sql.raw(age)} IS NOT NULL
+apps/worker/src/handlers/retention/archive.ts:213:             AND ${sql.raw(age)} < (SELECT as_of FROM retention_run WHERE id = ${runId}) - make_interval(days => ${e.period_days}::int)
+apps/worker/src/handlers/retention/archive.ts:217:           ORDER BY ${sql.raw(order)}`.execute(tx)
+packages/db/src/transfer/export.ts:200:  const r = await sql<Record<string, string | null>>`${sql.raw(
+packages/db/src/transfer/export.ts:244:    const r = await sql<{ id: string; key: string; sha: string; size: string; driver: string | null }>`${sql.raw(
+packages/db/src/transfer/import.ts:267:  BigInt((await sql<{ n: string }>`${sql.raw(query)}`.execute(tx)).rows[0]?.n ?? "0");
+packages/db/src/transfer/import.ts:475:    await sql`${sql.raw(head)}${json}::jsonb${sql.raw(") AS r")}`.execute(ctx.tx);
+packages/db/src/transfer/import.ts:542:    query = sql`${query}${sql.raw(`${open}${prefix}${insert}`)}${json}::jsonb${sql.raw(suffix)}`;
+packages/db/src/transfer/import.ts:558:    await sql`${sql.raw(`UPDATE ${t} SET ${set} FROM jsonb_populate_recordset(NULL::${t}, `)}${`[${lines
+packages/db/src/transfer/import.ts:560:      .join(",")}]`}${sql.raw(`::jsonb) AS r WHERE ${on} AND (${any})`)}`.execute(ctx.tx);
+packages/db/src/transfer/import.ts:577:      }>`${sql.raw(`SELECT max(${quoteIdent(s.col)})::text AS m FROM ${quoteIdent(s.t)}`)}`.execute(ctx.tx)
+packages/db/src/transfer/import.ts:584:      }>`${sql.raw(`SELECT last_value::text AS last, is_called AS called FROM ${s.seq}`)}`.execute(ctx.tx)
+packages/db/src/transfer/import.ts:614:    await sql<{ n: string; lo: string | null; hi: string | null }>`${sql.raw(
+packages/db/src/transfer/import.ts:706:  for (const t of others) await sql`${sql.raw(`ALTER TABLE ${quoteIdent(t.name)} DISABLE TRIGGER USER`)}`.execute(tx);
+packages/db/src/transfer/import.ts:716:  const deleted = (await sql<Record<string, string>>`${sql.raw(`WITH ${deletes} SELECT ${counted}`)}`.execute(tx))
+packages/db/src/transfer/import.ts:777:  for (const t of others) await sql`${sql.raw(`ALTER TABLE ${quoteIdent(t.name)} ENABLE TRIGGER USER`)}`.execute(tx);
+packages/db/src/transfer/recheck.ts:740:    const r = await sql<{ n: string }>`${sql.raw(
+packages/db/src/transfer/table-digest.ts:45:  const r = await sql<Record<string, string | null>>`${sql.raw(
+grep exit (1 = none)=0

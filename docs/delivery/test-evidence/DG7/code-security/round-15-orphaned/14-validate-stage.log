@@ -1,0 +1,49 @@
+## node tools/gates/validate.mjs --stage DG7 (repo HEAD ebb132c6d)
+FAIL gate DG7 (current) (46 problems)
+  - gate DG7: decision is BLOCKED
+  - gate DG7: blocking conditions recorded: B1 (F-DG7-1151, High, mandatory): the gate's domain-reviewer record docs/delivery/reviews/DG7/round-5/domain-reviewer.json comes from run DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88, which exited 1 (ENOSPC, disk full). The validator rejects it ('did not complete successfully'), so there is no valid domain-reviewer review on 21b50574. Required: free disk space, then a new full domain-reviewer review of the same candidate in a new round from a run that exits 0.; B2 (F-DG7-1152, mandatory): nine CLOSED_VERIFIED findings (F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053, 1091, 1092) rest on verifications from exit-1 runs (round 3 and domain round 5). Required: re-verification by a non-owner reviewer in a successful run, imported into findings.json.; B3 (F-DG7-1153, mandatory): twelve CLOSED_VERIFIED findings (F-DG7-1061, 1071, 1072, 1073, 1081, 1082, 1083, 1091, 1092, 1101, 1102, 1111) have no fix_revision. Required: record each real 40-hex fix commit (an ancestor of the verifying round's source_commit, of the verifying run's head and of 453af0ead) and disclose the edit.; B4 (F-DG7-1154, mandatory): since the container rebuild, every DG7 review and audit run (rounds 5 to 9) ran with the D-025 Bash sandbox disabled ('socat not installed ... WITHOUT sandboxing'), so agent shells had network access. D-025's reopen condition was met, but it was not disclosed or recorded in environment.md, and meta.bash_sandbox says true. The D-030 process sandbox held. Required: restore the Bash sandbox (socat; the namespace capability), prove it with the live probe, record the gap and the fix, and re-run the gate's reviews and audit under it. Alternatively, the user can make and record a decision on accepting D-030 alone for these runs. The auditor cannot make that decision.
+  - stages.json: DG7 state REVIEWING not in VERIFYING/APPROVED
+  - stages.json: DG7 candidate sha256:7af76dacdd73394da846e120a09cdb80235c948081a9e3b7754016da2505b3c3 != gate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4
+  - candidate: current content hashes to sha256:7af76dacdd73394da846e120a09cdb80235c948081a9e3b7754016da2505b3c3, approval covers sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4; changed: ~docs/delivery/decisions.md ~docs/delivery/environment.md ~tools/agents/run-agent.sh ~tools/agents/run_meta.py ~tools/agents/tests/test_run_meta.py ~tools/gates/lib/rules.mjs ~tools/gates/tests/validator.test.mjs ~tools/release/secret-allowlist.json
+  - review domain-reviewer (docs/delivery/reviews/DG7/round-5/domain-reviewer.json): invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: did not complete successfully
+  - review domain-reviewer (docs/delivery/reviews/DG7/round-5/domain-reviewer.json): invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: its stderr.log reports 'Sandbox disabled ... WITHOUT sandboxing': its Bash ran unsandboxed
+  - review domain-reviewer (docs/delivery/reviews/DG7/round-5/domain-reviewer.json): invocation DG7-T-DG7-REV-DOM-RG5-domain-reviewer-20261130T062323Z-85862c88: started 2026-11-30T06:23:23Z, before the candidate froze at 2026-11-30T19:57:21Z
+  - review code-security-reviewer (docs/delivery/reviews/DG7/round-7/code-security-reviewer.json): invocation DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b: its stderr.log reports 'Sandbox disabled ... WITHOUT sandboxing': its Bash ran unsandboxed
+  - review code-security-reviewer (docs/delivery/reviews/DG7/round-7/code-security-reviewer.json): invocation DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b: started 2026-11-30T09:14:57Z, before the candidate froze at 2026-11-30T19:57:21Z
+  - review qa-verifier (docs/delivery/reviews/DG7/round-5/qa-verifier.json): invocation DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603: its stderr.log reports 'Sandbox disabled ... WITHOUT sandboxing': its Bash ran unsandboxed
+  - review qa-verifier (docs/delivery/reviews/DG7/round-5/qa-verifier.json): invocation DG7-T-DG7-REV-QA-RG5-qa-verifier-20261130T091457Z-7d503603: started 2026-11-30T09:14:57Z, before the candidate froze at 2026-11-30T19:57:21Z
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): verdict is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-03-provenance-sandbox is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-04-verdicts-and-scope is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-05-findings is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-07-incidents is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): check AUD-RG-R9-12-validate-stage is FAIL
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): invocation DG7-T-DG7-AUDIT-RG-R9-release-auditor-20261130T121805Z-ac6448ea: its stderr.log reports 'Sandbox disabled ... WITHOUT sandboxing': its Bash ran unsandboxed
+  - review release-auditor (docs/delivery/reviews/DG7/round-9/release-auditor.json): invocation DG7-T-DG7-AUDIT-RG-R9-release-auditor-20261130T121805Z-ac6448ea: started 2026-11-30T12:18:05Z, before the candidate froze at 2026-11-30T19:57:21Z
+  - gate DG7: test 'Specialist provenance: distinct sessions, sandbox.json hashes match, no config change; BUT the domain round-5 gate run exited 1 (ENOSPC), and every run from round 5 on ran without the D-025 Bash sandbox (socat missing)' is FAIL
+  - gate DG7: test 'DG7 findings terminal and anchored: 12 CLOSED_VERIFIED without fix_revision; 9 closures from exit-1 runs; F-DG7-1121 and F-DG7-1141 accepted by the release-auditor' is FAIL
+  - gate DG7: test 'Incidents and orchestrator decisions judged from history (round 5-8 structure, tool edits D-282/D-283, drill-script edits D-285, allow-list changes, limited pre-freeze evidence, Compose drills rg3-rg5): sound and disclosed, except the undisclosed sandbox and ENOSPC conditions' is FAIL
+  - gate DG7: test 'Stage validation of DG7 with this gate record: errors beyond this in-flight run' is FAIL
+  - review rounds: DG7 round 15 domain-reviewer: file not found (docs/delivery/reviews/DG7/round-15/domain-reviewer.json)
+  - review rounds: DG7 round 15 code-security-reviewer: file not found (docs/delivery/reviews/DG7/round-15/code-security-reviewer.json)
+  - review rounds: DG7 round 15 qa-verifier: file not found (docs/delivery/reviews/DG7/round-15/qa-verifier.json)
+  - docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json: finding F-DG7-1191 reported_by qa-verifier but the sidecar belongs to domain-reviewer
+  - finding F-DG7-1121 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+  - finding F-DG7-1141 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+  - finding F-DG7-1191 (Low): findings.json verification by qa-verifier, sidecar by domain-reviewer
+  - finding F-DG7-1191 (Low): verification invocation is not the verifying reviewer's own run for round-14
+  - finding F-DG7-1191 (Low): findings.json verification evidence differs from the sidecar
+  - finding F-DG7-1191 (Low): fix 4f0e8fc27e is not in the gate candidate
+  - finding F-DG7-1151 (High, mandatory): fix 4f0e8fc27e is not in the gate candidate
+  - finding F-DG7-1152 (Medium, mandatory): fix 4f0e8fc27e is not in the gate candidate
+  - finding F-DG7-1153 (Medium, mandatory): fix 4f0e8fc27e is not in the gate candidate
+  - finding F-DG7-1154 (Medium, mandatory): fix 4f0e8fc27e is not in the gate candidate
+  - finding F-DG7-1155 (Low): no release-auditor sidecar accepts it
+  - finding F-DG7-1155 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer)
+  - finding F-DG7-1155 (Low): not listed in the gate's accepted_observations
+  - finding F-DG7-1211 (Medium, mandatory): unresolved (FIXED_PENDING_VERIFICATION)
+  - finding F-DG7-1212 (Medium): unresolved (FIXED_PENDING_VERIFICATION)
+  - finding F-DG7-1221 (Medium, mandatory): unresolved (FIXED_PENDING_VERIFICATION)
+  - finding F-DG7-1222 (Medium): unresolved (FIXED_PENDING_VERIFICATION)
+  - finding F-DG7-1223 (Low): unresolved (FIXED_PENDING_VERIFICATION)
+exit=1

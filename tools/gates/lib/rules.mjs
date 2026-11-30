@@ -495,7 +495,12 @@ export function collectRaisedFindings(repo, stageId, errors) {
         for (const f of (data && data.findings) || []) {
           if (f.stage_id !== stageId) errors.push(`${rel}: finding ${f.id} is labelled ${f.stage_id} but was raised in ${stageId}`);
           if (!String(f.id).startsWith(`F-${stageId}-`)) errors.push(`${rel}: finding id ${f.id} does not belong to ${stageId}`);
-          if (f.reported_by !== sidecar[1]) errors.push(`${rel}: finding ${f.id} reported_by ${f.reported_by} but the sidecar belongs to ${sidecar[1]}`);
+          // A sidecar may RE-LIST a finding that an earlier round's sidecar already raised, with the same reporter (the
+          // immutable-field check below still applies to everything else). Without this, an unchanged restatement in a
+          // write-once later record can never be removed or corrected (F-DG7-1231, user-approved narrow change, D-291).
+          const earlier = raised.get(f.id);
+          if (f.reported_by !== sidecar[1] && !(earlier && earlier.finding.reported_by === f.reported_by))
+            errors.push(`${rel}: finding ${f.id} reported_by ${f.reported_by} but the sidecar belongs to ${sidecar[1]}`);
           // A finding's classification is fixed by the sidecar that first raised it. Rounds are processed in ascending
           // order, so the FIRST version seen is the earliest. A later-round sidecar (which, outside the gate round, is not
           // bound to any run) must NOT be able to change an immutable field -- e.g. silently downgrade severity or
