@@ -1,0 +1,74 @@
+TAP version 13
+# A1 ["docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-101 severity (\\"Low\\") differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json (\\"High\\"); a later round cannot reclassify a finding","docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-101 mandatory_violation (false) differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json (true); a later round cannot reclassify a finding"]
+# A2 ["docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-101 requirement (\\"REQ-DLV-002\\") differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json (\\"REQ-DLV-001\\"); a later round cannot reclassify a finding","docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-101 title (\\"something else\\") differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json (\\"validator accepted a missing reviewer\\"); a later round cannot reclassify a finding"]
+# A3 ["docs/delivery/reviews/DG0/round-1/domain-reviewer.findings.json: finding F-DG0-777 reported_by code-security-reviewer but the sidecar belongs to domain-reviewer","finding F-DG0-777 raised in docs/delivery/reviews/DG0/round-1/domain-reviewer.findings.json is missing from findings.json (dropped)"]
+# A4 ["docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-778 reported_by qa-verifier but the sidecar belongs to domain-reviewer","finding F-DG0-778 raised in docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json is missing from findings.json (dropped)"]
+# A5 ["docs/delivery/reviews/DG0/round-2/release-auditor.findings.json: finding F-DG0-779 reported_by code-security-reviewer but the sidecar belongs to release-auditor","finding F-DG0-779 raised in docs/delivery/reviews/DG0/round-2/release-auditor.findings.json is missing from findings.json (dropped)"]
+# A6 ["docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-101 is labelled DG1 but was raised in DG0","docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-101 stage_id (\\"DG1\\") differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json (\\"DG0\\"); a later round cannot reclassify a finding"]
+# A7a []
+# A7b ["docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-101 severity (\\"Low\\") differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json (\\"High\\"); a later round cannot reclassify a finding","docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json: finding F-DG0-101 mandatory_violation (false) differs from its first raising sidecar docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json (true); a later round cannot reclassify a finding","finding F-DG0-101: severity in findings.json (\\"Low\\") differs from the reviewer's (\\"High\\")","finding F-DG0-101: mandatory_violation in findings.json (false) differs from the reviewer's (true)"]
+# A8 ["finding F-DG0-101 (High, mandatory): CLOSED_VERIFIED but no reviewer verifications sidecar verifies it"]
+# Subtest: F-DG7-1231 / D-291: a later sidecar may re-list an earlier finding with its original reporter, nothing else
+ok 1 - F-DG7-1231 / D-291: a later sidecar may re-list an earlier finding with its original reporter, nothing else
+  ---
+  duration_ms: 1463.83536
+  type: 'test'
+  ...
+# Subtest: DOMRG16-A1 relisting that downgrades severity/mandatory is rejected (immutable)
+ok 2 - DOMRG16-A1 relisting that downgrades severity/mandatory is rejected (immutable)
+  ---
+  duration_ms: 624.069606
+  type: 'test'
+  ...
+# Subtest: DOMRG16-A2 relisting that changes title or requirement is rejected
+ok 3 - DOMRG16-A2 relisting that changes title or requirement is rejected
+  ---
+  duration_ms: 706.873555
+  type: 'test'
+  ...
+# Subtest: DOMRG16-A3 relisting into an EARLIER round than the original (foreign reporter) is rejected
+ok 4 - DOMRG16-A3 relisting into an EARLIER round than the original (foreign reporter) is rejected
+  ---
+  duration_ms: 515.067951
+  type: 'test'
+  ...
+# Subtest: DOMRG16-A4 same round: a foreign copy in an alphabetically EARLIER sidecar than the reporter's is rejected
+ok 5 - DOMRG16-A4 same round: a foreign copy in an alphabetically EARLIER sidecar than the reporter's is rejected
+  ---
+  duration_ms: 593.559933
+  type: 'test'
+  ...
+# Subtest: DOMRG16-A5 an invented finding attributed to another role in a foreign sidecar (no earlier raise) is rejected
+ok 6 - DOMRG16-A5 an invented finding attributed to another role in a foreign sidecar (no earlier raise) is rejected
+  ---
+  duration_ms: 727.008128
+  type: 'test'
+  ...
+# Subtest: DOMRG16-A6 relisting with a different stage label is rejected
+ok 7 - DOMRG16-A6 relisting with a different stage label is rejected
+  ---
+  duration_ms: 1050.904148
+  type: 'test'
+  ...
+# Subtest: DOMRG16-A7 relisting with a changed mutable field (reproduction, status) does not change what the validator keeps; findings.json is still compared with the FIRST raise
+ok 8 - DOMRG16-A7 relisting with a changed mutable field (reproduction, status) does not change what the validator keeps; findings.json is still compared with the FIRST raise
+  ---
+  duration_ms: 929.615814
+  type: 'test'
+  ...
+# Subtest: DOMRG16-A8 a verbatim relisting does not close or verify anything: removing the reporter's verification still fails
+ok 9 - DOMRG16-A8 a verbatim relisting does not close or verify anything: removing the reporter's verification still fails
+  ---
+  duration_ms: 383.514272
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8524.845856
+exit=0

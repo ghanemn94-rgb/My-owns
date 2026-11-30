@@ -1,0 +1,39 @@
+port-policy: PostgreSQL listening on port 32320 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+
+ RUN  v3.2.7 /var/tmp/mth-run.ZU03jz/claude-0/rv/c
+
+[integration] PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1); database mth_test_mx3sz663_9dfddaa2 (server_encoding UTF8); applied 135 migrations to a fresh database
+ ✓ |integration| apps/api/test/integration/transfer/config-bundle.test.ts (23 tests) 5041ms
+   ✓ T-D3 the plan > plans each action; a conflict leaves the open draft untouched; invalid is terminal  368ms
+stdout | tests/qa/integration/a19-backup-restore-drill.test.ts
+A19-TIMINGS {"backup.total":4.641307582999998,"backup.dump":0.799,"backup.config":0.172,"backup.verify":1.632,"backup.evidence":1.247,"backup.snapshot":0.337,"restore.total":7.306,"restore.packageChecks":0.406,"restore.targetChecks":0.132,"restore.database":3.173,"restore.evidence":1.162,"restore.checks":2.43,"check.timeToReady":0.18427506999999604}
+
+ ✓ |integration| tests/qa/integration/a19-backup-restore-drill.test.ts (13 tests) 21141ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > backup.sh writes a set with the mth-backup/1 manifest, five timings, and records it audited  4782ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > restore.sh restores into a fresh database and an empty evidence store, passing R1–R8 with timings  7822ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a non-empty target database is refused (exit 2) and left unchanged  821ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a non-empty target evidence store is refused (exit 2); nothing is written to the database  397ms
+   ✓ A19 drill: backup, then restore into a fresh database and an empty evidence store (REQ-S20-019) > a changed byte in a set file is refused (exit 2) naming the file; the target stays empty  354ms
+ ✓ |integration| apps/api/test/integration/transfer/attachments.test.ts (15 tests) 4545ms
+   ✓ T-C16: copy-out reads the rows that name objects from PostgreSQL (scratch database) > the plan's storage_key columns are evidence_content and export_job; their rows are listed and copy-out exits 0 with their manifest  3893ms
+ ✓ |integration| apps/api/test/integration/transfer/config-bundle-roundtrip.test.ts (2 tests) 19895ms
+   ✓ T-D6 demo -> clean installation round trip > imports as drafts, publishes through the existing pipeline, and the published hashes equal the source's  748ms
+   ✓ T-D7 an imported draft is published, and migrated to, exactly as a hand-made one > the pin is unchanged by the commit and the publish; the publish and migration records equal a hand-made publish's  1191ms
+ ✓ |integration| apps/api/test/integration/release/register.test.ts (9 tests) 1949ms
+ ✓ |integration| apps/api/test/integration/transfer/export.test.ts (10 tests) 5439ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition  1597ms
+   ✓ T-C6: the migration-export routes and the transfer.export job > the same Idempotency-Key returns the existing request with 200; a failed export is 422 on both manifests  318ms
+ ✓ |integration| apps/api/test/integration/retention/runs.test.ts (7 tests) 3855ms
+ ✓ |integration| apps/api/test/integration/retention/classes.test.ts (8 tests) 4879ms
+ ✓ |integration| apps/api/test/integration/transfer/import-routes.test.ts (5 tests) 5157ms
+ ✓ |integration| apps/api/test/integration/transfer/export-scope.test.ts (4 tests) 6822ms
+ ✓ |integration| apps/api/test/integration/release/about.test.ts (4 tests) 660ms
+ ✓ |integration| apps/api/test/integration/retention/backups.test.ts (2 tests) 5420ms
+
+ Test Files  12 passed (12)
+      Tests  102 passed (102)
+   Start at  21:51:35
+   Duration  133.40s (transform 9.15s, setup 0ms, collect 43.30s, tests 84.80s, environment 0ms, prepare 132ms)
+
+exit=0

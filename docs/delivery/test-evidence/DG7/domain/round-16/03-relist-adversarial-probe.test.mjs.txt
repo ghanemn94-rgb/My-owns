@@ -1,0 +1,75 @@
+// ---- DOM-RG16 adversarial probes of the D-291 re-listing rule (domain-reviewer, disposable clone only) ----
+const R1 = "docs/delivery/reviews/DG0/round-1/code-security-reviewer.findings.json";
+const orig0 = (repo) => get(repo, R1).findings.find((f) => f.id === "F-DG0-101");
+const reporterErr = (errs, id) => errs.filter((e) => new RegExp(`finding ${id} reported_by .* but the sidecar belongs to`).test(e));
+const immErr = (errs, id, k) => errs.filter((e) => new RegExp(`finding ${id} ${k} .* differs from its first raising sidecar`).test(e));
+function fresh() { const { repo } = buildValidRepo(); approveAndCommit(repo); return repo; }
+test("DOMRG16-A1 relisting that downgrades severity/mandatory is rejected (immutable)", () => {
+  const repo = fresh();
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [{ ...orig0(repo), severity: "Low", mandatory_violation: false }] });
+  const e = validateGate(repo, "DG0");
+  console.log("A1", JSON.stringify(e.filter((x) => /F-DG0-101/.test(x))));
+  assert.equal(reporterErr(e, "F-DG0-101").length, 0);
+  assert.ok(immErr(e, "F-DG0-101", "severity").length === 1 && immErr(e, "F-DG0-101", "mandatory_violation").length === 1);
+});
+test("DOMRG16-A2 relisting that changes title or requirement is rejected", () => {
+  const repo = fresh();
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [{ ...orig0(repo), title: "something else", requirement: "REQ-DLV-002" }] });
+  const e = validateGate(repo, "DG0");
+  console.log("A2", JSON.stringify(e.filter((x) => /F-DG0-101/.test(x))));
+  assert.ok(immErr(e, "F-DG0-101", "title").length === 1 && immErr(e, "F-DG0-101", "requirement").length === 1);
+});
+test("DOMRG16-A3 relisting into an EARLIER round than the original (foreign reporter) is rejected", () => {
+  const repo = fresh();
+  // move the original raise to a phantom round-0 copy? Instead: a foreign copy of a NEW id in round-1 and the 'original' in round-2.
+  const o = orig0(repo);
+  put(repo, "docs/delivery/reviews/DG0/round-1/domain-reviewer.findings.json", { findings: [{ ...o, id: "F-DG0-777" }] });
+  put(repo, "docs/delivery/reviews/DG0/round-2/code-security-reviewer.findings.json", { findings: [{ ...o, id: "F-DG0-777" }] });
+  const e = validateGate(repo, "DG0");
+  console.log("A3", JSON.stringify(e.filter((x) => /F-DG0-777/.test(x))));
+  assert.ok(e.some((x) => /round-1\/domain-reviewer.findings.json: finding F-DG0-777 reported_by code-security-reviewer but the sidecar belongs to domain-reviewer/.test(x)));
+});
+test("DOMRG16-A4 same round: a foreign copy in an alphabetically EARLIER sidecar than the reporter's is rejected", () => {
+  const repo = fresh();
+  const o = { ...orig0(repo), id: "F-DG0-778", reported_by: "qa-verifier" };
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [o] });
+  put(repo, "docs/delivery/reviews/DG0/round-2/qa-verifier.findings.json", { findings: [o] });
+  const e = validateGate(repo, "DG0");
+  console.log("A4", JSON.stringify(e.filter((x) => /F-DG0-778/.test(x))));
+  assert.ok(e.some((x) => /round-2\/domain-reviewer.findings.json: finding F-DG0-778 reported_by qa-verifier but the sidecar belongs to domain-reviewer/.test(x)));
+});
+test("DOMRG16-A5 an invented finding attributed to another role in a foreign sidecar (no earlier raise) is rejected", () => {
+  const repo = fresh();
+  put(repo, "docs/delivery/reviews/DG0/round-2/release-auditor.findings.json", { findings: [{ ...orig0(repo), id: "F-DG0-779" }] });
+  const e = validateGate(repo, "DG0");
+  console.log("A5", JSON.stringify(e.filter((x) => /F-DG0-779/.test(x))));
+  assert.ok(e.some((x) => /finding F-DG0-779 reported_by code-security-reviewer but the sidecar belongs to release-auditor/.test(x)));
+});
+test("DOMRG16-A6 relisting with a different stage label is rejected", () => {
+  const repo = fresh();
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [{ ...orig0(repo), stage_id: "DG1" }] });
+  const e = validateGate(repo, "DG0");
+  console.log("A6", JSON.stringify(e.filter((x) => /F-DG0-101/.test(x))));
+  assert.ok(e.some((x) => /F-DG0-101 is labelled DG1/.test(x)) && immErr(e, "F-DG0-101", "stage_id").length === 1);
+});
+test("DOMRG16-A7 relisting with a changed mutable field (reproduction, status) does not change what the validator keeps; findings.json is still compared with the FIRST raise", () => {
+  const repo = fresh();
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [{ ...orig0(repo), reproduction: "laundered", status: "CLOSED_VERIFIED", severity: "High" }] });
+  const e1 = validateGate(repo, "DG0");
+  console.log("A7a", JSON.stringify(e1.filter((x) => /F-DG0-101/.test(x))));
+  assert.equal(e1.filter((x) => /F-DG0-101/.test(x)).length, 0);
+  // Now try to use the relisting to justify a findings.json downgrade: still rejected against the first raise.
+  edit(repo, "docs/delivery/findings.json", (d) => { d.findings[0].severity = "Low"; d.findings[0].mandatory_violation = false; });
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [{ ...orig0(repo), severity: "Low", mandatory_violation: false }] });
+  const e2 = validateGate(repo, "DG0");
+  console.log("A7b", JSON.stringify(e2.filter((x) => /F-DG0-101/.test(x))));
+  assert.ok(e2.some((x) => /F-DG0-101: severity in findings.json \("Low"\) differs from the reviewer's \("High"\)/.test(x)));
+});
+test("DOMRG16-A8 a verbatim relisting does not close or verify anything: removing the reporter's verification still fails", () => {
+  const repo = fresh();
+  put(repo, "docs/delivery/reviews/DG0/round-2/domain-reviewer.findings.json", { findings: [orig0(repo)] });
+  rmSync(join(repo, "docs/delivery/reviews/DG0/round-2/code-security-reviewer.verifications.json"));
+  const e = validateGate(repo, "DG0");
+  console.log("A8", JSON.stringify(e.filter((x) => /F-DG0-101/.test(x))));
+  assert.ok(e.some((x) => /F-DG0-101/.test(x)));
+});

@@ -1,0 +1,65 @@
+# DG7 round 16 domain-reviewer: identity and sandbox (2026-11-30T21:31:51Z)
+$ sha256sum assignment
+9590c5510507872ff08cf94234521b8d91a6941ef620a7e8bdbb474109b4f90f  docs/delivery/assignments/DG7/round-16/domain-reviewer.md
+$ git rev-parse HEAD; is-shallow
+bb4e6c91d0e4086e1ece590c6288c0ea9e4b643b
+false
+$ git log -2 --oneline
+bb4e6c91d DG7 round 16: freeze candidate eac196a1 and assignments
+ea6fe3899 DG7: allow-list the orphaned qa transcript's quoted probes; D-291 addendum
+$ git diff --stat ea6fe389 HEAD
+ .../DG7/round-16/code-security-reviewer.md         |   144 +
+ .../assignments/DG7/round-16/domain-reviewer.md    |   144 +
+ .../assignments/DG7/round-16/qa-verifier.md        |   144 +
+ .../candidates/DG7/eac196a18471e17a.manifest.json  | 15818 +++++++++++++++++++
+ docs/delivery/stages.json                          |    30 +-
+ 5 files changed, 16276 insertions(+), 4 deletions(-)
+$ node tools/gates/candidate.mjs --stage DG7 
+{"stage":"DG7","source":"working-tree","candidate_id":"sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref ea6fe389926320adae778cad6fc9afc20144d7b9
+{"stage":"DG7","source":"ea6fe389926320adae778cad6fc9afc20144d7b9","candidate_id":"sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b","files":3160}
+exit=0
+$ node tools/gates/candidate.mjs --stage DG7 --ref HEAD
+{"stage":"DG7","source":"HEAD","candidate_id":"sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b","files":3160}
+exit=0
+$ candidate.mjs --diff (tail)
+  "working_tree": "sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b",
+  "matches": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+}
+exit=0
+$ manifest entry diff 7af76dacdd73394d -> eac196a18471e17a
+3160 3160
+changed docs/delivery/decisions.md
+changed tools/gates/lib/rules.mjs
+changed tools/gates/tests/validator.test.mjs
+changed tools/release/secret-allowlist.json
+$ git diff --stat e50825082 ea6fe389 -- tools
+ tools/gates/lib/rules.mjs            |  7 ++++++-
+ tools/gates/tests/validator.test.mjs | 17 +++++++++++++++++
+ tools/release/secret-allowlist.json  | 27 +++++++++++++++++++++++++++
+ 3 files changed, 50 insertions(+), 1 deletion(-)
+$ git diff 453af0ead ea6fe389 -- . ':!docs/delivery' ':!tools' | wc -l
+0
+$ which socat bwrap setpriv
+/usr/bin/socat
+/usr/bin/bwrap
+/usr/bin/setpriv
+$ own stderr.log
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+grep -c 'socat not installed|Sandbox disabled|WITHOUT sandboxing' stderr.log:
+0
+$ python socket to registry.npmjs.org:443
+refused: [Errno -3] Temporary failure in name resolution
+$ node versions
+v22.23.5
+ls: cannot access '/opt/nvm/versions': No such file or directory
+/opt/node-tools
+/opt/node22
+/opt/node22-stock
+/opt/node24
+v24.22.3
+/dev/vda        252G   47G   23G  68% /
