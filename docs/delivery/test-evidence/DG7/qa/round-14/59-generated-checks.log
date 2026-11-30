@@ -1,0 +1,21 @@
+### 59-generated-checks start clone /var/tmp/mth-run.cSOQXa/claude-0/rv 2026-11-30T19:10:25Z node v22.23.5 HEAD c2c2b35bdcf767db1384df88804b543356cc0ab4 LANG=unset LC_ALL=unset free=38652MB load=1.78 2.46 2.71
+### $ bash -c for c in "tools/release/service-list.mjs --check" "tools/release/role-matrix.mjs --check" "tools/release/migration-catalogue.mjs --check" "tools/release/connector-handover.mjs --check" "tools/release/automation-jobs.mjs --check" "deploy/scripts/generate-env-example.mjs --check"; do echo "## node $c"; node $c 2>&1 | tail -3; echo "exit=${PIPESTATUS[0]}"; done
+## node tools/release/service-list.mjs --check
+service-list: OK deploy/service-list.json matches the Compose files
+exit=0
+## node tools/release/role-matrix.mjs --check
+role-matrix: PASS (/var/tmp/mth-run.cSOQXa/claude-0/rv/docs/handover/role-matrix.md is current)
+exit=0
+## node tools/release/migration-catalogue.mjs --check
+PASS: migration catalogue up to date: 135 migrations (73 additive, 38 data_rewrite, 24 destructive)
+exit=0
+## node tools/release/connector-handover.mjs --check
+connector-handover: PASS: docs/handover/api/connectors.md equals a fresh generation
+exit=0
+## node tools/release/automation-jobs.mjs --check
+automation-jobs: PASS (the job table of /var/tmp/mth-run.cSOQXa/claude-0/rv/docs/handover/automation-operations.md is current)
+exit=0
+## node deploy/scripts/generate-env-example.mjs --check
+OK: .env.example lists exactly the 34 ENV_VARS names, none with a value
+exit=0
+### 59-generated-checks end 2026-11-30T19:10:26Z exit=0 free=38652MB load=1.80 2.45 2.70

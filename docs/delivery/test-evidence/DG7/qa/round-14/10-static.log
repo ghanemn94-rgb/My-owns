@@ -1,0 +1,36 @@
+## pnpm typecheck
+packages/db typecheck$ tsc -p tsconfig.json
+packages/db typecheck: Done
+apps/api typecheck$ tsc -p tsconfig.json
+apps/worker typecheck$ tsc -p tsconfig.json
+apps/worker typecheck: Done
+apps/api typecheck: Done
+rc=0
+## pnpm lint
+
+> mobily-transformation-hub@0.1.0 lint /var/tmp/mth-run.cSOQXa/claude-0/rv
+> eslint . --max-warnings=0
+
+rc=0
+## pnpm openapi:lint
+
+> mobily-transformation-hub@0.1.0 openapi:lint /var/tmp/mth-run.cSOQXa/claude-0/rv
+> node scripts/openapi-lint.mjs docs/api/openapi.yaml
+
+PASS docs/api/openapi.yaml: OpenAPI 3.1.1, 965 operations
+rc=0
+## pnpm check:no-cdn
+
+> mobily-transformation-hub@0.1.0 check:no-cdn /var/tmp/mth-run.cSOQXa/claude-0/rv
+> node scripts/check-no-cdn.mjs
+
+PASS no-cdn: scanned apps, packages
+rc=0
+## pnpm format:check
+
+> mobily-transformation-hub@0.1.0 format:check /var/tmp/mth-run.cSOQXa/claude-0/rv
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+rc=0

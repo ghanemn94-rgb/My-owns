@@ -1,0 +1,24 @@
+## protocol-audit DG7 rows: round 12 (HEAD 0d8f5b610) vs round 14 (this run; the tool ran on the main repository, whose HEAD had moved to 35bc660bd during my run)
+round 12:
+{"id":"C1","status":"PASS","n":0} {"id":"C2","status":"HIT","n":28} {"id":"C3","status":"HIT","n":7} {"id":"C4","status":"PASS","n":0} {"id":"C5","status":"HIT","n":1} {"id":"C6","status":"PASS","n":0} {"id":"C7","status":"PASS","n":0} {"id":"C9","status":"PASS","n":0} 
+round 14:
+{"id":"C1","status":"PASS","n":0} {"id":"C2","status":"HIT","n":29} {"id":"C3","status":"HIT","n":7} {"id":"C4","status":"PASS","n":0} {"id":"C5","status":"HIT","n":1} {"id":"C6","status":"PASS","n":0} {"id":"C7","status":"PASS","n":0} {"id":"C9","status":"HIT","n":1} 
+## new C2 hit (DG7)
+24a25
+> {"stage":"DG7","kind":"assignment-missing-elements","assignment":"docs/delivery/assignments/DG7/round-13/domain-reviewer.md","role":"domain-reviewer","missing":["input_output_contracts","dependency_status"]}
+## new C9 hit (DG7)
+[{"stage":"DG7","kind":"history-out-of-order","earlier":{"state":"FIXING","at":"2026-11-30T16:50:00Z"},"later":{"state":"REVIEWING","at":"2026-11-30T16:45:18Z"}}]
+## stages.json DG7 history, last 3 entries, at the round-14 freeze commit 4b01473b2 (the C9 hit is already there, so it is not an in-flight artefact of later commits)
+{"state":"VERIFYING","at":"2026-11-30T12:14:32Z","note":"All three specialists PASS on sha256:21b50574 (domain and qa round 5, code-security round 7); acceptance round 8 for F-D"}
+{"state":"FIXING","at":"2026-11-30T16:50:00Z","note":"Round-9 audit BLOCKED (F-DG7-1151 to 1155) and round-13 acceptance FAILED; record repairs committed in c2c2b35bd; a new "}
+{"state":"REVIEWING","at":"2026-11-30T16:45:18Z","note":"Round 14 frozen on sha256:663e50842a0abac7 (D-289)."}
+## the same at c2c2b35bd (the source commit): last entry
+{"state":"VERIFYING","at":"2026-11-30T12:14:32Z"}
+## when the two entries were written
+4b01473b2 2026-11-30 16:45:54 +0000 DG7 round 14: freeze candidate 663e5084 (delivery records only) and assignments
+## what the state history should show: the round-9 audit record time, the round-13 record commit, the freeze
+2026-11-30T12:40:00Z
+2026-11-30T16:41:54Z
+2026-11-30T16:45:18Z
+## does validate.mjs check history order? (grep in tools/gates/lib)
+tools/release/protocol-audit.mjs:988:      const item = { stage, kind: "history-out-of-order", earlier: hist[i - 1], later: hist[i] };

@@ -1,0 +1,44 @@
+## F-DG7-1191 re-verification on candidate 663e5084 (source c2c2b35bd; HEAD 4b01473b2e70fe5fca8fce56807fe0d416d93add) 2026-11-30T17:02:30Z
+## fix_revision 4f0e8fc27 ancestor of source c2c2b35bd?
+yes
+## progress.md: is it a candidate file? (expected: not in the manifest)
+0
+## progress.md changes since the round-12 report (e1425ad0a..HEAD)
+4f0e8fc27 2026-11-30 16:44:52 +0000 DG7: D-287 to D-289 into decisions.md, environment record, corrected checkpoint; import round-9 and round-13 findings
+6a1708987 2026-11-30 16:33:09 +0000 DG7: round 12 qa PASS record; progress checkpoint corrected; round 13 acceptance assignment (F-DG7-1191)
+## progress.md identical at c2c2b35bd and HEAD
+d365b9a52e2a9ab81721a34de8fe5729a7a292f5793a24d6f89703759da18f9c  -
+d365b9a52e2a9ab81721a34de8fe5729a7a292f5793a24d6f89703759da18f9c  -
+## (1) header line 3
+_Updated by the delivery-orchestrator at every step change. On resumption, run `node tools/gates/validate.mjs --reconcile` and `--pipeline` first. Then reconcile this file with `stages.json`, `findings.json` and the latest review round before assigning any write task._
+## (2) Current checkpoint DG7 bullet (line 7)
+- **DG7 (P7 "Independent transfer and release") is being re-gated on a clean base** (2026-11-16, D-281). The release audit on the old branch BLOCKED on four record defects (F-DG7-996..999; product and reviews sound); the user chose a clean re-gate. Branch `claude/mobily-transformation-platform-dg7-regate` from `944aaf810` carries the product of `1612f85fc` unchanged. **Status (2026-11-30):** candidate `sha256:21b505749cd1db68` (source `453af0ead`, 3160 files), frozen in round 5 after four repair rounds (D-282 to D-286), has PASS full reviews from domain (round 10), code-security (round 11) and qa (round 12), run under the restored Bash sandbox (D-288). The round-9 release audit BLOCKED on record and environment defects F-DG7-1151 to 1155; F-DG7-1191 (Low) is also open and the domain acceptance of it (round 13) FAILED. Those findings cannot close on that candidate because their fixes were committed after its freeze (D-289). **Next action:** freeze a NEW candidate (round 14) whose delivery records carry the fixes (product tree unchanged), all three reviewers review it in full and verify F-DG7-1151 to 1154 and 1191; a specialist and the auditor accept F-DG7-1155 (Low, unrepairable) as an observation; then the release re-audit; then, only if the gate is APPROVED, the A28 seal. DG7 is NOT approved until the release-auditor records APPROVED in `docs/delivery/gates/DG7.json`.
+## (3) D-288 section 'round 11' sentence
+178:- **F-DG7-1151 and F-DG7-1152:** a new round (10) of the domain-reviewer, a full review of the same candidate, that also re-verifies, from a run that must exit 0, F-DG7-1022, 1031, 1032, 1041, 1051, 1052, 1053, 1091 and 1092. Then a re-audit (superseded by D-289: a new candidate and a re-audit after it).
+## (4) round-13 FAIL point 1: are F-DG7-1151..1155 in findings.json and what status?
+F-DG7-1191 Low mandatory=false FIXED_PENDING_VERIFICATION fix_revision=4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2
+F-DG7-1151 High mandatory=true FIXED_PENDING_VERIFICATION fix_revision=4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2
+F-DG7-1152 Medium mandatory=true FIXED_PENDING_VERIFICATION fix_revision=4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2
+F-DG7-1153 Medium mandatory=true FIXED_PENDING_VERIFICATION fix_revision=4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2
+F-DG7-1154 Medium mandatory=true FIXED_PENDING_VERIFICATION fix_revision=4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2
+F-DG7-1155 Low mandatory=false OPEN fix_revision=null
+## (4b) all DG7 findings not CLOSED_VERIFIED/ACCEPTED_OBSERVATION
+F-DG7-1191 Low FIXED_PENDING_VERIFICATION
+F-DG7-1151 High FIXED_PENDING_VERIFICATION
+F-DG7-1152 Medium FIXED_PENDING_VERIFICATION
+F-DG7-1153 Medium FIXED_PENDING_VERIFICATION
+F-DG7-1154 Medium FIXED_PENDING_VERIFICATION
+F-DG7-1155 Low OPEN
+## (5) stages.json DG7 state and round list
+{"status":null,"current_candidate":null,"rounds":[{"round":1,"candidate_id":"9822d8fe","roles":null},{"round":2,"candidate_id":"33266ccd","roles":null},{"round":3,"candidate_id":"cf1fb7d5","roles":null},{"round":4,"candidate_id":"9d3d5f62","roles":null},{"round":5,"candidate_id":"21b50574","roles":null},{"round":6,"candidate_id":"21b50574","roles":null},{"round":7,"candidate_id":"21b50574","roles":null},{"round":8,"candidate_id":"21b50574","roles":null},{"round":9,"candidate_id":"21b50574","roles":null},{"round":10,"candidate_id":"21b50574","roles":null},{"round":11,"candidate_id":"21b50574","roles":null},{"round":12,"candidate_id":"21b50574","roles":null},{"round":13,"candidate_id":"21b50574","roles":null},{"round":14,"candidate_id":"663e5084","roles":null}]}
+## (6) gates/DG7.json decision
+{"decision":"BLOCKED","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","round":null}
+## (7) decisions.md D-287..D-289 rows present in the candidate
+| D-287 | 2026-11-30 | delivery-orchestrator | **Round 5 on `21b50574`: domain PASS (its run later found to have exited 1, ENOSPC; see D-288); code-security BLOCKED by a shallow clone; qa killed by container restarts twice before any record.**
+| D-288 | 2026-11-30 | delivery-orchestrator | **Round-9 release audit BLOCKED; repairs.**
+| D-289 | 2026-11-30 | delivery-orchestrator | **A new candidate is frozen (round 14) so that the record fixes lie inside it.**
+## (8) progress.md mentions of 1155 / unrepairable / import
+7:F-DG7-1155 (Low, unrepairable) as an observation
+179:F-DG7-1155 (Low):** the deleted run directories of killed launches were never committed (the DG6 precedent kept committed orphans as `-orphaned`)
+## (5') stages.json DG7
+{"state":"REVIEWING","candidate":{"candidate_id":"sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f","source_commit":"c2c2b35bdcf767db1384df88804b543356cc0ab4","frozen_at":"2026-11-30T16:45:18Z","manifest_path":"docs/delivery/candidates/DG7/663e50842a0abac7.manifest.json"},"rounds":[{"round":1,"c":"9822d8fe","src":"ddf42ccd2","roles":["code-security-reviewer","domain-reviewer","qa-verifier"]},{"round":2,"c":"33266ccd","src":"152db5b51","roles":["code-security-reviewer","domain-reviewer","qa-verifier"]},{"round":3,"c":"cf1fb7d5","src":"3e8f5bce2","roles":["code-security-reviewer","domain-reviewer","qa-verifier"]},{"round":4,"c":"9d3d5f62","src":"2fd69c375","roles":["code-security-reviewer","domain-reviewer","qa-verifier"]},{"round":5,"c":"21b50574","src":"453af0ead","roles":["code-security-reviewer","domain-reviewer","qa-verifier"]},{"round":6,"c":"21b50574","src":"453af0ead","roles":["code-security-reviewer"]},{"round":7,"c":"21b50574","src":"453af0ead","roles":["code-security-reviewer"]},{"round":8,"c":"21b50574","src":"453af0ead","roles":["domain-reviewer","qa-verifier"]},{"round":9,"c":"21b50574","src":"453af0ead","roles":["release-auditor"]},{"round":10,"c":"21b50574","src":"453af0ead","roles":["domain-reviewer"]},{"round":11,"c":"21b50574","src":"453af0ead","roles":["code-security-reviewer"]},{"round":12,"c":"21b50574","src":"453af0ead","roles":["qa-verifier"]},{"round":13,"c":"21b50574","src":"453af0ead","roles":["domain-reviewer"]},{"round":14,"c":"663e5084","src":"c2c2b35bd","roles":["code-security-reviewer","domain-reviewer","qa-verifier"]}]}

@@ -1,0 +1,830 @@
+### 73-deploy-tool-tests start clone /var/tmp/mth-run.cSOQXa/claude-0/rv 2026-11-30T19:07:16Z node v22.23.5 HEAD c2c2b35bdcf767db1384df88804b543356cc0ab4 LANG=unset LC_ALL=unset free=38308MB load=2.96 3.00 2.90
+### $ bash -c node --test $(ls deploy/scripts/tests/*.test.mjs | grep -v -e backup-restore -e transfer-drill)
+TAP version 13
+#   P0 deploy/ci/ci.yml as committed: exit 0
+#   P1 images: if: success() && github.event_name == 'push' (implicit-success semantics kept): exit 0
+#   P2 integration: if: github.event_name != 'schedule' (no status function): exit 0
+#   P3 step-level if: always() inside a gated product job (upload-artifact): exit 0
+#   N1 verify: needs removed: exit 1: FAIL: job "verify" does not depend on delivery-gates
+#   N2 rogue job without needs: exit 1: FAIL: job "rogue" does not depend on delivery-gates
+#   N3 unknown need: exit 1: FAIL: images needs unknown job "nope"
+#   N4 verify: if: always(): exit 1: FAIL: job "verify": job-level if: "always()" uses a status function, so it can run after delivery-gates failed
+#   N5 images: if: ${{ !cancelled() }}: exit 1: FAIL: job "images": job-level if: "${{ !cancelled() }}" uses a status function, so it can run after delivery-gates failed
+#   N6 integration: if: failure(): exit 1: FAIL: job "integration": job-level if: "failure()" uses a status function, so it can run after delivery-gates failed
+#   N7 e2e: if: ${{ always() && github.ref == 'refs/heads/main' }}: exit 1: FAIL: job "e2e": job-level if: "${{ always() && github.ref == 'refs/heads/main' }}" uses a status function, so it can run after delivery-gates failed
+#   N8 verify: if: Always ( ) (case/whitespace): exit 1: FAIL: job "verify": job-level if: "Always ( )" uses a status function, so it can run after delivery-gates failed
+#   N9 integration: if: success() || failure(): exit 1: FAIL: job "integration": job-level if: "success() || failure()" uses a status function, so it can run after delivery-gates failed
+#   N10 delivery-gates: continue-on-error: true: exit 1: FAIL: delivery-gates: job must not set continue-on-error (a failed gate would count as success)
+#   N11 validate step: continue-on-error: true: exit 1: FAIL: delivery-gates: validate step must not set continue-on-error
+#   N12 validate step: `|| true`: exit 1: FAIL: delivery-gates does not run exactly "node tools/gates/validate.mjs --pipeline"
+#   N13 validate step: if: false: exit 1: FAIL: delivery-gates: validate step must not have an if: ("false")
+#   N14 verify: plain pnpm install --frozen-lockfile instead of ci-install-deps.sh: exit 1: FAIL: verify: dependency install outside deploy/scripts/ci-install-deps.sh (REQ-DLV-042): pnpm install --frozen-lockfile
+#   N15 integration: ci-install-deps.sh step removed (pnpm used without any install): exit 1: FAIL: integration: runs pnpm before the sandboxed install (deploy/scripts/ci-install-deps.sh): pnpm -r build
+#   N16 images: extra `npm ci` step: exit 1: FAIL: images: dependency install outside deploy/scripts/ci-install-deps.sh (REQ-DLV-042): npm ci
+#   N17 e2e: corepack enable && pnpm install: exit 1: FAIL: e2e: dependency install outside deploy/scripts/ci-install-deps.sh (REQ-DLV-042): pnpm install
+#   N18 verify: fallback `ci-install-deps.sh || pnpm install`: exit 1: FAIL: verify: the sandboxed install must be the whole command, exactly deploy/scripts/ci-install-deps.sh: deploy/scripts/ci-install-deps.sh || pnpm install
+#   N19 validate step: env NODE_OPTIONS=--import=data:...process.exit(0): exit 1: FAIL: delivery-gates step 3: a validate.mjs step must not set env: {"NODE_OPTIONS":"--import=data:text/javascript,process.exit(0)"} (only name/id/run)
+#   N20 validate step: working-directory: decoy: exit 1: FAIL: delivery-gates step 3: a validate.mjs step must not set working-directory: "decoy" (only name/id/run)
+#   N21 validate step: shell: 'true {0}': exit 1: FAIL: delivery-gates step 3: a validate.mjs step must not set shell: "true {0}" (only name/id/run)
+#   N22 workflow-level defaults.run.working-directory: decoy: exit 1: FAIL: workflow-level defaults: is not allowed (it reaches the delivery-gates validate step): {"run":{"working-directory":"decoy"}}
+#   N23 workflow-level defaults.run.shell: exit 1: FAIL: workflow-level defaults: is not allowed (it reaches the delivery-gates validate step): {"run":{"shell":"true {0}"}}
+#   N24 workflow-level env NODE_OPTIONS: exit 1: FAIL: workflow-level env: is not allowed (it reaches the delivery-gates validate step): {"NODE_OPTIONS":"--import=data:text/javascript,process.exit(0)"}
+#   N25 delivery-gates job-level env NODE_OPTIONS: exit 1: FAIL: delivery-gates: job key "env" is not allowed (it could change how the validate step runs)
+#   N26 delivery-gates job-level defaults.run.working-directory: exit 1: FAIL: delivery-gates: job key "defaults" is not allowed (it could change how the validate step runs)
+#   N27 delivery-gates pre-step writes NODE_OPTIONS to $GITHUB_ENV: exit 1: FAIL: delivery-gates step 3: only the validate step may run commands in delivery-gates: "echo \\"NODE_OPTIONS=--import=data:text/javascript,process.exit(0)\\" >> \\"$GITHUB_ENV\\""
+#   N28 delivery-gates setup-node step with env: exit 1: FAIL: delivery-gates step 2: key "env" is not allowed
+#   N29 validate.mjs run in another job with NODE_OPTIONS: exit 1: FAIL: verify step 13: a validate.mjs step must not set env: {"NODE_OPTIONS":"--x"} (only name/id/run)
+#   P4 validate step with a name and an id (only name/id/run): exit 0
+#   P5 product job (verify) with its own job-level env and defaults (does not reach the gate): exit 0
+#   N30 delivery-gates checkout with.ref override: exit 1: FAIL: delivery-gates step 1: with.ref is not allowed on checkout in delivery-gates (allowed: fetch-depth, persist-credentials); it could make validate.mjs check a different tree or toolchain
+#   N31 delivery-gates checkout with.repository override: exit 1: FAIL: delivery-gates step 1: with.repository is not allowed on checkout in delivery-gates (allowed: fetch-depth, persist-credentials); it could make validate.mjs check a different tree or toolchain
+#   N32 delivery-gates checkout with.path override: exit 1: FAIL: delivery-gates step 1: with.path is not allowed on checkout in delivery-gates (allowed: fetch-depth, persist-credentials); it could make validate.mjs check a different tree or toolchain
+#   N33 delivery-gates checkout with.token override: exit 1: FAIL: delivery-gates step 1: with.token is not allowed on checkout in delivery-gates (allowed: fetch-depth, persist-credentials); it could make validate.mjs check a different tree or toolchain
+#   N34 delivery-gates checkout with.sparse-checkout override: exit 1: FAIL: delivery-gates step 1: with.sparse-checkout is not allowed on checkout in delivery-gates (allowed: fetch-depth, persist-credentials); it could make validate.mjs check a different tree or toolchain
+#   N35 delivery-gates checkout with.submodules override: exit 1: FAIL: delivery-gates step 1: with.submodules is not allowed on checkout in delivery-gates (allowed: fetch-depth, persist-credentials); it could make validate.mjs check a different tree or toolchain
+#   N36 delivery-gates checkout with.fetch-depth as an expression: exit 1: FAIL: delivery-gates step 1: with.fetch-depth has a disallowed value "${{ github.event.inputs.depth }}"
+#   N37 delivery-gates setup-node with.node-version-file: exit 1: FAIL: delivery-gates step 2: with.node-version-file is not allowed on setup-node in delivery-gates (allowed: node-version); it could make validate.mjs check a different tree or toolchain
+#   N38 delivery-gates checkout with: is a string, not a mapping: exit 1: FAIL: delivery-gates step 1: with: must be a mapping, got "ref=main"
+#   P6 delivery-gates checkout with persist-credentials: false (allow-listed): exit 0
+#   P7 delivery-gates checkout without with: (defaults to the triggering commit): exit 0
+# Subtest: POSITIVE P0 deploy/ci/ci.yml as committed
+ok 1 - POSITIVE P0 deploy/ci/ci.yml as committed
+  ---
+  duration_ms: 131.118047
+  type: 'test'
+  ...
+# Subtest: POSITIVE P1 images: if: success() && github.event_name == 'push' (implicit-success semantics kept)
+ok 2 - POSITIVE P1 images: if: success() && github.event_name == 'push' (implicit-success semantics kept)
+  ---
+  duration_ms: 108.385426
+  type: 'test'
+  ...
+# Subtest: POSITIVE P2 integration: if: github.event_name != 'schedule' (no status function)
+ok 3 - POSITIVE P2 integration: if: github.event_name != 'schedule' (no status function)
+  ---
+  duration_ms: 121.503603
+  type: 'test'
+  ...
+# Subtest: POSITIVE P3 step-level if: always() inside a gated product job (upload-artifact)
+ok 4 - POSITIVE P3 step-level if: always() inside a gated product job (upload-artifact)
+  ---
+  duration_ms: 116.245281
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N1 verify: needs removed
+ok 5 - NEGATIVE N1 verify: needs removed
+  ---
+  duration_ms: 104.110483
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N2 rogue job without needs
+ok 6 - NEGATIVE N2 rogue job without needs
+  ---
+  duration_ms: 180.68686
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N3 unknown need
+ok 7 - NEGATIVE N3 unknown need
+  ---
+  duration_ms: 139.069443
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N4 verify: if: always()
+ok 8 - NEGATIVE N4 verify: if: always()
+  ---
+  duration_ms: 170.196775
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N5 images: if: ${{ !cancelled() }}
+ok 9 - NEGATIVE N5 images: if: ${{ !cancelled() }}
+  ---
+  duration_ms: 111.079318
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N6 integration: if: failure()
+ok 10 - NEGATIVE N6 integration: if: failure()
+  ---
+  duration_ms: 97.721877
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N7 e2e: if: ${{ always() && github.ref == 'refs/heads/main' }}
+ok 11 - NEGATIVE N7 e2e: if: ${{ always() && github.ref == 'refs/heads/main' }}
+  ---
+  duration_ms: 87.96518
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N8 verify: if: Always ( ) (case/whitespace)
+ok 12 - NEGATIVE N8 verify: if: Always ( ) (case/whitespace)
+  ---
+  duration_ms: 90.483952
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N9 integration: if: success() || failure()
+ok 13 - NEGATIVE N9 integration: if: success() || failure()
+  ---
+  duration_ms: 112.804857
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N10 delivery-gates: continue-on-error: true
+ok 14 - NEGATIVE N10 delivery-gates: continue-on-error: true
+  ---
+  duration_ms: 90.261135
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N11 validate step: continue-on-error: true
+ok 15 - NEGATIVE N11 validate step: continue-on-error: true
+  ---
+  duration_ms: 97.940969
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N12 validate step: `|| true`
+ok 16 - NEGATIVE N12 validate step: `|| true`
+  ---
+  duration_ms: 86.934705
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N13 validate step: if: false
+ok 17 - NEGATIVE N13 validate step: if: false
+  ---
+  duration_ms: 113.926835
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N14 verify: plain pnpm install --frozen-lockfile instead of ci-install-deps.sh
+ok 18 - NEGATIVE N14 verify: plain pnpm install --frozen-lockfile instead of ci-install-deps.sh
+  ---
+  duration_ms: 102.113723
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N15 integration: ci-install-deps.sh step removed (pnpm used without any install)
+ok 19 - NEGATIVE N15 integration: ci-install-deps.sh step removed (pnpm used without any install)
+  ---
+  duration_ms: 119.318687
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N16 images: extra `npm ci` step
+ok 20 - NEGATIVE N16 images: extra `npm ci` step
+  ---
+  duration_ms: 105.101647
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N17 e2e: corepack enable && pnpm install
+ok 21 - NEGATIVE N17 e2e: corepack enable && pnpm install
+  ---
+  duration_ms: 95.091056
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N18 verify: fallback `ci-install-deps.sh || pnpm install`
+ok 22 - NEGATIVE N18 verify: fallback `ci-install-deps.sh || pnpm install`
+  ---
+  duration_ms: 87.560558
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N19 validate step: env NODE_OPTIONS=--import=data:...process.exit(0)
+ok 23 - NEGATIVE N19 validate step: env NODE_OPTIONS=--import=data:...process.exit(0)
+  ---
+  duration_ms: 104.701595
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N20 validate step: working-directory: decoy
+ok 24 - NEGATIVE N20 validate step: working-directory: decoy
+  ---
+  duration_ms: 116.457367
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N21 validate step: shell: 'true {0}'
+ok 25 - NEGATIVE N21 validate step: shell: 'true {0}'
+  ---
+  duration_ms: 104.471203
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N22 workflow-level defaults.run.working-directory: decoy
+ok 26 - NEGATIVE N22 workflow-level defaults.run.working-directory: decoy
+  ---
+  duration_ms: 95.128508
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N23 workflow-level defaults.run.shell
+ok 27 - NEGATIVE N23 workflow-level defaults.run.shell
+  ---
+  duration_ms: 81.508115
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N24 workflow-level env NODE_OPTIONS
+ok 28 - NEGATIVE N24 workflow-level env NODE_OPTIONS
+  ---
+  duration_ms: 99.959296
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N25 delivery-gates job-level env NODE_OPTIONS
+ok 29 - NEGATIVE N25 delivery-gates job-level env NODE_OPTIONS
+  ---
+  duration_ms: 90.59163
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N26 delivery-gates job-level defaults.run.working-directory
+ok 30 - NEGATIVE N26 delivery-gates job-level defaults.run.working-directory
+  ---
+  duration_ms: 78.097334
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N27 delivery-gates pre-step writes NODE_OPTIONS to $GITHUB_ENV
+ok 31 - NEGATIVE N27 delivery-gates pre-step writes NODE_OPTIONS to $GITHUB_ENV
+  ---
+  duration_ms: 83.865373
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N28 delivery-gates setup-node step with env
+ok 32 - NEGATIVE N28 delivery-gates setup-node step with env
+  ---
+  duration_ms: 108.49489
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N29 validate.mjs run in another job with NODE_OPTIONS
+ok 33 - NEGATIVE N29 validate.mjs run in another job with NODE_OPTIONS
+  ---
+  duration_ms: 90.31028
+  type: 'test'
+  ...
+# Subtest: POSITIVE P4 validate step with a name and an id (only name/id/run)
+ok 34 - POSITIVE P4 validate step with a name and an id (only name/id/run)
+  ---
+  duration_ms: 88.905983
+  type: 'test'
+  ...
+# Subtest: POSITIVE P5 product job (verify) with its own job-level env and defaults (does not reach the gate)
+ok 35 - POSITIVE P5 product job (verify) with its own job-level env and defaults (does not reach the gate)
+  ---
+  duration_ms: 87.525585
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N30 delivery-gates checkout with.ref override
+ok 36 - NEGATIVE N30 delivery-gates checkout with.ref override
+  ---
+  duration_ms: 82.525124
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N31 delivery-gates checkout with.repository override
+ok 37 - NEGATIVE N31 delivery-gates checkout with.repository override
+  ---
+  duration_ms: 88.929942
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N32 delivery-gates checkout with.path override
+ok 38 - NEGATIVE N32 delivery-gates checkout with.path override
+  ---
+  duration_ms: 79.476118
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N33 delivery-gates checkout with.token override
+ok 39 - NEGATIVE N33 delivery-gates checkout with.token override
+  ---
+  duration_ms: 84.031814
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N34 delivery-gates checkout with.sparse-checkout override
+ok 40 - NEGATIVE N34 delivery-gates checkout with.sparse-checkout override
+  ---
+  duration_ms: 91.453323
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N35 delivery-gates checkout with.submodules override
+ok 41 - NEGATIVE N35 delivery-gates checkout with.submodules override
+  ---
+  duration_ms: 92.38512
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N36 delivery-gates checkout with.fetch-depth as an expression
+ok 42 - NEGATIVE N36 delivery-gates checkout with.fetch-depth as an expression
+  ---
+  duration_ms: 88.333804
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N37 delivery-gates setup-node with.node-version-file
+ok 43 - NEGATIVE N37 delivery-gates setup-node with.node-version-file
+  ---
+  duration_ms: 93.950524
+  type: 'test'
+  ...
+# Subtest: NEGATIVE N38 delivery-gates checkout with: is a string, not a mapping
+ok 44 - NEGATIVE N38 delivery-gates checkout with: is a string, not a mapping
+  ---
+  duration_ms: 88.997667
+  type: 'test'
+  ...
+# Subtest: POSITIVE P6 delivery-gates checkout with persist-credentials: false (allow-listed)
+ok 45 - POSITIVE P6 delivery-gates checkout with persist-credentials: false (allow-listed)
+  ---
+  duration_ms: 79.827941
+  type: 'test'
+  ...
+# Subtest: POSITIVE P7 delivery-gates checkout without with: (defaults to the triggering commit)
+ok 46 - POSITIVE P7 delivery-gates checkout without with: (defaults to the triggering commit)
+  ---
+  duration_ms: 88.479693
+  type: 'test'
+  ...
+# Subtest: P-1: names containing `_` are kept; only the peer suffix after the version is stripped
+ok 47 - P-1: names containing `_` are kept; only the peer suffix after the version is stripped
+  ---
+  duration_ms: 2.623432
+  type: 'test'
+  ...
+# Subtest: a runtime store with string_decoder and a peer-suffixed react-dom passes (module and CLI)
+ok 48 - a runtime store with string_decoder and a peer-suffixed react-dom passes (module and CLI)
+  ---
+  duration_ms: 46.049415
+  type: 'test'
+  ...
+# Subtest: development, unknown-version and unparseable directories fail with exit 1 and are named
+ok 49 - development, unknown-version and unparseable directories fail with exit 1 and are named
+  ---
+  duration_ms: 40.231755
+  type: 'test'
+  ...
+# Subtest: usage error and unreadable input exit 2 (BLOCKED), never 0
+ok 50 - usage error and unreadable input exit 2 (BLOCKED), never 0
+  ---
+  duration_ms: 97.359915
+  type: 'test'
+  ...
+# Subtest: assemble-runtime.sh uses this check and strips the pnpm metadata (P-1, P-2)
+ok 51 - assemble-runtime.sh uses this check and strips the pnpm metadata (P-1, P-2)
+  ---
+  duration_ms: 0.37456
+  type: 'test'
+  ...
+# Subtest: the committed Dockerfile and .dockerignore pass all three checks (CLI exit 0)
+ok 52 - the committed Dockerfile and .dockerignore pass all three checks (CLI exit 0)
+  ---
+  duration_ms: 146.30125
+  type: 'test'
+  ...
+# Subtest: the required install inputs are every tracked workspace package.json plus the root install files
+ok 53 - the required install inputs are every tracked workspace package.json plus the root install files
+  ---
+  duration_ms: 2.602587
+  type: 'test'
+  ...
+# Subtest: defect (b): a workspace package.json missing from the dependency layer is reported
+ok 54 - defect (b): a workspace package.json missing from the dependency layer is reported
+  ---
+  duration_ms: 3.421501
+  type: 'test'
+  ...
+# Subtest: a manifest COPYed only AFTER `pnpm install` is reported
+ok 55 - a manifest COPYed only AFTER `pnpm install` is reported
+  ---
+  duration_ms: 0.769583
+  type: 'test'
+  ...
+# Subtest: a manifest excluded from the build context by .dockerignore is reported
+ok 56 - a manifest excluded from the build context by .dockerignore is reported
+  ---
+  duration_ms: 0.547111
+  type: 'test'
+  ...
+# Subtest: defect (c): `**/*secret*` without the source exceptions drops tracked sources, and is reported
+ok 57 - defect (c): `**/*secret*` without the source exceptions drops tracked sources, and is reported
+  ---
+  duration_ms: 71.502246
+  type: 'test'
+  ...
+# Subtest: the committed .dockerignore still keeps local secrets, keys and .env files out of the context
+ok 58 - the committed .dockerignore still keeps local secrets, keys and .env files out of the context
+  ---
+  duration_ms: 1.003629
+  type: 'test'
+  ...
+# Subtest: .dockerignore matcher follows Docker's semantics (`*` stays in a segment, `**` spans, parent match, last wins)
+ok 59 - .dockerignore matcher follows Docker's semantics (`*` stays in a segment, `**` spans, parent match, last wins)
+  ---
+  duration_ms: 0.395158
+  type: 'test'
+  ...
+# Subtest: defect (a): corepack enable --install-directory before the directory exists is reported
+ok 60 - defect (a): corepack enable --install-directory before the directory exists is reported
+  ---
+  duration_ms: 1.00942
+  type: 'test'
+  ...
+# Subtest: CLI: missing input is BLOCKED (exit 2), a usage error is exit 2
+ok 61 - CLI: missing input is BLOCKED (exit 2), a usage error is exit 2
+  ---
+  duration_ms: 82.388794
+  type: 'test'
+  ...
+# Subtest: build-image.sh --dry-run: no proxy and no network flag unless asked; Docker never called
+ok 62 - build-image.sh --dry-run: no proxy and no network flag unless asked; Docker never called
+  ---
+  duration_ms: 9.376599
+  type: 'test'
+  ...
+# Subtest: build-image.sh --proxy-from-env passes only the SET proxy names, never their values
+ok 63 - build-image.sh --proxy-from-env passes only the SET proxy names, never their values
+  ---
+  duration_ms: 24.559386
+  type: 'test'
+  ...
+# Subtest: build-image.sh refuses a bad --network, a missing value and a missing CA file (exit 64)
+ok 64 - build-image.sh refuses a bad --network, a missing value and a missing CA file (exit 64)
+  ---
+  duration_ms: 22.397381
+  type: 'test'
+  ...
+# Subtest: the Dockerfile declares no proxy ARG or ENV (proxy values are never baked into the image)
+ok 65 - the Dockerfile declares no proxy ARG or ENV (proxy values are never baked into the image)
+  ---
+  duration_ms: 0.399678
+  type: 'test'
+  ...
+# Subtest: T-B12 image-bundle.sh with a stub docker
+    # Subtest: save lists every lock image that a Compose file runs plus the app image, with the tar SHA-256, and pulls nothing
+    ok 1 - save lists every lock image that a Compose file runs plus the app image, with the tar SHA-256, and pulls nothing
+      ---
+      duration_ms: 589.802439
+      type: 'test'
+      ...
+    # Subtest: save tags each pinned image as <ref>:<tag> before the one docker save, and the tag is the lock digest (DO-E4)
+    ok 2 - save tags each pinned image as <ref>:<tag> before the one docker save, and the tag is the lock digest (DO-E4)
+      ---
+      duration_ms: 587.863458
+      type: 'test'
+      ...
+    # Subtest: save -> remove every image -> load -> every <ref>:<tag>@<digest> resolves to its pinned id (host run 2 regression)
+    ok 3 - save -> remove every image -> load -> every <ref>:<tag>@<digest> resolves to its pinned id (host run 2 regression)
+      ---
+      duration_ms: 1184.514492
+      type: 'test'
+      ...
+    # Subtest: load: an archive saved under digest names (the old save) fails: each pinned name does not match (present), exit 1
+    ok 4 - load: an archive saved under digest names (the old save) fails: each pinned name does not match (present), exit 1
+      ---
+      duration_ms: 303.893394
+      type: 'test'
+      ...
+    # Subtest: save refuses (exit 1) a pinned image whose local id is not the lock digest: nothing tagged or saved
+    ok 5 - save refuses (exit 1) a pinned image whose local id is not the lock digest: nothing tagged or saved
+      ---
+      duration_ms: 173.372705
+      type: 'test'
+      ...
+    # Subtest: save refuses (exit 1) when <ref>:<tag> already names a different image, and never moves that tag
+    ok 6 - save refuses (exit 1) when <ref>:<tag> already names a different image, and never moves that tag
+      ---
+      duration_ms: 251.241276
+      type: 'test'
+      ...
+    # Subtest: save exits 3 on the classic image store (A1.2): no tag, no save
+    ok 7 - save exits 3 on the classic image store (A1.2): no tag, no save
+      ---
+      duration_ms: 146.053902
+      type: 'test'
+      ...
+    # Subtest: save records the lock images no Compose file runs in `excluded` (A1.3), and never saves or inspects them
+    ok 8 - save records the lock images no Compose file runs in `excluded` (A1.3), and never saves or inspects them
+      ---
+      duration_ms: 0.778719
+      type: 'test'
+      ...
+    # Subtest: save: an unpinned digest on a bundled image is BLOCKED (exit 2); one on an excluded image is not
+    ok 9 - save: an unpinned digest on a bundled image is BLOCKED (exit 2); one on an excluded image is not
+      ---
+      duration_ms: 646.996129
+      type: 'test'
+      ...
+    # Subtest: load and verify exit 3 on the classic image store with the B.5 line (A1.2): no docker load, no id check
+    ok 10 - load and verify exit 3 on the classic image store with the B.5 line (A1.2): no docker load, no id check
+      ---
+      duration_ms: 528.360254
+      type: 'test'
+      ...
+    # Subtest: load and verify report the containerd store before any id check
+    ok 11 - load and verify report the containerd store before any id check
+      ---
+      duration_ms: 313.507077
+      type: 'test'
+      ...
+    # Subtest: verify passes on the saved bundle when every id matches
+    ok 12 - verify passes on the saved bundle when every id matches
+      ---
+      duration_ms: 281.103092
+      type: 'test'
+      ...
+    # Subtest: load: a good bundle is loaded once and each id is checked
+    ok 13 - load: a good bundle is loaded once and each id is checked
+      ---
+      duration_ms: 310.015366
+      type: 'test'
+      ...
+    # Subtest: load refuses a changed tar: exit 1 with the B.5 line, and docker load is never called
+    ok 14 - load refuses a changed tar: exit 1 with the B.5 line, and docker load is never called
+      ---
+      duration_ms: 80.500016
+      type: 'test'
+      ...
+    # Subtest: verify refuses an id mismatch: exit 1 with the B.5 line naming the image
+    ok 15 - verify refuses an id mismatch: exit 1 with the B.5 line naming the image
+      ---
+      duration_ms: 300.26608
+      type: 'test'
+      ...
+    # Subtest: verify after an image was removed: the missing image fails the id check (exit 1), never pulled
+    ok 16 - verify after an image was removed: the missing image fails the id check (exit 1), never pulled
+      ---
+      duration_ms: 305.066073
+      type: 'test'
+      ...
+    # Subtest: save: an image not present locally is BLOCKED (exit 2), and nothing is pulled or saved
+    ok 17 - save: an image not present locally is BLOCKED (exit 2), and nothing is pulled or saved
+      ---
+      duration_ms: 178.601662
+      type: 'test'
+      ...
+    # Subtest: no Docker daemon: exit 3 with the B.5 BLOCKED line (save, and load after the tar check)
+    ok 18 - no Docker daemon: exit 3 with the B.5 BLOCKED line (save, and load after the tar check)
+      ---
+      duration_ms: 172.958911
+      type: 'test'
+      ...
+    # Subtest: usage errors are BLOCKED (exit 2); no path of the script calls docker pull
+    ok 19 - usage errors are BLOCKED (exit 2); no path of the script calls docker pull
+      ---
+      duration_ms: 36.001346
+      type: 'test'
+      ...
+    1..19
+ok 66 - T-B12 image-bundle.sh with a stub docker
+  ---
+  duration_ms: 6392.804443
+  type: 'suite'
+  ...
+# Subtest: the fixture covers every fixed pattern class plus the canary, store-host and storage-path classes
+ok 67 - the fixture covers every fixed pattern class plus the canary, store-host and storage-path classes
+  ---
+  duration_ms: 0.927013
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the private-key class (exit 1, file and line reported, the match masked)
+ok 68 - FAIL on a line with the private-key class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 34.675613
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the aws-access-key-id class (exit 1, file and line reported, the match masked)
+ok 69 - FAIL on a line with the aws-access-key-id class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 35.011944
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the x-amz-signature class (exit 1, file and line reported, the match masked)
+ok 70 - FAIL on a line with the x-amz-signature class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 36.51528
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the x-amz-credential class (exit 1, file and line reported, the match masked)
+ok 71 - FAIL on a line with the x-amz-credential class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 72.71188
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the bearer-token class (exit 1, file and line reported, the match masked)
+ok 72 - FAIL on a line with the bearer-token class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 63.493439
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the jwt class (exit 1, file and line reported, the match masked)
+ok 73 - FAIL on a line with the jwt class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 45.725655
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the deep-link-token class (exit 1, file and line reported, the match masked)
+ok 74 - FAIL on a line with the deep-link-token class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 37.217754
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the canary-secret class (exit 1, file and line reported, the match masked)
+ok 75 - FAIL on a line with the canary-secret class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 39.80435
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the object-store-host class (exit 1, file and line reported, the match masked)
+ok 76 - FAIL on a line with the object-store-host class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 48.042402
+  type: 'test'
+  ...
+# Subtest: FAIL on a line with the evidence-storage-path class (exit 1, file and line reported, the match masked)
+ok 77 - FAIL on a line with the evidence-storage-path class (exit 1, file and line reported, the match masked)
+  ---
+  duration_ms: 48.906861
+  type: 'test'
+  ...
+# Subtest: FAIL on the whole fixture: every line is reported
+ok 78 - FAIL on the whole fixture: every line is reported
+  ---
+  duration_ms: 46.006134
+  type: 'test'
+  ...
+# Subtest: PASS on a clean run (redacted lines only), scanning a directory recursively
+ok 79 - PASS on a clean run (redacted lines only), scanning a directory recursively
+  ---
+  duration_ms: 120.286958
+  type: 'test'
+  ...
+# Subtest: canaries come from every mth-canary-* environment value; store hosts from MTH_LOG_SCAN_STORE_HOSTS
+ok 80 - canaries come from every mth-canary-* environment value; store hosts from MTH_LOG_SCAN_STORE_HOSTS
+  ---
+  duration_ms: 37.965702
+  type: 'test'
+  ...
+# Subtest: BLOCKED (exit 2, never a pass): no input, an empty directory, a docs/delivery path, no canary when required
+ok 81 - BLOCKED (exit 2, never a pass): no input, an empty directory, a docs/delivery path, no canary when required
+  ---
+  duration_ms: 194.19302
+  type: 'test'
+  ...
+# Subtest: T-B13 connection-check.mjs on fixture logs
+    # Subtest: loopback addresses and hosts are loopback; anything else is not
+    ok 1 - loopback addresses and hosts are loopback; anything else is not
+      ---
+      duration_ms: 1.239991
+      type: 'test'
+      ...
+    # Subtest: a log of loopback and socket entries passes, with the counts by category
+    ok 2 - a log of loopback and socket entries passes, with the counts by category
+      ---
+      duration_ms: 1.094607
+      type: 'test'
+      ...
+    # Subtest: a fixture line with a non-loopback address fails with the B.5 line naming address, port and process
+    ok 3 - a fixture line with a non-loopback address fails with the B.5 line naming address, port and process
+      ---
+      duration_ms: 0.21622
+      type: 'test'
+      ...
+    # Subtest: a host name that is not loopback fails even when it was never dialled (failed lookup: null address and port)
+    ok 4 - a host name that is not loopback fails even when it was never dialled (failed lookup: null address and port)
+      ---
+      duration_ms: 0.259248
+      type: 'test'
+      ...
+    # Subtest: a loopback host name that resolved to an outside address fails (every known value must be loopback)
+    ok 5 - a loopback host name that resolved to an outside address fails (every known value must be loopback)
+      ---
+      duration_ms: 0.101602
+      type: 'test'
+      ...
+    # Subtest: a port with no host or address is not provably local; a socket-directory path is a socket
+    ok 6 - a port with no host or address is not provably local; a socket-directory path is a socket
+      ---
+      duration_ms: 0.189308
+      type: 'test'
+      ...
+    # Subtest: a log with no line of the API process fails (an empty or switched-off log is never a pass)
+    ok 7 - a log with no line of the API process fails (an empty or switched-off log is never a pass)
+      ---
+      duration_ms: 0.224403
+      type: 'test'
+      ...
+    # Subtest: the CLI: exit 0 / 1 with the summary file; a missing log or a non-JSON line is BLOCKED (exit 2)
+    ok 8 - the CLI: exit 0 / 1 with the summary file; a missing log or a non-JSON line is BLOCKED (exit 2)
+      ---
+      duration_ms: 166.55641
+      type: 'test'
+      ...
+    1..8
+ok 82 - T-B13 connection-check.mjs on fixture logs
+  ---
+  duration_ms: 171.011302
+  type: 'suite'
+  ...
+# Subtest: T-B13 offline-drill.sh: BLOCKED and isolation paths
+    # Subtest: usage without --out is BLOCKED (exit 2)
+    ok 1 - usage without --out is BLOCKED (exit 2)
+      ---
+      duration_ms: 6.297989
+      type: 'test'
+      ...
+    # Subtest: a non-empty output directory is BLOCKED (exit 2): two runs never mix their logs
+    ok 2 - a non-empty output directory is BLOCKED (exit 2): two runs never mix their logs
+      ---
+      duration_ms: 419.576468
+      type: 'test'
+      ...
+    # Subtest: no installed Chromium: exit 3 with the B.5 line, and nothing is downloaded
+    ok 3 - no installed Chromium: exit 3 with the B.5 line, and nothing is downloaded
+      ---
+      duration_ms: 383.432354
+      type: 'test'
+      ...
+    # Subtest: without bwrap (stub PATH) it exits 3 with the BLOCKED line
+    ok 4 - without bwrap (stub PATH) it exits 3 with the BLOCKED line
+      ---
+      duration_ms: 432.007697
+      type: 'test'
+      ...
+    # Subtest: a probe that connects exits 1 with the isolation line, before any spec runs
+    ok 5 - a probe that connects exits 1 with the isolation line, before any spec runs
+      ---
+      duration_ms: 577.069675
+      type: 'test'
+      ...
+    1..5
+ok 83 - T-B13 offline-drill.sh: BLOCKED and isolation paths
+  ---
+  duration_ms: 1818.772539
+  type: 'suite'
+  ...
+# Subtest: C1 an unpinned lock: --check exits 1 and reports every null digest as NOT PINNED (honest, never a pass)
+ok 84 - C1 an unpinned lock: --check exits 1 and reports every null digest as NOT PINNED (honest, never a pass)
+  ---
+  duration_ms: 46.815105
+  type: 'test'
+  ...
+# Subtest: C2 all digests recorded: --apply then --check exits 0; only image reference lines change
+ok 85 - C2 all digests recorded: --apply then --check exits 0; only image reference lines change
+  ---
+  duration_ms: 85.757668
+  type: 'test'
+  ...
+# Subtest: C3 keycloak BLOCKED (blockedReason, null digest), others pinned: --apply skips it, --check still exits 1
+ok 86 - C3 keycloak BLOCKED (blockedReason, null digest), others pinned: --apply skips it, --check still exits 1
+  ---
+  duration_ms: 72.736958
+  type: 'test'
+  ...
+# Subtest: C4 structure: blockedReason together with a digest is contradictory
+ok 87 - C4 structure: blockedReason together with a digest is contradictory
+  ---
+  duration_ms: 44.770464
+  type: 'test'
+  ...
+# Subtest: C5 structure: missing blockedReason field, bad scope, digest without verifiedAt, malformed digest
+ok 88 - C5 structure: missing blockedReason field, bad scope, digest without verifiedAt, malformed digest
+  ---
+  duration_ms: 35.966462
+  type: 'test'
+  ...
+# Subtest: C6 completeness: an image referenced in Compose but absent from the lock fails
+ok 89 - C6 completeness: an image referenced in Compose but absent from the lock fails
+  ---
+  duration_ms: 90.444094
+  type: 'test'
+  ...
+# Subtest: C7 completeness: a file using an image but missing from its usedIn fails
+ok 90 - C7 completeness: a file using an image but missing from its usedIn fails
+  ---
+  duration_ms: 280.914213
+  type: 'test'
+  ...
+# Subtest: C8 a file digest that differs from the lock fails
+ok 91 - C8 a file digest that differs from the lock fails
+  ---
+  duration_ms: 109.83568
+  type: 'test'
+  ...
+# Subtest: C9 --resolve with a denied registry (stub docker): reachable images recorded, quay.io BLOCKED, exit 1
+ok 92 - C9 --resolve with a denied registry (stub docker): reachable images recorded, quay.io BLOCKED, exit 1
+  ---
+  duration_ms: 168.824123
+  type: 'test'
+  ...
+# Subtest: C10 runner WITH quay.io: --resolve --missing pins ONLY keycloak, --apply, --check exits 0
+ok 93 - C10 runner WITH quay.io: --resolve --missing pins ONLY keycloak, --apply, --check exits 0
+  ---
+  duration_ms: 201.963351
+  type: 'test'
+  ...
+# Subtest: C11 runner WITHOUT quay.io: --resolve --missing exits 1, keycloak stays null/BLOCKED, --check still exits 1
+ok 94 - C11 runner WITHOUT quay.io: --resolve --missing exits 1, keycloak stays null/BLOCKED, --check still exits 1
+  ---
+  duration_ms: 180.735831
+  type: 'test'
+  ...
+# Subtest: C12 nothing missing: --resolve --missing calls no registry, leaves the lock byte-identical, exits 0
+ok 95 - C12 nothing missing: --resolve --missing calls no registry, leaves the lock byte-identical, exits 0
+  ---
+  duration_ms: 33.624779
+  type: 'test'
+  ...
+# Subtest: C13 CI images job: resolve --missing, then --apply, then --check, in that order
+ok 96 - C13 CI images job: resolve --missing, then --apply, then --check, in that order
+  ---
+  duration_ms: 0.370076
+  type: 'test'
+  ...
+1..96
+# tests 125
+# suites 3
+# pass 125
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6724.539182
+### 73-deploy-tool-tests end 2026-11-30T19:07:23Z exit=0 free=38308MB load=3.04 3.02 2.91

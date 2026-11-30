@@ -1,0 +1,25 @@
+## F-DG7-1221 evidence: round-13 domain-reviewer record lists findings without a .findings.json sidecar (2026-11-30T17:25:54Z, HEAD 4b01473b2e70fe5fca8fce56807fe0d416d93add)
+## (1) the record's findings[] and round
+{"stage_id":"DG7","round":13,"reviewer_role":"domain-reviewer","candidate_id":"sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4","verdict":"FAIL","findings":["F-DG7-1191"]}
+## (2) files in round-13
+domain-reviewer.json
+domain-reviewer.verifications.json
+## (3) F-DG7-1191 was raised earlier (round 12, qa-verifier), so it is not a NEW finding of round 13
+F-DG7-1191
+## (4) committed in
+f3e88ed43 2026-11-30 16:43:28 +0000 run: DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc (review evidence, auto-committed by run-agent.sh)
+## (5) the validator rule (tools/gates/lib/rules.mjs checkReviewRounds)
+796-      if (rec.findings && rec.findings.length && !repoFile(repo, rel.replace(/\.json$/, ".findings.json"))) {
+797:        errors.push(`${label}: record lists findings but its .findings.json sidecar is missing`);
+## (6) validate --stage DG7 at HEAD: the line
+44:  - review rounds: DG7 round 13 domain-reviewer: record lists findings but its .findings.json sidecar is missing
+68:round 13 domain-reviewer: FAIL (STALE for current content)
+## (7) every review record in DG0-DG7 with findings[] non-empty and no sidecar
+NO SIDECAR: docs/delivery/reviews/DG7/round-13/domain-reviewer.json (1)
+## (8) disclosure in decisions.md / progress.md / round-14 assignments? (grep 'sidecar is missing', 'round-13/domain-reviewer.findings')
+none
+## (9) the DG1 precedent in progress.md
+two records re-listed earlier-raised findings without a local `.findings.json`.
+## (10) the round-13 run's assignment output contract
+3:Task ID: `T-DG7-REV-DOM-RG13`. You are the independent domain-reviewer of the frozen **DG7** candidate (P7 "Independent transfer and release"). This is a **short acceptance round on the SAME candidate**; nothing was re-frozen and no product file changed. It is D-140 option 1, part 1, for one findi
+11:## The finding (Low, non-mandatory, `findings.json`)

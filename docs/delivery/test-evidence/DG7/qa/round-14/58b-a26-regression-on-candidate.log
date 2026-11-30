@@ -1,0 +1,32 @@
+### 58b-a26-regression-on-candidate start clone /var/tmp/mth-run.cSOQXa/claude-0/rv 2026-11-30T19:16:24Z node v22.23.5 HEAD c2c2b35bdcf767db1384df88804b543356cc0ab4 LANG=unset LC_ALL=unset free=38949MB load=2.18 2.30 2.54
+### $ bash tests/qa/support/with-pg.sh npx vitest run --project integration tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts
+port-policy: PostgreSQL listening on port 32523 (attempt 1)
+qa disposable cluster: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit; server_encoding UTF8, lc_collate C, lc_ctype C
+
+ RUN  v3.2.7 /var/tmp/mth-run.cSOQXa/claude-0/rv
+
+[integration] PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1); database mth_test_mx3nfmw7_e6ac408f (server_encoding UTF8); applied 135 migrations to a fresh database
+stdout | tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts > drill a26: business-unit PATCH requires business_unit.manage > office (business_unit.read only) cannot rename/deactivate a1: 403, audited denial, no change
+[qa-a26] office: status=403 version 1->1 name_en=Unit BUF9C22B status=active updates=0
+
+stdout | tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts > drill a26: business-unit PATCH requires business_unit.manage > auditor (business_unit.read only) cannot rename/deactivate a1: 403, audited denial, no change
+[qa-a26] auditor: status=403 version 1->1 name_en=Unit BUF9C22B status=active updates=0
+
+stdout | tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts > drill a26: business-unit PATCH requires business_unit.manage > leadA1 (business_unit.read only) cannot rename/deactivate a1: 403, audited denial, no change
+[qa-a26] leadA1: status=403 version 1->1 name_en=Unit BUF9C22B status=active updates=0
+
+stdout | tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts > drill a26: business-unit PATCH requires business_unit.manage > auditor (read-only) cannot re-parent a1x to the top level when only read applies to the moved unit
+[qa-a26] auditor re-parent: status=403
+
+stdout | tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts > drill a26: business-unit PATCH requires business_unit.manage > re-parent: manage on the destination (a2) but only read on the moved unit (a1x) must be refused
+[qa-a26] split-grant re-parent: status=403 parent a1->a1
+
+ ✓ |integration| tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts (7 tests) 660ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  19:16:26
+   Duration  13.97s (transform 5.42s, setup 0ms, collect 9.38s, tests 660ms, environment 0ms, prepare 62ms)
+
+### 58b-a26-regression-on-candidate end 2026-11-30T19:16:40Z exit=0 free=38949MB load=1.78 2.19 2.51
+copy removed; business_unit.manage on PATCH: 273:    { config: { access: { permission: "business_unit.manage" } } }, 284:        await requireAction(tx, principal, "business_unit.manage", target); 350:    { config: { access: { permission: "business_unit.manage" } } }, 

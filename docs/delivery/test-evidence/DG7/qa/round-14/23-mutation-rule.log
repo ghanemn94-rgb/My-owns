@@ -1,0 +1,55 @@
+## mutation rule (server-side authorization, validation, optimistic concurrency, audit) for the P7 mutations, from the passing tests in 40-integration-unset.log (candidate product tree identical to 453af0ead, log 01)
+## P7 mutation routes in the candidate (apps/api/src/modules: retention, transfer/config-bundle, migration export)
+apps/api/src/modules/retention/backups/routes.ts: 0 mutation route(s)
+apps/api/src/modules/retention/classes/routes.ts: 1 mutation route(s)
+apps/api/src/modules/retention/runs/routes.ts: 2 mutation route(s)
+apps/api/src/modules/transfer/config-bundle/routes.ts: 4 mutation route(s)
+apps/api/src/modules/transfer/export/routes.ts: 1 mutation route(s)
+apps/api/src/modules/transfer/import/routes.ts: 0 mutation route(s)
+### passing test titles matching /If-Match|428|409|stale/ in retention, config-bundle, migration export suites:
+### passing test titles matching /403/ in retention, config-bundle, migration export suites:
+### passing test titles matching /audit/ in retention, config-bundle, migration export suites:
+✓ T-C6: the migration-export routes and the transfer.export job > the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition  1187ms
+### passing test titles matching /400|422|invalid|refus/ in retention, config-bundle, migration export suites:
+✓ mth-db export-migration and tools/migration/export.mjs (ADR-0064 §7; p7-work-split §2 rule 4, §C.5) > writes the package with a recorded cli export (requested, started, succeeded); refuses a no
+## Vitest's default reporter prints only slow test titles, so the titles are taken from the test sources at c2c2b35bd; each file below passed in full in 40-integration-unset.log (file line and count shown)
+### apps/api/test/integration/retention/classes.test.ts
+✓ |integration| apps/api/test/integration/retention/classes.test.ts (8 tests) 4589ms
+"428 without If-Match, 400 on a malformed body, 404 for an unknown class; nothing written"
+"each E.5 422 code, with its exact text"
+"422 retention.run_in_progress while a run is queued"
+"200 with the new version and ETag; audit with before/after and the reason; then 409 on the stale If-Match"
+"403 on updateRetentionClass for every role but ADM_TECH (AUD and ADM_ACCESS included); nothing written"
+"reads for ADM_TECH, ADM_ACCESS and AUD only; 403 for every other role and a user without grants"
+### apps/api/test/integration/retention/runs.test.ts
+✓ |integration| apps/api/test/integration/retention/runs.test.ts (7 tests) 4068ms
+"validates the request: 400 without a reason, with a short one, or with an unknown field; nothing written"
+"202 queued, Location, ETag, as_of = now(), audit retention_run.requested, outbox event keyed by the run id"
+"T-E13: 422 retention.run_in_progress while a run is queued, for a run and a dry run"
+"403 on both requests for every role but ADM_TECH (AUD and ADM_ACCESS included); reads for ADM_TECH, ADM_ACCESS, AUD"
+"T-E13: 422 while the run is running; then the job finishes it and a new request is accepted"
+"404 for an unknown run (get, actions); 400 for a malformed id or cursor"
+### apps/api/test/integration/transfer/config-bundle.test.ts
+✓ |integration| apps/api/test/integration/transfer/config-bundle.test.ts (23 tests) 3997ms
+"writes the published configuration of every registered kind, stable keys only, and audits it"
+"refuses an unportable reference at export (422 naming kind, key and field), never dropping it"
+"re-hashes on download: an altered object is 422 checksum_mismatch"
+"automation_rule named in the request is 422 unportable_reference (ADR-0065 §2, Residual 1), never left out"
+"422 nothing_published when the chosen kinds have nothing published"
+"a changed content under the old contentSha256 is 422 checksum_mismatch"
+"an invalid item is 422 item_invalid with its pointer"
+"plans an automation_rule item refused with kind_unavailable; the import cannot be committed; nothing is written"
+"writes each item through its kind's path with its own audit event"
+"AUD and a user without grants get 403 on all nine operations"
+### apps/api/test/integration/transfer/export-scope.test.ts
+✓ |integration| apps/api/test/integration/transfer/export-scope.test.ts (4 tests) 4040ms
+`ADM_TECH @ ${scope}: 403 on all five operations; no migration_export row, outbox event or audit event`
+"neither narrower-scope principal wrote anything to the audit trail but its own sign-in"
+### apps/api/test/integration/transfer/export.test.ts
+✓ |integration| apps/api/test/integration/transfer/export.test.ts (10 tests) 5530ms
+"validates the request: 400 without a reason, with a short one, or with an unknown field"
+"ADM_TECH requests an export: 202 queued, Location, ETag, audit migration_export.requested, the outbox event"
+"refuses a second request while one is queued (422 migration.export_in_progress) and the manifests before it ran (409)"
+"every role but ADM_TECH (AUD included) and a user without grants gets 403 on all five operations"
+"the job waits on lock 730402, then runs once: running -> succeeded, one audit event per transition"
+"the same Idempotency-Key returns the existing request with 200; a failed export is 422 on both manifests"

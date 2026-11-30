@@ -1,0 +1,49 @@
+### 71-sandbox-tests start clone /var/tmp/mth-run.cSOQXa/claude-0/rv 2026-11-30T18:42:43Z node v22.23.5 HEAD c2c2b35bdcf767db1384df88804b543356cc0ab4 LANG=unset LC_ALL=unset free=38818MB load=2.77 2.80 3.22
+### $ node --test tools/gates/tests/sandbox.test.mjs
+TAP version 13
+# Subtest: sandbox-run: requires bubblewrap (a missing sandbox is a failure, not a pass)
+ok 1 - sandbox-run: requires bubblewrap (a missing sandbox is a failure, not a pass)
+  ---
+  duration_ms: 0.7804
+  type: 'test'
+  ...
+# Subtest: F-DG0-229: ignored or untracked files in the working tree never reach the sandboxed clone
+ok 2 - F-DG0-229: ignored or untracked files in the working tree never reach the sandboxed clone
+  ---
+  duration_ms: 82.897865
+  type: 'test'
+  ...
+# Subtest: F-DG0-140: inside the sandbox the source repository is read-only, there is no network, and cwd is not on sys.path
+ok 3 - F-DG0-140: inside the sandbox the source repository is read-only, there is no network, and cwd is not on sys.path
+  ---
+  duration_ms: 130.077744
+  type: 'test'
+  ...
+# Subtest: sandbox-run: the command's exit status is returned
+ok 4 - sandbox-run: the command's exit status is returned
+  ---
+  duration_ms: 73.817648
+  type: 'test'
+  ...
+# Subtest: D-030: candidate code runs with /proc/sys read-only (kernel tunables cannot be changed)
+ok 5 - D-030: candidate code runs with /proc/sys read-only (kernel tunables cannot be changed)
+  ---
+  duration_ms: 62.990053
+  type: 'test'
+  ...
+# Subtest: F-DG0-141: the clone, checkout and command run inside the sandbox, in a work area no other process can see
+ok 6 - F-DG0-141: the clone, checkout and command run inside the sandbox, in a work area no other process can see
+  ---
+  duration_ms: 3082.621463
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3496.453632
+### 71-sandbox-tests end 2026-11-30T18:42:47Z exit=0 free=38818MB load=2.63 2.77 3.21

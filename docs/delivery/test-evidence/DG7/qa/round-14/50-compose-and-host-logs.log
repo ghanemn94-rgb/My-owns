@@ -1,0 +1,178 @@
+## Compose backup drills (container half, D-267), judged from logs; no Docker daemon in this sandbox
+### compose-backup-rg3b
+source_commit ebe11c378687f3ff48ee269e5bfa4971d6addcbc
+build exit=0
+drill exit=0
+DONE
+2026-11-17T18:14:06Z compose-backup-drill: label rg3b; source project mthbk-src (API :28301); target project mthbk-dst (API :28302)
+2026-11-17T18:14:06Z C0 start: environment facts
+2026-11-17T18:14:07Z C0 PASS exit=0 0.31s
+2026-11-17T18:14:07Z C1 start: source project mthbk-src: up -d --wait (new volumes)
+2026-11-17T18:14:22Z C1 PASS exit=0 15.42s
+2026-11-17T18:14:22Z C2 start: seed-demo (SYNTHETIC) into the source
+2026-11-17T18:14:25Z C2 PASS exit=0 2.90s
+2026-11-17T18:14:25Z C3 start: §3.2 step 1: backup profile on postgres:18, --phase database
+2026-11-17T18:14:27Z C3 PASS exit=0 2.10s
+2026-11-17T18:14:27Z C4 start: §3.2 step 2: evidence copy-out in the app image (--user 0:0, DAC_READ_SEARCH)
+2026-11-17T18:14:28Z C4 PASS exit=0 1.26s
+2026-11-17T18:14:28Z C5 start: §3.2 step 3: backup profile, --phase finish
+2026-11-17T18:14:30Z C5 PASS exit=0 1.66s
+2026-11-17T18:14:30Z C6 start: the set is owner-only (§3.3)
+2026-11-17T18:14:30Z C6 PASS exit=0 0.01s
+2026-11-17T18:14:30Z C7 start: target project mthbk-dst: new volumes, db only
+2026-11-17T18:14:37Z C7 PASS exit=0 6.46s
+2026-11-17T18:14:37Z C8 start: restore.sh into mthbk-dst (postgres:18 client tools, --manifest-sha256)
+2026-11-17T18:14:43Z C8 PASS exit=0 6.40s
+2026-11-17T18:14:43Z C9 start: restored evidence owned by the evidence root's owner
+2026-11-17T18:14:43Z C9 PASS exit=0 0.32s
+2026-11-17T18:14:43Z C10 start: start mthbk-dst; migrate up to date; GET /readyz over HTTP
+2026-11-17T18:14:51Z C10 PASS exit=0 7.40s
+2026-11-17T18:14:51Z C11 start: cleanup (down -v of both projects unless --keep)
+2026-11-17T18:14:53Z C11 PASS exit=0 2.02s
+2026-11-17T18:14:53Z   C0 PASS 0.31s environment facts
+2026-11-17T18:14:53Z   C1 PASS 15.42s source project mthbk-src: up -d --wait (new volumes)
+2026-11-17T18:14:53Z   C2 PASS 2.90s seed-demo (SYNTHETIC) into the source
+2026-11-17T18:14:53Z   C3 PASS 2.10s §3.2 step 1: backup profile on postgres:18, --phase database
+2026-11-17T18:14:53Z   C4 PASS 1.26s §3.2 step 2: evidence copy-out in the app image (--user 0:0, DAC_READ_SEARCH)
+2026-11-17T18:14:53Z   C5 PASS 1.66s §3.2 step 3: backup profile, --phase finish
+2026-11-17T18:14:53Z   C6 PASS 0.01s the set is owner-only (§3.3)
+2026-11-17T18:14:53Z   C7 PASS 6.46s target project mthbk-dst: new volumes, db only
+2026-11-17T18:14:53Z   C8 PASS 6.40s restore.sh into mthbk-dst (postgres:18 client tools, --manifest-sha256)
+2026-11-17T18:14:53Z   C9 PASS 0.32s restored evidence owned by the evidence root's owner
+2026-11-17T18:14:53Z   C10 PASS 7.40s start mthbk-dst; migrate up to date; GET /readyz over HTTP
+2026-11-17T18:14:53Z   C11 PASS 2.02s cleanup (down -v of both projects unless --keep)
+2026-11-17T18:14:53Z compose-backup-drill: PASS in 46.34s (label rg3b; restore report /home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg3b/02-compose-backup-drill.d/rest
+error/fail/warn lines (case-insensitive, excluding PASS lines):
+image build: image sha256:ab2a42751d219cdd6dc693745224c36f54072d37665258af61bd30feb5a29a56 size 582376163 bytes BUILD+VERIFY: PASS (mth-app:local) 
+### compose-backup-rg4c
+source_commit 389482803fd5e338bb83e9078cfc944bda1890ed
+build exit=0
+drill exit=0
+DONE
+2026-11-24T11:56:28Z compose-backup-drill: label rg4c; source project mthbk-src (API :28301); target project mthbk-dst (API :28302)
+2026-11-24T11:56:28Z C0 start: environment facts
+2026-11-24T11:56:28Z C0 PASS exit=0 0.45s
+2026-11-24T11:56:28Z C1 start: source project mthbk-src: up -d --wait (new volumes)
+2026-11-24T11:56:45Z C1 PASS exit=0 16.89s
+2026-11-24T11:56:45Z C2 start: seed-demo and seed-dev (SYNTHETIC) into the source
+2026-11-24T11:56:51Z C2 PASS exit=0 5.43s
+2026-11-24T11:56:51Z C2b start: 2 evidence uploads through a one-off dev-auth API (uid 10001) and 1 queued job (SYNTHETIC)
+2026-11-24T11:56:56Z C2b PASS exit=0 5.21s
+2026-11-24T11:56:56Z C3 start: §3.2 step 1: backup profile on postgres:18, --phase database
+2026-11-24T11:56:59Z C3 PASS exit=0 3.02s
+2026-11-24T11:56:59Z C4 start: §3.2 step 2: evidence copy-out in the app image (--user 0:0, DAC_READ_SEARCH), >= 2 files
+2026-11-24T11:57:01Z C4 PASS exit=0 1.81s
+2026-11-24T11:57:01Z C5 start: §3.2 step 3: backup profile, --phase finish (no stderr noise, config.files, counts)
+2026-11-24T11:57:03Z C5 PASS exit=0 2.24s
+2026-11-24T11:57:03Z C6 start: the set is owner-only (§3.3)
+2026-11-24T11:57:03Z C6 PASS exit=0 0.01s
+2026-11-24T11:57:03Z C7 start: target project mthbk-dst: new volumes, db only
+2026-11-24T11:57:10Z C7 PASS exit=0 6.85s
+2026-11-24T11:57:10Z C8 start: restore.sh into mthbk-dst (postgres:18 client tools, --manifest-sha256)
+2026-11-24T11:57:20Z C8 PASS exit=0 9.78s
+2026-11-24T11:57:20Z C9 start: verify only (no owner change): R6/R7, uid 10001 reads every object, owner/modes, hashes, queued job
+2026-11-24T11:57:21Z C9 PASS exit=0 1.24s
+2026-11-24T11:57:21Z C10 start: start mthbk-dst; migrate up to date; GET /readyz over HTTP
+2026-11-24T11:57:29Z C10 PASS exit=0 8.11s
+2026-11-24T11:57:29Z C11 start: cleanup (down -v of both projects unless --keep)
+2026-11-24T11:57:34Z C11 PASS exit=0 4.73s
+2026-11-24T11:57:34Z   C0 PASS 0.45s environment facts
+2026-11-24T11:57:34Z   C1 PASS 16.89s source project mthbk-src: up -d --wait (new volumes)
+2026-11-24T11:57:34Z   C2 PASS 5.43s seed-demo and seed-dev (SYNTHETIC) into the source
+2026-11-24T11:57:34Z   C2b PASS 5.21s 2 evidence uploads through a one-off dev-auth API (uid 10001) and 1 queued job (SYNTHETIC)
+2026-11-24T11:57:34Z   C3 PASS 3.02s §3.2 step 1: backup profile on postgres:18, --phase database
+2026-11-24T11:57:34Z   C4 PASS 1.81s §3.2 step 2: evidence copy-out in the app image (--user 0:0, DAC_READ_SEARCH), >= 2 files
+2026-11-24T11:57:34Z   C5 PASS 2.24s §3.2 step 3: backup profile, --phase finish (no stderr noise, config.files, counts)
+2026-11-24T11:57:34Z   C6 PASS 0.01s the set is owner-only (§3.3)
+2026-11-24T11:57:34Z   C7 PASS 6.85s target project mthbk-dst: new volumes, db only
+2026-11-24T11:57:34Z   C8 PASS 9.78s restore.sh into mthbk-dst (postgres:18 client tools, --manifest-sha256)
+2026-11-24T11:57:34Z   C9 PASS 1.24s verify only (no owner change): R6/R7, uid 10001 reads every object, owner/modes, hashes, queued job
+2026-11-24T11:57:34Z   C10 PASS 8.11s start mthbk-dst; migrate up to date; GET /readyz over HTTP
+2026-11-24T11:57:34Z   C11 PASS 4.73s cleanup (down -v of both projects unless --keep)
+2026-11-24T11:57:34Z compose-backup-drill: PASS in 65.95s (label rg4c; restore report /home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-compose-backup-drill.d/rest
+error/fail/warn lines (case-insensitive, excluding PASS lines):
+image build: image sha256:7c4a85bf1cc914d8cb3140ac1c61af6ffdca23b264fe9a177635187bafbcb1c7 size 582376037 bytes BUILD+VERIFY: PASS (mth-app:local) 
+### compose-backup-rg5
+source_commit 16d961d03c0f58065564ac692d4df3466e91f9ba
+build exit=0
+drill exit=0
+DONE
+2026-11-26T08:06:54Z compose-backup-drill: label rg5; source project mthbk-src (API :28301); target project mthbk-dst (API :28302)
+2026-11-26T08:06:54Z C0 start: environment facts
+2026-11-26T08:06:55Z C0 PASS exit=0 0.35s
+2026-11-26T08:06:55Z C1 start: source project mthbk-src: up -d --wait (new volumes)
+2026-11-26T08:07:10Z C1 PASS exit=0 15.51s
+2026-11-26T08:07:10Z C2 start: seed-demo and seed-dev (SYNTHETIC) into the source
+2026-11-26T08:07:13Z C2 PASS exit=0 3.05s
+2026-11-26T08:07:13Z C2b start: 2 evidence uploads through a one-off dev-auth API (uid 10001) and 1 queued job (SYNTHETIC)
+2026-11-26T08:07:17Z C2b PASS exit=0 4.18s
+2026-11-26T08:07:17Z C3 start: §3.2 step 1: backup profile on postgres:18, --phase database
+2026-11-26T08:07:19Z C3 PASS exit=0 1.55s
+2026-11-26T08:07:19Z C4 start: §3.2 step 2: evidence copy-out in the app image (--user 0:0, DAC_READ_SEARCH), >= 2 files
+2026-11-26T08:07:20Z C4 PASS exit=0 1.24s
+2026-11-26T08:07:20Z C5 start: §3.2 step 3: backup profile, --phase finish (no stderr noise, config.files, counts)
+2026-11-26T08:07:21Z C5 PASS exit=0 1.21s
+2026-11-26T08:07:21Z C6 start: the set is owner-only (§3.3)
+2026-11-26T08:07:21Z C6 PASS exit=0 0.01s
+2026-11-26T08:07:21Z C7 start: target project mthbk-dst: new volumes, db only
+2026-11-26T08:07:28Z C7 PASS exit=0 6.39s
+2026-11-26T08:07:28Z C8 start: restore.sh into mthbk-dst (postgres:18 client tools, --manifest-sha256)
+2026-11-26T08:07:33Z C8 PASS exit=0 5.35s
+2026-11-26T08:07:33Z C9 start: verify only (no owner change): R6/R7, uid 10001 reads every object, owner/modes, hashes, queued job
+2026-11-26T08:07:34Z C9 PASS exit=0 1.01s
+2026-11-26T08:07:34Z C10 start: start mthbk-dst; migrate up to date; GET /readyz over HTTP
+2026-11-26T08:07:41Z C10 PASS exit=0 6.85s
+2026-11-26T08:07:41Z C11 start: cleanup (down -v of both projects unless --keep)
+2026-11-26T08:07:43Z C11 PASS exit=0 2.31s
+2026-11-26T08:07:43Z   C0 PASS 0.35s environment facts
+2026-11-26T08:07:43Z   C1 PASS 15.51s source project mthbk-src: up -d --wait (new volumes)
+2026-11-26T08:07:43Z   C2 PASS 3.05s seed-demo and seed-dev (SYNTHETIC) into the source
+2026-11-26T08:07:43Z   C2b PASS 4.18s 2 evidence uploads through a one-off dev-auth API (uid 10001) and 1 queued job (SYNTHETIC)
+2026-11-26T08:07:43Z   C3 PASS 1.55s §3.2 step 1: backup profile on postgres:18, --phase database
+2026-11-26T08:07:43Z   C4 PASS 1.24s §3.2 step 2: evidence copy-out in the app image (--user 0:0, DAC_READ_SEARCH), >= 2 files
+2026-11-26T08:07:43Z   C5 PASS 1.21s §3.2 step 3: backup profile, --phase finish (no stderr noise, config.files, counts)
+2026-11-26T08:07:43Z   C6 PASS 0.01s the set is owner-only (§3.3)
+2026-11-26T08:07:43Z   C7 PASS 6.39s target project mthbk-dst: new volumes, db only
+2026-11-26T08:07:43Z   C8 PASS 5.35s restore.sh into mthbk-dst (postgres:18 client tools, --manifest-sha256)
+2026-11-26T08:07:43Z   C9 PASS 1.01s verify only (no owner change): R6/R7, uid 10001 reads every object, owner/modes, hashes, queued job
+2026-11-26T08:07:43Z   C10 PASS 6.85s start mthbk-dst; migrate up to date; GET /readyz over HTTP
+2026-11-26T08:07:43Z   C11 PASS 2.31s cleanup (down -v of both projects unless --keep)
+2026-11-26T08:07:43Z compose-backup-drill: PASS in 49.12s (label rg5; restore report /home/user/My-owns/docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restor
+error/fail/warn lines (case-insensitive, excluding PASS lines):
+image build: image sha256:e558ae6ca91eb08944053e4b053ba0f90df9c6da815fd9eb63e8fae159adcf87 size 582377396 bytes BUILD+VERIFY: PASS (mth-app:local) 
+### rg5 restore report R checks
+R1 PASS null
+R2 PASS null
+R3 PASS null
+R4 PASS null
+R5 PASS null
+R6 PASS null
+R7 PASS null
+R8 PASS null
+## product changes between the rg5 drill source and this candidate source outside docs/delivery:
+rg5 source: 16d961d03c0f58065564ac692d4df3466e91f9ba
+(end; empty = none)
+## Host run (container half), step exits
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 00 exit=0 seconds=0
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 01 exit=0 seconds=1
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 02 exit=0 seconds=1
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 03 exit=0 seconds=192
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 04 exit=0 seconds=15
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 05 exit=0 seconds=4
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 06 exit=0 seconds=15
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 08 exit=0 seconds=2
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 09 exit=0 seconds=31
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 10 exit=0 seconds=2
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 11 exit=1 seconds=7
+docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log:### 12 exit=0 seconds=2
+## host-run delta e44dcd90e..c2c2b35bd in deploy apps packages
+ apps/api/src/cli/transfer-attachments.ts           |  15 +-
+ .../test/integration/transfer/attachments.test.ts  |  46 +++
+ deploy/compose/compose.yaml                        |  23 +-
+ deploy/scripts/backup.sh                           |  85 ++++-
+ deploy/scripts/drill/compose-backup-drill.sh       | 403 ++++++++++++++++++++
+ deploy/scripts/restore.sh                          |  69 +++-
+ .../scripts/tests/backup-compose-layout.vitest.mjs | 241 ++++++++++++
+ deploy/scripts/tests/backup-restore.test.mjs       | 417 ++++++++++++++++++++-
+ deploy/service-list.json                           |   6 +-
+ 9 files changed, 1281 insertions(+), 24 deletions(-)
