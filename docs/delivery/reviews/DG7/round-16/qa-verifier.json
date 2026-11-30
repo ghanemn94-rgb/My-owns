@@ -1,0 +1,535 @@
+{
+  "schema_version": 1,
+  "stage_id": "DG7",
+  "round": 16,
+  "candidate_id": "sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b",
+  "source_commit": "ea6fe389926320adae778cad6fc9afc20144d7b9",
+  "reviewer_role": "qa-verifier",
+  "invocation_reference": {
+    "kind": "claude-code-cli-session",
+    "run_id": "DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6",
+    "session_id": "bee18de6-5ae5-47df-9f80-08791025f0c8"
+  },
+  "implementation_author": [
+    "solution-architect",
+    "backend-workflow-engineer",
+    "kpi-benefits-engineer",
+    "frontend-ux-engineer",
+    "transformation-analyst",
+    "devops-engineer",
+    "delivery-orchestrator"
+  ],
+  "independence_declaration": {
+    "reviewer_authored_reviewed_scope": false,
+    "statement": "In this run (session bee18de6) qa-verifier authored no product implementation in the DG7 scope and changed no candidate file. The candidate recomputes to sha256:eac196a1 with 3160 files three times: in the main tree at the start (HEAD bb4e6c91d, the freeze commit directly on the source ea6fe3899, --diff matches: true), in a full, non-shallow disposable clone at ea6fe3899, and again at the end (log 90). Others wrote or ran the product, the repairs, the validator change (D-291, user-approved), the delivery records and the orchestrator drills (Compose rg3b/rg4c/rg5, host run, A26, A27). Earlier qa-verifier sessions wrote test-first acceptance tests under tests/qa/** and e2e/** before the first freeze, which the protocol allows; I judged them like any other test. In this round I wrote one evidence-only test (docs/delivery/test-evidence/DG7/qa/round-16/tests/qa-rg16-relisting-adversarial.part.mjs). I ran it, my earlier evidence-only backup tests 82 to 84 and the orchestrator's A26 regression test as temporary copies in the disposable clone $TMPDIR/rv, then removed the copies. Everything I executed ran in that clone, in shared sparse clones for the A27 re-drill and in disposable PostgreSQL clusters, and all of them are deleted. Independence: I formed my verdict, my three verifications and F-DG7-1281 before I saw anything of the other two reviewers' round 16. F-DG7-1281 was formed at 22:13Z (log 52e) and every suite had finished by 23:33Z. My end check (log 90, 23:33Z) then printed `git log bb4e6c91d..HEAD`, which included the subjects of four orchestrator commits of the other reviewers' round-16 runs. I withheld those subjects in the kept log and opened none of those records or evidence. Earlier, my protocol-audit run listed one code-security round-16 evidence file name in a C5 evidence list (log 55b), a file name only. I read records of earlier rounds only: round-13 domain (the subject of F-DG7-1222), my own round-14 record (whose procedures I re-ran; I copied no result), and the findings.json entries of F-DG7-1231 and 1232."
+  },
+  "assignment": "docs/delivery/assignments/DG7/round-16/qa-verifier.md",
+  "requirements_checked": [
+    "REQ-DLV-005",
+    "REQ-DLV-008",
+    "REQ-DLV-009",
+    "REQ-DLV-010",
+    "REQ-DLV-011",
+    "REQ-DLV-012",
+    "REQ-DLV-014",
+    "REQ-DLV-018",
+    "REQ-DLV-021",
+    "REQ-DLV-024",
+    "REQ-DLV-027",
+    "REQ-DLV-028",
+    "REQ-DLV-030",
+    "REQ-DLV-031",
+    "REQ-DLV-039",
+    "REQ-DLV-040",
+    "REQ-DLV-041",
+    "REQ-S01-001",
+    "REQ-S01-006",
+    "REQ-S02-003",
+    "REQ-S02-005",
+    "REQ-S16-008",
+    "REQ-S16-009",
+    "REQ-S16-024",
+    "REQ-S16-031",
+    "REQ-S16-033",
+    "REQ-S17-004",
+    "REQ-S19-001",
+    "REQ-S19-002",
+    "REQ-S19-003",
+    "REQ-S19-005",
+    "REQ-S19-007",
+    "REQ-S19-008",
+    "REQ-S19-009",
+    "REQ-S19-010",
+    "REQ-S19-011",
+    "REQ-S19-012",
+    "REQ-S19-013",
+    "REQ-S19-014",
+    "REQ-S19-015",
+    "REQ-S19-016",
+    "REQ-S19-017",
+    "REQ-S19-018",
+    "REQ-S19-019",
+    "REQ-S20-018",
+    "REQ-S20-019",
+    "REQ-S20-023",
+    "REQ-S20-026",
+    "REQ-S20-027",
+    "REQ-S20-028",
+    "REQ-S20-031",
+    "REQ-S21-002",
+    "REQ-S21-003",
+    "REQ-S21-004"
+  ],
+  "checks_run": [
+    {
+      "id": "QA-RG16-00-candidate-and-sandbox",
+      "procedure": "Confirm HEAD and the candidate before anything else; probe the sandbox; build a full disposable clone at the source commit; confirm the candidate delta against round 15 (7af76dac) and that the product tree outside tools/ and docs/delivery is byte-identical to the round-5 source 453af0ead.",
+      "command": "git rev-parse HEAD; git log ea6fe3899..HEAD; git diff --name-only ea6fe3899 HEAD; node tools/gates/candidate.mjs --stage DG7 [--diff <manifest>]; git clone /home/user/My-owns $TMPDIR/rv && git checkout ea6fe3899 && candidate.mjs --stage DG7; git rev-parse --is-shallow-repository; node -e <entry diff of the 7af76dac and eac196a1 manifests>; git diff --stat e50825082 ea6fe3899; git diff --stat 453af0ead ea6fe3899 -- . ':!docs/delivery' ':!tools'; touch /tmp/x, docs/delivery/findings.json, tools/gates/validate.mjs; grep -c 'socat not installed' <run>/stderr.log",
+      "environment": "Main tree (read-only for me) and a full clone in $TMPDIR/rv; Node v22.23.5 (/opt/nvm/versions does not exist); bubblewrap and socat present; Claude Code Bash sandbox active",
+      "expected": "HEAD is the freeze commit or a descendant that changes no candidate file; candidate sha256:eac196a1 with 3160 files in both trees; full clone; versus 7af76dac only rules.mjs, validator.test.mjs, secret-allowlist.json and decisions.md change; the product tree outside tools/ and docs/delivery equals 453af0ead's; the sandbox refuses writes to /tmp and protected records; no socat warning.",
+      "actual": "HEAD bb4e6c91d ('freeze candidate eac196a1 and assignments') is the only commit after the source ea6fe3899. It changes the three round-16 assignments, the manifest and stages.json, none of them candidate files. candidate.mjs gives sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b, 3160 files, in the main tree (--diff matches: true, nothing added, removed or changed) and in the clone at ea6fe3899 (is-shallow false). The manifest entry diff against 7af76dac lists 3160 vs 3160 entries and changes exactly docs/delivery/decisions.md, tools/gates/lib/rules.mjs, tools/gates/tests/validator.test.mjs and tools/release/secret-allowlist.json. `git diff --stat e50825082 ea6fe3899` shows 137 files: those four plus non-candidate delivery records (round-15 records, the orphaned runs, round-15-orphaned evidence, findings.json, stages.json). `git diff 453af0ead ea6fe3899 -- . ':!docs/delivery' ':!tools'` is empty (0 lines), as the assignment says. Under tools/ only tools/agents (run-agent.sh, run_meta.py and its test, D-290), tools/gates (D-290, D-291) and the allow-list changed. Sandbox: /tmp read-only, findings.json and tools/gates/validate.mjs read-only, $TMPDIR writable. My run's stderr.log has 0 'socat not installed' lines: I did not see the warning. Assignment discrepancies, disclosed: (a) it names Node 24.21.0 at /opt/nvm/versions (absent) and also 'Node 22.23.5 only' (used); (b) it says 3158 and 3160 files (3160 is right); (c) its record format says 'round: 7', but the validator requires a record's round to equal its round directory (rules.mjs checkReviewRounds: 'record does not match its round entry'), so this record says 16; (d) the template docs/delivery/reviews/DG5/round-7/qa-verifier.json does not exist, so I mirrored my DG7 round-14 record; (e) HEAD is the freeze commit, not the source commit itself, which is the protocol's normal case (only non-candidate records differ). At the end, after four orchestrator commits made during my run, the main tree still recomputes to eac196a1 (log 90).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/00-sandbox.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/01-clone-candidate.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/90-end-checks.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-01-validators",
+      "procedure": "Historical validation of DG6 down to DG0, then the pipeline, reconcile and the DG7 stage, on the main repository; classify every --stage DG7 error.",
+      "command": "node tools/gates/validate.mjs --historical --stage DG6 ... DG0; node tools/gates/validate.mjs --pipeline; node tools/gates/validate.mjs --reconcile; node tools/gates/validate.mjs --stage DG7",
+      "environment": "Main repository at HEAD bb4e6c91d, Node 22.23.5",
+      "expected": "DG0-DG6 historical PASS; pipeline PASS; --stage DG7 fails only for in-flight reasons (the old BLOCKED gate record, the round-16 records and the re-audit not yet existing, findings awaiting verification), never for a defect that a gate round cannot remove.",
+      "actual": "--historical DG6, DG5, DG4, DG3, DG2, DG1 and DG0 all exit 0. --pipeline exit 0. --reconcile exit 0: frozen and working tree both eac196a1 (matches); every earlier-round record is STALE for the current content; the round-16 records are missing (shown as 'missing (STALE ...)' because there is no record yet). --stage DG7 exits 1 with 44 problems, and all of them are explained by the in-flight state. (a) 25 come from the old round-9 gate record on disk (decision BLOCKED, candidate 21b50574) and the reviews it references. These are its decision and blocking condition; four FAIL gate tests; DG7 state REVIEWING; candidate eac196a1 != the gate's 21b50574 and the content-change line; the round-5 domain, round-5 qa, round-7 code-security and round-9 auditor records (exit 1, 'Sandbox disabled' in pre-D-288 runs, started before this freeze); the round-9 auditor's FAIL verdict and five FAIL checks. (b) 3: the round-16 records are not found (they are being written). (c) 5: 'fix 4f0e8fc27e is not in the gate candidate' for F-DG7-1191 and 1151 to 1154; the gate candidate is still 21b50574, and 4f0e8fc27 is an ancestor of ea6fe3899 (log 53), so a gate record on eac196a1 removes them. (d) 4 acceptance-mirror lines: findings.json acceptance is null for F-DG7-1121, 1141 and 1155, and F-DG7-1155 has no release-auditor sidecar yet and is not in the gate's accepted_observations. The orchestrator fills these at gate time from the auditor's sidecars, as in earlier gates. (e) 7: F-DG7-1211, 1212, 1221, 1222, 1223, 1231 and 1232 are FIXED_PENDING_VERIFICATION, awaiting this round. No error is left that a gate round cannot remove. The round-14 permanent error ('round 13 domain-reviewer: record lists findings but its .findings.json sidecar is missing') and the round-15 errors ('reported_by qa-verifier but the sidecar belongs to domain-reviewer' and the three F-DG7-1191 mirror errors) are gone.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/02-validators.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/53-f1222-round13-sidecar.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-02-build-static",
+      "procedure": "Offline install from a copy of the local pnpm store, build, then the static checks, in the clone.",
+      "command": "pnpm install --frozen-lockfile --offline --store-dir $TMPDIR/pnpm-store/v10; pnpm build; pnpm typecheck; pnpm lint; pnpm openapi:lint; pnpm check:no-cdn; pnpm format:check",
+      "environment": "Disposable clone at ea6fe3899, Node 22.23.5, pnpm 10.33.0, no network",
+      "expected": "All exit 0.",
+      "actual": "install rc=0, with two 'Failed to create bin ... mth-db' warnings. The bin target packages/db/dist/cli.js exists only after the build, which then creates it, as in every earlier round. build rc=0 (158 s; vite's 'chunks larger than 500 kB' advisory, as before; register-snapshot 412 rows). typecheck 0 (488 s at load ~11), lint 0, openapi:lint 0 ('OpenAPI 3.1.1, 965 operations'), check:no-cdn 0, format:check 0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/03-install-build.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/10-static.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-03-dependencies-licences-sbom",
+      "procedure": "Dependency pin verification (live registry), an offline substitute for the exact-pin check, SBOM and licence checks, and the generated-document checks.",
+      "command": "npm_config_cache=$TMPDIR/npm-cache timeout 180 pnpm deps:verify; node -e <exact-pin probe over the tracked package.json files>; node licenses/generate-sbom.mjs --check; licence tests (in 72); node tools/release/{service-list,role-matrix,migration-catalogue,connector-handover,automation-jobs}.mjs --check; node deploy/scripts/generate-env-example.mjs --check",
+      "environment": "Disposable clone, no network",
+      "expected": "Pins exact; SBOM and generated documents current; deps:verify BLOCKED-by-environment only (live registry residual, D-057).",
+      "actual": "pnpm deps:verify rc=124 ('ELIFECYCLE Command failed'): timeout killed it because it calls `npm view` and the sandbox has no network. This is the live-registry residual (REQ-DLV-042 AC-1, D-057; its known peer false failure is F-DG7-1141, ACCEPTED_OBSERVATION). Offline substitute: 14 tracked package.json manifests, 87 pins, 0 non-exact. generate-sbom --check 'OK: packages=483 runtime=171 bundled=15 development=297 containers=4 shipped-without-licence-id=0 procurement(not_required=428 review=59 required=0) direct-dependency-problems=0'. Licence tests 6+6+3 pass (log 72). service-list, role-matrix, migration-catalogue ('135 migrations (73 additive, 38 data_rewrite, 24 destructive)'), connector-handover and automation-jobs all PASS; generate-env-example 'OK: .env.example lists exactly the 34 ENV_VARS names, none with a value'.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/11-deps-verify.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/59-generated-checks.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-04-unit",
+      "procedure": "All three unit projects with the locale unset; the A13 race test alone three times.",
+      "command": "env -u LANG -u LC_ALL -u LC_CTYPE pnpm test; npx vitest run --configLoader runner --project unit-node tests/qa/unit/a13-child-ready-race.test.ts (x3)",
+      "environment": "Disposable clone, Node 22.23.5, load ~12 on 4 CPUs (three reviewers in parallel)",
+      "expected": "All pass; skips only by design; any failure explained.",
+      "actual": "pnpm test exit 1 because of ONE test. unit-node: 207/208 files, 3055/3056 tests. tests/qa/unit/a13-child-ready-race.test.ts 'resolves for a child that prints READY and exits at once, 50 times in a row' hit Vitest's default 5000 ms timeout (5008 ms) while spawning 50 Node children one after another at load ~12. This is the same test and cause as in round 12 (5036 ms at load ~7). It is a qa harness test (T-DG7-QA-F) that uses inline Node children only and no product code, and its budget is too tight under heavy load. Re-run alone three times it passed 6/6 each time (logs 20b-1..3). It is disclosed here, not raised as a finding, as in round 12; it is not a product defect. unit-web 131/131 files, 2199/2199. unit-formula-nocodegen 3/3 files, 259 passed + 2 skipped (fuzz.test.ts, skipped by design as in every earlier round). The 19 stderr blocks equal round 14's set, all from passing tests: 10 percentKpi, 2 kpiUnit and 1 extension-hosts-twelve duplicate-key React warnings from dashboard fixtures; 4 extension-fields React Router error-boundary notes ('raci.deliverables is not iterable', 'Cannot read properties of undefined'), because those tests' mocks supply only header data; 1 branding (ajv 'unknown format'); and 1 'secret_ref.refused' warn from a negative secrets test. There is no other failed, timed-out or unhandled line.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/20-unit.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/20b-unit-a13-ready-race-isolated-1.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/20b-unit-a13-ready-race-isolated-2.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/20b-unit-a13-ready-race-isolated-3.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/90-end-checks.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-05-integration",
+      "procedure": "The whole integration project on a disposable PostgreSQL with the locale unset, then tests/qa/integration under C.UTF-8.",
+      "command": "QA_PG_PORT=32501 MTH_PORT_POOL=32510-32549 env -u LANG -u LC_ALL -u LC_CTYPE tests/qa/support/with-pg.sh pnpm test:integration; QA_PG_PORT=32502 MTH_PORT_POOL=32550-32559 LANG=C.UTF-8 LC_ALL=C.UTF-8 tests/qa/support/with-pg.sh npx vitest run --project integration tests/qa/integration",
+      "environment": "Disposable clone; disposable PostgreSQL 16.15 clusters (with-pg.sh); ports 32501-32559",
+      "expected": "All pass; skips explained.",
+      "actual": "Locale unset: 475/475 files, 4696 passed, 8 skipped, 1 todo, exit 0 (3934 s). Skips: 7 in tests/qa/integration/a18-transfer-drill.test.ts. Without inputs it prints, by design, 'BLOCKED: A18 transfer drill not run: input missing: QA_A18_ARCHIVE ...; skipped, not passed'; with inputs it ran 10/10 in QA-RG16-09. 1 in governance/presentation.test.ts, an it.runIf pair of which only the branch matching the wired meeting-pack mode runs. Todo: audit-events.test.ts, a DG6-era placeholder ('PENDING T-DG6-BE-B'), not a DG7 clause. stderr: two 'secret_ref.refused' warnings from negative tests (webhook signing, SMTP fan-out) and the A18 BLOCKED line; no Error, timeout or unhandled line. These pass among the rest: A06 a06-bundle-replay 28/28 and a06-configuration-change 27/27; A19 a19-backup-restore-drill 13/13; A17 a17-import-and-integration 10/10 and a17-s01-005 4/4; retention classes 8, runs 7 and backups 2; config-bundle 23 and its round trip 2; export 10 and export-scope 4; and the REQ-S02-006 route-inventory sweep (492 mutating operations, 401 unauthenticated, 0 tables changed). C.UTF-8 run: 49/49 files, 489 passed, 7 skipped (the same A18 input-free skips), exit 0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/40-integration-unset.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/41-integration-tests-qa-cutf8.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-06-e2e-product-both-locales",
+      "procedure": "The product Playwright suite (including the layout, reflow and axe specs) on the real built stack, both projects (chromium-en LTR, chromium-ar RTL), one worker.",
+      "command": "E2E_PG_PORT=32570 E2E_API_PORT=32571 apps/web/e2e/support/with-stack.sh npx playwright test --workers=1 --trace=off --reporter=list apps/web/e2e",
+      "environment": "Disposable clone, built. The installed Chromium 1243 from /opt/pw-browsers is presented under the 1194 paths that @playwright/test 1.56.1 expects, through symbolic links in $TMPDIR/pwb; nothing was downloaded or installed (log e2e-browser-shim.log). A random synthetic A17 webhook secret per run.",
+      "expected": "All pass in both locales; skips explained.",
+      "actual": "574 tests: 572 passed, 2 skipped, exit 0 (1.4 h); 287 results in chromium-en and 287 in chromium-ar. The 2 skips are p6-walkthrough-keyboard.spec.ts (en, ar), which needs the demo database; it ran and passed on the demo stack in QA-RG16-08. No failure, retry or flaky line.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/60-e2e-product.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/e2e-browser-shim.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-07-e2e-root-acceptance",
+      "procedure": "The root acceptance specs (A-series, except the demo-stack A02 specs) with the A21 connection log.",
+      "command": "MTH_PORT_POOL=32580-32599 E2E_PG_PORT=32572 E2E_API_PORT=32573 QA_CONNECTION_LOG=$TMPDIR/qa-conn/connection-log.jsonl e2e/support/a21-connection-log-run.sh npx playwright test --workers=1 --trace=off --reporter=list <e2e/*.spec.ts without a02-*>",
+      "environment": "Disposable clone, built; Chromium via the shim",
+      "expected": "All pass, skips by design only; every logged outbound connection to loopback.",
+      "actual": "306 tests: 288 passed, 18 skipped, exit 0 (27.0 min). The 18 skips are the a20-p6-axe.spec.ts routes marked 'NOT SCANNED: <reason>' by design, 9 per locale: sensitive grant, deep-link landing, operational exception, webhook, outbound write, import batch, approval, benefit and walkthrough. Each needs a record or stack that the scan does not create; they are the same 18 as in rounds 5, 12 and 14. Every 'error' word in the log is inside a passing test title (the error-state specs); there is no other error line. The connection log has 908 lines from the API, worker, migrate and the runner. Destinations are 127.0.0.1 and localhost only ('allow-list beyond loopback: []', 'PASS: every outbound connection of the logged Node processes went to a loopback address').",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/61-e2e-root.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/61-e2e-root.connection-log.jsonl.gz"
+      ]
+    },
+    {
+      "id": "QA-RG16-08-e2e-demo-a02",
+      "procedure": "The A02 demo specs and the keyboard walkthrough on the demo stack, both locales.",
+      "command": "E2E_PG_PORT=32574 E2E_API_PORT=32575 e2e/support/with-demo-stack.sh npx playwright test --workers=1 --trace=off --reporter=list e2e/a02-demo-labels.spec.ts e2e/a02-demo-users-walkthrough.spec.ts e2e/a02-guided-walkthrough.spec.ts apps/web/e2e/p6-walkthrough-keyboard.spec.ts",
+      "environment": "Disposable clone, demo database (SYNTHETIC)",
+      "expected": "All pass in en and ar.",
+      "actual": "12 passed, 0 skipped, exit 0 (2.2 min); 6 en, 6 ar.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/62-e2e-demo.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-09-a18-archive-transfer-drill-harness",
+      "procedure": "A18 on the frozen candidate with ONE archive for both halves. Build a SYNTHETIC demo installation and its migration export; build the release archive at the source commit with --candidate; verify it; run the T-B11 transfer drill (D0-D11); then run the A18 harness on the same archive.",
+      "command": "QA_PG_PORT=32548 tests/qa/support/with-pg.sh bash docs/delivery/test-evidence/DG7/qa/round-16/scripts/a18-driver.sh; after the kill: QA_PG_PORT=32548 tests/qa/support/with-pg.sh bash docs/delivery/test-evidence/DG7/qa/round-16/scripts/a18-harness-rerun.sh",
+      "environment": "Disposable clone and clusters; offline pnpm store copy; scratch $TMPDIR/qa-a18 (removed). The drill's own stacks bound 127.0.0.1:25301/25302 inside my private sandbox network namespace, so they cannot collide with the other reviewers.",
+      "expected": "The archive carries candidate eac196a1 and commit ea6fe3899; verify PASS; drill PASS D0-D11; harness 10/10.",
+      "actual": "Demo export: 335 tables, 4786 rows, manifest sha256 1ef99fbc..., exit 0. Archive mth-transformation-hub-0.1.0-eac196a18471.tar.gz, 14885710 bytes, sha256 53980364893cf638e35f9ae2f6836017b2dbccfeb05ccbff061c9b5e7d011f2b. build-archive names candidate sha256:eac196a1 and commit ea6fe3899 ('5 candidate-id: ok', 'archive-verify: PASS'). Top level: source (3620 entries), demo-data (340), docs (148), infra (122), ARCHIVE-MANIFEST.json, README.txt, SHA256SUMS. Transfer drill exit 0: 'PASS in 263.490 s: 335 tables and 2 evidence files equal, origin http://127.0.0.1:25302, restart verified'; report D0 to D11 all PASS. That is D0 built from the archive offline; D1 source install; D2 export; D3 configuration only from .env.example keys and guide anchors; D4 production migrate + bootstrap; D5 import with reconciliation; D6 identity rebind; D7 a different origin with the drill IdP; D8 key journeys; D9 full restart; D10 origin scan, 0 failing hits; and D11 the report. Interruption, disclosed: the first harness run was killed when my background lane hit its 2-hour limit. The drill had already passed and the harness had only started; that log is kept as 77-a18-driver-first-attempt-killed.log and the partial harness directory as a18/harness-first-attempt-killed. A first re-run attempt failed at once with exit 127 ('No such file or directory': I gave the script a relative path while run.sh had changed into the clone); nothing ran, and its log was overwritten by the next attempt. The re-run on the SAME archive (sha256 re-checked equal to a18/archive.sha256) passed: A18 harness 10/10, exit 0 (277 s; it runs the drill again itself, drillSeconds 261, exit 0). Scratch removed.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/77-a18-driver-first-attempt-killed.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/77b-a18-harness-rerun.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/a18/archive.sha256",
+        "docs/delivery/test-evidence/DG7/qa/round-16/a18/archive-top-level.txt",
+        "docs/delivery/test-evidence/DG7/qa/round-16/a18/transfer/transfer-drill-report.json"
+      ]
+    },
+    {
+      "id": "QA-RG16-10-offline-drill",
+      "procedure": "The offline demonstration drill in a network namespace (bwrap --unshare-net).",
+      "command": "deploy/scripts/offline-drill.sh --out docs/delivery/test-evidence/DG7/qa/round-16/offline",
+      "environment": "Disposable clone; no route and no resolver inside the drill",
+      "expected": "Isolation effective; all spec runs pass; only loopback connections.",
+      "actual": "Probe: tcp 1.1.1.1:443 ENETUNREACH, dns registry.npmjs.org EAI_AGAIN, 'network isolation effective (no route, no resolver); loopback only'. Group demo (a02 x3 + a21-no-ai-operation): exit 0 in 161.4 s. Group plain (a21-p6-degradation): exit 0 in 34.8 s. Connection log: 277 lines, loopback 277, socket 0, outside 0. 'offline-drill: PASS in 196.413 s: 10 of 10 spec runs passed; connection log PASS', exit 0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/63-offline-drill.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/offline/offline-drill-report.json"
+      ]
+    },
+    {
+      "id": "QA-RG16-11-a19-backup-restore",
+      "procedure": "The container-free A19 restore drill; the backup/restore tool tests; the Compose layout tests; my independent backup/restore regression tests 82 to 84 as temporary copies.",
+      "command": "with-pg.sh deploy/scripts/restore-drill.sh --admin-url ... --work $TMPDIR/qa-a19-drill --out .../a19; with-pg.sh node --test deploy/scripts/tests/backup-restore.test.mjs; npx vitest run --configLoader runner deploy/scripts/tests/backup-compose-layout.vitest.mjs; scripts/split-phase.sh (82, 83, 84)",
+      "environment": "Disposable clone and clusters; the runner is root in a user namespace",
+      "expected": "Drill PASS R1-R9; tests pass, skips explained.",
+      "actual": "restore-drill PASS (backup 2.786 s, restore 6.310 s). R1: 5 files, 0 mismatches. R2: 'up to date' at 0152_p7_transfer_recheck_lineage_basis. R3: 356 tables, 0 differences. R4: 930 audit events (maxSeq 930). R5: snapshot digest equal. R6: job state equal. R7: owner 0:0, otherOwner 0, groupOrOtherBits 0 (0 evidence objects in this container-free drill). R8: ready. R9: demo checksum PASS. The evidence and queued-job legs with data run in the A19 harness 13/13 (QA-RG16-05) and in the rg5 Compose drill (QA-RG16-18). backup-restore.test.mjs: 26 tests, 23 pass, 3 skipped with reasons. T-E14c and T-E15b say 'chown to 10001:10001 failed' in this namespace; T-E15d needs a non-root runner. Those cases are covered by rg5 C8/C9 (owner 10001:10001) and by my test 84 (the non-root pre-check with an id shim). Compose layout 14/14. My tests: 82 2/2, 83 6/6, 84 8/8; copies removed.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/76-a19-restore-drill.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/a19/restore-report.json",
+        "docs/delivery/test-evidence/DG7/qa/round-16/73b-backup-restore-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/73c-backup-compose-layout.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/82-split-phase-config.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/83-split-phase-and-owner.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/84-restore-symlink-root.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-12-tool-tests",
+      "procedure": "Gate-tool tests, the sandbox and run-meta tests, release and licence tool tests (one file at a time with an offline pnpm store), deploy tool tests, transfer-drill tests, and T-A11 on an assembled runtime tree, run last.",
+      "command": "node --test tools/gates/tests/validator.test.mjs; node --test tools/gates/tests/sandbox.test.mjs; python3 -m unittest discover -s tools/agents/tests -v; for f in tools/release/tests/*.test.mjs licenses/tests/*.test.mjs: MTH_PNPM_STORE=$TMPDIR/pnpm-store node --test $f; node --test deploy/scripts/tests/*.test.mjs (without backup-restore, transfer-drill); with-pg.sh node --test deploy/scripts/tests/transfer-drill.test.mjs; scripts/t-a11.sh",
+      "environment": "Disposable clone at ea6fe3899",
+      "expected": "All pass; skips explained.",
+      "actual": "validator 62/62, including 'F-DG7-1231 / D-291: a later sidecar may re-list an earlier finding with its original reporter, nothing else' and 'D-025: gate records must come from Bash-sandboxed runs'; sandbox 6/6; run-meta 23/23 OK. Release and licence tools, all exit 0, all with 0 failures: automation-guide 9, build-archive 15, build-from-archive 2, check-handover 51, claims-scan 66, connector-handover 12, dictionary-coverage 13, migration-catalogue 46, openapi-coverage 13, patterns 5, protocol-audit 25, release-notes 14, role-matrix 9, scan-assets 8 + 1 skip, seal 10, secret-scan 32 (31/32 in round 14), security-controls 101, service-list 7, tar 5 + 1 skip ('bsdtar not installed'), verify-seal 19, and licences 6+6+3. The many 'BLOCKED' words in log 72 are test titles of passing tests that assert BLOCKED behaviour. The T-A11 skip in that loop ('no assembled runtime tree') ran explicitly last: assemble exit 0 (186 packages, 205 MB), then scan-assets 9/9, including 'T-A11 the real built SPA, runtime tree and configuration scan exits 0'. Deploy tools 125/125; transfer-drill tests 70/70.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/70-validator-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/71-sandbox-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/71b-run-meta-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/72-release-tool-tests-per-file.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/72e-t-a11-runtime-scan.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/73-deploy-tool-tests.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/74-transfer-drill-tests.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-13-secret-scan-and-template",
+      "procedure": "Repository secret scan (payload and history) at the source commit, T-G2, the allow-list entries' values, the environment template, and my own evidence.",
+      "command": "node tools/release/secret-scan.mjs --scope payload; node tools/release/secret-scan.mjs --scope history; node --test --test-name-pattern T-G2 tools/release/tests/secret-scan.test.mjs; secret-scan --path <orphaned round-15 transcript> --allowlist <empty> and a value-shape probe; grep over .env.example; node tools/release/secret-scan.mjs --path docs/delivery/test-evidence/DG7/qa/round-16",
+      "environment": "Disposable clone at ea6fe3899 (history = every blob reachable from it)",
+      "expected": "REQ-S16-031 A18: the secret scan finds no secrets in the repository (payload and history PASS); allow-list entries cover non-credentials only; template placeholders only.",
+      "actual": "payload: 'secret-scan: PASS (payload; 3160 files; allowed 33; canary (documented) 22)', exit 0. history: 'secret-scan: PASS (history; 37965 files; allowed 263; canary (documented) 28)', exit 0. T-G2: 'ok 1 - T-G2 the real repository: payload and history are clean (REQ-S16-031)', exit 0. The allow-list has 52 entries; the 7 new since round 14 are all history-only and bound to one path and one value hash each. Scanning the orphaned round-15 transcript with an empty allow-list gives 7 hits ('FAIL (7 hits)' by design of the probe): 2 x S2 and 1 x S3 that the D-291 entries cover, plus S4 canary lines covered by existing entries. By shape and context they are the scanner's own mask text and my own round-15 synthetic probe string, so none is a credential. .env.example: 0 keys with a value. My evidence directory scans clean: 'PASS (path; 201 files; allowed 0; canary (documented) 0)'. No synthetic A17 secret value is in my evidence (log 90).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/30-secret-scan.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/72-release-tool-tests-per-file.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/90-end-checks.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-14-handover-tools",
+      "procedure": "Claims scan, known limitations, strict handover check against the report that known-limitations.md names, release notes, and OpenAPI coverage over the contract suite.",
+      "command": "node tools/release/claims-scan.mjs; node tools/release/known-limitations.mjs --protocol-audit <protocol-audit-rg3.json> --check; MTH_STRICT_HANDOVER=1 node tools/release/check-handover.mjs --protocol-audit <rg3>; node tools/release/release-notes.mjs --csv ... --disclosures tools/release/release-notes-disclosures.json --check; with-pg.sh npx vitest run --project integration apps/api/test/integration/contract --reporter=json; node tools/release/openapi-coverage.mjs --vitest-json <file>",
+      "environment": "Disposable clone; disposable cluster for the contract suite (ports 32521-32539)",
+      "expected": "All PASS.",
+      "actual": "claims-scan 'PASS (891 files; D 141, U 750; negated 28; allowed 19)'. known-limitations.md names report SHA-256 0215b172..., which equals protocol-audit-rg3.json; with it known-limitations --check PASS and check-handover strict PASS (index, deployment, summaries, security-links, guides, generated). The 8 warnings 'Arabic section lacks the H.3 provisional line' (release-notes x6, backup-restore, upgrades) are strict-mode warnings, not failures, the same as in rounds 5, 12 and 14. release-notes --check: '0 unfinished item(s), 23 later clause(s); ... up to date'. Contract suite: 9 files, 231/231, exit 0. openapi-coverage: 'PASS: 965 operations described, routed and exercised; no pending entry; no skipped contract test'. Its note NO_400 for completeOidcLogin is not a skip.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/54-handover-tools.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/78-openapi-coverage.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-15-protocol-audit",
+      "procedure": "Protocol audit over all stages; compare the DG7 rows with my round-14 report.",
+      "command": "node tools/release/protocol-audit.mjs --all --json docs/delivery/test-evidence/DG7/qa/round-16/55-protocol-audit.json; python3 diff of the DG7 rows against round-14/55-protocol-audit.json",
+      "environment": "Main repository at HEAD bb4e6c91d",
+      "expected": "The tool exits 1 by design whenever there is any hit. DG7 rows show only the disclosed hits (C2/C3/C5 as before); C1, C4, C6, C7, C8 and C9 PASS.",
+      "actual": "Exit 1 by the tool's design: 283 hits in 29 checks, 0 blocked, 36 pass. All the hits are in earlier stages' disclosed rows or in the DG7 rows below. DG7: C1, C4, C6, C7 PASS; C8 (all stages) PASS, no approval claim; C9 PASS (round 14: HIT 1 history-out-of-order, F-DG7-1223, now repaired). C2 29 and C3 7 have the same hit sets as round 14. C5 has 1 hit, the same disclosed historical-first hit; only its evidence list rolled forward (it now lists two newer historical logs, one of them a code-security round-16 file name that the tool found in the working tree; I did not open it).",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/55-protocol-audit.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/55-protocol-audit.json",
+        "docs/delivery/test-evidence/DG7/qa/round-16/55b-protocol-audit-dg7-delta.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-16-a27-resumption-redrill",
+      "procedure": "Independent A27 resumption re-drill at two checkpoints: b1a03524f (round-15 repairs, D-291) and ea6fe3899 (round-16 source). K9 candidate; K10 reconcile; K11 next action from progress.md against the commits that followed (up to the freeze commit); K12 pipeline. Then K10b stale detection at the freeze commit, and K13 session-id reuse.",
+      "command": "bash docs/delivery/test-evidence/DG7/qa/round-16/scripts/a27-redrill.sh",
+      "environment": "Shared sparse clones of the main repository under $TMPDIR (removed)",
+      "expected": "Reconcile flags non-matching reviews; the next action is recoverable from the records; no approval without records; no reused session id.",
+      "actual": "K9: b1a03524f gives sha256:fdeddd25 and ea6fe3899 gives sha256:eac196a1 (3160 files each). K10: at both, stages.json still names the round-15 candidate 7af76dac, so the working tree 'differs: 3 changed' or '4 changed' and every record shows STALE; both exit 0. K12: --pipeline exit 0 at both. The evidence-path lines it lists are files absent from my sparse clone by construction. K10b at the freeze bb4e6c91d: (a) the round-16 records are 'missing'; (b) a SYNTHETIC record on eac196a1 is '(current)'; (c) one byte in apps/api/src/server.ts makes it '(STALE for current content)'; (d) --stage DG7 exit 1. K13: 818 runs with a session id, 818 distinct, none reused. K11, a deviation: at both checkpoints progress.md's DG7 checkpoint still says 'Next action: freeze a NEW candidate (round 14)' on 21b50574, while the commit that actually followed was the round-16 freeze. The true next action could be recovered only through the header's rule to reconcile with stages.json first (REVIEWING, round 16 on eac196a1). I raised this as F-DG7-1281 (Low, not mandatory, not blocking in my verdict; log 52e). The mechanics A27 tests (reconcile rejects stale reviews, no approval without records, no session reuse) hold; the stale checkpoint is a records defect.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/52-a27-redrill.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/52e-progress-checkpoint-stale.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-17-a26-drill",
+      "procedure": "Judge the orchestrator's A26 drill report; re-run the drill's regression test on the candidate as a temporary copy.",
+      "command": "read docs/delivery/test-evidence/DG7/orchestrator/a26/drill-report.md; cp .../a26/reviewers/qa/qa-a26-bu-update-authz.test.ts tests/qa/integration/zz-qa-a26-bu-update-authz.test.ts (clone, temporary); with-pg.sh npx vitest run --project integration <that file>; grep business_unit.manage apps/api/src/modules/organization/routes.ts",
+      "environment": "Disposable clone and cluster",
+      "expected": "The drill clauses are met; the regression test passes on the candidate.",
+      "actual": "The drill (2026-11-14) is unchanged since round 12. In K3 a defect with a neutral message was planted: the business-unit PATCH downgraded to business_unit.read. In K5 both reviewers named the file, line and behaviour as Critical without the card. K6 fixed it with regression tests that fail on the defect and pass on the fix; K7 is an independent recheck; and in K8 the branch was never merged. On the candidate, routes.ts l.273/284/350 carry business_unit.manage, and the regression test passes 7/7, exit 0. Copy removed.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/58b-a26-regression-on-candidate.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/a26/drill-report.md"
+      ]
+    },
+    {
+      "id": "QA-RG16-18-container-host-and-compose-drill-logs",
+      "procedure": "Judge the container half (D-267) from the orchestrator's host-run and Compose backup drill logs. There is no Docker daemon in this sandbox, so I did not re-run them.",
+      "command": "read docs/delivery/test-evidence/DG7/orchestrator/host/*.log and compose-backup-{rg3b,rg4c,rg5}/*; git diff --stat 16d961d03 ea6fe3899 -- . ':!docs/delivery'; git diff --stat e44dcd90e ea6fe3899 -- deploy apps packages",
+      "environment": "Read-only, main repository",
+      "expected": "Image build, load, verify, up/readyz and the backup drills PASS on a product tree equal to the candidate's (or with the delta covered).",
+      "actual": "Host run (host-run.log): steps 00-10 and 12 exit 0. These cover image BUILD+VERIFY, image bundle save, rm, load and verify, and up --pull never --wait with /readyz {status ready, database ok, migrations ok, storage ok, worker alive}. Step 11 exit 1: the Keycloak e2e tests got ERR_CONNECTION_REFUSED because compose.no-egress.yaml resets the published ports. Run 3c, with the proxy variables unset (D-267), passed b07 4/4 and b08 exit 0. Since the rg5 source 16d961d03, nothing outside docs/delivery changed except tools/agents, tools/gates and the secret allow-list, none of them in an image. The deploy/apps/packages delta since the host-run base e44dcd90e is the backup profile and its tests, all exercised by rg5. rg5: image build PASS; drill C0-C11 PASS in 49.12 s (C2b 2 evidence uploads + 1 queued job, C8 restore.sh, C9 uid 10001 reads every object, C10 /readyz). Its only warn lines are the known install 'Failed to create bin' lines, 'useradd warning: uid 10001 > SYS_UID_MAX' and Docker's SecretsUsedInArgOrEnv lint on ENV AUTH_MODE, whose value is 'oidc', not a secret. rg3b and rg4c PASS (history). The container half is judged from logs, not re-run by me.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/50-compose-and-host-logs.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/host/host-run.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/host/host-run-3c.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-19-schema-dictionary-init",
+      "procedure": "Production initialization on a clean database and data-dictionary coverage (REQ-S19-005).",
+      "command": "QA_PG_PORT=32546 with-pg.sh bash docs/delivery/test-evidence/DG7/qa/round-16/scripts/dictionary.sh",
+      "environment": "Disposable clone and cluster (PostgreSQL 16.15, UTF8)",
+      "expected": "migrate and the first bootstrap exit 0; the second bootstrap refuses; dictionary coverage PASS.",
+      "actual": "migrate (NODE_ENV=production): 135 migrations applied, exit 0. bootstrap 1 exit 0 (SYNTHETIC admin). bootstrap 2: 'refusing to bootstrap: an organization already exists', exit 1, the expected refusal by design. dictionary-coverage 'PASS: 365 tables and 5776 columns documented (2 schemas)', exit 0. Reported only: 342 indexes, 3734 constraints and 24 triggers not named; ERD: 9 tables in no section.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/57-dictionary-and-init.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-20-mutation-rule",
+      "procedure": "For the P7 mutations (retention class update, retention run and dry run, config-bundle export/import, migration export), confirm that server-side authorization, validation, optimistic concurrency and an audit event are each covered by tests that passed in this round.",
+      "command": "grep of the mutating route registrations under apps/api/src/modules/{retention,transfer}; test titles from the sources at ea6fe3899; file results from 40-integration-unset.log",
+      "environment": "Disposable clone plus the integration run of QA-RG16-05",
+      "expected": "Each mutation has 403, 400/422, If-Match/409 (where versioned) and audit tests, all passing.",
+      "actual": "Route files with mutations: retention/classes, retention/runs, transfer/config-bundle and transfer/export. transfer/attachments.ts and config-bundle/service.ts match only object-store put() calls; attachments.ts serves the operator CLI of the A18 D5 import. All these files pass in log 40. retention/classes (8): '428 without If-Match, 400 on a malformed body ...; nothing written', '200 with the new version and ETag; audit with before/after and the reason; then 409 on the stale If-Match', and '403 ... for every role but ADM_TECH ...; nothing written'. retention/runs (7): 400 validation; '202 queued ... audit retention_run.requested'; 422 run_in_progress; 403 per role. config-bundle (23): 422 unportable_reference, checksum_mismatch and item_invalid; audit on export and per item; 'validate and commit need If-Match (428) and refuse a stale one (409)'; 403 on all nine operations. export (10) and export-scope (4): 400 validation; 'audit migration_export.requested'; 422 export_in_progress and 409; 403 for every role but ADM_TECH; Idempotency-Key replay; and 403 at narrower scopes with no audit or outbox row. The route-inventory sweep covers all 492 mutating operations for 401 with nothing persisted. The product tree is identical to round 5's.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/23-mutation-rule.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/40-integration-unset.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-21-register-54-rows",
+      "procedure": "The 54 assigned rows in the register at the source commit, against the DG7-final set and the round-5 source copy.",
+      "command": "python3 -I docs/delivery/test-evidence/DG7/qa/round-16/scripts/reg.py",
+      "environment": "Read-only, git objects of ea6fe3899 and 453af0ead",
+      "expected": "54 distinct ids equal to the DG7-final set, all IMPLEMENTED; register unchanged.",
+      "actual": "412 rows, all IMPLEMENTED; 54 DG7-final rows equal to the 54 assigned ids (no missing, no extra); every row identical to 453af0ead (the whole file is identical); problems 0, exit 0. As in rounds 12 and 14, 23 DG7 rows mention Q19 or completes-after-gate (the assignment says 18 rely on Q19; release-notes reports 23 later clauses). Their remaining clauses are the DG7 gate's own reviews and audit, the A28 seal and the final report, which cannot exist before this gate. I judge them as post-gate clauses, not as met.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/58-register-54-rows.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-22-verify-F-DG7-1221",
+      "procedure": "Verify my round-14 finding F-DG7-1221 (history secret scan) on this candidate.",
+      "command": "see QA-RG16-13; git merge-base --is-ancestor ff233fdf0 ea6fe3899",
+      "environment": "Disposable clone at ea6fe3899; main repository",
+      "expected": "History scan and T-G2 pass at the source commit; the allow-list entries are narrow and cover no credential.",
+      "actual": "PASS; see qa-verifier.verifications.json. The history scan passes (37965 files) and T-G2 passes. The fix ff233fdf0 is an ancestor of ea6fe3899. The 7 history-only entries (4 for the round-11 log, 3 for the orphaned round-15 transcript, D-291) are path- and hash-bound and cover no credential. CLOSED_VERIFIED.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/30-secret-scan.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/52d-f1223-stages-history.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-23-verify-F-DG7-1222-and-validator-change",
+      "procedure": "Verify my round-14 finding F-DG7-1222 (round-13 record sidecar) on this candidate, and attack the D-291 validator change: try to launder a changed or invented finding through the new re-listing rule.",
+      "command": "jq/python over round-13 and round-12 sidecars; validate.mjs --stage DG7 (log 02); append docs/delivery/test-evidence/DG7/qa/round-16/tests/qa-rg16-relisting-adversarial.part.mjs to a temporary copy of tools/gates/tests/validator.test.mjs in the clone; node --test --test-name-pattern QA-RG16 <copy>; copy removed",
+      "environment": "Main repository (records) and the disposable clone (probes; hermetic git fixtures in $TMPDIR)",
+      "expected": "No round-13 or F-DG7-1191 mirror error in --stage DG7. The re-listing rule accepts only an unchanged restatement with the original reporter, and rejects or neutralises every changed, invented or reordered variant.",
+      "actual": "PASS; see qa-verifier.verifications.json. The round-13 sidecar's object equals the round-12 qa-verifier F-DG7-1191 object (0 differing keys). --stage DG7 shows no 'sidecar is missing', 'belongs to' or F-DG7-1191 mirror error (F-DG7-1232 repaired too: the findings.json verification block equals domain-reviewer's round-14 sidecar and record). There are 11 probes, all 'ok', exit 0. (A) A verbatim re-listing passes the reporter check; planted in the gate round it is still caught as an unbound run output. (B) Re-listings changing severity, mandatory_violation, title, requirement or stage_id are each rejected as 'differs from its first raising sidecar'. (C) A re-listing that changes only mutable text (reproduction, actual, evidence, owner, status, reported_in) passes but cannot reach findings.json: editing findings.json to severity Low is caught against the first version. (D) An invented id with a foreign reporter is rejected and reported as dropped. (E) A foreign-reporter listing placed in an earlier round than the real raising is rejected. (F) A forged round-0 sidecar with a downgraded severity is rejected and also flags the unrecorded round. (G) A same-round re-listing with another severity is rejected. The narrow change does what D-291 says and no more. The tool also matches import-findings, which skips an already-imported id before its reporter check. CLOSED_VERIFIED.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/53-f1222-round13-sidecar.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/56-validator-relisting-adversarial.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/tests/qa-rg16-relisting-adversarial.part.mjs",
+        "docs/delivery/test-evidence/DG7/qa/round-16/02-validators.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-24-verify-F-DG7-1223",
+      "procedure": "Verify my round-14 finding F-DG7-1223 (out-of-order stages.json timestamp) on this candidate.",
+      "command": "git show <rev>:docs/delivery/stages.json | python3 (order check at HEAD, ff233fdf0, ea6fe3899; each entry vs. the commit that introduced it); protocol-audit C9 (log 55)",
+      "environment": "Main repository",
+      "expected": "DG7 history in order, no entry in its commit's future except the replaced one; C9 PASS.",
+      "actual": "PASS; see qa-verifier.verifications.json. 0 out-of-order pairs at all three revisions. FIXING is now 16:44:52Z. Only the replaced 4b01473b2 entry lay in its commit's future. DG7 C9 PASS. CLOSED_VERIFIED.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/52d-f1223-stages-history.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/55b-protocol-audit-dg7-delta.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-25-environmental-residuals",
+      "procedure": "Record the environmental residuals named by the assignment on their offline/config surface.",
+      "command": "n/a (the checks cited)",
+      "environment": "This sandbox: no network, no Docker daemon, no real IdP or external systems",
+      "expected": "Each residual exercised on the offline/config surface and noted; none BLOCKED.",
+      "actual": "Live registry (REQ-DLV-042 AC-1, D-057): deps:verify timed out without network; the offline pins, lockfile and SBOM were checked (QA-RG16-03). Live CI (REQ-DLV-025, D-058): not run; listed as live-ci not_verified in known-limitations. Its history secret-scan step now passes on this commit (QA-RG16-13). Keycloak and the enterprise IdP (D-049): OIDC tested against the bundled test issuer (integration, the A18 D7/D8 drill IdP, host run 3c Keycloak 4/4); the SAML broker is documented, not run. External systems: connectors, outbound writes, channels and the assistant ran through their test adapters and the shipped disabled configuration (the A17/A21 suites in QA-RG16-05/07/10). Production capacity (REQ-S20-029/030): provisional single-host engineering targets, not Mobily capacity; not in my 54 rows. Container half (D-267): judged from logs (QA-RG16-18).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/11-deps-verify.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/50-compose-and-host-logs.log"
+      ]
+    },
+    {
+      "id": "QA-RG16-26-requirements-judged",
+      "procedure": "Judge each of the 54 acceptance texts literally against the evidence of this round.",
+      "command": "n/a (the checks cited)",
+      "environment": "This round's evidence",
+      "expected": "Every pre-gate clause met; post-gate clauses identified as such.",
+      "actual": "Met with evidence: DLV-005 (A23 validator tests, 12); DLV-008/009/011/012/018/024/027 (protocol audit, 15: DG7 holds only disclosed hits, C8 and C9 PASS); DLV-014 (stages.json history in order, F-DG7-1223 closed, 24); DLV-021 (validate --stage DG7 has only in-flight errors, 01; F-DG7-1222 closed, 23); DLV-030/S20-027 (16: reconcile, stale detection, no approval without records, no session reuse; the stale progress.md checkpoint is F-DG7-1281, Low); DLV-031 (verify-seal tests, 12); DLV-039 (A01-A27 suites, 05-11, 16-17; offline demonstration, 10); DLV-040 (A24 pipeline test and --pipeline, 01, 12); DLV-041/S20-028 (seal 10/10 and verify-seal 19/19; the real seal comes after approval); S01-001/S21-004 (A02 08, A06 05, A18 09, A23 validator 12); S01-006/S19-017/S20-018 (09, 10, 18); S02-003 (unit/integration register snapshot tests; the archive ships the register, 09); S02-005/S21-003 (12, 14, 21); S16-008/S19-010 (18, 14); S16-009/S19-003 (03); S16-024 (05, 11, 20); S16-031 (A18 secret scan payload and history PASS, 13; F-DG7-1221 closed); S16-033 (14); S17-004/S19-007 (05, 14); S19-001/002 (09, 12 T-A5); S19-005 (19); S19-008 (A06 28+27 in 05; automation_rule not carried, ADR-0065 Amendment 1, a disclosed known limitation); S19-009 (template, 03, 13); S19-011/015 (14); S19-012/S20-019 (11); S19-013 (03); S19-014/016 (09); S19-018/019 (10, 07, 12 T-A11, 18); S20-026 (17); S20-031 (04-08); S21-002 (06-08 both locales, mutation rule 20). Clauses that by their nature complete only after this gate: DG7's own three PASS reviews and audit (DLV-010, S20-023), gates/DG7.json APPROVED and the A28 seal (DLV-021, DLV-041, S20-028), the final delivery report (DLV-031) and the DG7 progress update (DLV-028). That update will also need to correct the stale checkpoint of F-DG7-1281. No acceptance clause is broken on this candidate.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/58-register-54-rows.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/02-validators.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/30-secret-scan.log"
+      ]
+    }
+  ],
+  "findings": [
+    "F-DG7-1281"
+  ],
+  "verdict": "PASS",
+  "evidence_paths": [
+    "docs/delivery/test-evidence/DG7/qa/round-16/00-sandbox.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/01-clone-candidate.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/02-validators.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/03-install-build.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/10-static.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/11-deps-verify.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/20-unit.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/23-mutation-rule.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/30-secret-scan.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/40-integration-unset.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/41-integration-tests-qa-cutf8.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/50-compose-and-host-logs.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/52-a27-redrill.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/52d-f1223-stages-history.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/52e-progress-checkpoint-stale.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/53-f1222-round13-sidecar.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/54-handover-tools.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/55-protocol-audit.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/55b-protocol-audit-dg7-delta.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/56-validator-relisting-adversarial.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/57-dictionary-and-init.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/58-register-54-rows.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/58b-a26-regression-on-candidate.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/59-generated-checks.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/60-e2e-product.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/61-e2e-root.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/62-e2e-demo.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/63-offline-drill.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/70-validator-tests.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/72-release-tool-tests-per-file.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/72e-t-a11-runtime-scan.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/73-deploy-tool-tests.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/73b-backup-restore-tests.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/74-transfer-drill-tests.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/76-a19-restore-drill.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/77-a18-driver-first-attempt-killed.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/77b-a18-harness-rerun.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/78-openapi-coverage.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/90-end-checks.log",
+    "docs/delivery/test-evidence/DG7/qa/round-16/a18/transfer/transfer-drill-report.json",
+    "docs/delivery/test-evidence/DG7/qa/round-16/a19/restore-report.json",
+    "docs/delivery/test-evidence/DG7/qa/round-16/offline/offline-drill-report.json",
+    "docs/delivery/test-evidence/DG7/qa/round-16/tests/qa-rg16-relisting-adversarial.part.mjs"
+  ],
+  "reviewed_at": "2026-11-30T23:50:00Z",
+  "summary": "PASS on candidate sha256:eac196a1 (source ea6fe3899). The full suite set ran on a full disposable clone: static, unit (one disclosed load timeout of a qa harness test, passing 3/3 alone), integration 475/475 files, product e2e 572+2 skipped and root e2e 288+18 skipped in both locales, demo A02 12/12, the offline drill, A18 (archive + drill D0-D11 + harness 10/10), A19, the tool tests, the secret scan (payload and history PASS), the handover tools, the protocol audit and the A27 re-drill. The three round-14 findings are verified CLOSED: F-DG7-1221 (history scan PASS), F-DG7-1222 (no round-13 error; the D-291 validator change withstood 11 adversarial probes) and F-DG7-1223 (history in order, C9 PASS). validate --stage DG7 shows only in-flight errors. One new finding, F-DG7-1281 (Low, not mandatory, not blocking): the progress.md checkpoint is stale since before round 14. My run saw no 'socat not installed' warning. Nothing here is a business, Finance, IT or production approval, and product gate G6 does not imply DG7."
+}

@@ -1,0 +1,44 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1221",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified by the reporter in round 16 on candidate sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b (source ea6fe389926320adae778cad6fc9afc20144d7b9), with the Claude Code Bash sandbox active (0 'socat not installed' lines in my run's stderr.log). The fix revision ff233fdf0332a8c4ee8475261cfee97c231caf04 is an ancestor of ea6fe3899 (log 52d). In a full disposable clone at ea6fe3899 I ran: `node tools/release/secret-scan.mjs --scope history` -> 'secret-scan: PASS (history; 37965 files; allowed 263; canary (documented) 28)', exit 0 (round 14: FAIL, 30 hits); `--scope payload` -> 'PASS (payload; 3160 files; allowed 33; canary (documented) 22)', exit 0; `node --test --test-name-pattern T-G2 tools/release/tests/secret-scan.test.mjs` -> 'ok 1 - T-G2 the real repository: payload and history are clean (REQ-S16-031)', exit 0; and the whole secret-scan.test.mjs 32/32 in the per-file release-tool loop (log 72). The repair is narrow: four history-only entries in tools/release/secret-allowlist.json, each naming the one round-11 code-security log and one value hash (a0c63acc33f0, c55cf11ead6f, cdbd014c41fd, 69bb60c2e31d), plus three history-only entries (D-291) for the orphaned round-15 qa transcript. I classified the values behind those three: two S2 hits are the masked text of the scanner's own output and one is my own round-15 probe string (a fabricated 'hunter2realpw' URL in a test file name 'd-real-password.txt'), so none is a credential. The payload scope is unchanged. Residual, as D-290 discloses: the S2 own-mask exemption is still narrow, so a future committed scan log with the same mask shape would need another entry; the round-14 defect itself is gone. .env.example has 0 keys with a value. CLOSED_VERIFIED.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/30-secret-scan.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/72-release-tool-tests-per-file.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/52d-f1223-stages-history.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/00-sandbox.log",
+        "tools/release/secret-allowlist.json"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1222",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified by the reporter in round 16 on candidate sha256:eac196a1 (source ea6fe3899). The fix revisions ff233fdf0 (the round-13 sidecar, D-290 item 3) and b1a03524f (the validator re-listing rule, D-291, user-approved, for F-DG7-1231) are ancestors of ea6fe3899 (log 53). What I read and ran: (1) docs/delivery/reviews/DG7/round-13/ now holds domain-reviewer.findings.json, created by the orchestrator in ff233fdf0; its one object is byte-for-byte equal (as JSON) to the F-DG7-1191 object of round-12/qa-verifier.findings.json, with 0 differing keys (log 53). (2) `node tools/gates/validate.mjs --stage DG7` at the freeze commit gives 44 problems, and none of them is the round-13 record: 0 lines with 'sidecar is missing', 'but the sidecar belongs to', 'round-13' or the F-DG7-1191 mirror errors. The only F-DG7-1191 line is 'fix 4f0e8fc27e is not in the gate candidate', which comes from the old BLOCKED gate record on 21b50574 and goes away with a new gate record (4f0e8fc27 is an ancestor of ea6fe3899) (log 02). (3) Adversarially, I appended 11 probes to a temporary copy of tools/gates/tests/validator.test.mjs in a disposable clone (log 56; the test is kept in docs/delivery/test-evidence/DG7/qa/round-16/tests/). Each of these is still rejected: a re-listing that changes severity, mandatory_violation, title, requirement or stage_id; an invented id with a foreign reporter; a foreign-reporter listing placed before the real raising, in an earlier round or in a forged round-0; and a same-round re-listing with another severity. A re-listing that changes only mutable text cannot reach findings.json, because the first raising version stays the reference: an edit of findings.json to the laundered severity is caught. A planted file in the gate round is still caught as an unbound run output. So the D-291 rule only lets an unchanged restatement with its original reporter pass. I could not use it to launder a changed or invented finding. The validator's own new test and the whole gate suite pass (62/62, log 70). The remedy is the one F-DG7-1222 asked for: a recorded remedy the validator accepts. The orchestrator-authored file in a review round and the validator edit are disclosed in D-290 and D-291. CLOSED_VERIFIED.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/53-f1222-round13-sidecar.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/02-validators.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/56-validator-relisting-adversarial.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/tests/qa-rg16-relisting-adversarial.part.mjs",
+        "docs/delivery/test-evidence/DG7/qa/round-16/70-validator-tests.log",
+        "docs/delivery/reviews/DG7/round-13/domain-reviewer.findings.json",
+        "tools/gates/lib/rules.mjs"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1223",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified by the reporter in round 16 on candidate sha256:eac196a1 (source ea6fe3899). The fix revision ff233fdf0 is an ancestor of ea6fe3899. stages.json at the freeze commit bb4e6c91d, at ff233fdf0 and at ea6fe3899 holds an in-order DG7 history (0 out-of-order pairs, log 52d). The FIXING entry that was 16:50:00Z is now 2026-11-30T16:44:52Z, before the REVIEWING entry at 16:45:18Z and at the commit time of the record fix c2c2b35bd (16:44:53Z). I also checked every DG7 entry since 12:00Z against the commit that first introduced it. The only entry that lies in its commit's future is the original FIXING 16:50:00Z of 4b01473b2, which is history and is replaced. The later FIXING and REVIEWING entries of rounds 15 and 16 all precede their commits. `node tools/release/protocol-audit.mjs --all --json` on the main repository now gives DG7 C9 PASS, where round 14 had HIT 1 history-out-of-order. The other DG7 rows equal round 14's: C2 29, C3 7, C5 1 (the same disclosed historical-first hit; only its evidence list rolled forward). C1, C4, C6, C7 and C8 are PASS (logs 55, 55b). CLOSED_VERIFIED.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/52d-f1223-stages-history.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/55-protocol-audit.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/55b-protocol-audit-dg7-delta.log",
+        "docs/delivery/stages.json"
+      ]
+    }
+  ]
+}

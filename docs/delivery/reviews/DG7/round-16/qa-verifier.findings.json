@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1281",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-030",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "progress.md's 'Current checkpoint' has not been updated since 16:44:52Z: at the round-16 source ea6fe3899 and at the freeze bb4e6c91d it still names candidate 21b50574 and 'Next action: freeze a NEW candidate (round 14)', with no word on rounds 14 to 16, D-290/D-291 or the seven findings then pending",
+      "reproduction": "(1) `git log -3 --format='%h %cI %s' -- docs/delivery/progress.md`: the last change is 4f0e8fc27 at 2026-11-30T16:44:52Z, before the round-14 freeze 4b01473b2. progress.md is byte-identical at ea6fe3899, at the freeze bb4e6c91d and at the current HEAD (sha256 prefix d365b9a52e2a9ab8). (2) progress.md l.7, the DG7 'Current checkpoint' bullet, says 'candidate sha256:21b505749cd1db68 ... **Next action:** freeze a NEW candidate (round 14) ...'. (3) grep counts in progress.md: 'D-290' 0, 'D-291' 0, 'F-DG7-121' 0, 'F-DG7-122' 0, 'F-DG7-123' 0, 'eac196a1' 0, '7af76dac' 0, '663e5084' 0, 'round 15' 0. (4) Since that update 18 commits followed up to f6e4edd72 (log 52e), among them the round-14 freeze, three round-14 records (domain PASS, code-security FAIL, qa FAIL), the D-290 repairs, the round-15 freeze on 7af76dac, the round-15 domain FAIL, the D-291 validator change, and the round-16 freeze on eac196a1. stages.json meanwhile records DG7 REVIEWING on eac196a1, and findings.json holds F-DG7-1211, 1212, 1221, 1222, 1223, 1231 and 1232 as FIXED_PENDING_VERIFICATION. (5) My A27 re-drill (log 52), step K11, reads the checkpoint's next action at b1a03524f and at ea6fe3899. At both it says to freeze round 14, while the commits that actually followed were the round-16 freeze. This is the same class of drift as my round-12 F-DG7-1191 (CLOSED_VERIFIED in round 14), which recurred after that round.",
+      "expected": "REQ-DLV-030 (A27): '... work continues from progress.md ...'. The progress.md header says the orchestrator updates it 'at every step change'. At a frozen candidate the checkpoint names the current candidate, the round under review, the findings pending verification and the next action, as it did at c2c2b35bd after the F-DG7-1191 repair.",
+      "actual": "A session resuming from progress.md alone would try to freeze round 14. The true state (round 16 under review on eac196a1) can be recovered only through the header's rule to reconcile with stages.json, findings.json and the latest review round first. My re-drill did exactly that: --reconcile flags every older record as STALE and stages.json names round 16. So nothing is approved or lost, and the product and the candidate are unaffected. progress.md is not a candidate file. Low, not mandatory; not blocking in my verdict. However, a fix committed after this freeze cannot be an ancestor of ea6fe3899, so on this candidate the finding can end only as an accepted observation (a specialist and the release-auditor) once the checkpoint is corrected, or close on a later candidate. REQ-DLV-028's progress update at the DG7 gate will need the correction anyway. Owner: the delivery-orchestrator, who maintains progress.md. No implementer role listed in the assignment owns it, and that contradiction is disclosed in my record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-16/52e-progress-checkpoint-stale.log",
+        "docs/delivery/test-evidence/DG7/qa/round-16/52-a27-redrill.log",
+        "docs/delivery/progress.md",
+        "docs/delivery/stages.json",
+        "docs/delivery/findings.json"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-16/qa-verifier.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T23:40:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 16 by qa-verifier (T-DG7-REV-QA-RG16) on candidate sha256:eac196a1 (source ea6fe3899). Low, not mandatory, not blocking in my verdict: progress.md's DG7 checkpoint was not updated for rounds 14 to 16 (a recurrence of the F-DG7-1191 class). A records-only defect; the candidate and the product are unaffected."
+        }
+      ]
+    }
+  ]
+}
