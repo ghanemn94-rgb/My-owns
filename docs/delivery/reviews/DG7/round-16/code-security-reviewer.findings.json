@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1271",
+      "stage_id": "DG7",
+      "requirement": "REQ-S16-031",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "One of the three D-291 history allow-list entries for the orphaned round-15 qa transcript (S2, valueSha256 2cff303e...) carries a false justification: its value is the qa probe's UNMASKED synthetic positive-control password, not a masked quote, and history-scope matching is value-wide",
+      "reproduction": "Disposable full clone at ea6fe389926320adae778cad6fc9afc20144d7b9 (candidate sha256:eac196a1...), Node v22.23.5, no network.\n(1) Copy tools/release/secret-allowlist.json without the three entries whose path is docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG15-qa-verifier-20261130T195804Z-b2d71775-orphaned/transcript.jsonl.\n(2) Scan that transcript with scanSecrets({paths:[transcript], allowlist:<the copy>}) through the script in 05b-classify-hits.mjs.txt. The script recovers each matched value by re-hashing substrings of the hit line and prints only its features, never the value (log 05c). The hits are:\n- S2 2cff303e x2 (line 2111): 13 characters, shape aaaaaa9aaaaaa, NO ellipsis, NO mask bracket;\n- S2 cdbd014c x2: masked (ellipsis and bracket);\n- S3 c8acf362 x1: masked;\n- S4 03182bd2 x2: covered by an older entry.\n(3) Redacted context of line 2111 (separator defanged, value replaced): it is the qa reviewer's S2 probe script writing a scratch file named 'd-real-password.txt' with a postgres URL whose password is this literal. The same script pipes its output through sed to hide the literal.\n(4) git grep -F over HEAD outside docs/delivery/runs finds the literal nowhere else (log 05c, script 05d).\n(5) tools/release/secret-scan.mjs:382 matches history-scope entries by rule and valueSha256 only. The path is tested only outside history scope.",
+      "expected": "ADR-0063 §1.3/A1.3: each allow-list entry carries a true 'reason' that justifies exactly what it allows, because the allow-list is the audit trail of the A18 secret scan (REQ-S16-031). D-291 says the three entries cover 'the masked probes quoted in the orphaned qa transcript'.",
+      "actual": "All three D-291 entries share one reason: the transcript 'quotes, in masked form, the scan probes'. That is true for cdbd014c and c8acf362 and false for 2cff303e, which is an unmasked synthetic test password. Because history matching ignores the path, that entry allow-lists the literal anywhere in repository history, not only in that transcript. The value is synthetic and the payload scope is unaffected, so nothing real is exposed and no shipped artefact changes. Low, not mandatory: an inaccurate justification in a security control's allow-list, with no behavioural effect today. Remedy: correct the reason, for example 'an unmasked synthetic positive-control password from the reviewer's S2 probe; not a credential'. Optionally, also make history entries path-bound. The finding can also be accepted as an observation.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-16/05c-d291-allowlist-hits.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/05b-classify-hits.mjs.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/05d-locate-value.mjs.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/12-code-review-notes.md",
+        "tools/release/secret-allowlist.json",
+        "tools/release/secret-scan.mjs",
+        "docs/delivery/decisions.md"
+      ],
+      "reported_by": "code-security-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-16/code-security-reviewer.json",
+      "owner": "devops-engineer",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T22:52:00Z",
+          "status": "OPEN",
+          "note": "Raised by code-security-reviewer in DG7 round 16 (T-DG7-REV-CS-RG16, session 73e8f4cb) on candidate sha256:eac196a1. Low and not mandatory, so not blocking. The reporter accepts it as an observation in this round's verifications sidecar; it also needs a release-auditor acceptance or a repair."
+        }
+      ]
+    }
+  ]
+}

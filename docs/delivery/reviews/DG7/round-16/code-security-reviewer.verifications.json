@@ -1,0 +1,46 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1211",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified by code-security-reviewer, the original reporter and not an owner (session 73e8f4cb-6b63-409c-8a14-cc8768213e80, T-DG7-REV-CS-RG16), on candidate sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b (source ea6fe389). The fix_revision ff233fdf0 is an ancestor of the source.\n\nWhat I ran (full clone at ea6fe389, not shallow, 1618 commits, Node v22.23.5, no network):\n(1) node tools/release/secret-scan.mjs --scope history: 'PASS (history; 37965 files; allowed 263; canary (documented) 28)', exit 0. The payload scan passes too (3160 files, exit 0). See log 05.\n(2) T-G2 'the real repository: payload and history are clean (REQ-S16-031)', which failed in round 14: ok 83 in the release suite (log 09b).\n\nWhat I read: the D-290 repair is the remedy my finding offered as its second option. It adds four history-scope entries for the round-11 07i log, each with rule S2 and a value hash. I confirmed that history matching is rule plus value hash only (secret-scan.mjs:382), which is the A1.3 breadth the finding named and accepted. The four values are masked scan-assets quotes. The root cause, the narrow S2 own-mask exemption, is NOT fixed, and D-290 records that as a known limitation. My own round-16 evidence and transcript pass a path scan with an EMPTY allow-list (log 14), so this round adds no new hit.\n\nThe D-291 entries that were added later are judged separately: F-DG7-1271 (Low) is about one inaccurate justification there. It does not affect this closure.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-16/05-secret-scan.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/09-release-licence-tests.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/09b-release-tools.tap.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/14-evidence-self-scan.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/12-code-review-notes.md",
+        "tools/release/secret-allowlist.json"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1212",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified by code-security-reviewer, the original reporter and not an owner (session 73e8f4cb, T-DG7-REV-CS-RG16), on candidate sha256:eac196a1... (source ea6fe389). The fix_revision ff233fdf0 is an ancestor of the source. I read the diff line by line, and each of the three remedies in the finding is present.\n\n(a) The runner refuses to start without socat: tools/agents/run-agent.sh:50, 'command -v socat || exit 65', next to the bwrap and setpriv preflights. bash -n passes.\n\n(b) The runner records the runtime state: run_meta.py:145-152 sets bash_sandbox_runtime to 'disabled' when stderr.log contains 'Sandbox disabled' or 'WITHOUT sandboxing', and to 'active' otherwise. The test test_bash_sandbox_runtime_state_is_recorded_from_stderr passes; python unittest: 23 tests OK (log 08).\n\n(c) The validator refuses such a run: rules.mjs:342-347 rejects meta.bash_sandbox_runtime === 'disabled' and, independently, any committed stderr.log that carries the notice. So it also catches the old runs whose meta predates the field. The regex matches the real CLI notice in the CS-RG7 stderr.log. The validator test 'F-DG7-1212: ... rejected' passes; the gate suite is 68/68 (log 03). Live: 'validate.mjs --stage DG7' now rejects the round-5/7/9 gate records with 'its Bash ran unsandboxed' (log 02). Historical DG0 to DG6 still PASS (log 01), as D-290 said.\n\nThis run itself: stderr.log has 0 'socat not installed' or 'Sandbox disabled' lines, egress is refused by the sandbox proxy, and /tmp is read-only (log 00).\n\nResiduals, not defects:\n- detection depends on the CLI's notice wording;\n- a missing stderr.log gives 'unknown', which is accepted. run-agent.sh always creates the file through its 2> redirect, and runs/DG7 is write-once once committed.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-16/00-identity-sandbox.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/01-historical.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/02-validate-stage-DG7.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/03-gate-tool-tests.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/08-agent-tool-tests.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/12-code-review-notes.md",
+        "tools/agents/run-agent.sh",
+        "tools/agents/run_meta.py",
+        "tools/gates/lib/rules.mjs"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1271",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted as an observation by its reporting specialist (code-security-reviewer, session 73e8f4cb, T-DG7-REV-CS-RG16). The release-auditor must also accept it, or it must be repaired.\n\nRationale:\n- It is Low and not mandatory.\n- The value the entry allows is a synthetic probe literal that is not a credential. It appears only in a write-once run transcript, and it is already in history, so allow-listing it hides nothing real.\n- The payload scope (the shipped artefact) is unaffected.\n- The defect is only the wrong 'reason' text, and repairing it needs a new candidate for a documentation string.\n\nIf the orchestrator re-freezes for any other reason, correct the reason text then.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-16/05c-d291-allowlist-hits.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-16/12-code-review-notes.md",
+        "tools/release/secret-allowlist.json"
+      ]
+    }
+  ]
+}
