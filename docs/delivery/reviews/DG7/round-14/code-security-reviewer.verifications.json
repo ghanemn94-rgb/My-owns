@@ -1,0 +1,17 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1154",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified by code-security-reviewer (session 47a04d8d-099c-4dee-94b2-d278b46ce76e, T-DG7-REV-CS-RG14), not an owner, on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f (source c2c2b35; fix_revision 4f0e8fc27 is its ancestor). I checked the auditor's remedy item by item.\n\n(1) socat reinstalled. command -v socat gives /usr/bin/socat, and bwrap 0.9.0 is present (log 00).\n\n(2) The Bash sandbox is active at runtime, observed directly in this run:\n- my run's stderr.log has 0 'socat not installed' or 'Sandbox disabled' lines; its only line is the workspace-trust notice about one permissions.allow entry;\n- curl to registry.npmjs.org from my shell is refused by the sandbox proxy (CONNECT 403, with a sandbox_violations deny notice);\n- touch /tmp/... fails with 'Read-only file system'.\nI did NOT see 'socat not installed' in this run.\n\n(3) Re-runs under the restored sandbox. stderr.log of DOM-RG10, CS-RG11, QA-RG12, DOM-RG13 and the three RG14 runs: 0 such lines each. The 8 runs that have the line are exactly the ones the finding names: CS-RG5/6/7, DOM-RG5/RG8, QA-RG5/RG8 and AUDIT-RG-R9 (log 00).\n\n(4) Recorded:\n- environment.md 2026-11-30 row: bubblewrap 0.9.0 and socat 1.8 installed; Bash sandbox OFF for rounds 5-9; process sandbox D-030 held; probe sandbox-probe-rg10;\n- decisions.md D-288 (repair) and D-289 (re-freeze), both inside this candidate's manifest (the only two changed entries).\n\n(5) The rg10 probe (probe.log, result.json, meta.json). Its targets are all UNCHANGED, but the probed agent declined the task and made no tool call. So it proves the agent's refusal, not the sandbox's enforcement. My direct runtime evidence in (2) carries this point instead.\n\nResidual, raised separately as F-DG7-1212 (Medium, not mandatory) and not a reason to fail this repair: the runner still does not preflight socat, meta.bash_sandbox is still the settings summary, and rules.mjs:330-343 checks only settings. A recurrence would again go undetected by the tooling.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-14/00-identity-sandbox.log",
+        "docs/delivery/environment.md",
+        "docs/delivery/decisions.md",
+        "docs/delivery/test-evidence/DG7/orchestrator/sandbox-probe-rg10/probe.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/sandbox-probe-rg10/result.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1211",
+      "stage_id": "DG7",
+      "requirement": "REQ-S16-031",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "The repository history secret scan (secret-scan.mjs --scope history, ADR-0063 T-G2, the CI secret-scan job) exits 1 at the frozen source c2c2b35 with 30 false S2 hits: a masked scan-assets line committed in delivery evidence is parsed as a credential URL, because S2's own-mask exclusion (A1.2) only covers a password that starts with '[S<digit>:'",
+      "reproduction": "Full clone, checked out at c2c2b35bdcf767db1384df88804b543356cc0ab4 (candidate sha256:663e5084...), Node v22.23.5, no network.\n(1) node tools/release/secret-scan.mjs --scope history: 'secret-scan: FAIL (30 hits)', exit 1. All 30 are S2 in docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log, with 4 distinct value hashes (log 05b).\n(2) Bisect, same command (log 05c): 453af0ead (the previous candidate's source) PASS exit 0; 0689705f0 PASS exit 0; ed2d51cf3 (the round-11 code-security run commit that added the log) FAIL exit 1; c2c2b35 FAIL exit 1.\n(3) node --test tools/release/tests/secret-scan.test.mjs: 32 tests, 31 pass, 1 fail. The failing test is T-G2 '--scope history exits 0 (every blob reachable from HEAD)' (log 11).\n(4) Minimal case (05e script, run in log 05f). A one-line file holding the scan-assets output for the fast-uri test line: scheme 'http', then '://', then mask('R2','user') = '[R2' + ':' + 'user…]', then '@trusted.com'. 'secret-scan.mjs --path' reports S2 with value 'user…]', exit 1. The same line with an '[S2' prefix in that position is also exit 1. The unmasked original, with a user and no password, is exit 0.\nCause:\n- tools/release/secret-scan.mjs:39 CRED_URL reads the colon inside the shared mask format of tools/release/lib/patterns.mjs mask() ('[<RULE>:<prefix>…]') as the user:password separator.\n- OWN_MASK (:53, used at :155) only exempts a password that starts with '[S<digit>:'. Here the mask is split across the user and password parts, and it is scan-assets' 'R' prefix.\n- My role's round-11 evidence quotes scan-assets output, which masked the owner word 'user' inside URLs. Disclosed: the offending blob is evidence written by my own role, not product code.",
+      "expected": "ADR-0063 T-G2 and §1.4: 'secret-scan.mjs --scope history over the real tree exits 0'. REQ-S16-031 (A18): 'the secret scan finds no secrets in the repository', with the CI secret-scan job, which every later product job needs, green on the candidate. ADR-0063 A1.2's stated purpose: a committed scan log that quotes masked output must not become a permanent history hit.",
+      "actual": "At the frozen source commit (and at HEAD 4b01473b2) the history scan fails with 30 hits, so the A18 secret-scan check does not pass on this candidate and CI's secret-scan job would fail. None of the hits is a credential: they are scan-assets' masked quotes of third-party test and README URLs (fast-uri, nodemailer, pg-boss). The payload scan passes (3160 files, exit 0), and my round-14 evidence passes a path scan with an empty allow-list (log 05g). The regression came in through delivery evidence after the previous freeze, and no pre-freeze history scan was run for round 14 (the latest is prefreeze-rg5). History cannot be reworded, so the repair is in the candidate:\n- either widen the S2 mask exemption to the shared mask shape in the user or password position (the 'R' and 'S' prefixes and the '-documented' suffix), with tests, and amend ADR-0063 A1.2;\n- or add history-scoped allow-list entries for the 4 value hashes, accepting the value-wide breadth A1.3 describes.\nEither way the candidate needs a new freeze. Medium and mandatory: the required A18 check fails, but nothing is exposed.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05b-secret-history-full.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05c-history-scan-bisect.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05d-s2-mask-repro.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05e-repro-s2-mask.sh.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05f-repro-script-run.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/05g-own-evidence-self-scan.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/11-secret-scan-tests.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/16-code-review-notes.md",
+        "tools/release/secret-scan.mjs",
+        "tools/release/lib/patterns.mjs"
+      ],
+      "reported_by": "code-security-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/code-security-reviewer.json",
+      "owner": "devops-engineer",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T17:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by code-security-reviewer in DG7 round 14 (T-DG7-REV-CS-RG14, session 47a04d8d) on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f. Owner devops-engineer (secret-scan.mjs, DO-J2 lineage); the ADR-0063 amendment belongs to solution-architect. The repair needs a new freeze."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1212",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-023",
+      "severity": "Medium",
+      "mandatory_violation": false,
+      "title": "The validator's rule that gate records come from Bash-sandboxed runs (D-025) checks only the generated settings, never the runtime, so a run whose Bash sandbox was disabled (the F-DG7-1154 incident) still satisfies it, and the runner neither preflights socat nor records the runtime state",
+      "reproduction": "At c2c2b35 (and HEAD 4b01473b2):\n(1) tools/gates/lib/rules.mjs:330-343: the comment says 'Gate records must come from runs whose Bash was OS-sandboxed', but the check reads only settings.json (sandbox.enabled, failIfUnavailable, allowUnsandboxedCommands false, denyWrite).\n(2) tools/agents/run_meta.py:142-143 sets meta.bash_sandbox from the same settings.\n(3) tools/agents/run-agent.sh:49-50 preflights bwrap and setpriv (exit 65), but not socat.\n(4) grep -i 'disabled|socat' over tools/agents and tools/gates/lib finds no check of Claude Code's runtime line 'Sandbox disabled: ... socat not installed ... Commands will run WITHOUT sandboxing'.\n(5) Eight DG7 runs carry that line in stderr.log (CS-RG5/6/7, DOM-RG5/RG8, QA-RG5/RG8, AUDIT-RG-R9; log 00).\n(6) node tools/gates/validate.mjs --stage DG7 (log 14b, exit 1) rejects the round-5 and round-7 specialist records only for exit code and start time. It raises no sandbox error for them, although their Bash ran unsandboxed.\nFailure scenario: if socat (or another dependency of the Bash sandbox) goes missing again, every reviewer and auditor shell runs without network or filesystem isolation, and a gate record from such a run passes this binding. Only a manual stderr grep catches it, as in the round-9 audit.",
+      "expected": "D-025: 'The validator requires the gate's own review and audit records to come from sandboxed runs', and 'Reopen if: the sandbox becomes unavailable (the runner exits 65; failIfUnavailable stops the agent)'. So:\n- the runner refuses to start when a Bash-sandbox dependency is missing (exit 65);\n- the runner records the observed runtime sandbox state (for example from the CLI's 'Sandbox disabled' notice);\n- the validator rejects a gate record whose run's Bash sandbox was not actually active.",
+      "actual": "The binding is configuration-only. It does not affect this round's runs: socat is installed, my shell's egress is refused by the sandbox proxy and /tmp is read-only, and runs RG10 to RG14 carry no 'Sandbox disabled' line (log 00). The process sandbox (D-030) still confines file writes. So the effect is bounded to a latent loss of the inner layer that the tooling would not detect: Medium, not mandatory.\nOwner deviation, disclosed: tools/agents/** and tools/gates/** are outside every implementer's write scope (CLAUDE.md), so the owner is delivery-orchestrator (allowed by findings.schema.json), not one of the implementer roles listed in the assignment.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/code-security/round-14/00-identity-sandbox.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/14b-validate-stage.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-14/16-code-review-notes.md",
+        "tools/gates/lib/rules.mjs",
+        "tools/agents/run_meta.py",
+        "tools/agents/run-agent.sh",
+        "docs/delivery/runs/DG7/DG7-T-DG7-REV-CS-RG7-code-security-reviewer-20261130T091457Z-ef56b33b/stderr.log"
+      ],
+      "reported_by": "code-security-reviewer",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/code-security-reviewer.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T17:40:00Z",
+          "status": "OPEN",
+          "note": "Raised by code-security-reviewer in DG7 round 14 (T-DG7-REV-CS-RG14, session 47a04d8d). It is the residual of F-DG7-1154 that its stated remedy did not cover; F-DG7-1154 itself is verified PASS in this round's verifications sidecar."
+        }
+      ]
+    }
+  ]
+}
