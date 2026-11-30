@@ -1,0 +1,34 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1101",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified by its originating reviewer role (code-security-reviewer, session 945fb384, T-DG7-REV-CS-RG11) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4 (source 453af0ead; --diff matches true; the same id in a full clone at the source commit). This run had the Claude Code Bash sandbox (D-025), and I did not see 'socat not installed'. The repair is T-DG7-DO-D15 (devops-engineer, fix_revision 16d961d03); I authored none of it.\n\nCode (deploy/scripts/restore.sh):\n- :146-152 resolve a symbolic-link --target-evidence-path once with readlink -e (a chain of links too). A dangling link, or a link to a non-directory, is refused with exit 2 before step 4.\n- :153-159 re-resolve an existing empty root and read the default owner with stat -L from the resolved directory.\n- :164-169: without root, another owner or an unwritable existing root is refused with exit 2 before the database is touched.\n- Copy-in, chown -R, the find chmod (:191-212), and the R7 counts and owner (:265-267) all use the resolved path.\n\nBehaviour, re-run this round on a disposable PostgreSQL 16.15:\n- Suite: 26 tests, 23 pass, 0 fail, 3 skipped with stated reasons (uid 10001 cannot be expressed; the runner is root). T-E15a and T-E15c pass.\n- My own probes: 8/8.\n  - P1: a relative chain of two links, with a trailing slash and a name with spaces, to an empty 0755 directory (the round-4 failure case). Exit 0, R7 PASS, groupOrOtherBits 0, every path 0700/0600; links and sibling untouched.\n  - P2: a missing root below a symlinked parent passes.\n  - P3: a link to a non-empty directory gives exit 2 and 0 tables.\n  - P4: a dangling link gives exit 2, nothing created.\n  - P5-P7 as non-root uid 1000 in a user namespace: a symlinked root gives R7 PASS with owner 1000:1000; another owner gives exit 2 and 0 tables; a 0500 root behind a link gives exit 2 and 0 tables.\n- Compose: rg5 (16d961d03; restore.sh, backup.sh, drill and Compose files byte-identical to the candidate's) passes C0-C11, with R7 owner 10001:10001, otherOwner 0 and groupOrOtherBits 0.\n\nThe failure this finding names is gone.\n\nSeparate observation, not a reopening: an unlisted symbolic link planted into a set's evidence/retention passes step 1 (find -type f) and then fails R7 with exit 1 after step 4. It fails closed, writes nothing outside the store, and needs write access to the owner-only backup root. Recorded in SEC-RG11-04.",
+      "evidence": [
+        "deploy/scripts/restore.sh",
+        "deploy/scripts/tests/backup-restore.test.mjs",
+        "docs/delivery/test-evidence/DG7/code-security/round-11/02-backup-restore-tests.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-11/03-probe-cs-rg11.log",
+        "docs/delivery/test-evidence/DG7/code-security/round-11/03-probe-cs-rg11.test.mjs.txt",
+        "docs/delivery/test-evidence/DG7/code-security/round-11/00-identity-sandbox.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.log",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg5/02-compose-backup-drill.d/restore/restore-report.json"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1102",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Re-verified by its originating reviewer role (code-security-reviewer, session 945fb384, T-DG7-REV-CS-RG11) on candidate sha256:21b505749cd1db683ca4bb93919b63285d2aedb81d47b51fa67d92673b63bdc4, under the Bash sandbox. The repairs are SA-ADR74 (solution-architect: ADR-0066 Amendment 3) and DO-D15 (devops-engineer: backup-restore.md), fix_revision 16d961d03; I authored none of them.\n\nWhat the finding required, and what is in the candidate:\n- A dated ADR-0066 amendment recording DO-D14 as built: Amendment 3 (2026-11-25).\n  - A3.1: the .backup-state config listing and the four finish-phase refusal reasons.\n  - A3.2: --evidence-owner with its exact BLOCKED message, the default owner, the step-5 chown and 0700/0600, and the R7 row with owner, otherOwner and groupOrOtherBits. Re-read against restore.sh:203-212 and :265-267, it matches.\n  - §7 step 5 and the §8 R7 row point to A3.2.\n- A2.6 restated from the drills: A3.4 records rg4, rg4b (FAIL, cause given) and rg4c (PASS).\n- backup-restore.md §8 records compose-backup-rg4c (PASS, C0-C11, 65.95 s) with a timings row, and no longer says the extended drill has not been run. §5 (lines 136 and 159) documents the symbolic-link rule as built.\n\nRemaining drift that makes no claim false:\n- A3.3 and residual 11 are worded 'at this amendment's base' and 'until DO-D15 is merged'. Both are dated and true for that base.\n- A3.2 item 1 still quotes 'stat -c', while A3.3 states the resolved-target rule the code implements (stat -L).",
+      "evidence": [
+        "docs/architecture/adr/ADR-0066-p7-backup-restore-backup-set-manifest-restore-checks-drill.md",
+        "docs/handover/backup-restore.md",
+        "deploy/scripts/restore.sh",
+        "docs/delivery/handbacks/DG7/T-DG7-SA-ADR74-solution-architect.md",
+        "docs/delivery/handbacks/DG7/T-DG7-DO-D15-devops-engineer.md",
+        "docs/delivery/test-evidence/DG7/orchestrator/compose-backup-rg4c/02-compose-backup-drill.log"
+      ]
+    }
+  ]
+}
