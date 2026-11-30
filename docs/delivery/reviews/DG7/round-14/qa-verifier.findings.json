@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "id": "F-DG7-1221",
+      "stage_id": "DG7",
+      "requirement": "REQ-S16-031",
+      "severity": "Medium",
+      "mandatory_violation": true,
+      "title": "The repository secret scan fails on the candidate's own source history: `secret-scan.mjs --scope history` at c2c2b35bd reports 30 S2 credential-URL hits in a committed code-security evidence log, so the candidate's test T-G2 and the CI history step fail",
+      "reproduction": "In a full clone checked out at the candidate source c2c2b35bdcf767db1384df88804b543356cc0ab4: (1) `node tools/release/secret-scan.mjs --scope history` prints 'secret-scan: FAIL (30 hits)', exit 1 (log 30). (2) `node --test --test-name-pattern T-G2 tools/release/tests/secret-scan.test.mjs` gives 'ok 1 - --scope payload exits 0' and 'not ok 2 - --scope history exits 0 (every blob reachable from HEAD)', exit 1. In the full release-tool loop secret-scan.test.mjs is 31/32 (log 72). All 30 hits are rule S2 in docs/delivery/test-evidence/DG7/code-security/round-11/07i-scan-assets-direct.log, lines 2236 to 3045. That log quotes example connection URLs with a user:password part from third-party package documentation and tests (fast-uri 3.1.8 and 4.2.1, nodemailer 10.2.1, pg-boss 11.0.0) inside the runtime tree. Four distinct value hashes: a0c63acc33f..., cdbd014c41f..., c55cf11ead6..., 69bb60c2e31.... None is covered by an entry of tools/release/secret-allowlist.json (log 72f). The file was committed in ed2d51cf3 ('DG7 round 11: code-security PASS ...', 2026-11-30T14:43Z), an ancestor of c2c2b35bd but not of the round-5..13 source 453af0ead; on 453af0ead the same test passed 32/32 (my round-12 log 72). .github/workflows/ci.yml l.57 runs the same history scope, so CI would fail on this commit. The payload scope passes ('PASS (payload; 3160 files; allowed 33; canary (documented) 22)').",
+      "expected": "REQ-S16-031 (A18): 'the secret scan finds no secrets in the repository'. The repository's own scan, and its test T-G2 ('the real repository: payload and history are clean'), pass at the candidate source commit. Example or quoted values in delivery records are carried by allow-list entries with a reason, as the D-243 Q13 entries already do for earlier delivery records, or are not committed in a matchable form.",
+      "actual": "The history scan FAILs with 30 hits and T-G2 fails at c2c2b35bd. No real credential is exposed: every hit is a documentation example from a third-party package that a reviewer's scan log quoted. But the A18 clause, as the candidate's own tool and test measure it, does not hold on this candidate, and the round-14 freeze (D-289) did not re-run the history scan. A history blob cannot be removed, so the repair needs allow-list entries (tools/release/secret-allowlist.json, a candidate file, so a new freeze) or another remedy the orchestrator decides on. It also needs a rule that reviewer evidence is scanned before it is committed. Medium; mandatory because the executed acceptance check of a mandatory security requirement fails; blocking the gate (D-192). The product code is not affected.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-14/72f-secret-scan-history-tg2.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/30-secret-scan.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/72-release-tool-tests-per-file.log",
+        "docs/delivery/test-evidence/DG7/qa/round-12/72-release-tool-tests-per-file.log",
+        "tools/release/secret-allowlist.json",
+        "tools/release/tests/secret-scan.test.mjs",
+        ".github/workflows/ci.yml"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
+      "owner": "devops-engineer",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T19:45:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 14 by qa-verifier (T-DG7-REV-QA-RG14) on candidate sha256:663e5084 (source c2c2b35bd). Medium, mandatory, blocking: the history secret scan and its test T-G2 fail on false positives quoted in a committed reviewer evidence log; no real secret exposed."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1222",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-021",
+      "severity": "Medium",
+      "mandatory_violation": false,
+      "title": "The write-once round-13 domain-reviewer record lists F-DG7-1191 in findings[] without a .findings.json sidecar, so `validate.mjs --stage DG7` reports 'record lists findings but its .findings.json sidecar is missing' for every later gate attempt; neither D-289 nor progress.md discloses it",
+      "reproduction": "At HEAD 4b01473b2 (and at the source c2c2b35bd): (1) `jq -c '{round, verdict, findings}' docs/delivery/reviews/DG7/round-13/domain-reviewer.json` gives round 13, verdict FAIL, findings ['F-DG7-1191']. F-DG7-1191 was raised in round 12 by qa-verifier, so it is not a new finding of round 13. (2) round-13/ holds only domain-reviewer.json and domain-reviewer.verifications.json. (3) `node tools/gates/validate.mjs --stage DG7` prints '- review rounds: DG7 round 13 domain-reviewer: record lists findings but its .findings.json sidecar is missing' (log 02, line 44). The rule is tools/gates/lib/rules.mjs checkReviewRounds l.796-797, which applies to every recorded round of the stage, not only the gate round. (4) It is the only record in DG0 to DG7 with a non-empty findings[] and no sidecar (log 53). (5) No record discloses it: grep over decisions.md, progress.md and the round-14 assignments finds nothing (log 53). (6) The round-13 assignment asked for 'the field set of round-10/domain-reviewer.json' and never said that findings[] holds only NEW finding ids (log 53, item 10). The record was auto-committed by run-agent.sh in f3e88ed43.",
+      "expected": "The DG7 delivery records let `validate.mjs --stage DG7` reach PASS once the round-14 reviews and the re-audit exist. Review records stay write-once and the round stays recorded in stages.json (checkReviewRounds forbids deleting it or leaving it unrecorded), so the orchestrator must decide and record a remedy before the gate. One option is the DG1 precedent (progress.md: 'two records re-listed earlier-raised findings without a local .findings.json', which led to the D-056 clean re-gate); another is a remedy the validator accepts. The next-action line should name it.",
+      "actual": "As committed, this error appears in every `validate --stage DG7` run however the round-14 reviews and audit turn out, so DG7 cannot validate. Nothing is approved through it (the validator fails closed), and the round-13 record's content is otherwise accurate. Hence Medium, not mandatory; it blocks the gate until the orchestrator repairs or resolves it (D-192). Owner: the delivery-orchestrator maintains the review-round records and assignments; no implementer role owns them (as for F-DG7-1191, disclosed in my record).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-14/53-round13-record-sidecar.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/02-validators.log",
+        "docs/delivery/reviews/DG7/round-13/domain-reviewer.json",
+        "docs/delivery/assignments/DG7/round-13/domain-reviewer.md",
+        "tools/gates/lib/rules.mjs"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T19:45:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 14 by qa-verifier (T-DG7-REV-QA-RG14). Medium, not mandatory, blocking the gate: a record-contract error that validate --stage DG7 reports for every later gate attempt; the candidate is unaffected."
+        }
+      ]
+    },
+    {
+      "id": "F-DG7-1223",
+      "stage_id": "DG7",
+      "requirement": "REQ-DLV-014",
+      "severity": "Low",
+      "mandatory_violation": false,
+      "title": "stages.json at the round-14 freeze gives DG7 a FIXING history entry stamped 2026-11-30T16:50:00Z, which is later than the commit that wrote it (16:45:54Z) and later than the REVIEWING entry that follows it (16:45:18Z); the protocol audit now reports DG7 C9 'history-out-of-order'",
+      "reproduction": "`git show 4b01473b2:docs/delivery/stages.json | jq -c '.stages[] | select(.id==\"DG7\") | .history[-3:]'` gives VERIFYING 2026-11-30T12:14:32Z, then FIXING 2026-11-30T16:50:00Z ('Round-9 audit BLOCKED ... round-13 acceptance FAILED; record repairs committed in c2c2b35bd ...'), then REVIEWING 2026-11-30T16:45:18Z ('Round 14 frozen ...'). Both entries were added by commit 4b01473b2 at 16:45:54Z, so the FIXING time lies in the future of its own commit. The events it describes happened at 12:40Z (round-9 audit reviewed_at) and 16:41:54Z (round-13 record). `node tools/release/protocol-audit.mjs --all --json` now has DG7 C9 HIT 1 {kind history-out-of-order, earlier FIXING 16:50:00Z, later REVIEWING 16:45:18Z}; round 12 had C9 PASS (log 55b). validate.mjs does not check the order.",
+      "expected": "Each history entry carries the time its state was entered, in order (REQ-DLV-014: 'each stage's history in stages.json passes through BUILDING, REVIEWING and VERIFYING to APPROVED'), so that the protocol audit's DG7 rows hold only disclosed hits.",
+      "actual": "One state entry has a made-up future timestamp, which puts the DG7 history out of order and adds an undisclosed C9 hit to the protocol audit (and to the known-limitations table if it is regenerated). There is no effect on the product, the candidate or any approval. Low, not mandatory, not blocking in my verdict; it can be fixed in the record (stages.json is not a candidate file) or accepted as an observation. Owner: the delivery-orchestrator (stages.json), disclosed in my record.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-14/55b-protocol-audit-dg7-delta.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/55-protocol-audit.json",
+        "docs/delivery/test-evidence/DG7/qa/round-12/55-protocol-audit.json",
+        "docs/delivery/stages.json"
+      ],
+      "reported_by": "qa-verifier",
+      "reported_in": "docs/delivery/reviews/DG7/round-14/qa-verifier.json",
+      "owner": "delivery-orchestrator",
+      "status": "OPEN",
+      "history": [
+        {
+          "at": "2026-11-30T19:45:00Z",
+          "status": "OPEN",
+          "note": "Raised in DG7 round 14 by qa-verifier (T-DG7-REV-QA-RG14). Low, not mandatory, not blocking: an out-of-order stages.json timestamp written at the freeze; no candidate file affected."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1191",
+      "result": "PASS",
+      "status_after": "CLOSED_VERIFIED",
+      "note": "Verified by the reporter in round 14 on candidate sha256:663e50842a0abac742c9bd02d65b5ed8b074bfcb8673a8a2d2ddc0f9114e378f (source c2c2b35bdcf767db1384df88804b543356cc0ab4). My run had the Claude Code Bash sandbox active: 0 'socat not installed' lines in its stderr.log. I read progress.md at c2c2b35bd; it is byte-identical at the freeze commit 4b01473b2 (sha256 d365b9a5...) and is not a candidate file (log 52c). The fix revision 4f0e8fc27ed932fb65549b2c3bbe895f7f5dd5b2 is an ancestor of c2c2b35bd. The defect I raised in round 12 is gone. (1) The DG7 'Current checkpoint' bullet (l.7) now states DG7's actual state. It names candidate 21b50574 with its PASS full reviews (domain round 10, code-security round 11, qa round 12, under the restored Bash sandbox), the round-9 audit BLOCKED on F-DG7-1151 to 1155, F-DG7-1191 open with the round-13 acceptance FAILED, and why they cannot close on that candidate (D-289). (2) Its next action is the one the records show was then taken: freeze a new candidate (round 14) whose delivery records carry the fixes, three full reviews that verify 1151 to 1154 and 1191, acceptance of 1155 as an unrepairable Low, the re-audit, and only then the A28 seal. It says DG7 is NOT approved until the release-auditor records APPROVED. (3) The D-288 section's 'Then a re-audit (round 11)' now reads '(superseded by D-289: a new candidate and a re-audit after it)' (l.178). The round-13 domain FAIL points are also resolved. F-DG7-1151 to 1155 are now in findings.json (1151 to 1154 FIXED_PENDING_VERIFICATION with fix_revision 4f0e8fc27, 1155 OPEN), so the missing import step no longer applies; the checkpoint lists them as open, with 1155 as unrepairable. stages.json at the freeze shows round 14 on 663e5084 with all three roles, matching the checkpoint. My A27 re-drill at c2c2b35bd (log 52) recovered the next action from the checkpoint bullet itself (K11), and the only commit after it is the round-14 freeze that bullet names. Remaining nuance, not a defect: at 4b01473b2 progress.md still says 'freeze a NEW candidate (round 14)' as the first next step although the freeze commit has happened. The rest of that next action is the current step, and the header rule (reconcile with stages.json first) resolves it. Separate record issues found in this round (F-DG7-1222, F-DG7-1223) are raised as their own findings, not as a reopening of this one. CLOSED_VERIFIED.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/qa/round-14/52c-f1191-verification.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/52-a27-redrill.log",
+        "docs/delivery/test-evidence/DG7/qa/round-14/00-sandbox.log",
+        "docs/delivery/progress.md",
+        "docs/delivery/stages.json",
+        "docs/delivery/findings.json"
+      ]
+    }
+  ]
+}
