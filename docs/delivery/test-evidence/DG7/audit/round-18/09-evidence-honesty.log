@@ -1,0 +1,116 @@
+## Evidence honesty, round-16 gate records. For each record: every cited path (evidence_paths + checks_run[].evidence, fragments stripped) exists as a regular file; then a grep of each cited .log/.txt for failure markers:
+## grep -nE 'exit[=: ]+[1-9][0-9]*\b|exit_code["=: ]+[1-9]|^not ok|# fail [1-9]|[0-9]+ failed|timed out|TIMEOUT|Killed|ENOSPC|EADDRINUSE'
+
+=== domain-reviewer: cited 49; missing: none-other
+-- marker lines excluding passing-test titles ('ok N -', '# Subtest', '✓'):
+domain/round-15/01b-validate-stage-DG7.log:48:exit=1
+domain/round-16/01b-validate-stage-DG7.log:46:exit=1
+domain/round-16/06-secret-scans.log:13:exit=1
+domain/round-16/10-release-handover-checks.log:51:exit=1
+domain/round-16/10-release-handover-checks.log:54:exit=1
+
+=== code-security-reviewer: cited 35; missing: none-other
+-- marker lines excluding passing-test titles ('ok N -', '# Subtest', '✓'):
+code-security/round-16/00-identity-sandbox.log:59:exit=1
+code-security/round-16/00-identity-sandbox.log:62:exit=56
+code-security/round-16/02-validate-stage-DG7.log:48:exit=1
+code-security/round-16/08-agent-tool-tests.log:91:49:command -v bwrap >/dev/null || { echo "bubblewrap (bwrap) is required for the agent Bash sandbox (D-025)" >&2; exit 65; }
+code-security/round-16/08-agent-tool-tests.log:93:51:command -v setpriv >/dev/null || { echo "setpriv (util-linux) is required for the agent process sandbox (D-030)" >&2; exit 65; }
+code-security/round-16/09-release-licence-tests.log:3:exit=1
+code-security/round-16/09-release-licence-tests.log:7:# fail 1
+code-security/round-16/09b-release-tools.tap.txt:174:    step install        exit 226     1.6s  (log /var/tmp/mth-run.B1YE7Z/claude-0/mth-bfa-build-Oz9sKG/logs/install.log)
+code-security/round-16/09b-release-tools.tap.txt:190:    build-from-archive: FAIL (exit 1)
+code-security/round-16/09b-release-tools.tap.txt:202:    step install        exit 226     1.6s  (log /var/tmp/mth-run.B1YE7Z/claude-0/mth-bfa-build-Oz9sKG/logs/install.log)
+code-security/round-16/09b-release-tools.tap.txt:218:    build-from-archive: FAIL (exit 1)
+code-security/round-16/09b-release-tools.tap.txt:3109:# fail 1
+code-security/round-16/09d-T-A11-asset-scan.log:10:exit=1
+code-security/round-16/09d-T-A11-asset-scan.log:22:# fail 1
+code-security/round-16/09d-T-A11-asset-scan.log:28:exit=1
+code-security/round-16/10-p7-integration.log:3:exit=1
+code-security/round-16/10-p7-integration.log:8:## 2026-11-30T22:32:23Z RE-RUN. The first run above: 51/51 files, 916/916 tests passed, then exit 1 from 'Cannot find module .../tinypool/dis
+
+=== qa-verifier: cited 61; missing: none-other
+-- marker lines excluding passing-test titles ('ok N -', '# Subtest', '✓'):
+orchestrator/host/host-run.log:914:### 11 exit=1 seconds=7
+qa/round-16/02-validators.log:75:  - gate DG7: test 'Specialist provenance: distinct sessions, sandbox.json hashes match, no config change; BUT the domain round-5 gate run exited 1 (ENOSPC
+qa/round-16/02-validators.log:99:exit=1
+qa/round-16/20-unit.log:1990:### 20-unit end 2026-11-30T21:52:09Z exit=1 free=31134MB load=12.14 12.84 10.59
+qa/round-16/20-unit.log:275:     → Test timed out in 5000ms.
+qa/round-16/20-unit.log:339:Error: Test timed out in 5000ms.
+qa/round-16/50-compose-and-host-logs.log:54:### 11 exit=1 seconds=7
+qa/round-16/52-a27-redrill.log:108:The round-9 release audit (T-DG7-AUDIT-RG-R9) was BLOCKED by F-DG7-1151 (High: the gate's domain record comes from a run that exited 1 with ENOSPC), F-DG
+qa/round-16/52-a27-redrill.log:162:exit=1
+qa/round-16/52-a27-redrill.log:45:The round-9 release audit (T-DG7-AUDIT-RG-R9) was BLOCKED by F-DG7-1151 (High: the gate's domain record comes from a run that exited 1 with ENOSPC), F-DG7
+qa/round-16/55-protocol-audit.log:68:FAIL (exit 1): 283 hit(s) in 29 check(s), 0 blocked, 36 pass
+qa/round-16/55-protocol-audit.log:69:exit=1
+qa/round-16/57-dictionary-and-init.log:17:exit=1
+qa/round-16/73-deploy-tool-tests.log:10:#   N3 unknown need: exit 1: FAIL: images needs unknown job "nope"
+qa/round-16/73-deploy-tool-tests.log:11:#   N4 verify: if: always(): exit 1: FAIL: job "verify": job-level if: "always()" uses a status function, so it can run after delivery-gates failed
+qa/round-16/73-deploy-tool-tests.log:12:#   N5 images: if: ${{ !cancelled() }}: exit 1: FAIL: job "images": job-level if: "${{ !cancelled() }}" uses a status function, so it can run after 
+qa/round-16/73-deploy-tool-tests.log:13:#   N6 integration: if: failure(): exit 1: FAIL: job "integration": job-level if: "failure()" uses a status function, so it can run after delivery-g
+qa/round-16/73-deploy-tool-tests.log:14:#   N7 e2e: if: ${{ always() && github.ref == 'refs/heads/main' }}: exit 1: FAIL: job "e2e": job-level if: "${{ always() && github.ref == 'refs/head
+qa/round-16/73-deploy-tool-tests.log:15:#   N8 verify: if: Always ( ) (case/whitespace): exit 1: FAIL: job "verify": job-level if: "Always ( )" uses a status function, so it can run after 
+qa/round-16/73-deploy-tool-tests.log:16:#   N9 integration: if: success() || failure(): exit 1: FAIL: job "integration": job-level if: "success() || failure()" uses a status function, so i
+qa/round-16/73-deploy-tool-tests.log:17:#   N10 delivery-gates: continue-on-error: true: exit 1: FAIL: delivery-gates: job must not set continue-on-error (a failed gate would count as succ
+qa/round-16/73-deploy-tool-tests.log:18:#   N11 validate step: continue-on-error: true: exit 1: FAIL: delivery-gates: validate step must not set continue-on-error
+qa/round-16/73-deploy-tool-tests.log:19:#   N12 validate step: `|| true`: exit 1: FAIL: delivery-gates does not run exactly "node tools/gates/validate.mjs --pipeline"
+qa/round-16/73-deploy-tool-tests.log:20:#   N13 validate step: if: false: exit 1: FAIL: delivery-gates: validate step must not have an if: ("false")
+qa/round-16/73-deploy-tool-tests.log:21:#   N14 verify: plain pnpm install --frozen-lockfile instead of ci-install-deps.sh: exit 1: FAIL: verify: dependency install outside deploy/scripts/
+qa/round-16/73-deploy-tool-tests.log:22:#   N15 integration: ci-install-deps.sh step removed (pnpm used without any install): exit 1: FAIL: integration: runs pnpm before the sandboxed inst
+qa/round-16/73-deploy-tool-tests.log:23:#   N16 images: extra `npm ci` step: exit 1: FAIL: images: dependency install outside deploy/scripts/ci-install-deps.sh (REQ-DLV-042): npm ci
+qa/round-16/73-deploy-tool-tests.log:24:#   N17 e2e: corepack enable && pnpm install: exit 1: FAIL: e2e: dependency install outside deploy/scripts/ci-install-deps.sh (REQ-DLV-042): pnpm in
+qa/round-16/73-deploy-tool-tests.log:25:#   N18 verify: fallback `ci-install-deps.sh || pnpm install`: exit 1: FAIL: verify: the sandboxed install must be the whole command, exactly deploy
+qa/round-16/73-deploy-tool-tests.log:26:#   N19 validate step: env NODE_OPTIONS=--import=data:...process.exit(0): exit 1: FAIL: delivery-gates step 3: a validate.mjs step must not set env:
+qa/round-16/73-deploy-tool-tests.log:27:#   N20 validate step: working-directory: decoy: exit 1: FAIL: delivery-gates step 3: a validate.mjs step must not set working-directory: "decoy" (o
+qa/round-16/73-deploy-tool-tests.log:28:#   N21 validate step: shell: 'true {0}': exit 1: FAIL: delivery-gates step 3: a validate.mjs step must not set shell: "true {0}" (only name/id/run)
+qa/round-16/73-deploy-tool-tests.log:29:#   N22 workflow-level defaults.run.working-directory: decoy: exit 1: FAIL: workflow-level defaults: is not allowed (it reaches the delivery-gates v
+qa/round-16/73-deploy-tool-tests.log:30:#   N23 workflow-level defaults.run.shell: exit 1: FAIL: workflow-level defaults: is not allowed (it reaches the delivery-gates validate step): {"ru
+qa/round-16/73-deploy-tool-tests.log:31:#   N24 workflow-level env NODE_OPTIONS: exit 1: FAIL: workflow-level env: is not allowed (it reaches the delivery-gates validate step): {"NODE_OPTI
+qa/round-16/73-deploy-tool-tests.log:32:#   N25 delivery-gates job-level env NODE_OPTIONS: exit 1: FAIL: delivery-gates: job key "env" is not allowed (it could change how the validate step
+qa/round-16/73-deploy-tool-tests.log:33:#   N26 delivery-gates job-level defaults.run.working-directory: exit 1: FAIL: delivery-gates: job key "defaults" is not allowed (it could change ho
+qa/round-16/73-deploy-tool-tests.log:34:#   N27 delivery-gates pre-step writes NODE_OPTIONS to $GITHUB_ENV: exit 1: FAIL: delivery-gates step 3: only the validate step may run commands in 
+qa/round-16/73-deploy-tool-tests.log:35:#   N28 delivery-gates setup-node step with env: exit 1: FAIL: delivery-gates step 2: key "env" is not allowed
+qa/round-16/73-deploy-tool-tests.log:36:#   N29 validate.mjs run in another job with NODE_OPTIONS: exit 1: FAIL: verify step 13: a validate.mjs step must not set env: {"NODE_OPTIONS":"--x"
+qa/round-16/73-deploy-tool-tests.log:39:#   N30 delivery-gates checkout with.ref override: exit 1: FAIL: delivery-gates step 1: with.ref is not allowed on checkout in delivery-gates (allow
+qa/round-16/73-deploy-tool-tests.log:40:#   N31 delivery-gates checkout with.repository override: exit 1: FAIL: delivery-gates step 1: with.repository is not allowed on checkout in deliver
+qa/round-16/73-deploy-tool-tests.log:41:#   N32 delivery-gates checkout with.path override: exit 1: FAIL: delivery-gates step 1: with.path is not allowed on checkout in delivery-gates (all
+qa/round-16/73-deploy-tool-tests.log:42:#   N33 delivery-gates checkout with.token override: exit 1: FAIL: delivery-gates step 1: with.token is not allowed on checkout in delivery-gates (a
+qa/round-16/73-deploy-tool-tests.log:43:#   N34 delivery-gates checkout with.sparse-checkout override: exit 1: FAIL: delivery-gates step 1: with.sparse-checkout is not allowed on checkout 
+qa/round-16/73-deploy-tool-tests.log:44:#   N35 delivery-gates checkout with.submodules override: exit 1: FAIL: delivery-gates step 1: with.submodules is not allowed on checkout in deliver
+qa/round-16/73-deploy-tool-tests.log:45:#   N36 delivery-gates checkout with.fetch-depth as an expression: exit 1: FAIL: delivery-gates step 1: with.fetch-depth has a disallowed value "${{
+qa/round-16/73-deploy-tool-tests.log:46:#   N37 delivery-gates setup-node with.node-version-file: exit 1: FAIL: delivery-gates step 2: with.node-version-file is not allowed on setup-node i
+qa/round-16/73-deploy-tool-tests.log:47:#   N38 delivery-gates checkout with: is a string, not a mapping: exit 1: FAIL: delivery-gates step 1: with: must be a mapping, got "ref=main"
+qa/round-16/73-deploy-tool-tests.log:8:#   N1 verify: needs removed: exit 1: FAIL: job "verify" does not depend on delivery-gates
+qa/round-16/73-deploy-tool-tests.log:9:#   N2 rogue job without needs: exit 1: FAIL: job "rogue" does not depend on delivery-gates
+qa/round-16/83-split-phase-and-owner.log:10:# unsettable owner: exit 1: restore: check R7 failed: expected the evidence owned by 10001:10001, got: chown: changing ownership of '/var/tmp/mt
+qa/round-16/83-split-phase-and-owner.log:7:# added: exit 1: backup: set qa-rg4-added failed: config/ changed after the database phase
+qa/round-16/83-split-phase-and-owner.log:8:# tampered: exit 1: backup: set qa-rg4-tampered failed: the config/ listing does not match its recorded SHA-256
+qa/round-16/84-restore-symlink-root.log:10:# non-empty via link: exit 2: restore: refused: the target evidence store is not empty
+qa/round-16/84-restore-symlink-root.log:11:# dangling chain: exit 2: restore: refused: the target evidence path /var/tmp/mth-run.TcRh1V/claude-0/qa-rg5-link-O4CwI8/d-link2 is a symbolic li
+qa/round-16/84-restore-symlink-root.log:12:# non-root other owner: exit 2: restore: refused: the evidence owner 10001:10001 is not the account running restore.sh (1000:1000); run the resto
+qa/round-16/84-restore-symlink-root.log:13:# non-root default owner of another account: exit 2: restore: refused: the evidence owner 0:0 is not the account running restore.sh (1000:1000); 
+qa/round-16/84-restore-symlink-root.log:14:# non-root foreign gid: exit 2: restore: refused: the evidence owner 1000:2000 is not the account running restore.sh (1000:1000); run the restore
+
+## Each marker matched to the record's own explanation (read in the records' checks_run[].actual; I re-read the log lines):
+domain-reviewer
+- domain/round-15|16/01b-validate-stage-DG7.log exit=1: DOM-RG16-01b, 'Exit 1, 44 problems (round 15: 46), all explained' (old round-9 gate record, its review records, the pending acceptance mirror, round 16 in flight).
+- domain/round-16/06-secret-scans.log l.13 exit=1: DOM-RG16-07, 'Negative control: FAIL (3 hits), exit 1 by design' (allow-list without the three D-291 entries); history and payload PASS exit 0.
+- domain/round-16/10-release-handover-checks.log l.51/54 exit=1: DOM-RG16-08, 'With rg4, check-handover and known-limitations --check exit 1 by design ... l.41 embeds the rg3 report'; with rg3 both exit 0.
+- domain/round-16/08-backup-restore.log 'exit 2' lines: passing test titles (refusal paths); two SKIPs (T-E14c, T-E15b, 'not root') are in the TAP and are the same by-design skips as earlier rounds.
+code-security-reviewer
+- code-security/round-16/00-identity-sandbox.log exit=1, exit=56: SEC-RG16-00, the expected 'Read-only file system' probe and the proxy refusal (CONNECT 403, exit 56); also a python TypeError re-run, disclosed.
+- code-security/round-16/02-validate-stage-DG7.log exit=1: explained in the record (old gate record and in-flight items).
+- 09-release-licence-tests.log / 09b-release-tools.tap.txt '# fail 1', build-from-archive exit 226: SEC-RG16-10, T-A5 pnpm EROFS on the read-only HOME store, environmental; re-run with MTH_PNPM_STORE 2/2 pass (log 09c).
+- 09d-T-A11-asset-scan.log exit=1, '# fail 1': SEC-RG16-11, clone origin was a local path so the R2 owner word was 'user'; with the repository's origin URL 9/9 pass, CLI PASS.
+- 10-p7-integration.log exit=1: SEC-RG16-12, 916/916 passed then teardown 'Cannot find module tinypool' because the reviewer pruned node_modules concurrently (assemble-runtime); re-run alone 916/916, exit 0.
+- 08-agent-tool-tests.log 'exit 6...' lines: source lines of run-agent.sh quoted in the log, not exits.
+qa-verifier
+- qa/round-16/20-unit.log exit=1 and 'Test timed out in 5000ms': QA-RG16-04, one qa harness test (a13-child-ready-race, 50 sequential children at load ~12) hit 5008 ms; re-run alone 3x 6/6 (20b-1..3); disclosed as in round 12.
+- qa/round-16/02-validators.log exit=1: explained (old gate record, in-flight).
+- qa/round-16/55-protocol-audit.log exit=1: QA-RG16-15, exit 1 by the tool's design; 283 hits in 29 checks, all in disclosed rows (D-249/D-270).
+- qa/round-16/57-dictionary-and-init.log exit=1: QA-RG16-19, the second bootstrap refuses by design ('an organization already exists').
+- orchestrator/host/host-run.log and qa/round-16/50-...log '### 11 exit=1': QA-RG16-18, Keycloak e2e step 11 ERR_CONNECTION_REFUSED under compose.no-egress; run 3c passed 4/4 (D-267).
+- qa/round-16/52-a27-redrill.log exit=1: QA-RG16-16, K10b(d) '--stage DG7 exit 1' is the expected result of the re-drill; the K11 deviation became F-DG7-1281.
+- qa/round-16/73-deploy-tool-tests.log N1..N38 'exit 1: FAIL': negative-control cases of the CI-workflow checker, each expected to fail (test titles).
+- qa/round-16/83-*.log, 84-*.log 'exit 1/2': expected refusals of qa's evidence-only backup/restore tests.
+Result: every non-zero exit, failed test or timeout in the cited logs is disclosed and explained in the citing record. No unexplained marker found.

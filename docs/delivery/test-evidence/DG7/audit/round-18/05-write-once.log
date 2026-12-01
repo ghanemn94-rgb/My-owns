@@ -1,0 +1,20 @@
+## clone at 74b8976f8; branch base 944aaf810 (D-281)
+944aaf810 is an ancestor of HEAD
+$ git log -m --full-history --diff-filter=DMRTC --name-status 944aaf810..HEAD -- docs/delivery/reviews/DG7 docs/delivery/runs/DG7 docs/delivery/candidates/DG7 'docs/delivery/assignments/DG7/round-*'
+D/M/R/T/C events: 0
+$ duplicate adds of one path (an add after a delete would show here):
+0
+commits in 944aaf810..HEAD: 97; merges: 0
+$ grep -ci 'write-once' on the baseline 'validate --stage DG7' output (before my records):
+0
+## Orphaned runs kept (never deleted):
+docs/delivery/runs/DG7/DG7-T-DG7-REV-CS-RG15-code-security-reviewer-20261130T195804Z-61ba5f2b-orphaned
+docs/delivery/runs/DG7/DG7-T-DG7-REV-QA-RG15-qa-verifier-20261130T195804Z-b2d71775-orphaned
+docs/delivery/test-evidence/DG7/code-security/round-15-orphaned
+docs/delivery/test-evidence/DG7/qa/round-15-orphaned
+## Round-13 orchestrator-authored sidecar (D-290 item 3)
+ff233fdf 2026-11-30T19:54:17+00:00 DG7: round-14 repairs (F-DG7-1211/1212/1221/1222/1223): allow-list, sandbox runtime check, round-13 sidecar, timestamp; import round-14 findings; D-290
+$ diff <F-DG7-1191 in round-12 qa sidecar> <F-DG7-1191 in round-13 domain sidecar>
+identical (verbatim copy)
+findings in the round-13 sidecar: 1
+{"verdict":"FAIL","findings":["F-DG7-1191"]}
