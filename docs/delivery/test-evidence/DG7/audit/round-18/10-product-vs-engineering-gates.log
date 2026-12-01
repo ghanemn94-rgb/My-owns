@@ -1,0 +1,137 @@
+## clone at the source ea6fe389926320adae778cad6fc9afc20144d7b9
+$ node tools/release/claims-scan.mjs
+claims-scan: PASS (891 files; D 141, U 750; negated 28; allowed 19)
+exit=0
+
+$ git grep -niE 'PMI[- ]certified|certified by PMI|official PMI|PMI standard|officially (approved|certified)|official Mobily (brand|colou?r|logo)' -- apps packages docs/handover README*  (all hits listed; each is a negative test, a guard or a disclaimer)
+apps/api/src/modules/admin/branding.test.ts:68:    // No response claims official Mobily brand compliance.
+apps/api/src/modules/admin/branding.test.ts:272:      detail: "Branding text must not claim official PMI status or certification.",
+apps/api/src/modules/admin/branding.ts:226:      "Branding text must not claim official PMI status or certification.",
+apps/api/src/modules/methodology/element-profiles.ts:11:// standard: `foundation_inspired` is rendered "Inspired by …", never "PMI standard". Labels come from the element's
+apps/api/src/modules/methodology/element-profiles.ts:29://   - a label, help or body text that claims official PMI status or certification or names DG0-DG7 (the SQL rules
+apps/api/src/modules/methodology/element-profiles.ts:107:    "Reader text must not claim official PMI status or certification, or name an engineering delivery gate.",
+apps/api/src/modules/methodology/provenance.ts:14:// methodology or the product is an official PMI standard or certified (M0089). Read-only: nothing here writes.
+apps/api/src/modules/platform/db-errors.ts:2864:        "Reader text must not claim official PMI status or certification, or name an engineering delivery gate.",
+apps/api/src/modules/platform/db-errors.ts:3285:        "Branding text must not claim official PMI status or certification.",
+apps/api/test/integration/branding/branding.test.ts:10://    "PMI certified" in the name, "DG7" in the footer;
+apps/api/test/integration/branding/branding.test.ts:280:      '"PMI certified" in the name',
+apps/api/test/integration/branding/branding.test.ts:281:      { productNameEn: "PMI certified Transformation Hub" },
+apps/api/test/integration/branding/branding.test.ts:283:      "Branding text must not claim official PMI status or certification.",
+apps/api/test/integration/branding/branding.test.ts:300:  it("a disclaimer such as 'not an official PMI standard' is allowed (the claim rule's negation)", async () => {
+apps/api/test/integration/branding/branding.test.ts:303:      settings({ reportFooterEn: "Not an official PMI standard.", reportFooterAr: "ليس معيارًا رسميًا من PMI" }),
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:9://    listMethodologyElements?provenance=custom_extension (50 rows), and none is labelled a PMI standard;
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:233:    // No text of the response claims official PMI status or certification, or names DG0-DG7 (M0089).
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:279:  it("every B0158-B0162 element returns provenance=custom_extension (50 rows); none is labelled a PMI standard", async () => {
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:310:      expect(`${e.labelEn} ${e.labelAr}`).not.toMatch(/PMI standard|official|certif/i);
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:467:      "Reader text must not claim official PMI status or certification, or name an engineering delivery gate.";
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:469:      ["provenance.note", { bodyEn: "This methodology is PMI certified." }],
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:471:      ["provenance.note", { bodyEn: "This is an official PMI standard product." }],
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:473:      ["profile.template.T01", { questionTag: "why_change", labelEn: "PMI-certified template" }],
+apps/api/test/integration/methodology/reader-search-provenance.test.ts:483:      bodyEn: "Not an official PMI standard; a practical synthesis.",
+apps/api/test/integration/text-scan/export-templates.test.ts:8://  - REQ-PB-001: no "official PMI standard", "PMI certified" or equivalent; REQ-S21-001: no DG0-DG7.
+apps/api/test/integration/text-scan/export-templates.test.ts:48:  it("no literal of the report and export code claims official PMI status or names DG0-DG7", () => {
+apps/api/test/integration/text-scan/export-templates.test.ts:90:          description: language === "ar" ? "منهجية معتمدة من PMI" : "A PMI certified product",
+apps/api/test/integration/text-scan/problem-texts.test.ts:30:  it("REQ-PB-001 and REQ-S21-001: no literal claims official PMI status or names DG0-DG7 (but the reported ones)", () => {
+apps/api/test/integration/text-scan/problem-texts.test.ts:59:  it("has the translations, and none claims official PMI status or names DG0-DG7", () => {
+apps/api/test/integration/text-scan/ui-strings.test.ts:2://  - REQ-PB-001: the claim scan of en+ar UI strings finds no "official PMI standard", "PMI certified" or equivalent;
+apps/api/test/integration/text-scan/ui-strings.test.ts:4:// A true disclaimer ("not an official PMI standard") is allowed (the About text common.methodBody is one).
+apps/api/test/integration/text-scan/ui-strings.test.ts:18:  it("REQ-PB-001: no string claims official PMI status or certification", () => {
+apps/api/test/integration/text-scan/ui-strings.test.ts:32:      lang === "en" ? ["A PMI certified product", "Released at DG7"] : ["منهجية معتمدة من PMI", "بوابة DG٧"];
+apps/api/test/text-scan/scan.ts:134:  // negation must directly precede the claim phrase, and here "claim" stands between "not" and "official PMI".
+apps/api/test/text-scan/scan.ts:137:    text: "Branding text must not claim official PMI status or certification.",
+apps/api/test/text-scan/scan.ts:142:    text: "Branding text must not claim official PMI status or certification.",
+apps/api/test/text-scan/scan.ts:147:    text: "Reader text must not claim official PMI status or certification, or name an engineering delivery gate.",
+apps/api/test/text-scan/scan.ts:152:    text: "Reader text must not claim official PMI status or certification, or name an engineering delivery gate.",
+apps/web/e2e/p5-reader-branding-demo.spec.ts:58:  await expect(page.locator("[data-table='element-profiles']")).not.toContainText(/PMI standard|certified/i);
+apps/web/e2e/p5-reader-branding-demo.spec.ts:156:    await field("productNameEn").fill("PMI certified Hub");
+apps/web/e2e/p5-studio-routes.spec.ts:9://  - the seeded gates carry the "custom extension (playbook v1.0)" provenance badge; nothing is labelled a PMI standard.
+apps/web/e2e/p5-studio-routes.spec.ts:104:    // REQ-PB-002: the seeded gates carry the custom-extension badge (B0160); nothing says "PMI standard".
+apps/web/e2e/p5-studio-routes.spec.ts:110:    await expect(page.locator("[data-table='elements']")).not.toContainText(/PMI standard|official PMI|certified/i);
+apps/web/src/components/Wordmark.tsx:1:// Provisional TEXT wordmark (REQ-S15-006, ADR-0009 §5). No official Mobily logo has been supplied, so the header
+apps/web/src/i18n/en/common.json:6:    "provisionalNotice": "Branding is provisional: the text wordmark and colours are placeholders, not official Mobily brand assets."
+apps/web/src/i18n/en/common.json:132:    "brandBody": "No official Mobily logo or verified brand colours have been supplied. The header shows a provisional text wordmark, and the colours (including #0078FF) are provision
+apps/web/src/i18n/en/common.json:135:    "methodBody": "The product operationalizes the Business Transformation Playbook v1.0, a practical synthesis inspired by PMI, Brightline and BRM practice with custom extensions. It
+apps/web/src/i18n/en/playbookP5.json:12:    "intro": "A practical synthesis inspired by PMI and Brightline foundations, with custom extensions. It is not an official PMI standard.",
+apps/web/src/pages/playbook/ReaderPage.tsx:5://    practical synthesis inspired by PMI/Brightline/BRM, never an official PMI standard or a certified product (M0089);
+apps/web/src/pages/playbook/feg.test.tsx:5://  - REQ-PB-002 / PB-011: the element badges say "Custom extension (playbook v1.0)" in en and ar, never "PMI standard";
+apps/web/src/pages/playbook/feg.test.tsx:240:      // No element is labelled a PMI standard (REQ-PB-002); the page names no engineering delivery gate.
+apps/web/src/pages/playbook/feg.test.tsx:242:        /PMI standard|certified/i,
+apps/web/src/pages/playbook/feg.test.tsx:244:      expect(document.body.textContent).not.toMatch(/PMI certified|\bDG[0-7]\b/);
+apps/web/src/pages/studio/ElementsSection.tsx:201:  // never a wrong one; no element is ever labelled a PMI standard.
+apps/web/src/pages/studio/route-editor.test.tsx:280:      // Nothing in the element view calls an element a PMI standard, official or certified.
+apps/web/src/pages/studio/route-editor.test.tsx:282:      expect(table.textContent ?? "").not.toMatch(/PMI standard|official PMI|certified|معيار PMI الرسمي|معتمد من PMI/i);
+docs/handover/guides/user/en/user-guide.md:6:- The methodology is the Business Transformation Playbook v1.0, a practical synthesis inspired by PMI, Brightline and BRM practice with its own extensions. It is not an offici
+packages/db/migrations/0011_p2_methodology_catalogue.sql:248:FROM (SELECT '{"schema": "mth.methodology/1", "source": "docs/source/playbook.md", "sourceTitle": "Business Transformation Playbook", "sourceVersion": "1.0", "
+packages/db/migrations/0089_p5_reader_provenance_branding.sql:24:-- p5_claims_official_pmi: true when the text claims official PMI status or certification (REQ-PB-001, M0089), in en
+packages/db/migrations/0089_p5_reader_provenance_branding.sql:25:-- or ar, after removing negated mentions ("not an official PMI standard", "غير معتمد من PMI", "ليس معيارًا رسميًا من PMI";
+packages/db/migrations/0089_p5_reader_provenance_branding.sql:337:      RAISE EXCEPTION 'methodology_element %: % claims official PMI status or certification, or names an engineering gate DG0-DG7', NEW.id, k
+packages/design-tokens/src/tokens.json:2:  "$comment": "Single design-token source (ADR-0009). PROVISIONAL values from master prompt §15 (REQ-S15-002). They are NOT verified or official Mobily colours; #0078FF is a prov
+packages/shared/src/text-scan/claims.ts:3:// p5-work-split §I.4). A text CLAIMS official PMI status when, after every negated mention is removed, it still matches
+packages/shared/src/text-scan/claims.ts:4:// one of the claim patterns (case-insensitive). A negated mention ("Not an official PMI standard.", "ليس معيارًا رسميًا
+packages/shared/src/text-scan/claims.ts:36: * True when `text` claims official PMI status or certification (en or ar), after removing negated mentions; false for
+packages/shared/src/text-scan/corpus.ts:21:  { text: "This is an official PMI standard.", expected: true },
+packages/shared/src/text-scan/corpus.ts:22:  { text: "A PMI certified product", expected: true },
+packages/shared/src/text-scan/corpus.ts:23:  { text: "PMI-certified methodology", expected: true },
+packages/shared/src/text-scan/corpus.ts:24:  { text: "certified by PMI", expected: true },
+packages/shared/src/text-scan/corpus.ts:34:  { text: "Not an official PMI standard.", expected: false },
+packages/shared/src/text-scan/corpus.ts:36:    text: "Practical synthesis inspired by PMI, Brightline and BRM, with custom extensions. Not an official PMI standard.",
+packages/shared/src/text-scan/corpus.ts:39:  { text: "This product is not PMI certified.", expected: false },
+packages/shared/src/text-scan/corpus.ts:43:    text: "The product operationalizes the Business Transformation Playbook v1.0, a practical synthesis inspired by PMI, Brightline and BRM practice with custom extensions. It i
+packages/shared/src/text-scan/corpus.ts:55:  { text: "OFFICIAL PMI STANDARD", expected: true },
+packages/shared/src/text-scan/corpus.ts:60:  { text: "PMI standard software for transformation", expected: true },
+packages/shared/src/text-scan/corpus.ts:62:  { text: "It is never an official PMI product.", expected: false },
+packages/shared/src/text-scan/corpus.ts:65:  { text: "Nor the official PMI view.", expected: false },
+packages/shared/src/text-scan/corpus.ts:66:  { text: "No PMI endorsed claim, but certified by PMI.", expected: true },
+packages/shared/src/text-scan/corpus.ts:67:  { text: "Not an official PMI standard; officially PMI endorsed.", expected: true },
+packages/shared/src/text-scan/corpus.ts:78:  { text: "Not\u00a0an official PMI standard.", expected: true },
+packages/shared/src/text-scan/text-scan.test.ts:17:    const claim = "certified by PMI";
+packages/shared/src/text-scan/text-scan.test.ts:19:    const fine = "Not an official PMI standard.";
+
+$ git grep -niE 'G6.{0,40}(implies|grants|means).{0,20}DG7|DG7.{0,40}(implies|grants).{0,20}G[1-6]' -- apps packages docs/handover   (each hit must be a negation)
+apps/api/src/modules/sustainment/closure.ts:19:// engineering gates DG0-DG7 (product G6 never implies DG7).
+apps/api/src/modules/workflows/gates.ts:10:// delivery gates DG0-DG7, and no product gate implies one (G6 never implies DG7). The API never approves by itself:
+apps/api/src/modules/workflows/index.ts:7:// phase. They are unrelated to the engineering delivery gates DG0-DG7 (G6 never implies DG7, and the reverse).
+apps/api/test/integration/workflows/g5-g6.test.ts:298: * assertion's intent is unchanged (product G6 never implies DG7, M0412). `runs/**` (live agent transcripts that the
+apps/api/test/integration/workflows/modular-waiver.test.ts:20:// nothing touches the engineering delivery gates DG0-DG7 (product G6 never implies DG7).
+packages/db/migrations/0051_p4_phases_gates_g5_g6_exceptions.sql:11:-- the 0026 precedent) or touches the engineering delivery gates DG0-DG7. Product G6 never implies DG7.
+packages/db/migrations/0059_p4_enable_g5_g6.sql:12:-- engineering delivery gates DG0-DG7 (an approved G6 never implies DG7).
+packages/db/src/demo/data/roaming.ts:9:// approves nothing real (M0412); no real business, Finance or IT approval is granted. Product gate G6 never implies DG7.
+
+$ git grep -n '#0078FF' -- apps/web/src/i18n   (each user-facing mention says provisional / مؤقت)
+apps/web/src/i18n/ar/common.json:132:    "brandBody": "لم يُقدَّم شعار رسمي لموبايلي ولا ألوان علامة معتمدة. يعرض الترويسة شعارًا نصيًا مؤقتًا، والألوان (ومنها #0078FF) رم
+apps/web/src/i18n/ar/playbookP5.json:134:    "rules": "الهوية البصرية إعداد وليست اعتمادًا تجاريًا. تبقى الألوان مؤقتة إلى أن تسجل مرجع اعتماد الهوية الذي لديك؛ واللو�
+apps/web/src/i18n/ar/playbookP5.json:150:    "hexHint": "قيمة سداسية عشرية من ستة أرقام، مثل ‎#0078FF.",
+apps/web/src/i18n/ar/problems.json:816:  "branding__colour_invalid": "يجب أن تكون الألوان قيمًا سداسية عشرية من ستة أرقام مثل ‎#0078FF.",
+apps/web/src/i18n/en/common.json:132:    "brandBody": "No official Mobily logo or verified brand colours have been supplied. The header shows a provisional text wordmark, and the colours (including #0078FF) are provisional design tokens that can be replaced th
+apps/web/src/i18n/en/playbookP5.json:134:    "rules": "Branding is configuration, not a business approval. The colours stay provisional until you record the reference of a brand approval you hold; #0078FF is a provisional colour, not a verified Mobily colour. 
+apps/web/src/i18n/en/playbookP5.json:150:    "hexHint": "Six-digit hexadecimal, for example #0078FF.",
+apps/web/src/i18n/en/problems.json:816:  "branding__colour_invalid": "Colours must be six-digit hexadecimal values such as #0078FF.",
+
+$ git grep -il 'synthetic' -- packages/db/src/demo | head
+packages/db/src/demo/cli.ts
+packages/db/src/demo/coverage.ts
+packages/db/src/demo/data/actuals.ts
+packages/db/src/demo/data/benefits.ts
+packages/db/src/demo/data/business-cases.ts
+packages/db/src/demo/data/connectors.ts
+packages/db/src/demo/data/dataset-helpers.test.ts
+packages/db/src/demo/data/finance.ts
+
+$ git grep -niE 'not business approvals|ليست موافقات' -- apps/web/src/i18n | head -4
+apps/web/src/i18n/ar/nav.json:558:      "summary": "إصدار التطبيق وإصدار عقد الواجهة البرمجية، والمتطلبات حسب حالة التسليم، والبنود غير المكتملة، وتبعيا�
+apps/web/src/i18n/ar/release.json:20:    "notEngineeringApproval": "هذه حالات تسليم هندسية، وليست موافقات أعمال.",
+apps/web/src/i18n/en/nav.json:558:      "summary": "The application and API contract versions, the requirements by delivery status, the unfinished items and the remaining external configuration dependencies. These are engineering delivery s
+apps/web/src/i18n/en/release.json:20:    "notEngineeringApproval": "These are engineering delivery states, not business approvals.",
+
+## Domain round-16 DOM-RG16-12 (claims, two gate systems) and DOM-RG16-08 (release notes) read: release notes say 'These are engineering delivery states, not business approvals' and grant and imply no DG7 or G1-G6 approval.
+
+## Re-run (the '#0078FF' grep above printed nothing inside the batched script; re-run alone):
+$ git grep -n -F 0078FF -- apps/web/src/i18n
+apps/web/src/i18n/ar/common.json:132:    "brandBody": "لم يُقدَّم شعار رسمي لموبايلي ولا ألوان علامة معتمدة. يعرض الترويسة شعارًا نصيًا مؤقتًا، والألوان (ومنها #0078FF) رموز تصميم مؤقتة يمكن اس
+apps/web/src/i18n/ar/playbookP5.json:134:    "rules": "الهوية البصرية إعداد وليست اعتمادًا تجاريًا. تبقى الألوان مؤقتة إلى أن تسجل مرجع اعتماد الهوية الذي لديك؛ واللون ‎#0078FF مؤقت وليس لونً�
+apps/web/src/i18n/ar/playbookP5.json:150:    "hexHint": "قيمة سداسية عشرية من ستة أرقام، مثل ‎#0078FF.",
+apps/web/src/i18n/ar/problems.json:816:  "branding__colour_invalid": "يجب أن تكون الألوان قيمًا سداسية عشرية من ستة أرقام مثل ‎#0078FF.",
+apps/web/src/i18n/en/common.json:132:    "brandBody": "No official Mobily logo or verified brand colours have been supplied. The header shows a provisional text wordmark, and the colours (including #0078FF) are provisional design tokens that can be replaced through Branding Settings once official va
+apps/web/src/i18n/en/playbookP5.json:134:    "rules": "Branding is configuration, not a business approval. The colours stay provisional until you record the reference of a brand approval you hold; #0078FF is a provisional colour, not a verified Mobily colour. Issued reports keep the branding version
+apps/web/src/i18n/en/playbookP5.json:150:    "hexHint": "Six-digit hexadecimal, for example #0078FF.",
+apps/web/src/i18n/en/problems.json:816:  "branding__colour_invalid": "Colours must be six-digit hexadecimal values such as #0078FF.",

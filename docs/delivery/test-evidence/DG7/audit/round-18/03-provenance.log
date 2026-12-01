@@ -1,0 +1,87 @@
+## Provenance of the gate's runs (round 16) and the acceptance runs (rounds 8, 14, 16, 17). Freeze: stages.json frozen_at 2026-11-30T21:17:31Z; freeze commit bb4e6c91d at 2026-11-30T21:18:25Z.
+## columns: run_id | role | task | started | finished | exit | subtype | is_error | bash_sandbox_runtime | external_config_changed | sandbox.json sha256 == meta.process_sandbox_sha256 | head_at_start | 'Sandbox disabled|WITHOUT sandboxing' lines in stderr.log
+DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb | code-security-reviewer | T-DG7-REV-CS-RG16 | 2026-11-30T21:18:29Z | 2026-11-30T22:57:58Z | 0 | success | false | active | [] | match=yes | bb4e6c91d0e4086e1ece590c6288c0ea9e4b643b | 0
+DG7-T-DG7-REV-DOM-RG16-domain-reviewer-20261130T211829Z-7418cad8 | domain-reviewer | T-DG7-REV-DOM-RG16 | 2026-11-30T21:18:29Z | 2026-11-30T22:06:39Z | 0 | success | false | active | [] | match=yes | bb4e6c91d0e4086e1ece590c6288c0ea9e4b643b | 0
+DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6 | qa-verifier | T-DG7-REV-QA-RG16 | 2026-11-30T21:18:29Z | 2026-11-30T23:39:44Z | 0 | success | false | active | [] | match=yes | bb4e6c91d0e4086e1ece590c6288c0ea9e4b643b | 0
+DG7-T-DG7-REV-DOM-RG17-domain-reviewer-20261130T234052Z-0e8a7234 | domain-reviewer | T-DG7-REV-DOM-RG17 | 2026-11-30T23:40:52Z | 2026-11-30T23:47:10Z | 0 | success | false | active | [] | match=yes | 0bb3c989766c888df3f9e196cebded351673a3c6 | 0
+DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99 | domain-reviewer | T-DG7-REV-DOM-RG14 | 2026-11-30T16:45:58Z | 2026-11-30T17:40:27Z | 0 | success | false | (not recorded) | [] | match=yes | 4b01473b2e70fe5fca8fce56807fe0d416d93add | 0
+DG7-T-DG7-REV-DOM-RG8-domain-reviewer-20261130T120922Z-c5c146f1 | domain-reviewer | T-DG7-REV-DOM-RG8 | 2026-11-30T12:09:22Z | 2026-11-30T12:12:24Z | 0 | success | false | (not recorded) | [] | match=yes | 5d0792da4d03a706f64dd93f1ee0d5ab863bd55d | 2
+DG7-T-DG7-REV-QA-RG8-qa-verifier-20261130T120922Z-2fb03774 | qa-verifier | T-DG7-REV-QA-RG8 | 2026-11-30T12:09:22Z | 2026-11-30T12:13:21Z | 0 | success | false | (not recorded) | [] | match=yes | 5d0792da4d03a706f64dd93f1ee0d5ab863bd55d | 2
+
+## stderr.log of each round-16/17 run (full content)
+--- DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+
+--- DG7-T-DG7-REV-DOM-RG16-domain-reviewer-20261130T211829Z-7418cad8
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+
+--- DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+
+--- DG7-T-DG7-REV-DOM-RG17-domain-reviewer-20261130T234052Z-0e8a7234
+Ignoring 1 permissions.allow entry from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/home/user/My-owns"].hasTrustDialogAccepted: true in /root/.claude.json.
+
+## Note: round-8 and round-14 runs predate the D-290 bash_sandbox_runtime field; round 8 ran before socat was installed (F-DG7-1154): its stderr.log has the 'Sandbox disabled' notice. Its acceptances of F-DG7-1121/1141 are not gate reviews; they were confirmed by me independently in this run (see 04-findings.log).
+
+## Session ids distinct:
+      1 73e8f4cb-6b63-409c-8a14-cc8768213e80
+      1 7418cad8-71f7-463c-8875-ade1ea662372
+      1 bee18de6-5ae5-47df-9f80-08791025f0c8
+
+## record invocation_reference == meta.invocation_reference
+domain-reviewer: equal (DG7-T-DG7-REV-DOM-RG16-domain-reviewer-20261130T211829Z-7418cad8)
+code-security-reviewer: equal (DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb)
+qa-verifier: equal (DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6)
+
+## meta.outputs is a window diff (tools/agents/run_meta.py l.5: 'every file the run window changed ... concurrent runs may overlap'); the three round-16 runs started together, so each lists the others' evidence. Areas per run:
+-- DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb
+      6 docs/delivery/reviews/DG7/round-16
+     26 docs/delivery/test-evidence/DG7/code-security
+     45 docs/delivery/test-evidence/DG7/domain
+     49 docs/delivery/test-evidence/DG7/qa
+-- DG7-T-DG7-REV-DOM-RG16-domain-reviewer-20261130T211829Z-7418cad8
+      2 docs/delivery/reviews/DG7/round-16
+     15 docs/delivery/test-evidence/DG7/code-security
+     45 docs/delivery/test-evidence/DG7/domain
+     46 docs/delivery/test-evidence/DG7/qa
+-- DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6
+      9 docs/delivery/reviews/DG7/round-16
+     26 docs/delivery/test-evidence/DG7/code-security
+     45 docs/delivery/test-evidence/DG7/domain
+    201 docs/delivery/test-evidence/DG7/qa
+
+## Runs since round 10 (all DG7 runs started 2026-11-30T12:44Z or later): exit | bash_sandbox_runtime | 'Sandbox disabled' count
+2026-11-30T12:44:04Z DG7-T-DG7-REV-DOM-RG10-domain-reviewer-20261130T124404Z-467dc2f5 exit=0 runtime=- disabled=0
+2026-11-30T13:11:21Z DG7-T-DG7-REV-CS-RG11-code-security-reviewer-20261130T131121Z-945fb384 exit=0 runtime=- disabled=0
+2026-11-30T13:11:21Z DG7-T-DG7-REV-QA-RG12-qa-verifier-20261130T131121Z-d0e5cf5c exit=0 runtime=- disabled=0
+2026-11-30T16:33:15Z DG7-T-DG7-REV-DOM-RG13-domain-reviewer-20261130T163315Z-6fea10bc exit=0 runtime=- disabled=0
+2026-11-30T16:45:58Z DG7-T-DG7-REV-CS-RG14-code-security-reviewer-20261130T164558Z-47a04d8d exit=0 runtime=- disabled=0
+2026-11-30T16:45:58Z DG7-T-DG7-REV-DOM-RG14-domain-reviewer-20261130T164558Z-140c3a99 exit=0 runtime=- disabled=0
+2026-11-30T16:45:58Z DG7-T-DG7-REV-QA-RG14-qa-verifier-20261130T164558Z-b203d2cd exit=0 runtime=- disabled=0
+2026-11-30T19:58:04Z DG7-T-DG7-REV-DOM-RG15-domain-reviewer-20261130T195804Z-a2f7e9c7 exit=0 runtime=active disabled=0
+2026-11-30T21:18:29Z DG7-T-DG7-REV-CS-RG16-code-security-reviewer-20261130T211829Z-73e8f4cb exit=0 runtime=active disabled=0
+2026-11-30T21:18:29Z DG7-T-DG7-REV-DOM-RG16-domain-reviewer-20261130T211829Z-7418cad8 exit=0 runtime=active disabled=0
+2026-11-30T21:18:29Z DG7-T-DG7-REV-QA-RG16-qa-verifier-20261130T211829Z-bee18de6 exit=0 runtime=active disabled=0
+2026-11-30T23:40:52Z DG7-T-DG7-REV-DOM-RG17-domain-reviewer-20261130T234052Z-0e8a7234 exit=0 runtime=active disabled=0
+
+## Roles that ran DG7 non-review tasks (implementation): role count
+     19 backend-workflow-engineer
+     35 devops-engineer
+      8 frontend-ux-engineer
+      1 kpi-benefits-engineer
+      6 qa-verifier
+     19 solution-architect
+     11 transformation-analyst
+## qa-verifier non-review tasks:
+T-DG7-QA-A	2026-11-13T03:02:01Z
+T-DG7-QA-B	2026-11-13T21:44:40Z
+T-DG7-QA-C	2026-11-14T13:13:44Z
+T-DG7-QA-D	2026-11-14T14:11:58Z
+T-DG7-QA-E	2026-11-15T02:04:04Z
+T-DG7-QA-F	2026-11-15T04:13:53Z
+## files outside tests/qa, e2e, docs/delivery in the QA-A..F run windows:
+T-DG7-QA-C docs/architecture/adr/ADR-0069-p7-clean-deployment-base-url-readiness-transfer-offline-image-drills.md
+T-DG7-QA-C docs/architecture/p7-work-split.md
+## T-DG7-ARCH-R6 ran concurrently (started 13:13:39Z, QA-C 13:13:44Z) and wrote those ADR files; D-266 records W12 = ARCH-R6, AN-P7, QA-C, QA-D.
+## Domain round-16 implementation_author:
+["devops-engineer","backend-workflow-engineer","frontend-ux-engineer","kpi-benefits-engineer","solution-architect","transformation-analyst","qa-verifier","delivery-orchestrator"]

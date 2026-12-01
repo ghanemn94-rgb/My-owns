@@ -1,0 +1,30 @@
+## clone checked out at the source ea6fe389926320adae778cad6fc9afc20144d7b9, Node v22.23.5
+$ node --test tools/gates/tests/*.test.mjs
+# tests 68
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+gate tests exit=0
+(an earlier attempt 'node --test tools/gates/tests/' failed with MODULE_NOT_FOUND: Node 22 needs file paths, not a directory; my invocation error, re-run as above)
+$ python3 -m pytest -q tools/agents/tests/test_run_meta.py || python3 -m unittest tools/agents/tests/test_run_meta.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.015s
+
+OK
+exit=0
+(pytest is not installed; unittest ran the 11 tests)
+
+$ node tools/release/secret-scan.mjs   (payload, at ea6fe3899)
+secret-scan: PASS (payload; 3160 files; allowed 33; canary (documented) 22)
+payload exit=0
+$ node tools/release/secret-scan.mjs --scope history   (at ea6fe3899)
+secret-scan: PASS (history; 37965 files; allowed 263; canary (documented) 28)
+history exit=0
+$ node tools/release/secret-scan.mjs --scope history   (at HEAD 74b8976f8, information only)
+secret-scan: PASS (history; 38185 files; allowed 263; canary (documented) 28)
+exit=0
+$ node tools/release/claims-scan.mjs   (at ea6fe3899)
+claims-scan: PASS (891 files; D 141, U 750; negated 28; allowed 19)
+exit=0

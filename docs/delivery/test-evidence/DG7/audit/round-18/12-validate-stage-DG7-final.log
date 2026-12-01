@@ -1,0 +1,20 @@
+## 2026-12-01T00:25:07Z repository view of run 3a4e208c with round-18 release-auditor.json, release-auditor.verifications.json and gates/DG7.json (APPROVED) staged; Node v22.23.5
+$ node tools/gates/validate.mjs --stage DG7
+FAIL gate DG7 (current) (11 problems)
+  - review release-auditor (docs/delivery/reviews/DG7/round-18/release-auditor.json) invocation: file not found (docs/delivery/runs/DG7/DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c/meta.json)
+  - finding F-DG7-1121 (Low) acceptance by release-auditor invocation: file not found (docs/delivery/runs/DG7/DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c/meta.json)
+  - finding F-DG7-1121 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+  - finding F-DG7-1141 (Low) acceptance by release-auditor invocation: file not found (docs/delivery/runs/DG7/DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c/meta.json)
+  - finding F-DG7-1141 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, qa-verifier, release-auditor)
+  - finding F-DG7-1155 (Low) acceptance by release-auditor invocation: file not found (docs/delivery/runs/DG7/DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c/meta.json)
+  - finding F-DG7-1155 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, release-auditor)
+  - finding F-DG7-1271 (Low) acceptance by release-auditor invocation: file not found (docs/delivery/runs/DG7/DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c/meta.json)
+  - finding F-DG7-1271 (Low): findings.json accepted_by does not mirror the accepting sidecars (code-security-reviewer, release-auditor)
+  - finding F-DG7-1281 (Low) acceptance by release-auditor invocation: file not found (docs/delivery/runs/DG7/DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c/meta.json)
+  - finding F-DG7-1281 (Low): findings.json accepted_by does not mirror the accepting sidecars (domain-reviewer, release-auditor)
+exit=1
+
+## Classification (11 problems, 0 other):
+- 6 x 'invocation: file not found (.../DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c/meta.json)': this in-flight run; the runner writes meta.json after the run ends (1 for the audit record, 5 for my acceptance entries).
+- 5 x 'findings.json accepted_by does not mirror the accepting sidecars (...)': the acceptance blocks the orchestrator mirrors after my sidecar: F-DG7-1121 (domain-reviewer, qa-verifier, release-auditor), F-DG7-1141 (domain-reviewer, qa-verifier, release-auditor), F-DG7-1155 (domain-reviewer, release-auditor), F-DG7-1271 (code-security-reviewer, release-auditor), F-DG7-1281 (domain-reviewer, release-auditor).
+- Any other problem: none.
