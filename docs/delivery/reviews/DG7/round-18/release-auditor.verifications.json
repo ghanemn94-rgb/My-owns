@@ -1,0 +1,55 @@
+{
+  "verifications": [
+    {
+      "finding_id": "F-DG7-1121",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted again by the release-auditor (round 18, session 3a4e208c, T-DG7-AUDIT-RG-R18) as a Low, non-mandatory observation on candidate sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b (source ea6fe389926320adae778cad6fc9afc20144d7b9). The product tree outside tools/ and docs/delivery is byte-identical to round 5's 453af0ead, so the defect is unchanged. I re-read ADR-0066 in my clone: it carries Amendments 1 to 3 only, and A3.3, A3.5 item 2 and residual 11 still describe DO-D15's symlinked-root and non-root rules as not yet built, while the code and its tests (T-E15a to T-E15d, passing in the round-16 domain log 08-backup-restore.log) show them built. Every ADR sentence is scoped to the amendment's base, so nothing claims an undelivered feature; this is documentation drift only, with no behavioural or data effect. Rationale for accepting: Low, not mandatory, no requirement unmet (REQ-S19-012 is met by the code, tests and handover guide). Owner: solution-architect (a later ADR-0066 amendment recording DO-D15 as built). Accepting sidecars, for the exact findings.json mirror: domain-reviewer (round 8), qa-verifier (round 8), release-auditor (round 9 and this round 18).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-18/04-findings.log",
+        "docs/delivery/test-evidence/DG7/audit/round-18/01-clone-identity.log",
+        "docs/delivery/test-evidence/DG7/domain/round-16/08-backup-restore.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1141",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted again by the release-auditor (round 18) as a Low, non-mandatory observation on candidate sha256:eac196a1...e28b (source ea6fe3899). scripts/verify-dependency-pins.mjs is unchanged since round 5. I read its semverSatisfies myself (l.45-60): it compares major versions only, so '>=4.8.4 <6.1.0' rejects typescript 6.0.2 (6 < 6 is false). The defect produces a false FAILURE in a developer verification helper (it fails closed, never a false pass); the pins, lockfile, SBOM and licence inventory that REQ-S16-009 requires are checked and pass offline (qa round 16, QA-RG16-03 and -25). Rationale for accepting: Low, not mandatory, no shipped artefact or licence decision is wrong. Owner: solution-architect (fix the range comparison in a later stage). Accepting sidecars, for the exact findings.json mirror: domain-reviewer (round 8), qa-verifier (round 8), release-auditor (round 9 and this round 18). The round-8 specialist runs exited 0 under the process sandbox (D-030) but without the Bash sandbox (F-DG7-1154); their outputs stayed in review scope (03-provenance.log), later sandboxed specialists (rounds 10 to 16) treated the acceptance as standing and none contested it, and I confirmed the defect and its harmlessness myself, so I accept the acceptance as sound.",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-18/04-findings.log",
+        "docs/delivery/test-evidence/DG7/audit/round-18/03-provenance.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1155",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted by the release-auditor (round 18) as a Low, non-mandatory observation. I reported it in round 9. The deleted directories were untracked partial run and evidence directories of launches killed by container restarts before any record existed (D-287, progress.md D-287 note). My write-once check of 944aaf810..HEAD (97 commits, no merges) finds 0 D/M/R/T/C events under reviews/DG7, runs/DG7, candidates/DG7 and assignments/DG7/round-*, so nothing committed was deleted or rewritten. Each role was re-run on the same candidate, and no record or decision depends on the lost material. The practice was corrected: the round-15 kills are kept as '-orphaned' run and evidence directories. Rationale: Low, not mandatory, no repair possible, and the process is now right. Owner: delivery-orchestrator (keep killed runs as -orphaned). Accepting sidecars, for the exact findings.json mirror: domain-reviewer (round 14) and release-auditor (this round 18).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-18/05-write-once.log",
+        "docs/delivery/test-evidence/DG7/audit/round-18/06-incidents.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1271",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted by the release-auditor (round 18) as a Low, non-mandatory observation. I checked it myself at ea6fe3899: the history-only S2 entry with valueSha256 2cff303e... covers a 13-character literal at line 2111 of the orphaned round-15 qa transcript. In context (value redacted in my log) it is the qa reviewer's synthetic positive-control password in a probe script writing 'd-real-password.txt' with a postgres URL for user 'app' on host 'db'. git grep -F of the value outside docs/delivery/runs finds 0 files at the candidate source; inside runs/ only that transcript. It is not a credential. The entry's shared reason ('quotes, in masked form') is true for cdbd014c and c8acf362 but inaccurate for 2cff303e, and history-scope entries match by rule and value hash only, so the literal is allowed anywhere in history. Payload scope (the shipped tree) is unaffected; payload and history scans pass (11-tool-tests-and-scans.log). Rationale: an inaccurate justification in the allow-list's audit trail with no behavioural effect on any shipped artefact; Low, not mandatory. Owner: devops-engineer (correct the reason text, and consider path-binding history entries, through the tools change process). Accepting sidecars, for the exact findings.json mirror: code-security-reviewer (round 16) and release-auditor (this round 18).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-18/06-incidents.log",
+        "docs/delivery/test-evidence/DG7/audit/round-18/11-tool-tests-and-scans.log"
+      ]
+    },
+    {
+      "finding_id": "F-DG7-1281",
+      "result": "PASS",
+      "status_after": "ACCEPTED_OBSERVATION",
+      "note": "Accepted by the release-auditor (round 18) as a Low, non-mandatory record-keeping observation. progress.md (meta-excluded, not a candidate file) still named candidate 21b50574 and 'freeze a NEW candidate (round 14)' at the round-16 source and freeze; qa found it in its A27 resumption re-drill (K11). The resumption mechanics A27 tests held (reconcile flags stale reviews, no approval without records, no session reuse), and the header's rule to reconcile with stages.json first recovers the true state. At HEAD 74b8976f8 the 'Current checkpoint' is corrected: it names candidate eac196a1, rounds 16 to 18 and says DG7 is NOT approved until the release-auditor records APPROVED (quoted verbatim in 08-decisions.log). Rationale: Low, not mandatory, already corrected, no product or gate-record effect. Owner: delivery-orchestrator (update progress.md at every step change). Accepting sidecars, for the exact findings.json mirror: domain-reviewer (round 17) and release-auditor (this round 18).",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-18/08-decisions.log",
+        "docs/delivery/test-evidence/DG7/audit/round-18/04-findings.log"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "stage_id": "DG7",
+  "round": 18,
+  "candidate_id": "sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b",
+  "source_commit": "ea6fe389926320adae778cad6fc9afc20144d7b9",
+  "reviewer_role": "release-auditor",
+  "invocation_reference": {
+    "kind": "claude-code-cli-session",
+    "run_id": "DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c",
+    "session_id": "3a4e208c-0077-4bf4-a3b4-01f511131c95"
+  },
+  "implementation_author": [
+    "solution-architect",
+    "backend-workflow-engineer",
+    "kpi-benefits-engineer",
+    "frontend-ux-engineer",
+    "devops-engineer",
+    "transformation-analyst",
+    "qa-verifier",
+    "delivery-orchestrator"
+  ],
+  "independence_declaration": {
+    "reviewer_authored_reviewed_scope": false,
+    "statement": "release-auditor (session 3a4e208c-0077-4bf4-a3b4-01f511131c95, task T-DG7-AUDIT-RG-R18) authored no DG7 implementation, test, ADR, register row, repair, tool edit (rules.mjs, run-agent.sh, run_meta.py, secret-allowlist.json), delivery decision (D-242 to D-291), stages.json entry or findings.json entry. In round 9 I raised F-DG7-1151 to F-DG7-1155; I did not repair any of them; their closures (and the acceptance of F-DG7-1155) are by domain-reviewer and code-security-reviewer, and I judged them here as an auditor. I verified the assignment hash (0bae9833...71fc). I re-ran every audit item myself in a complete git clone --no-local under my private $TMPDIR (not shallow, fsck clean), with Node v22.23.5; the repository was only read. Only my own records and the evidence under docs/delivery/test-evidence/DG7/audit/round-18/ were written."
+  },
+  "assignment": "docs/delivery/assignments/DG7/round-18/release-auditor.md",
+  "requirements_checked": [
+    "REQ-DLV-005", "REQ-DLV-008", "REQ-DLV-009", "REQ-DLV-010", "REQ-DLV-011", "REQ-DLV-012", "REQ-DLV-014", "REQ-DLV-018", "REQ-DLV-021", "REQ-DLV-024",
+    "REQ-DLV-027", "REQ-DLV-028", "REQ-DLV-030", "REQ-DLV-031", "REQ-DLV-039", "REQ-DLV-040", "REQ-DLV-041", "REQ-S01-001", "REQ-S01-006", "REQ-S02-003",
+    "REQ-S02-005", "REQ-S16-008", "REQ-S16-009", "REQ-S16-024", "REQ-S16-031", "REQ-S16-033", "REQ-S17-004", "REQ-S19-001", "REQ-S19-002", "REQ-S19-003",
+    "REQ-S19-005", "REQ-S19-007", "REQ-S19-008", "REQ-S19-009", "REQ-S19-010", "REQ-S19-011", "REQ-S19-012", "REQ-S19-013", "REQ-S19-014", "REQ-S19-015",
+    "REQ-S19-016", "REQ-S19-017", "REQ-S19-018", "REQ-S19-019", "REQ-S20-018", "REQ-S20-019", "REQ-S20-023", "REQ-S20-026", "REQ-S20-027", "REQ-S20-028",
+    "REQ-S20-031", "REQ-S21-002", "REQ-S21-003", "REQ-S21-004"
+  ],
+  "checks_run": [
+    {
+      "id": "AUD-RG-R18-01-clone-identity",
+      "procedure": "Verify the assignment hash. Make a complete git clone --no-local under $TMPDIR; check it is not shallow and fsck-clean. Recompute the candidate (--diff at HEAD and --ref at the source). Confirm the source is a commit and an ancestor of HEAD, the manifest's id and source, that post-freeze changes touch only meta-excluded records, that decisions.md, environment.md and tools/** equal their content at the freeze, and that the product tree outside tools/ and docs/delivery equals round 5's 453af0ead.",
+      "command": "sha256sum <assignment>; git clone --no-local; git rev-parse --is-shallow-repository; git fsck --connectivity-only; node tools/gates/candidate.mjs --stage DG7 --diff; node tools/gates/candidate.mjs --stage DG7 --ref ea6fe389926320adae778cad6fc9afc20144d7b9; git diff --name-only ea6fe3899 HEAD; git diff --stat ea6fe3899 HEAD -- docs/delivery/decisions.md docs/delivery/environment.md tools; git diff --stat 453af0ead ea6fe3899 -- . ':!docs/delivery' ':!tools'",
+      "environment": "Repository /home/user/My-owns at HEAD 74b8976f83ab4caed07d498a2d3737a19545bcd1 (read-only); clone $TMPDIR/aud, non-shallow; Node v22.23.5 (/opt/node22/bin). Node 24 is NOT absent, contrary to the assignment: /opt/node24/bin/node is v24.22.3. I used Node 22 as instructed.",
+      "expected": "Hash matches; matches: true for sha256:eac196a1 (3160 files); only meta-excluded paths changed after the freeze; decisions.md, environment.md and tools/** unchanged; empty product diff.",
+      "actual": "Assignment sha256 0bae9833...71fc matches. Clone not shallow, fsck exit 0. --diff: frozen = working tree = sha256:eac196a18471e17a75e1e9fcd8c0c39601f46554ba35667dfdcfea1a00ffe28b, matches: true, nothing added, removed or changed. --ref ea6fe3899: same id, 3160 files. Manifest: same id and source, 3160 entries. Freeze commit bb4e6c91d at 2026-11-30T21:18:25Z (stages.json frozen_at 21:17:31Z). ea6fe3899..HEAD changes only assignments/DG7 (5), candidates/DG7 (1, the manifest), findings.json, progress.md, reviews/DG7 (11), runs/DG7 (24), stages.json and test-evidence/DG7 (273). decisions.md, environment.md and tools/**: 0-byte diff. Product tree vs 453af0ead outside docs/delivery and tools: 0-byte diff.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/01-clone-identity.log"]
+    },
+    {
+      "id": "AUD-RG-R18-02-validators-historical-register-pipeline",
+      "procedure": "Run the historical validators for DG6 down to DG0, the DG7 register rules and the pipeline in the clone.",
+      "command": "node tools/gates/validate.mjs --historical --stage DG6 | DG5 | DG4 | DG3 | DG2 | DG1 | DG0; node tools/gates/validate.mjs --register DG7; node tools/gates/validate.mjs --pipeline",
+      "environment": "clone $TMPDIR/aud at 74b8976f8; Node v22.23.5",
+      "expected": "All exit 0; DG6 APPROVED and still valid.",
+      "actual": "PASS gate DG6 (historical) ... PASS gate DG0 (historical), each exit 0. gates/DG6.json decision APPROVED (candidate 10f71f24). 'PASS register rules at DG7', exit 0. 'PASS pipeline (active stage: DG7 VERIFYING)', exit 0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/02-validators.log"]
+    },
+    {
+      "id": "AUD-RG-R18-03-provenance-independence-sandbox",
+      "procedure": "For each gate record (round 16) and each acceptance record (rounds 8, 14, 16, 17): read the run's meta.json, compare sandbox.json's SHA-256 with meta.process_sandbox_sha256, read stderr.log, compare the record's invocation_reference with the meta, check start time against the freeze, exit code, subtype, bash_sandbox_runtime and external_config_changed. List every DG7 run since round 10. List roles that ran DG7 implementation tasks, and check that qa-verifier's DG7 tasks stayed in test scope.",
+      "command": "jq/sha256sum/grep over docs/delivery/runs/DG7/*/{meta.json,sandbox.json,stderr.log} (script text in the log)",
+      "environment": "repository, read-only",
+      "expected": "Three distinct, successful (exit 0), Bash-sandboxed runs started after the freeze; sandbox hashes match; no 'Sandbox disabled ... WITHOUT sandboxing'; external_config_changed empty; no reviewer implemented a DG7 requirement.",
+      "actual": "Round 16: domain 7418cad8, code-security 73e8f4cb, qa bee18de6, three distinct sessions, each record's invocation_reference equals its meta; all started 2026-11-30T21:18:29Z with head bb4e6c91d (after the freeze at 21:17:31Z / commit 21:18:25Z); exit 0, subtype success, is_error false, bash_sandbox_runtime active, external_config_changed [], sandbox.json hash matches. Each stderr.log holds only the workspace-trust notice ('Ignoring 1 permissions.allow entry ...'), 0 'Sandbox disabled' lines. Round 17 domain 0e8a7234: same, all clean. Every DG7 run since round 10 (12:44Z) exited 0 with 0 'Sandbox disabled' lines. meta.outputs is a window diff by design (run_meta.py l.5: 'concurrent runs may overlap'), so the three concurrent round-16 runs list each other's evidence; this is not a cross-scope write. Implementation roles: backend 19, devops 35, frontend 8, kpi 1, solution-architect 19, analyst 11, qa-verifier 6 (T-DG7-QA-A to F: test-first acceptance tests, permitted before the freeze by the protocol; their windows touched nothing outside tests/qa, e2e and docs/delivery except two ADR files written by T-DG7-ARCH-R6, which started 5 s earlier in the same wave, D-266). No domain-reviewer, code-security-reviewer or release-auditor implementation run exists. Same qa test-first situation as the approved DG6. The round-8 acceptance runs (domain, qa) predate socat and ran without the Bash sandbox but with the process sandbox, exit 0, outputs only in review scope; they are not gate reviews (judged in check 05).",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/03-provenance.log"]
+    },
+    {
+      "id": "AUD-RG-R18-04-verdicts-and-scope",
+      "procedure": "Read the three round-16 gate records and the round-17 acceptance record: verdict, candidate, full 40-hex source_commit, requirements, check count, findings, independence statement; confirm each is a full review, not a delta review.",
+      "command": "jq over docs/delivery/reviews/DG7/round-16/*.json and round-17/domain-reviewer.json",
+      "environment": "repository, read-only",
+      "expected": "PASS x3 on sha256:eac196a1, source_commit ea6fe389926320adae778cad6fc9afc20144d7b9, full reviews.",
+      "actual": "domain-reviewer PASS (54 requirements, 14 checks, findings []), code-security-reviewer PASS (54, 18 checks, findings [F-DG7-1271], accepted by itself in its sidecar), qa-verifier PASS (54, 27 checks, findings [F-DG7-1281]). All on candidate sha256:eac196a1...e28b with source_commit ea6fe389926320adae778cad6fc9afc20144d7b9 (40 hex). Each re-ran the historical validators, build, unit/integration/e2e or drill suites, scans and requirement checks on the frozen tree (full reviews, not D-291 delta reviews). Round 17 domain: PASS, same candidate, findings [], acceptance of F-DG7-1281.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/reviews/DG7/round-16/domain-reviewer.json",
+        "docs/delivery/reviews/DG7/round-16/code-security-reviewer.json",
+        "docs/delivery/reviews/DG7/round-16/qa-verifier.json",
+        "docs/delivery/reviews/DG7/round-17/domain-reviewer.json"
+      ]
+    },
+    {
+      "id": "AUD-RG-R18-05-findings",
+      "procedure": "For every DG7 finding in findings.json: status; for each CLOSED_VERIFIED, verifier role != owner, fix_revision a full 40-hex commit object that is an ancestor of the verifying round's record source_commit, the verifying run's head at start and the candidate source, the verifying run exited 0, and the sidecar's latest entry says PASS / CLOSED_VERIFIED. For the five Low observations: every sidecar entry, and my own judgement of each defect.",
+      "command": "jq + git cat-file -t + git merge-base --is-ancestor (loop in the log); sidecar scan of reviews/DG7/round-*/*.verifications.json",
+      "environment": "clone at 74b8976f8; repository read-only",
+      "expected": "All CLOSED_VERIFIED by non-owners with anchored fix_revisions, except the five Low accepted observations; zero unresolved Critical/High; zero unresolved mandatory.",
+      "actual": "42 DG7 findings: 37 CLOSED_VERIFIED, 5 ACCEPTED_OBSERVATION, 0 other. All 37 closures: verifier != owner, fix_revision 40-hex commit, ancestor of the verifying round's source, the verifying run's start head and ea6fe3899 (yyy), verifying run exit 0. The High/mandatory F-DG7-1151 and the mandatory 1152, 1153, 1154, 1211, 1221 are among them (verified by domain round 14, code-security rounds 14 and 16, qa round 16). Accepted observations (all Low, mandatory_violation false): F-DG7-1121 and 1141 (domain + qa round 8, release-auditor round 9 and round 18), F-DG7-1155 (domain round 14, release-auditor round 18), F-DG7-1271 (code-security round 16, release-auditor round 18), F-DG7-1281 (domain round 17, release-auditor round 18). I accept all five in my sidecar, with rationale and owner. The mistyped D-288 id b2864f2ab5cf1... is not a git object; it survives only in the history notes of the seven findings D-288 names; fix_revision holds b2864f2abf2397c2.... Unresolved Critical/High: 0. Unresolved mandatory: 0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-18/04-findings.log",
+        "docs/delivery/reviews/DG7/round-18/release-auditor.verifications.json"
+      ]
+    },
+    {
+      "id": "AUD-RG-R18-06-write-once",
+      "procedure": "Search this branch's history (944aaf810..HEAD, -m --full-history) for any non-add event or duplicate add under the write-once paths; check that the baseline validator output has no write-once error; check that orphans are kept.",
+      "command": "git log -m --full-history --diff-filter=DMRTC --name-status 944aaf810..HEAD -- docs/delivery/reviews/DG7 docs/delivery/runs/DG7 docs/delivery/candidates/DG7 'docs/delivery/assignments/DG7/round-*'; duplicate-add count; grep 'write-once' <baseline validate output>",
+      "environment": "clone at 74b8976f8",
+      "expected": "0 events, 0 duplicate adds, 0 validator write-once errors.",
+      "actual": "97 commits, 0 merges, 0 D/M/R/T/C events, 0 duplicate adds. The validator's checkWriteOnce ('write-once: <path> has a <status> event') reports nothing in the baseline run. Round-15 orphans kept: two runs/*-orphaned and two test-evidence/*/round-15-orphaned directories.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/05-write-once.log"]
+    },
+    {
+      "id": "AUD-RG-R18-07-incidents-and-orchestrator-decisions",
+      "procedure": "Judge from history and logs: the Bash-sandbox restoration; the D-289 and D-291 re-freezes; the orchestrator edits to rules.mjs, run-agent.sh, run_meta.py (diffs read; gate tests and run_meta tests run); the seven allow-list entries (listed; the F-DG7-1271 value located and characterised without printing it); the orchestrator-authored round-13 sidecar (diffed against the original); killed-run handling (rounds 5 and 15); the mistyped fix_revision ids.",
+      "command": "git diff 453af0ead ea6fe3899 -- tools/...; node --test tools/gates/tests/*.test.mjs; python3 -m unittest tools/agents/tests/test_run_meta.py; secret-scan payload/history; python value locator (value redacted); diff of the F-DG7-1191 objects",
+      "environment": "clone at ea6fe3899 for tests and scans; Node v22.23.5; Python 3",
+      "expected": "Each incident handled within bounds, disclosed, and not weakening any gate check.",
+      "actual": "(1) Sandbox: socat and bwrap present; probe sandbox-probe-rg10 has 9 UNCHANGED targets; every run since round 10 has no 'Sandbox disabled' line, rounds 15-17 record bash_sandbox_runtime active. Sound. (2) Re-freezes: needed by checkClosure (fix must lie inside the verifying candidate), DG6 D-240 precedent; product tree byte-identical; all three specialists re-reviewed in full. Sound. (3) Tool edits: run-agent.sh adds a socat preflight (exit 65) and run_meta.py records bash_sandbox_runtime; rules.mjs refuses gate records from runs whose Bash sandbox was disabled (tightening), and the D-291 change exempts a re-listed finding from the reporter check only when an earlier sidecar raised it with the same reported_by; NEW findings with a foreign reporter and re-listings with another reporter are still rejected, and the immutable-field check still applies. The user approved it (D-291), it is disclosed, and domain and qa probed it adversarially in round 16. My run: gate tests 68/68 pass, exit 0 (an earlier directory-argument attempt failed with MODULE_NOT_FOUND, my invocation error, disclosed in the log); run_meta tests 11/11 OK. In bounds. (4) Allow-list: 45 -> 52 entries, 7 added, 0 removed, all history-scope, pinned to value hashes. The 2cff303e value is a synthetic positive-control password in a qa probe script (user app, host db), present only in the orphaned transcript (0 files elsewhere at the source); the reason text is inaccurate for it (F-DG7-1271, accepted). Payload scan PASS (3160 files), history PASS at the source (37965) and at HEAD (38185). (5) The round-13 sidecar is a verbatim copy of the round-12 qa F-DG7-1191 object (diff empty), disclosed in D-290; it changes no classification and approves nothing. Within bounds as disclosed. (6) Killed runs: round-15 kept as -orphaned; round-5 untracked partials deleted before commit (F-DG7-1155, accepted). (7) Mistyped ids: as disclosed in D-288. Observations without findings: D-288 in decisions.md says '30 GB of /var/tmp/mth-run.*' was freed, the progress.md D-288 note '8 GB of /tmp/mth-*' (possibly two separate clean-ups; no gate condition rests on either); the assignment's 'Node 24 absent' is wrong.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": [
+        "docs/delivery/test-evidence/DG7/audit/round-18/06-incidents.log",
+        "docs/delivery/test-evidence/DG7/audit/round-18/11-tool-tests-and-scans.log",
+        "docs/delivery/test-evidence/DG7/audit/round-18/05-write-once.log"
+      ]
+    },
+    {
+      "id": "AUD-RG-R18-08-requirements",
+      "procedure": "Compare the 54 assignment ids with requirements.csv final_gate=DG7; status of each; presence in each round-16 record's requirements_checked; register validator.",
+      "command": "python3 over requirements.csv and the three records; node tools/gates/validate.mjs --register DG7",
+      "environment": "repository and clone at 74b8976f8",
+      "expected": "54 = 54, all IMPLEMENTED, each in qa's or domain's requirements_checked; register PASS.",
+      "actual": "54 assignment ids = 54 register rows (equal sets), all IMPLEMENTED. Each of the 54 is in the requirements_checked of qa-verifier, domain-reviewer and code-security-reviewer (round 16). 'PASS register rules at DG7', exit 0.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/07-requirements.log"]
+    },
+    {
+      "id": "AUD-RG-R18-09-decisions",
+      "procedure": "Quote each decisions.md row D-242 to D-291 verbatim and check it is present once with decided-by, decision, rationale/evidence and reopen-if; quote the progress.md D-287/D-288 notes and the current checkpoint verbatim.",
+      "command": "python3 over docs/delivery/decisions.md and progress.md (quotes in the log)",
+      "environment": "repository (decisions.md is a candidate file, unchanged since the freeze)",
+      "expected": "50/50 rows complete.",
+      "actual": "50/50 rows present exactly once and complete, quoted verbatim in the log. D-291 records the user's approval of the validator change ('the user chose option 1 (2026-12-01, 'option 1')'); D-290 discloses the orchestrator-authored round-13 sidecar and the four round-11 allow-list entries; D-289 the re-freeze; D-288 the round-9 repairs and the mistyped id; D-287 the deleted untracked directories. The progress.md checkpoint at HEAD is current (candidate eac196a1; 'DG7 is NOT approved until the release-auditor records APPROVED').",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/08-decisions.log"]
+    },
+    {
+      "id": "AUD-RG-R18-10-evidence-honesty",
+      "procedure": "For each round-16 record: check every cited path exists; grep every cited .log/.txt for non-zero exits, failed tests, timeouts, kills and ENOSPC; match each marker to the record's explanation, reading the log lines.",
+      "command": "jq + grep -nE 'exit[=: ]+[1-9]...|^not ok|# fail [1-9]|timed out|Killed|ENOSPC' over the cited files",
+      "environment": "repository, read-only",
+      "expected": "All cited paths exist; every marker disclosed and explained.",
+      "actual": "Cited files: domain 49, code-security 35, qa 61; none missing. Every non-zero exit, failure and timeout is disclosed and explained: negative controls (domain secret-scan without the D-291 entries; qa CI-checker N1-N38; expected refusals in backup/restore tests), validate --stage DG7 exit 1 from the old gate record (all three, classified), the rg4 known-limitations generator check (domain: the document embeds the rg3 report, which passes), code-security T-A5 pnpm EROFS (re-run 2/2 with a writable store, log 09c), T-A11 local-origin owner word (re-run PASS), teardown after a concurrent node_modules prune (re-run 916/916), qa's one harness timeout (a13 5008 ms at load ~12, re-run 3x 6/6), the protocol audit's exit 1 by design, the bootstrap refusal by design, and host step 11 Keycloak under no-egress (run 3c 4/4). No unexplained marker.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/09-evidence-honesty.log"]
+    },
+    {
+      "id": "AUD-RG-R18-11-product-vs-engineering-gates",
+      "procedure": "Run claims-scan at the source; grep the product for certification or official PMI/Mobily claims and for any coupling of G1-G6 to DG0-DG7; check brand-token and demo-data labelling.",
+      "command": "node tools/release/claims-scan.mjs; git grep -niE (patterns in the log) -- apps packages docs/handover",
+      "environment": "clone at ea6fe3899",
+      "expected": "No approval, certification or official-status claim; G6 never implies DG7; #0078FF provisional; demo data synthetic.",
+      "actual": "claims-scan PASS (891 files), exit 0. Every PMI/certified/official hit is a negative test, a guard comment or a disclaimer. Every G6/DG7 hit is a negation ('product G6 never implies DG7'). #0078FF appears in user-facing text only with 'provisional'/'مؤقت' or as a hex-format example. The release screen says 'These are engineering delivery states, not business approvals' (en and ar). The demo data modules say synthetic. Nothing grants a real business, Finance or IT approval.",
+      "exit_status": 0,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/10-product-vs-engineering-gates.log"]
+    },
+    {
+      "id": "AUD-RG-R18-12-validate-stage",
+      "procedure": "With this record, the sidecar and gates/DG7.json written, run validate --stage DG7 and classify every reported problem.",
+      "command": "node tools/gates/validate.mjs --stage DG7",
+      "environment": "repository view of this run (records staged), Node v22.23.5",
+      "expected": "Only problems that concern this in-flight run (its meta.json is written after the run) and the findings.json acceptance mirror that the orchestrator adds afterwards.",
+      "actual": "'FAIL gate DG7 (current) (11 problems)', exit 1. All 11 are expected: 6 x 'invocation: file not found (docs/delivery/runs/DG7/DG7-T-DG7-AUDIT-RG-R18-release-auditor-20261130T234805Z-3a4e208c/meta.json)' (this audit record and my five acceptance entries; the runner writes meta.json after the run); 5 x 'findings.json accepted_by does not mirror the accepting sidecars': F-DG7-1121 (domain-reviewer, qa-verifier, release-auditor), F-DG7-1141 (domain-reviewer, qa-verifier, release-auditor), F-DG7-1155 (domain-reviewer, release-auditor), F-DG7-1271 (code-security-reviewer, release-auditor), F-DG7-1281 (domain-reviewer, release-auditor). No other problem: the old round-9 gate errors, the fix-not-in-candidate errors and the 'no release-auditor sidecar' errors of the baseline run are gone, and no write-once error appears.",
+      "exit_status": 1,
+      "result": "PASS",
+      "evidence": ["docs/delivery/test-evidence/DG7/audit/round-18/12-validate-stage-DG7-final.log"]
+    }
+  ],
+  "findings": [],
+  "verdict": "PASS",
+  "evidence_paths": [
+    "docs/delivery/test-evidence/DG7/audit/round-18/01-clone-identity.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/02-validators.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/03-provenance.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/04-findings.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/05-write-once.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/06-incidents.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/07-requirements.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/08-decisions.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/09-evidence-honesty.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/10-product-vs-engineering-gates.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/11-tool-tests-and-scans.log",
+    "docs/delivery/test-evidence/DG7/audit/round-18/12-validate-stage-DG7-final.log"
+  ],
+  "reviewed_at": "2026-12-01T00:30:00Z",
+  "summary": "DG7 release audit, round 18 (part 2 of D-140 option 1). Every audit condition holds on candidate sha256:eac196a1...e28b (source ea6fe389926320adae778cad6fc9afc20144d7b9): three PASS full reviews from distinct, successful, Bash-sandboxed runs started after the freeze; 54/54 DG7-final requirements IMPLEMENTED and checked; 37 findings CLOSED_VERIFIED by non-owners with anchored fix revisions; five Low, non-mandatory observations (F-DG7-1121, 1141, 1155, 1271, 1281) accepted by a specialist and by me, each with rationale and owner; 0 unresolved Critical/High; 0 unresolved mandatory; write-once intact; the orchestrator's tool edits and record repairs are in bounds and disclosed; DG6 to DG0 historical PASS. Gate decision: APPROVED. This is an engineering delivery gate only: it grants no business, Finance or IT approval, implies nothing about product gates G1-G6, and product G6 never implies DG7."
+}
