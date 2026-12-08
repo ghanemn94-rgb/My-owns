@@ -191,62 +191,71 @@ def stock_sessions():
 
 
 def daily_limit(trials=40):
-    """risk_profile.crypto_limited against a minute-by-minute reference: with no limit it must
-    equal engine.daily_mtm, with a limit it must sell at the open after the first breaching close,
-    stay flat for the rest of that day, and leave every other trade untouched."""
+    """risk_profile.crypto_book against a bar-by-bar state machine written without the simulator:
+    at full size and without a limit it must equal engine.daily_mtm; with risk-based size and a
+    limit it must hold the units bought, sell at the open after the first breaching close, stay
+    out until the next day and then follow the rule again."""
     import types
     import risk_profile as rp
-    from engine import daily_mtm
+    from engine import daily_mtm, simulate
     rng = np.random.default_rng(11)
+    events = 0
     for trial in range(trials):
         n_days = int(rng.integers(6, 15))
         n = n_days * 1440
         c = 100 * np.exp(np.cumsum(rng.normal(0, 0.0015, n)))
         o = np.concatenate([[100.0], c[:-1]]) * (1 + rng.normal(0, 0.0003, n))
-        m = types.SimpleNamespace(o=o, c=c, day=np.arange(n) // 1440, day_close=c.reshape(n_days, 1440)[:, -1], n_days=n_days)
-        ent, ext, t = [], [], int(rng.integers(1, 200))
-        while t < n - 3000:
-            hold = int(rng.choice([0, 1, 30, 600, 2500]))
-            ent.append(t); ext.append(t + hold)
-            t += hold + int(rng.integers(1, 900))
-        ent, ext = np.array(ent), np.array(ext)
-        tr = dict(ent=ent, ext=ext, epx=o[ent], xpx=np.where(ext > ent, c[ext] * (1 + rng.normal(0, 0.001, len(ext))), c[ext]))
-        cost, frac = rng.uniform(0, 0.002, len(ent)), rng.uniform(0.2, 1.0, len(ent))
-        free, info = rp.crypto_limited(m, tr, cost, frac, limit=1e9)
-        assert np.allclose(free, daily_mtm(tr, cost, cost, m.day_close, m.day, n_days, frac), atol=1e-13) and info["trades_cut_by_limit"] == 0
-        lim = float(rng.choice([0.003, 0.01]))
-        got, info = rp.crypto_limited(m, tr, cost, frac, limit=lim)
-        fac, flat, cut, skip = np.ones(n_days), np.zeros(n_days, bool), 0, 0
-        for k in range(len(ent)):
-            e, x, f, ck = int(ent[k]), int(ext[k]), frac[k], cost[k]
-            if flat[m.day[e]]:
-                skip += 1
-                continue
-            ref, d, t = tr["epx"][k] * (1 + ck), int(m.day[e]), e
-            base = fac[d]
-            while True:
-                if t == x:  # natural exit inside bar x
-                    if m.day[x] != d:
-                        d = int(m.day[x]); base = fac[d]
-                    fac[d] = base * (1 + f * (tr["xpx"][k] * (1 - ck) / ref - 1))
-                    flat[d] |= fac[d] - 1 <= -lim
-                    break
-                val = base * (1 + f * (c[t] / ref - 1))
-                if val - 1 <= -lim:  # sold at the next open
-                    px = o[t + 1] * (1 - ck)
-                    if m.day[t + 1] == d:
-                        fac[d] = base * (1 + f * (px / ref - 1))
-                    else:
-                        fac[d] = val
-                        fac[d + 1] *= 1 + f * (px / c[t] - 1)
-                    flat[d] = True
-                    cut += 1
-                    break
-                if m.day[t + 1] != d:  # the day ends with the position open
-                    fac[d] = val; ref = c[t]; d += 1; base = fac[d]
-                t += 1
-        assert np.allclose(got, fac - 1, atol=1e-13), trial
-        assert (info["trades_cut_by_limit"], info["trades_skipped_by_limit"]) == (cut, skip), trial
+        h, l = np.maximum(o, c) * (1 + np.abs(rng.normal(0, 0.0004, n))), np.minimum(o, c) * (1 - np.abs(rng.normal(0, 0.0004, n)))
+        ts = 1_700_000_000 // 86400 * 86400 + 60 * np.arange(n)
+        m = types.SimpleNamespace(o=o, h=h, l=l, c=c, ts=ts, day=np.arange(n) // 1440, day_close=c.reshape(n_days, 1440)[:, -1], n_days=n_days)
+        entry = rng.random(n) < 1 / 400
+        has_stop = trial % 3 != 2
+        stop = c * (1 - rng.uniform(0.002, 0.03, n)) if has_stop else None
+        hold = int(rng.choice([30, 600, 2500]))
+        fee, unit0 = float(rng.uniform(0, 0.002)), float(rng.uniform(0.005, 0.03))
+        cfg = dict(fee=fee, slip=lambda t: np.zeros(len(t)))
+        sp = dict(stop=stop, target=None, max_hold=hold, exit=None, last_bar=None, next_ok=None)
+        tr = simulate(o, h, l, c, entry, stop, None, hold)
+        free, info = rp.crypto_book(m, sp, entry, cfg)
+        assert np.allclose(free, daily_mtm(tr, fee, fee, m.day_close, m.day, n_days), atol=1e-12) and len(info["reached_days"]) == 0
+        risk, lim = float(rng.choice([0.0025, 0.005, 0.02])), float(rng.choice([0.002, 0.004, 0.01]))
+        got, info = rp.crypto_book(m, sp, entry, cfg, risk, unit0, lim)
+        # reference: one bar at a time
+        E, cash, units = 1.0, 0.0, 0.0
+        in_pos = forced = False
+        pause, free_from, pending = -1, 0, None        # pause: last bar whose signal may not be taken
+        eq, cut, reached = np.empty(n_days), [], set()
+        day0 = 1.0
+        for t in range(n):
+            d = t // 1440
+            if t % 1440 == 0 and d:
+                day0 = eq[d - 1]
+            if pending is not None:                    # the entry decided on the previous close is filled at this open
+                f, level, last = pending
+                cash, units, in_pos, pending = E * (1 - f), E * f / (o[t] * (1 + fee)), True, None
+            if in_pos and forced:                      # limit breached on the previous close: sold at this open
+                E, in_pos, forced, free_from = cash + units * o[t] * (1 - fee), False, False, t
+                reached.add(dcut); cut.append(dcut); pause = max(pause, (dcut + 1) * 1440 - 2)
+            if in_pos:
+                px = min(level, o[t]) if level == level and l[t] <= level else (c[t] if t == last else None)
+                if px is not None:                     # ordinary exit inside this bar
+                    E, in_pos, free_from = cash + units * px * (1 - fee), False, t
+                    if E / day0 - 1 <= -lim:
+                        reached.add(d); pause = max(pause, (d + 1) * 1440 - 2)
+                elif (cash + units * c[t]) / day0 - 1 <= -lim:
+                    forced, dcut = True, d
+            if t % 1440 == 1439:
+                eq[d] = cash + units * c[t] if in_pos else E
+            if not in_pos and t < n - 1 and entry[t] and t > pause and t >= free_from:
+                ep, lb = o[t + 1], min(t + hold, n - 1)
+                lvl = stop[t] if stop is not None else np.nan
+                if lb >= t + 1 and not lvl >= ep:
+                    unit = max(1 - lvl / c[t], 0.0) if stop is not None else unit0
+                    pending = (min(1.0, risk / (unit + 2 * fee)), lvl, lb)
+        assert np.allclose(got, eq / np.concatenate([[1.0], eq[:-1]]) - 1, atol=1e-12), trial
+        assert sorted(cut) == list(info["cut_days"]) and sorted(reached) == list(info["reached_days"]), trial
+        events += len(reached)
+    assert events > 20
     return trials
 
 

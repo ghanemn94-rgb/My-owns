@@ -55,7 +55,7 @@ CRYPTO = {
     "NR7 narrow-range breakout": (
         "Contraction followed by expansion",
         lambda p: f"{tfs(p['tf'])} close above the high of the previous bar, when that bar had the narrowest range of the last 7",
-        lambda p: f"Target {p['rr']:g} x risk above entry. Stop at the low of the narrow bar. Time exit after 12 bars",
+        lambda p: f"Target {p['rr']:g} x risk above the signal close (risk = signal close minus stop). Stop at the low of the narrow bar. Time exit after 12 bars",
         ["crabel1990"]),
     "Volume-spike momentum ignition": (
         "News or liquidation bursts with continuation",
@@ -100,7 +100,7 @@ CRYPTO = {
     "Volatility-scaled dip buy": (
         "Rising or sideways market with deep intraday dips; large losses in crashes",
         lambda p: f"Price closes {p['kdip']:g} x D below its 24-hour high, where D is the daily volatility (7-day standard deviation of 5-minute returns, scaled to one day); 5 min bars",
-        lambda p: f"Target: {0.5 * p['kdip']:g} x D above entry. Stop: {p['kdip']:g} x D below entry. Time exit after 24 h",
+        lambda p: f"Target: {0.5 * p['kdip']:g} x D above the signal close. Stop: {p['kdip']:g} x D below the signal close. Time exit after 24 h",
         ["practitioner", "kitron2026"]),
     "VWAP reclaim with volume": (
         "Intraday reversal up through the day's average price",
@@ -142,7 +142,7 @@ CRYPTO = {
         "Weekends, when the gold market is shut and PAXG drifts from its Friday level",
         lambda p: f"Between Friday 22:00 and Sunday 21:00 UTC, PAXG closes {p['x'] * 100:g}% below its Friday 22:00 UTC price (5 min bars)",
         lambda p: ("Target: " + ("the Friday 22:00 price" if p["tgt_frac"] == 1.0 else f"{int(p['tgt_frac'] * 100)}% of the way back to the Friday price")
-                   + f". Stop {2 * p['x'] * 100:g}% below entry. Forced exit Monday 00:00 UTC"),
+                   + f". Stop {2 * p['x'] * 100:g}% below the signal close. Forced exit Monday 00:00 UTC"),
         ["jung2026", "harvey2025", "castello2026"]),
     "Gold-leads-PAXG catch-up": (
         "Gold market open and moving fast; PAXG quote lagging",
@@ -227,7 +227,7 @@ STOCKS = {
     "First-30-minute momentum": (
         "Strong opens that keep going",
         lambda p: f"At 10:00 ET the stock is up at least {p['k']:g} x daily ATR from its open",
-        lambda p: f"Stop 0.5 x daily ATR below entry. Exit at {'12:00' if p['exit_k'] == 30 else '15:58'} ET",
+        lambda p: f"Stop 0.5 x daily ATR below the signal close. Exit at {'12:00' if p['exit_k'] == 30 else '15:58'} ET",
         ["gao2018", "baltussen2021"]),
     "Late-day momentum (last 30 min)": (
         "Trend days with institutional buying into the close",
@@ -237,7 +237,7 @@ STOCKS = {
     "Relative strength vs SPY": (
         "Stock leading a rising market",
         lambda p: f"At 10:30 ET the stock's gain from the open beats SPY's by at least {p['x']:g} x daily ATR and SPY is above its VWAP",
-        lambda p: "Stop 0.5 x daily ATR below entry. Exit at 15:58 ET",
+        lambda p: "Stop 0.5 x daily ATR below the signal close. Exit at 15:58 ET",
         ["practitioner"]),
     "EMA 9/20 cross above VWAP": (
         "Intraday trend starts; whipsaws in ranges",
@@ -272,7 +272,7 @@ STOCKS = {
     "Opening-drive fade": (
         "Panic opens that reverse",
         lambda p: f"At 09:45 ET the stock is down at least {p['k']:g} x daily ATR from its open",
-        lambda p: f"Exit when price is back at VWAP or after {p['hold']} minutes. Stop 0.5 x daily ATR below entry",
+        lambda p: f"Exit when price is back at VWAP or after {p['hold']} minutes. Stop 0.5 x daily ATR below the signal close",
         ["berkman2012", "practitioner"]),
     "Turnaround after a big down day": (
         "Oversold bounces in a rising market",
@@ -290,22 +290,22 @@ NEEDS_TESTING = {
         ("Macro-release breakout (CPI, payrolls, Fed days)", "1-5 min", "Scheduled news with large gold moves", "Buy a break of the pre-release range high", "Stop at the range low; exit within 30-60 min", ["practitioner"]),
         ("London fixing window drift (10:30 and 15:00 London)", "5 min", "Minutes around the LBMA auctions", "Buy before the auction if gold drifted up into it", "Exit after the auction", ["caminschi2014"]),
         ("Multi-level grid or averaging-down ladder", "minutes-hours", "Range-bound gold market",
-         "Several resting bids on a price grid below the market, adding to the position as price falls", "Resting offers one grid step above each fill; stop below the grid", ["practitioner"]),
+         "Several resting bids on a price grid below the market, adding to the position as price falls; the bids together never exceed the cash", "Resting offers one grid step above each fill; stop below the grid", ["practitioner"]),
         ("Cross-exchange PAXG price gap", "1 min", "PAXG cheaper on Binance than on another venue", "Buy when the Binance price is below the other venue by more than costs", "Exit on convergence; time stop", ["jaiswal2026"]),
     ],
     "BTC": [
         ("Order-book imbalance / microprice scalp", "seconds", "Liquid hours", "Buy when bid depth outweighs ask depth", "Exit after N seconds or on imbalance flip", ["albers2021", "bieganowski2026"]),
         ("Multi-level grid or averaging-down ladder with maker-only orders on a zero-maker-fee pair", "minutes-hours", "Range-bound market",
-         "Several resting bids on a price grid below the market, adding to the position as price falls", "Resting offers one grid step above each fill; stop below the grid", ["f_binance_promo"]),
+         "Several resting bids on a price grid below the market, adding to the position as price falls; the bids together never exceed the cash", "Resting offers one grid step above each fill; stop below the grid", ["f_binance_promo"]),
         ("Funding-rate and futures-basis signal traded on spot", "1-8 h", "Extreme negative funding (crowded shorts)", "Buy spot when perpetual funding is deeply negative", "Exit at the next funding time; stop 2 x ATR", ["practitioner"]),
         ("Liquidation-cascade rebound", "1-5 min", "Forced-selling spikes", "Buy after a liquidation burst above a size threshold", "Exit on a partial retrace; hard stop", ["practitioner"]),
         ("Cross-exchange lead-lag (U.S. venue premium)", "seconds-minutes", "U.S. hours", "Buy on Binance when the U.S. venue price leads upward", "Exit after N minutes", ["albers2021"]),
     ],
     "STOCKS": [
         ("Opening-range breakout on the full 'stocks in play' universe (all Shariah-compliant U.S. stocks ranked by opening relative volume)", "5 min",
-         "Daily catalysts across thousands of names", "Top relative-volume names each day; first 5-minute candle direction", "Stop 10% of ATR; exit at the close", ["zarattini2024sip"]),
+         "Daily catalysts across thousands of names", "Top relative-volume names each day; buy only when the first 5-minute candle is green", "Stop 10% of ATR; exit at the close", ["zarattini2024sip"]),
         ("Pre-market catalyst and earnings-gap plays", "1-5 min", "Earnings and news days", "Pre-market high break after the open", "Stop at the pre-market VWAP", ["practitioner"]),
-        ("Level-2 / tape-reading scalps", "seconds", "Liquid large caps", "Bid stacking and large prints at the offer", "Exit within seconds to minutes", ["practitioner"]),
+        ("Level-2 / tape-reading scalps", "seconds", "Liquid large caps", "Bid stacking and large prints at the offer", "Exit within seconds to minutes; one round trip per slot per day in a cash account", ["practitioner"]),
         ("Closing-auction imbalance momentum", "last 10 min", "Large published buy imbalances", "Buy when the exchange publishes a large buy imbalance", "Sell in the closing auction", ["practitioner"]),
         ("News-sentiment momentum", "1-15 min", "Fresh company news", "Buy on a positive headline score with a volume spike", "Time exit; stop at the pre-news price", ["practitioner"]),
     ],

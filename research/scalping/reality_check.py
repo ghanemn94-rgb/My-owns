@@ -15,7 +15,7 @@ import sys
 
 import numpy as np
 
-B, BLOCK, SEED = 5000, 10, 7
+B, BLOCK, SEED = 200000, 10, 7
 
 
 def stationary_indices(n, rng):
@@ -23,10 +23,8 @@ def stationary_indices(n, rng):
     start = rng.integers(0, n, size=n)
     new = rng.random(n) < 1.0 / BLOCK
     new[0] = True
-    idx = np.empty(n, dtype=np.int64)
-    for t in range(n):
-        idx[t] = start[t] if new[t] else (idx[t - 1] + 1) % n
-    return idx
+    first = np.maximum.accumulate(np.where(new, np.arange(n), 0))  # where the block that covers day t began
+    return (start[first] + np.arange(n) - first) % n
 
 
 def check(series):

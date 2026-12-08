@@ -7,6 +7,10 @@ walk, random volume). Each strategy is recomputed on the altered data; its entry
 signals and the stop / target levels at entry bars up to and including T must be identical.
 Deliberately leaky control rules go through the same harness and must be caught, which shows the
 test can detect the errors it is looking for. Adapted from the independent audit of this code.
+
+The filters of the proposed improvements (analyze_top.CRYPTO_FILTERS, WEEKEND_FILTERS and
+stock_menu) go through the same test: a crypto filter's value on every bar up to T, and a stock
+filter's decision on every trade filled up to T, must not change. Each has its own leaky control.
 """
 import os
 import sys
@@ -14,10 +18,11 @@ import tempfile
 
 import numpy as np
 
+import analyze_top as at
 import run_stocks as rs
 import strategies_crypto as sc
 import strategies_stocks as ss
-from engine import Market, rmax, shift
+from engine import Market, rmax, shift, sma
 
 KEYS = ("ts", "o", "h", "l", "c", "v", "tb")
 
@@ -116,6 +121,46 @@ def crypto(cache, sym, start, days, cuts, seed, tmp):
     return flagged
 
 
+def leaky_daily_trend(m, p):  # today's close decides every minute of today
+    dc = m.c.reshape(m.n_days, 1440)[:, -1]
+    return np.repeat(dc > sma(dc, 5), 1440)
+
+
+def crypto_filters(cache, sym, start, days, cuts, seed, tmp):
+    """The entry filters of the proposed improvements, on a window long enough for the 200-day average."""
+    d = np.load(f"{cache}/{sym}.npz")
+    a = int(np.searchsorted(d["ts"], np.datetime64(start, "s").astype(np.int64)))
+    base = {k: d[k][a:a + days * 1440].copy() for k in KEYS}
+    assert len(base["ts"]) == days * 1440
+
+    def market(arr):
+        p = os.path.join(tmp, "f.npz")
+        np.savez(p, **arr)
+        return Market(p)
+
+    rules = {f"{name} [{tf} min]": (f, dict(tf=tf)) for name, f in {**at.CRYPTO_FILTERS, **at.WEEKEND_FILTERS}.items() for tf in (5, 60)}
+    rules["LEAKY today's close in the daily trend filter"] = (leaky_daily_trend, {})
+    mA = market(base)
+    A = {n: np.asarray(f(mA, p), bool) for n, (f, p) in rules.items()}
+    first = int(days * 0.75) * 1440
+    dead = [n for n, v in A.items() if v[:first].all() or not v[:first].any()]  # a constant filter cannot show a leak
+    rng = np.random.default_rng(seed)
+    flagged = {n: 0 for n in rules}
+    for T in np.sort(rng.integers(first, days * 1440 - 10, cuts)):
+        T = int(T)
+        alt = {k: v.copy() for k, v in base.items()}
+        n_after = len(base["ts"]) - (T + 1)
+        f = path(n_after, rng)
+        for k in "ohlc":
+            alt[k][T + 1:] *= f
+        alt["v"][T + 1:] = alt["v"][T + 1:] * rng.lognormal(0, 1.5, n_after) + rng.random(n_after)
+        alt["tb"][T + 1:] = alt["v"][T + 1:] * rng.random(n_after)
+        mB = market(alt)
+        for n, (fn, p) in rules.items():
+            flagged[n] += not np.array_equal(A[n][:T + 1], np.asarray(fn(mB, p), bool)[:T + 1])
+    return flagged, dead
+
+
 # ----------------------------------------------------------------------------- stocks
 def leaky_stock_close(s, spy):  # today's closing price used during the day
     return dict(entry=s.sig(s.C5 < s.dclose[:, None] * 0.999), stop=None, target=None, exit=None, max_hold=ss.M, score=s.rvol5)
@@ -126,6 +171,31 @@ def leaky_stock_score(s, spy):  # ranking score uses the whole day's volume
 
 
 STOCK_LEAKY = {"LEAKY today's close used intraday": (leaky_stock_close, [{}], "5m"), "LEAKY full-day volume as score": (leaky_stock_score, [{}], "5m")}
+
+
+FILTER_RULES = ("Gap-and-go", "First pullback to VWAP in uptrend", "First-30-minute momentum")  # the three top-ranked rules
+
+
+def stock_filter_rows(syms, names, leaky=True):
+    """Every trade of the three top-ranked rules (first parameter set) with each menu filter's decision.
+    Returns {(rule, day, entry minute, stock): (fill bar, decisions)}."""
+    menu = dict(at.stock_menu(syms, syms["SPY"]))
+    if leaky:  # the stock's own close of the day decides a trade taken during the day
+        menu["LEAKY stock closes the day above its open"] = lambda c, u: np.array(
+            [syms[u[int(x)]].dclose[int(dd)] > syms[u[int(x)]].dopen[int(dd)] for x, dd in zip(c[:, 5], c[:, 0])])
+    old, rs.UNIVERSE = rs.UNIVERSE, list(names)
+    try:
+        out = {}
+        for rule in FILTER_RULES:
+            fn, params, _ = ss.STRATEGIES[rule]
+            c = rs.candidates(syms, syms["SPY"], fn, params[0])
+            keep = {k: np.asarray(f(c, names), bool) for k, f in menu.items()} if len(c) else {}
+            for j in range(len(c)):
+                out[(rule, int(c[j, 0]), int(c[j, 1]), int(c[j, 5]))] = (int(c[j, 0]) * ss.M + int(c[j, 1]), float(c[j, 3]),
+                                                                       {k: bool(v[j]) for k, v in keep.items()})
+        return out, list(menu)
+    finally:
+        rs.UNIVERSE = old
 
 
 def stocks(cache, names, days, cuts, seed):
@@ -146,6 +216,9 @@ def stocks(cache, names, days, cuts, seed):
     rules = {**ss.STRATEGIES, **STOCK_LEAKY}
     A = {(name, pi, n): fn(sA[n], sA["SPY"], **p) for name, (fn, params, _) in rules.items()
          for pi, p in enumerate(params) for n in names}
+    FA, fnames = stock_filter_rows(sA, names)
+    fflag = {"filter: " + k if not k.startswith("LEAKY") else k: 0 for k in fnames}
+    dead = ["filter: " + k for k in fnames if len({v[2][k] for v in FA.values()}) < 2]  # a constant filter cannot show a leak
     rng = np.random.default_rng(seed)
     flagged = {name: 0 for name in rules}
     for T in np.sort(rng.integers(int(D * 0.6) * ss.M, D * ss.M - 10, cuts)):
@@ -174,7 +247,14 @@ def stocks(cache, names, days, cuts, seed):
                     known[day_T] = bool(np.asarray(a["entry"])[day_T * ss.M:T + 1].any())
                     bad |= not eqnan(sa[known], sb[known]).all()
             flagged[name] += bad
-    return flagged
+        # filters: the same trades are filled up to T, at the same price, and every filter decides them the same way
+        FB, _ = stock_filter_rows(sB, names)
+        ka, kb = {k for k, v in FA.items() if v[0] <= T}, {k for k, v in FB.items() if v[0] <= T}
+        same = ka == kb and all(FA[k][1] == FB[k][1] for k in ka)
+        for k in fnames:
+            fflag["filter: " + k if not k.startswith("LEAKY") else k] += (not same) or any(FA[r][2][k] != FB[r][2][k] for r in ka & kb)
+    flagged.update(fflag)
+    return flagged, dead, len(FA)
 
 
 if __name__ == "__main__":
@@ -183,17 +263,27 @@ if __name__ == "__main__":
     ok = True
 
 
-    def report(label, fl):
+    def report(label, fl, what="strategies", n_cuts=cuts, dead=()):
         real = {n: v for n, v in fl.items() if not n.startswith("LEAKY")}
         leaky = {n: v for n, v in fl.items() if n.startswith("LEAKY")}
-        print(f"{label}: {len(real)} strategies, {cuts} cuts: changes before the cut in {sum(v > 0 for v in real.values())} strategies"
-              f" {[n for n, v in real.items() if v]}; leaky controls caught {sum(v > 0 for v in leaky.values())}/{len(leaky)}")
-        return sum(real.values()) == 0 and all(v > 0 for v in leaky.values())
+        print(f"{label}: {len(real)} {what}, {n_cuts} cuts: changes before the cut in {sum(v > 0 for v in real.values())} {what}"
+              f" {[n for n, v in real.items() if v]}; leaky controls caught {sum(v > 0 for v in leaky.values())}/{len(leaky)}"
+              + (f"; constant in the window, so not tested: {list(dead)}" if dead else ""))
+        return sum(real.values()) == 0 and all(v > 0 for v in leaky.values()) and not dead
 
 
+    fcuts = min(cuts, 20)  # the filter windows are 300 days long
     with tempfile.TemporaryDirectory() as tmp:
         for sym, start, seed in (("BTCUSDT", "2024-03-01", 1), ("PAXGUSDT", "2025-09-01", 2)):
             ok &= report(sym, crypto(ccache, sym, start, 40, cuts, seed, tmp))
-    ok &= report("stocks (" + ", ".join(rs.UNIVERSE[:4]) + ")", stocks(scache, rs.UNIVERSE[:4], 60, cuts, 3))
+        for sym, start, seed in (("BTCUSDT", "2023-06-01", 4), ("PAXGUSDT", "2025-01-01", 5)):
+            fl, dead = crypto_filters(ccache, sym, start, 300, fcuts, seed, tmp)
+            ok &= report(sym + " entry filters", fl, "filters", fcuts, dead)
+    names = rs.UNIVERSE[:4] + ["NKE"]  # NKE trades below the $75 price floor, so that filter is not constant
+    fl, dead, n_rows = stocks(scache, names, 60, cuts, 3)
+    label = "stocks (" + ", ".join(names) + ")"
+    ok &= report(label, {k: v for k, v in fl.items() if not k.startswith("filter: ") and k != "LEAKY stock closes the day above its open"})
+    ok &= report(label + f" entry filters on {n_rows} trades of the three top-ranked rules",
+                 {k: v for k, v in fl.items() if k.startswith("filter: ") or k == "LEAKY stock closes the day above its open"}, "filters", dead=dead)
     print("PASSED" if ok else "FAILED")
     sys.exit(0 if ok else 1)

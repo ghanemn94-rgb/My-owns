@@ -18,7 +18,7 @@ import run_stocks as rs
 import strategies_crypto as sc
 import strategies_stocks as ss
 from engine import NAN, daily_mtm, rank_key, shift, simulate, sma, stats
-from prep_data import _session_grid
+from prep_data import HALAL, _session_grid
 
 OUT = {}
 
@@ -170,6 +170,40 @@ def stock_eval(syms, spy, days, fn, p, split_mask, cand_filter=None, universe=No
     return res, daily, kept
 
 
+def tiebreak_sensitivity(syms, c, n_days, masks, draws=1000, seed=5):
+    """How much a rule's result depends on which signals get the slots when more stocks qualify in
+    the same minute than there are slots. `c` holds the rule's candidate trades with its own score
+    in column 2 (run_stocks.portfolio: earliest entry first, then highest score). The score is
+    replaced by its negative, by the opening relative volume, by the alphabetical order of the
+    tickers and by `draws` random orders; the average daily net return is reported per sample."""
+    day, si = c[:, 0].astype(int), c[:, 5].astype(int)
+    crowded = np.zeros(n_days, int)
+    for d, cnt in zip(*np.unique(day, return_counts=True)):
+        crowded[d] = cnt
+    rvol = np.array([syms[rs.UNIVERSE[x]].rvol5[dd] for x, dd in zip(si, day)])
+
+    def run(score):
+        cc = c.copy()
+        cc[:, 2] = np.nan_to_num(score, nan=-1e9)
+        return rs.portfolio(cc, n_days)[0]
+
+    orders = {"published": c[:, 2], "lowest_score": -c[:, 2], "opening_relative_volume": rvol, "alphabetical": -si.astype(float)}
+    daily = {k: run(v) for k, v in orders.items()}
+    assert np.array_equal(daily["published"], rs.portfolio(c, n_days)[0])
+    rng = np.random.default_rng(seed)
+    rnd = np.array([[run(rng.random(len(c)))[m].mean() for m in masks.values()] for _ in range(draws)])
+    out = {}
+    for j, (seg, m) in enumerate(masks.items()):
+        out[seg] = dict({k: float(v[m].mean()) for k, v in daily.items()},
+                        random_mean=float(rnd[:, j].mean()), random_p5=float(np.percentile(rnd[:, j], 5)),
+                        random_p95=float(np.percentile(rnd[:, j], 95)),
+                        published_beats_random_share=float((rnd[:, j] < daily["published"][m].mean()).mean()),
+                        sessions=int(m.sum()), sessions_with_more_candidates_than_slots=int((crowded[m] > rs.SLOTS).sum()),
+                        candidates=int(np.isin(day, np.flatnonzero(m)).sum()))
+    out["draws"] = draws
+    return out
+
+
 def stock_menu(syms, spy):
     """Candidate filters for the stock strategies. Each takes the candidate-trade rows (see
     run_stocks.candidates) and returns a keep-mask; every input is known before the entry."""
@@ -224,16 +258,26 @@ def _clean_minute_volume(d1, d5):
     return v1, fixed
 
 
-def _cap_volume_prints(g, k=50.0):
+def _cap_volume_prints(g, k=50.0, n=20):
     """Some impossible prints are repeated by the 5-minute file, or sit in a 5-minute bar whose own
     volume is zero, so the reconciliation above cannot see them. Any bar that shows more than k
-    times the median volume of its minute of the session (same stock, all sessions in the cache) is
-    set to that median. Works in place on a session grid; returns the number of bars changed."""
+    times the usual volume of its minute of the session is set to that usual volume. "Usual" is the
+    median of that minute over the previous n sessions of the same stock; the first n sessions in
+    the cache share the median over those n sessions. A session's reference is therefore fixed once
+    the cache holds n sessions: adding later sessions never changes an earlier one.
+    Works in place on a session grid; returns a mask of the bars changed (sessions x minutes)."""
     v, have = g["v"], g["have"]
-    med = np.array([np.median(v[have[:, j], j]) if have[:, j].any() else 0.0 for j in range(v.shape[1])])
-    bad = have & (med[None, :] > 0) & (v > k * med[None, :])
-    v[bad] = np.broadcast_to(med[None, :], v.shape)[bad]
-    return int(bad.sum())
+    raw = np.where(have, v, np.nan)  # as downloaded: references never depend on earlier corrections
+    changed = np.zeros(v.shape, bool)
+    for d in range(v.shape[0]):
+        past = raw[max(0, d - n):d] if d >= n else raw[:n]
+        ok = ~np.isnan(past).all(axis=0)
+        med = np.zeros(v.shape[1])
+        med[ok] = np.nanmedian(past[:, ok], axis=0)
+        bad = have[d] & (med > 0) & (raw[d] > k * med)
+        v[d, bad] = med[bad]
+        changed[d] = bad
+    return changed
 
 
 def load_fresh(ycache, verbose=False):
@@ -247,28 +291,32 @@ def load_fresh(ycache, verbose=False):
     features (ATR, relative volume) and cannot trade.
     Returns (symbols, simulated sessions, eligible mask, true-1-minute mask, info).
     """
-    per, fixed, capped = {}, 0, 0
+    per, fixed, capped, cap_days = {}, 0, 0, {}
     for n in rs.UNIVERSE + ["SPY"]:
         d1, d5 = (_on_grid(np.load(f"{ycache}/{n}_{iv}.npz"), step) for iv, step in (("1m", 60), ("5m", 300)))
         v1, k = _clean_minute_volume(d1, d5)
         fixed += k
         g1 = _session_grid(d1["ts"], d1["o"], d1["h"], d1["l"], d1["c"], v1)
-        capped += _cap_volume_prints(g1)
+        ch1 = _cap_volume_prints(g1)
+        capped += int(ch1.sum())
         ts5 = np.repeat(d5["ts"], 5) + np.tile(np.arange(5) * 60, len(d5["ts"]))
         o5 = np.repeat(d5["c"], 5); h5 = o5.copy(); l5 = o5.copy(); c5 = o5.copy(); v5 = np.repeat(d5["v"] / 5.0, 5)
         o5[0::5] = d5["o"]; h5[0::5] = d5["h"]; l5[0::5] = d5["l"]
         g5 = _session_grid(ts5, o5, h5, l5, c5, v5)
-        capped += _cap_volume_prints(g5) // 5  # counted in 5-minute bars
+        ch5 = _cap_volume_prints(g5)
+        capped += int(ch5.sum()) // 5  # counted in 5-minute bars
         i1, i5 = {d: k for k, d in enumerate(g1["days"])}, {d: k for k, d in enumerate(g5["days"])}
         n1, n5 = g1["have"].sum(axis=1), g5["have"].sum(axis=1)
         days = sorted(set(i1) | set(i5))
         rows, src = [], []
         for d in days:
             a, b = i1.get(d), i5.get(d)
-            if a is not None and n1[a] >= 375:
+            if a is not None and n1[a] >= 375 and g1["have"][a, 388:].all():  # 15:58 (the exit bar) and 15:59 are there
                 rows.append((g1, a)); src.append(1)  # complete 1-minute session
-            elif b is not None and n5[b] >= 375:
+                cap_days[d] = cap_days.get(d, 0) + int(ch1[a].sum())
+            elif b is not None and n5[b] >= 375 and g5["have"][b, 385:].all():  # the 15:55 bar is there
                 rows.append((g5, b)); src.append(5)  # complete 5-minute session
+                cap_days[d] = cap_days.get(d, 0) + int(ch5[b].sum()) // 5
             else:
                 rows.append((g5, b) if b is not None else (g1, a)); src.append(0)  # incomplete: not simulated
         per[n] = dict(days=np.array(days), src=dict(zip(days, src)), **{k: np.stack([g[k][i] for g, i in rows]) for k in "ohlcv"})
@@ -281,9 +329,11 @@ def load_fresh(ycache, verbose=False):
     only_1m = np.array([all(v["src"][d] == 1 for v in per.values()) for d in fdays])
     elig = np.flatnonzero(np.isin(common, fdays)) >= 15
     fsyms = {n: ss.Sym(n, v, np.isin(v["days"], fdays), np.isin(v["days"], common)) for n, v in per.items()}
-    info = dict(sessions=len(common), not_simulated=[str(d) for d in common if not complete(d)],
+    info = dict(sessions=len(common), all_sessions=[str(d) for d in common], not_simulated=[str(d) for d in common if not complete(d)],
                 in_progress=[str(d) for d in in_progress], minute_volumes_corrected=int(fixed),
-                volume_bars_capped=int(capped))
+                volume_bars_capped=int(capped),
+                # the same count for the bars of the sessions that are actually simulated and can trade
+                volume_bars_capped_scored=int(sum(cap_days.get(d, 0) for d in fdays[elig])))
     if verbose:
         print("[FRESH] sessions %d, simulated %d (1-minute %d, 5-minute %d), not simulated %s, in progress %s, "
               "1-minute volume prints corrected %d, bars capped at 50x their slot median %d" % (
@@ -339,11 +389,22 @@ def stocks_part(cache, ycache):
             x, mk = daily[dm], mkey[dm]
             sums = pd.Series(x).groupby(mk).sum()
             bm = sums.idxmax()
+            bd = int(x.argmax())
             rob[seg] = dict(mean=float(x.mean()), days=int(dm.sum()), up_days=int(up[dm].sum()), down_days=int((~up[dm]).sum()),
+                            best_day=str(days[dm][bd]), best_day_return=float(x[bd]),
+                            best_day_share=float(x[bd] / x.sum()) if x.sum() > 0 else None,
+                            mean_without_best_day=float(np.delete(x, bd).mean()),
                             mean_on_up_market_days=float(x[up[dm]].mean()), mean_on_down_market_days=float(x[~up[dm]].mean()),
                             best_month=bm, best_month_share=float(sums[bm] / x.sum()) if x.sum() > 0 else None,
                             mean_without_best_month=float(x[mk != bm].mean()), pos_months=int((sums > 0).sum()), n_months=int(len(sums)))
+        rob["tiebreak"] = tiebreak_sensitivity(syms, rs.candidates(syms, spy, fn, p), len(days), {"is": is_mask, "oos": ~is_mask})
         out["robustness"][name] = rob
+        tb = rob["tiebreak"]["oos"]
+        print("      slot allocation, OOS: published %+.4f%%/d, lowest score %+.4f, opening relative volume %+.4f, alphabetical %+.4f, "
+              "random %+.4f (5-95%%: %+.4f to %+.4f); more candidates than slots on %d of %d sessions" % (
+                  tb["published"] * 100, tb["lowest_score"] * 100, tb["opening_relative_volume"] * 100, tb["alphabetical"] * 100,
+                  tb["random_mean"] * 100, tb["random_p5"] * 100, tb["random_p95"] * 100,
+                  tb["sessions_with_more_candidates_than_slots"], tb["sessions"]))
         print("    full sample %.4f%%/d (t %.2f); months positive %d/%d; up-market days %+.4f%%/d, down-market days %+.4f%%/d; "
               "alpha vs open-to-close %+.4f%%/d (t %.2f), beta %.2f; worst drop-one (%s) %+.4f%%/d" % (
                   rob["full_mean"] * 100, rob["full_t"], rob["pos_months"], rob["n_months"], rob["mean_on_up_market_days"] * 100,
@@ -360,13 +421,19 @@ def stocks_part(cache, ycache):
     fsyms, fdays, elig, only_1m, finfo = load_fresh(ycache, verbose=True)
     foc = np.mean([fsyms[n].dclose / fsyms[n].dopen - 1 for n in rs.UNIVERSE], axis=0)
     fbh = np.mean([fsyms[n].dclose / fsyms[n].pclose - 1 for n in rs.UNIVERSE], axis=0)
+    fbefore = [d for d in finfo["all_sessions"] if d < str(fdays[elig][0])][-1]
     out["fresh"]["window"] = dict(start=str(fdays[elig][0]), end=str(fdays[elig][-1]), days=int(elig.sum()),
                                   days_at_1m=int((elig & only_1m).sum()), days_at_5m=int((elig & ~only_1m).sum()),
                                   open_to_close_mean=float(foc[elig].mean()), buy_hold_mean=float(fbh[elig].mean()),
                                   buy_hold_total=float(np.prod(1.0 + fbh[elig]) - 1.0),
+                                  # equal dollar amounts bought at the last close before the window and held to its last close
+                                  # (this includes the sessions inside the window that are not simulated)
+                                  held_total=float(np.mean([fsyms[n].dclose[elig][-1] / fsyms[n].pclose[elig][0] - 1 for n in rs.UNIVERSE])),
+                                  held_from=str(fbefore),
                                   not_simulated=[d for d in finfo["not_simulated"] if d >= str(fdays[elig][0])],
                                   minute_volumes_corrected=finfo["minute_volumes_corrected"],
-                                  volume_bars_capped=finfo["volume_bars_capped"])
+                                  volume_bars_capped=finfo["volume_bars_capped"],
+                                  volume_bars_capped_scored=finfo["volume_bars_capped_scored"])
     print("[FRESH] Yahoo window", out["fresh"]["window"])
     for name, (fn, params, tf) in ss.STRATEGIES.items():
         p = chosen[name]
@@ -391,6 +458,32 @@ def stocks_part(cache, ycache):
         print("    fresh window, %-34s base %+.4f%%/d (%d tr) | with %s: %+.4f%%/d (%d tr)" % (
             name, res["base"]["mean_daily"] * 100, res["base"]["trades"], info["best_in_sample"],
             res["improved"]["mean_daily"] * 100, res["improved"]["trades"]))
+    # ---- the same frozen rules on the Halal-rated stocks that are NOT in the study (same vendor, same sessions)
+    others, old = [n for n in HALAL if n not in rs.UNIVERSE], rs.UNIVERSE
+    rs.UNIVERSE = others
+    try:
+        osyms, odays, oelig, _, _ = load_fresh(ycache)
+        omenu = stock_menu(osyms, osyms["SPY"])
+        ooc = np.mean([osyms[n].dclose / osyms[n].dopen - 1 for n in others], axis=0)
+        out["fresh_other"] = dict(universe=others, days=int(oelig.sum()), start=str(odays[oelig][0]), end=str(odays[oelig][-1]),
+                                  open_to_close_mean=float(ooc[oelig].mean()),
+                                  held_total=float(np.mean([osyms[n].dclose[oelig][-1] / osyms[n].pclose[oelig][0] - 1 for n in others])),
+                                  rules={})
+        for name, info in out["improvements"].items():
+            c = rs.candidates(osyms, osyms["SPY"], ss.STRATEGIES[name][0], info["params"])
+            res = {}
+            for tag, filt in (("base", None), ("improved", omenu[info["best_in_sample"]])):
+                cc = c if filt is None or len(c) == 0 else c[filt(c, others)]
+                daily, r, kept = rs.portfolio(cc, len(odays))
+                tsel = np.isin(kept[:, 0].astype(int), np.flatnonzero(oelig)) if len(kept) else np.zeros(0, bool)
+                st = stats(daily[oelig], r[tsel], periods=252)
+                res[tag] = dict(mean_daily=st["mean_daily"], trades=st.get("trades", 0), win=st.get("win", 0), mdd=st["mdd"], t=st["t"])
+            out["fresh_other"]["rules"][name] = dict(filter=info["best_in_sample"], **res)
+            print("    fresh window, 12 other Halal stocks, %-34s base %+.4f%%/d (%d tr) | with %s: %+.4f%%/d (%d tr)" % (
+                name, res["base"]["mean_daily"] * 100, res["base"]["trades"], info["best_in_sample"],
+                res["improved"]["mean_daily"] * 100, res["improved"]["trades"]))
+    finally:
+        rs.UNIVERSE = old
     top = sorted(((v["mean_daily"], k) for k, v in out["fresh"].items() if k != "window"), reverse=True)
     for mean, k in top:
         v = out["fresh"][k]

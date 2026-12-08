@@ -74,8 +74,9 @@ def table(lines):
 
 
 def pct(cell):
+    """The figure of a table cell as a number and as the report wrote it."""
     m = re.search(r"([+−\-]?)(\d+\.\d+)%", cell)
-    return (-1 if m.group(1) in ("−", "-") else 1) * float(m.group(2))
+    return (-1 if m.group(1) in ("−", "-") else 1) * float(m.group(2)), m.group(0)
 
 
 def chart(title, rows, lo, hi, target=0.2):
@@ -86,13 +87,13 @@ def chart(title, rows, lo, hi, target=0.2):
            '<div class="viz-axis" aria-hidden="true"><span></span><span class="viz-ticks">']
     out.append(f'<i style="left:{x(0.0):.2f}%">0</i>')
     out.append(f'<i class="tg" style="left:{x(target):.2f}%">+{target:.1f}%</i></span><span></span></div>')
-    for name, val, trades, mdd, top in rows:
+    for name, (val, label), trades, mdd, top in rows:
         left, width = x(min(val, 0.0)), abs(val) / span * 100
-        tip = f"{name}: {val:+.3f}% a day, {trades} trades, max drawdown {mdd}".replace("-", "−")
+        tip = f"{name}: {label} a day, {trades} trades, max drawdown {mdd}"
         out.append(f'<div class="viz-row{" top" if top else ""}" tabindex="0" title="{html.escape(tip, quote=True)}">'
                    f'<span class="nm">{html.escape(name)}</span><span class="trk">'
                    f'<b class="{"pos" if val >= 0 else "neg"}" style="left:{left:.2f}%;width:{width:.2f}%"></b></span>'
-                   f'<span class="val">{("0.000" if round(val, 3) == 0 else f"{val:+.3f}").replace("-", "−")}%</span></div>')
+                   f'<span class="val">{label}</span></div>')
     out.append("</figure>")
     return "".join(out)
 
@@ -257,8 +258,8 @@ def page(md):
     h1, toc, body, charts = convert(md)
     lo, hi = -0.15, 0.25
     for _, rows in charts:
-        lo = min(lo, min(r[1] for r in rows) - 0.01)
-        hi = max(hi, max(r[1] for r in rows) + 0.03)
+        lo = min(lo, min(r[1][0] for r in rows) - 0.01)
+        hi = max(hi, max(r[1][0] for r in rows) + 0.03)
     x = lambda v: (v - lo) / (hi - lo) * 100
     grid = ",".join([f"linear-gradient(var(--ink),var(--ink)) {x(0.2):.2f}% 0/2px 100% no-repeat",
                      f"linear-gradient(var(--base),var(--base)) {x(0.0):.2f}% 0/1px 100% no-repeat"]

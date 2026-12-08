@@ -7,6 +7,8 @@ Portfolio model (cash account, no margin, no shorting):
     sale proceeds are not re-used the same day), each stock trades at most once per day;
   * when more signals than slots occur, earlier signals win, ties broken by the strategy's
     score (default: opening relative volume, i.e. "stocks in play");
+  * each trade commits a dollar amount, so the number of shares is fractional (a sensitivity
+    rounds it down to whole shares);
   * commission per side = max(MIN_FEE, PER_SHARE * shares), capped at 5% of the trade value,
     including 15% VAT; plus half a cent of spread per share and 1 bp of slippage per side.
 Selection protocol: best in-sample parameter set -> report its out-of-sample result.
@@ -77,7 +79,7 @@ def candidates(syms, spy, fn, p, stop_stress=0.0):
 
 
 def portfolio(c, n_days, account=ACCOUNT, slots=SLOTS, gross=False, per_share=PER_SHARE, min_fee=MIN_FEE,
-              sell_frac=0.0, sell_per_share=0.0, slippage=SLIPPAGE):
+              sell_frac=0.0, sell_per_share=0.0, slippage=SLIPPAGE, whole_shares=False):
     """Fill up to `slots` trades per day and return (daily returns, per-trade net returns, kept rows).
 
     Each trade commits one slot (account / slots dollars). Its return is the dollar profit after
@@ -99,11 +101,12 @@ def portfolio(c, n_days, account=ACCOUNT, slots=SLOTS, gross=False, per_share=PE
         notional = account / slots
         buy = epx * (1 + slippage) + HALF_SPREAD
         sell = xpx * (1 - slippage) - HALF_SPREAD
-        shares = notional / buy
+        shares = np.floor(notional / buy) if whole_shares else notional / buy
+        spent = shares * buy  # equals the slot unless shares are rounded down; the rest of the slot stays in cash
         proceeds = shares * sell
-        fee_in = np.minimum(np.maximum(min_fee, per_share * shares), 0.05 * notional)
+        fee_in = np.minimum(np.maximum(min_fee, per_share * shares), 0.05 * spent)
         fee_out = np.minimum(np.maximum(min_fee, per_share * shares), 0.05 * proceeds) + sell_frac * proceeds + sell_per_share * shares
-        r = (proceeds - fee_out - fee_in - notional) / notional
+        r = (proceeds - fee_out - fee_in - spent) / notional
     daily = np.zeros(n_days)
     np.add.at(daily, day, r / slots)
     return daily, r, c
@@ -136,7 +139,8 @@ if __name__ == "__main__":
         for label, kw in (("gross", dict(gross=True)), ("acct_5k", dict(account=5_000.0)),
                           ("acct_100k", dict(account=100_000.0)), ("one_slot", dict(slots=1)),
                           ("four_slots", dict(slots=4)), ("abyan_discount", SCHEDULES["abyan_discount"]),
-                          ("derayah", SCHEDULES["derayah"]), ("slip_3bp", dict(slippage=SLIP_STRESS))):
+                          ("derayah", SCHEDULES["derayah"]), ("slip_3bp", dict(slippage=SLIP_STRESS)),
+                          ("whole_shares", dict(whole_shares=True))):
             d2, r2, k2 = portfolio(best["c"], D, **kw)
             alt[label] = dict(oos_mean_daily=float(d2[~is_days].mean()), is_mean_daily=float(d2[is_days].mean()))
         d2, _, _ = portfolio(candidates(syms, spy, fn, best["p"], STOP_STRESS), D)
@@ -161,11 +165,20 @@ if __name__ == "__main__":
     cc = np.mean([syms[n].dclose / syms[n].pclose - 1 for n in UNIVERSE], axis=0)
     oc = np.mean([syms[n].dclose / syms[n].dopen - 1 for n in UNIVERSE], axis=0)
     cc = np.nan_to_num(cc)
+
+    def held(first, last):
+        """Gain of equal dollar amounts bought at the close before session `first` (at that session's
+        close when the data has no earlier one) and held, without rebalancing, to the close of `last`."""
+        start = [syms[n].pclose[first] if np.isfinite(syms[n].pclose[first]) else syms[n].dclose[first] for n in UNIVERSE]
+        return float(np.mean([syms[n].dclose[last] / p - 1 for n, p in zip(UNIVERSE, start)]))
+
     meta = dict(universe=UNIVERSE, start=str(days[0]), end=str(days[-1]), split=SPLIT, is_days=split, oos_days=int(D - split),
                 account=ACCOUNT, slots=SLOTS, per_share=PER_SHARE, min_fee=MIN_FEE, vat=VAT, half_spread=HALF_SPREAD,
                 slippage=SLIPPAGE, schedules=SCHEDULES, stop_stress=STOP_STRESS, slip_stress=SLIP_STRESS,
                 early_closes_not_simulated=list(EARLY_CLOSES), parameter_sets=int(sum(r["n_params"] for r in results)),
-                bench_buy_hold=dict(is_=stats(cc[is_days], periods=252), oos=stats(cc[~is_days], periods=252)),
+                bench_buy_hold=dict(is_=stats(cc[is_days], periods=252), oos=stats(cc[~is_days], periods=252),
+                                    full=stats(cc, periods=252)),
+                bench_held=dict(is_=held(0, split - 1), oos=held(split, D - 1), full=held(0, D - 1)),
                 bench_open_to_close=dict(is_=stats(oc[is_days], periods=252), oos=stats(oc[~is_days], periods=252)))
     json.dump(dict(meta=meta, results=results), open(out, "w"), indent=1, default=float)
     print("saved", out, "| days", D, "IS", split, "OOS", D - split)
