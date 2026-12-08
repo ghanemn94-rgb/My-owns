@@ -360,7 +360,7 @@ w("")
 w("What to do with this:")
 w("")
 w("- **Do not trade any of the nine top candidates with real money.** None has shown a reliable edge after costs. The only real "
-  "orders this report suggests are minimum-size test orders for the Bitcoin maker-order test.")
+  "orders this report suggests are small test orders (about 10 FDUSD each) for the Bitcoin maker-order test.")
 w(f"- **Worth scoring on paper for a year:** {TOP['STOCKS'][0]} (stocks), the only candidate that made more than a trace of money in "
   f"both samples. Do not expect a pass: even if its backtest is right, the chance that the one-year test ends in a pass is about "
   f"{gg_lo * 100:.0f}% to {gg_hi * 100:.0f}%. The other two stock candidates can be scored alongside it at no extra effort.")
@@ -471,7 +471,7 @@ w("Notes:")
 w("")
 w(f"- Only {n_pos['PAXG']} of {len(ROWS['PAXG'])} strategies were above zero out-of-sample: "
   + names(f"{r['name']} ({pc(r['mean'])} a day)" for r in pos_rows) + f". The reality-check p-value for the best of the {rcP['strategies']} "
-  f"strategies tested on the full period (the two gold-reference strategies have a shorter history) is {rcP['reality_check_p']:.2f}: a "
+  f"strategies tested over the out-of-sample days (the two gold-reference strategies have a shorter history) is {rcP['reality_check_p']:.2f}: a "
   f"result this good is what chance alone produces.")
 if ROWS["PAXG"][0]["name"] != bestP["name"]:
     r1 = ROWS["PAXG"][0]
@@ -618,7 +618,7 @@ w(f"Nine tests side by side make a lucky pass a real possibility. Each test is b
   f"unreliable. If none of the nine has an edge, the chance that at least one passes is still about {any_pass * 100:.0f}%. A single pass "
   f"allows, at most, trading that one rule at the first-year size ({RISK['risk_per_trade'] * 50:.2f}% risk per trade) under the limits in "
   f"the guidelines, while the same test is repeated on the next 365 days or 252 sessions. It does not justify {RISK['risk_per_trade'] * 100:.1f}% "
-  f"risk or the full account.")
+  f"risk or the full account. The PAXG weekend rule and the BTC dip-buy maker-order test are exceptions: a pass in either unlocks continued recording only, not real-money trading.")
 w("")
 
 
@@ -798,13 +798,13 @@ def crypto_candidate(mk, k):
                 f"buy at the best bid and cancel it if it has not filled within 5 minutes. Once it fills, place the target and the stop "
                 f"together as one OCO order; if neither has filled after 24 hours, cancel it and sell at market. Record for every signal: "
                 f"filled or not, the fill price and the fees. The script lists every signal of the base rule from {SINCE} on with its "
-                f"market-order entry, exit and net result; pair your record with that list. Pass: at least 80% of signals filled; the "
+                f"market-order entry, exit and net result; pair your record with that list. The script's 365-day clock applies to its listing only: after day 365 it prints FINAL with no verdict for this rule, but this test runs until 100 signals and its pass test is done by hand from your record. Pass: at least 80% of signals filled; the "
                 f"average net return per signal (an unfilled signal counts as zero) above zero with t ≥ 1.65; and that average above the "
                 f"market-order version's. The rule trades about once every {r['days'] / r['trades']:.0f} days, so 100 signals take about "
                 f"{100 * r['days'] / r['trades'] / 30:.0f} months. One hundred trades can only confirm an average of about "
                 f"{Z * rp['sd_trade'] / 10 * 100:.1f}% per trade (80% power, 5% one-sided); the estimate above is about {est * 100:.2f}% per "
                 f"trade. A fail would therefore say little about the rule. What the test can show is whether resting orders get filled at "
-                f"these prices; a pass would be a reason to keep recording, not to add size.")
+                f"these prices; a pass would be a reason to keep recording, not to trade more than the test orders.")
     else:
         raw = r["raw"]
         text = (f"{none_helped}, so the proposal is a cost change: pay fees in BNB (0.075% per side {cite(['f_binance_fee'])}). Measured effect on "
@@ -874,7 +874,7 @@ for k, name in enumerate(TOP["STOCKS"]):
               f"{mde(sd, 252) * 100:.2f}% a day (80% power, 5% one-sided), and confirming an edge the size of the filtered rule's backtest "
               f"({pc(mu)} a day) would take about {days_needed(sd, mu):,} sessions, roughly {days_needed(sd, mu) / 252:.0f} years. A second, "
               f"independent check is the frozen rule on Halal-rated stocks outside the {NS} used here: `forward_test.py CACHE holdout_cache "
-              f"--universe {','.join(fo['universe'])}` scores the {len(fo['universe'])} others already in `holdout_cache/`, without a verdict. "
+              f"--since {fw['start']} --universe {','.join(fo['universe'])}` (without --since it scores only sessions from {SINCE}) scores the {len(fo['universe'])} others already in `holdout_cache/`, without a verdict. "
               f"On the {fo['days']}-session fresh window they gave {pc(fo_r['base']['mean_daily'], 2)} a day for the base rule "
               f"({fo_r['base']['trades']} trades) and {pc(fo_r['improved']['mean_daily'], 2)} with the filter ({fo_r['improved']['trades']} trades).")
 
@@ -969,7 +969,7 @@ table(["Limit", "Rule", "Why this level"],
         f"{dd(max(wl_days))} to {dd(min(wl_days))}), and it does not improve returns."],
        ["Stop trading a strategy", f"Stop, and do not restart without a new test, when any of these happens: (1) its drawdown from its equity "
         f"peak reaches {cap * 100:.0f}% of the account; (2) it does not pass its fixed-length forward test or, once traded, its net return "
-        f"over the first 12 months, or over any later calendar year, is negative; (3) the realised cost per round trip (commissions and fees, "
+        f"over the first 12 months, or over any later calendar year, is negative (a new test means a new, non-overlapping fixed-length period on fresh data, judged once); (3) the realised cost per round trip (commissions and fees, "
         f"plus the gap between the price when each order was sent and its fill), averaged over the last 20 round trips, is more than a "
         f"quarter above the cost assumed here for the same position size. That is above {cost_rt['BTC'] * 125:.2f}% for BTC and "
         f"{cost_rt['PAXG'] * 125:.2f}% for PAXG. For stocks the assumed cost is two commissions (each the larger of ${sm['min_fee']:.2f} and "
@@ -1030,7 +1030,7 @@ for mk, name, p in P9:
                  f"{chance(sim_half(p)['as_measured']['p_reach_cap'])} / {chance(sim_half(p)['zero_mean']['p_reach_cap'])}"])
 table(["Market", "Candidate", f"Average position at {rpt * 100:.1f}% / {rpt * 50:.2f}% risk (share of account)", "Full size",
        f"Risk-based size ({rpt * 100:.1f}%)", f"Risk-based size ({rpt * 100:.1f}%) with the daily limit",
-       "Days the daily limit was reached (days it changed the result)", f"Worst single trade at {rpt * 100:.1f}% risk (share of account)",
+       "Days the daily limit was reached (days it changed the result)", f"Worst single trade at {rpt * 100:.1f}% risk, before the daily limit (share of account)",
        "Lowest point below month-start equity", f"First-year size ({rpt * 50:.2f}%) with the daily limit",
        f"Chance of reaching the {cap * 100:.0f}% drawdown stop within the test length at {rpt * 100:.1f}% risk: backtest repeats / true average zero",
        f"The same at {rpt * 50:.2f}% risk"], rows)
@@ -1240,8 +1240,9 @@ w("- **`test_lookahead.py`** re-runs every strategy and parameter set with all p
 w("- **`test_engine.py`** checks the fill engine on hand-made cases and, on 300 random cases, against a separately coded bar-by-bar "
   "reference that follows the same fill rules; the daily mark-to-market series on 200 random cases; RSI and the day VWAP; the handling "
   "of stock sessions (previous-session values when a "
-  "session is skipped; no entry while a stop is undefined), and the daily-loss-limit simulation, including the pause until the next "
-  "day and the trades taken after it, against a separately coded minute-by-minute reference on 40 random cases.")
+  "session is skipped; no entry while a stop is undefined), and the crypto daily-loss-limit simulation, including the pause until the next "
+  "day and the trades taken after it, against a separately coded minute-by-minute reference on 40 random cases. The stock-side counterparts "
+  "(the stock limit simulation, sizing, the drawdown bootstrap and the fresh-window volume cap) have no automated test.")
 w("")
 w("The code and the report were also reviewed by independent automated audits that were asked to find errors, not to confirm results. "
   "What they established:")
@@ -1404,7 +1405,7 @@ w("python make_page.py REPORT.md page/index.html           # the same report as 
 w("python forward_test.py freeze 2026-12-08                # once: store the candidates under test and the start date")
 w("```")
 w("")
-w("To continue the forward tests, keep ZIPS complete and permanent, and keep `holdout_cache/`. `prep_data.py binance` rebuilds the "
+w("To continue the forward tests, keep ZIPS complete and permanent, and keep `holdout_cache/`, `results/frozen_candidates.json` and `results/forward_verdicts.json` (the second file is the only record that a final result was already stored; deleting it lets the test be judged again on later data). `prep_data.py binance` rebuilds the "
   "whole crypto cache from the files in ZIPS and overwrites it; it does not add to an existing cache, so a folder holding only the new "
   "months would remove the history the indicators need (`forward_test.py` stops with a message if the cache does not start where the "
   "study starts, or if a scored day has no trades). The backtest scripts above need not be run again: `forward_test.py` reads only "
@@ -1416,7 +1417,8 @@ w("```")
 w("python prep_data.py binance ZIPS CACHE                  # monthly, after adding the new Binance kline files to ZIPS")
 w("python prep_data.py yahoo holdout_cache                 # weekly; at least every three weeks, or 1-minute bars are lost")
 w(f"python forward_test.py CACHE holdout_cache              # scores the frozen candidates on days from {SINCE}")
-w(f"python forward_test.py CACHE holdout_cache --universe {','.join(fo['universe'])}")
+w(f"python forward_test.py CACHE holdout_cache --since {fw['start']}                # the fresh-window figures, no verdict")
+w(f"python forward_test.py CACHE holdout_cache --since {fw['start']} --universe {','.join(fo['universe'])}")
 w("                                                        # the frozen stock rules on the other Halal-rated stocks (no verdict)")
 w("```")
 w("")
