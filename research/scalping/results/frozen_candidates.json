@@ -1,0 +1,82 @@
+{
+ "frozen_on": "2026-12-08",
+ "crypto": {
+  "PAXG": {
+   "Weekend dislocation reversion": {
+    "params": {
+     "x": 0.005,
+     "tgt_frac": 1.0
+    },
+    "best_in_sample": "volatility floor (ATR% above its 30-day median)",
+    "proposal": "bnb_fee"
+   },
+   "Donchian channel breakout": {
+    "params": {
+     "tf": 60,
+     "n": 55,
+     "k": 3.0
+    },
+    "best_in_sample": "daily trend filter (previous close above 50-day average)",
+    "proposal": "filter"
+   },
+   "Supertrend flip": {
+    "params": {
+     "tf": 60,
+     "mult": 3.0
+    },
+    "best_in_sample": "daily trend filter (previous close above 50-day average)",
+    "proposal": "filter"
+   }
+  },
+  "BTC": {
+   "Volatility-scaled dip buy": {
+    "params": {
+     "tf": 5,
+     "kdip": 2.0
+    },
+    "best_in_sample": "daily trend filter (previous close above 50-day average)",
+    "proposal": "maker_orders"
+   },
+   "ADX + DI trend entry": {
+    "params": {
+     "tf": 60,
+     "thr": 30
+    },
+    "best_in_sample": "daily trend filter (previous close above 50-day average)",
+    "proposal": "filter"
+   },
+   "Donchian channel breakout": {
+    "params": {
+     "tf": 60,
+     "n": 20,
+     "k": 2.0
+    },
+    "best_in_sample": "daily trend filter (previous close above 50-day average)",
+    "proposal": "filter"
+   }
+  }
+ },
+ "stocks": {
+  "improvements": {
+   "Gap-and-go": {
+    "params": {
+     "g": 0.005
+    },
+    "best_in_sample": "gap cap (skip opening gaps above 3%)"
+   },
+   "First pullback to VWAP in uptrend": {
+    "params": {
+     "k": 0.1
+    },
+    "best_in_sample": "in-play filter (opening relative volume at least 1.5x)"
+   },
+   "First-30-minute momentum": {
+    "params": {
+     "k": 0.5,
+     "exit_k": 78
+    },
+    "best_in_sample": "price floor (entry price at least $75, lower per-share cost)"
+   }
+  }
+ }
+}
