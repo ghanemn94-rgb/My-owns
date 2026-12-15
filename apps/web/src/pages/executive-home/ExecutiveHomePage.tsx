@@ -4,7 +4,7 @@
 // Missing data stays Unknown or Stale, never zero or green (CLAUDE.md).
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { useMe } from "../../auth/session.tsx";
 import { useLocale } from "../../app/locale.ts";
@@ -140,10 +140,28 @@ export function ExecutiveHomePage() {
     queryFn: ({ signal }) => api.get<Page<{ id: string; name: string }>>(`${v1}/transformations`, { limit: "20" }, signal),
     ...opts,
   });
-  const tid = list.data?.items[0]?.id;
+  const [params, setParams] = useSearchParams();
+  const items = list.data?.items ?? [];
+  const wanted = params.get("t");
+  const tid = items.find((x) => x.id === wanted)?.id ?? items[0]?.id;
   return (
     <div className="page eh" data-page="executive-home">
       <PageHeader title={t("home.title")} subtitle={t("home.subtitle")} />
+      {items.length > 1 ? (
+        <nav className="eh-switch" aria-label={t("home.switchLabel")}>
+          {items.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              className="eh-switch__btn"
+              aria-pressed={x.id === tid}
+              onClick={() => setParams(x.id === items[0]?.id ? {} : { t: x.id }, { replace: true })}
+            >
+              {x.name}
+            </button>
+          ))}
+        </nav>
+      ) : null}
       {list.isPending ? (
         <LoadingState />
       ) : !tid ? (
