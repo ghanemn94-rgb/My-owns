@@ -272,6 +272,9 @@ const WorkstreamDashboardPage = lazyPage(() =>
 const ExecutiveOverviewPage = lazyPage(() =>
   import("../pages/executive-overview/ExecutiveOverviewPage.tsx").then((m) => m.ExecutiveOverviewPage),
 );
+const ExecutiveHomePage = lazyPage(() =>
+  import("../pages/executive-home/ExecutiveHomePage.tsx").then((m) => m.ExecutiveHomePage),
+);
 const RagPolicyPage = lazyPage(() => import("../pages/dashboards/RagPolicyPage.tsx").then((m) => m.RagPolicyPage));
 const TraceabilityPage = lazyPage(() =>
   import("../pages/traceability/TraceabilityPage.tsx").then((m) => m.TraceabilityPage),
@@ -742,7 +745,8 @@ export const routes: RouteObject[] = [
       </RequireSession>
     ),
     children: [
-      { index: true, element: <Navigate to="/my-work" replace /> },
+      { index: true, element: <Navigate to="/home" replace /> },
+      { path: "home", element: <ExecutiveHomePage /> },
       { path: "my-work", element: <MyWorkPage /> },
       // P4 slices I and C (T-DG4-FE-A; p4-work-split §I+C.5).
       { path: "my-work/approvals", element: <ApprovalsPage /> },

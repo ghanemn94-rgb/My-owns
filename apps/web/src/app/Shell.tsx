@@ -144,13 +144,23 @@ export function Shell() {
             </div>
           ) : null}
           <ul className="app-nav__list">
+            {/* UX iteration: a fixed Home entry above the server-decided areas. */}
+            <li>
+              <NavLink to="/home" className="app-nav__link app-nav__link--home" data-area="home">
+                <span>{t("home.title")}</span>
+              </NavLink>
+            </li>
             {areas.map((area) => (
               <li key={area.id}>
                 <NavLink to={area.path} className="app-nav__link" data-area={area.id}>
                   <span>{t(`nav.areas.${area.id}.label`)}</span>
                   {area.availability === "planned" ? <span className="app-nav__tag">{t("nav.planned")}</span> : null}
                 </NavLink>
-                {subpagesOf(area.id).length > 0 ? (
+                {/* UX iteration: an area's sub-entries show only while the reader is inside that area. */}
+                {subpagesOf(area.id).length > 0 &&
+                (location.pathname === area.path ||
+                  location.pathname.startsWith(area.path + "/") ||
+                  subpagesOf(area.id).some((sub) => location.pathname.startsWith(sub.path))) ? (
                   <ul className="app-nav__sublist" aria-label={t(`nav.areas.${area.id}.label`)}>
                     {subpagesOf(area.id).map((sub) => (
                       <li key={sub.id}>

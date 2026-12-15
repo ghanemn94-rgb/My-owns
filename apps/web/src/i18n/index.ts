@@ -76,6 +76,8 @@ import arSustainP4 from "./ar/sustainP4.json" with { type: "json" };
 import enSustainP4 from "./en/sustainP4.json" with { type: "json" };
 // P4 slice J namespace (T-DG4-FE-G): dashboards, Executive Overview, workspace header, My Work sections.
 import arDashboards from "./ar/dashboards.json" with { type: "json" };
+import arHome from "./ar/home.json" with { type: "json" };
+import enHome from "./en/home.json" with { type: "json" };
 import enDashboards from "./en/dashboards.json" with { type: "json" };
 // P4 slice E execution panels on the initiative page (T-DG4-FE-D2): budget lines, execution, schedule network.
 import arExecutionP4 from "./ar/executionP4.json" with { type: "json" };
@@ -197,6 +199,7 @@ export const catalogues = {
     adoptionP4: arAdoptionP4,
     sustainP4: arSustainP4,
     dashboards: arDashboards,
+    home: arHome,
     executionP4: arExecutionP4,
     closureP4: arClosureP4,
     changeRequestsP4: arChangeRequestsP4,
@@ -258,6 +261,7 @@ export const catalogues = {
     adoptionP4: enAdoptionP4,
     sustainP4: enSustainP4,
     dashboards: enDashboards,
+    home: enHome,
     executionP4: enExecutionP4,
     closureP4: enClosureP4,
     changeRequestsP4: enChangeRequestsP4,
