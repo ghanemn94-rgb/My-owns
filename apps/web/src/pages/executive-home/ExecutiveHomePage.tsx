@@ -46,8 +46,11 @@ interface KpiStatus {
   actual: string | null;
   actualStatus: string;
   displayedRag: string;
+  reportingPeriodId: string;
+  freshness: { status: string } | null;
 }
 interface KpiActual {
+  reportingPeriodId: string;
   periodLabel: string;
   periodEnd: string;
   status: string;
@@ -318,8 +321,8 @@ function KpiCard({ tid, k }: { tid: string; k: KpiStatus }) {
   });
   const series = (acts.data?.items ?? [])
     .filter((a) => a.status === "accepted")
-    .map((a) => ({ date: a.periodEnd, label: a.periodLabel, v: actualValue(a) }))
-    .filter((p): p is { date: string; label: string; v: number } => p.v !== null)
+    .map((a) => ({ date: a.periodEnd, label: a.periodLabel, periodId: a.reportingPeriodId, v: actualValue(a) }))
+    .filter((p): p is { date: string; label: string; periodId: string; v: number } => p.v !== null)
     .sort((a, b) => (a.date < b.date ? -1 : 1));
   const plan =
     (traj.data?.items ?? [])
@@ -328,8 +331,21 @@ function KpiCard({ tid, k }: { tid: string; k: KpiStatus }) {
       .sort((a, b) => (a.date < b.date ? -1 : 1)) ?? [];
   const last = series[series.length - 1] ?? null;
   const target = num(k.finalTarget);
-  const currentRag = k.displayedRag;
-  const stale = last !== null && currentRag === "unknown";
+  // The RAG of the latest reading's own period (the current period may have no reading yet: that is Unknown, not Stale).
+  const lastStatus = useQuery({
+    queryKey: ["home", "kpi-status-at", tid, k.kpiDefinitionId, last?.periodId ?? null],
+    queryFn: ({ signal }) =>
+      api.get<KpiStatus>(
+        `${tb(tid)}/kpi-definitions/${k.kpiDefinitionId}/status`,
+        { reportingPeriodId: last!.periodId },
+        signal,
+      ),
+    enabled: last !== null && last.periodId !== k.reportingPeriodId,
+    ...opts,
+  });
+  const shown = last !== null && last.periodId !== k.reportingPeriodId ? lastStatus.data ?? null : k;
+  const currentRag = shown?.displayedRag ?? "unknown";
+  const stale = shown?.freshness?.status === "stale";
   return (
     <article className="eh-card eh-kpi" aria-labelledby={`k-${k.kpiDefinitionId}`}>
       <div className="eh-kpi__top">
