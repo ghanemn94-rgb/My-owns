@@ -1,0 +1,14 @@
+{
+  "frozen_utc": "2026-12-21",
+  "design_window": "2017-01-01..2020-12-31",
+  "oos_window": "2021-01-01..2026-12-20, evaluated once",
+  "candidates": ["S1 Regime Rotator", "S2 Trend Leaders", "S3 Majors Core"],
+  "parameters": "P1, P2, P3 in strategies.py at this commit",
+  "execution": {"signal": "daily close UTC", "fill": "next daily open", "cost_per_side": 0.0015, "stress_cost_per_side": 0.0030, "rebalance_band": 0.05, "cash_yield": 0.0, "delisting_haircut": 0.10, "start_capital": 50000},
+  "windows": ["2021-2026", "2022-2026", "2024-2026", "each year"],
+  "benchmarks": ["BTC buy and hold", "BTC > SMA50"],
+  "robustness": ["2x cost", "ex-top-3 alts by OOS PnL", "plateau grid GRID in strategies.py", "random coin selection (same timing)", "random timing + selection", "block bootstrap CI", "deflated Sharpe", "capacity at 50k-500k"],
+  "winner_rule": "Highest 2022-2026 net geometric daily return among candidates that (a) stay positive at 2x cost in both 2022-2026 and 2024-2026 and (b) have full-OOS max drawdown better than -50%. If none qualifies: highest 2022-2026 Sharpe, and the report says no candidate qualified.",
+  "dropped_on_in_sample_evidence": ["volume-surge filter", "new-high-vs-BTC filter", "crash washout / Mayer bottom buying", "4H bars", "tight ATR chandelier stops", "single-coin concentration (K=1-2)"],
+  "known_contamination": "The brief itself describes post-2020 regimes (2021 mania, 2024-26 BTC dominance, SOL) and the researcher has general knowledge of them. The code never saw the data, but the design ideas are not blind."
+}
