@@ -3,6 +3,8 @@
 **No. The best rule that held up made about 0.04–0.05% per day out of sample, and a one-line BTC trend rule earned more, with twice the drawdown.**
 Test period 1 Jan 2021 to 20 Dec 2026, net of costs, long-only spot, cash earning zero.
 
+Scalping on 1-minute bars was tested separately and also misses the target: see [SCALPING_REPORT.md](SCALPING_REPORT.md) (Arabic).
+
 ![Equity](results/oos/equity.png)
 
 ## 1. Reality check
