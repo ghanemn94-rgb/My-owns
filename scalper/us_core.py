@@ -16,8 +16,11 @@ SPLITS = np.array([2, 3, 4, 5, 10, .5, 1/3, .25, .2, .1, 1/15, 1/10])
 
 
 def fill(a):
-    """forward-fill missing closes inside a day and patch o/h/l with the last close"""
+    """forward-fill missing closes inside a day and patch o/h/l with the last close. A gap at the open takes the first real open of that day."""
     a = {k: np.array(v, float) for k, v in a.items()}; c = a["c"]
+    for i in np.nonzero(~np.isfinite(a["o"][:, 0]))[0]:
+        f = np.nonzero(np.isfinite(a["o"][i]))[0]
+        if len(f): a["o"][i, 0] = a["o"][i, f[0]]
     c[:, 0] = np.where(np.isfinite(c[:, 0]), c[:, 0], a["o"][:, 0])
     for j in range(1, c.shape[1]):
         m = ~np.isfinite(c[:, j]); c[m, j] = c[m, j-1]

@@ -72,3 +72,9 @@ def test_cash_rule_allows_one_funded_position_per_day():
 def test_profiles_only_change_size():
     a = fake(60, 5); f = U.run(a); c = U.run(a, vol_target=.03, cap=.5); assert c["scale"].max() <= .5 and (c["scale"][:U.VOL_N] == 0).all()
     k = c["scale"] > 0; assert np.allclose(c["net"][k], f["net"][k]*c["scale"][k])
+
+
+def test_missing_bars_do_not_poison_results():
+    a = fake(60, 9)
+    for x in "ohlc": a[x][30, :5] = np.nan; a[x][41, 20:60] = np.nan
+    a["v"][30, :5] = np.nan; r = U.run(a); assert np.isfinite(r["net"]).all() and np.isfinite(r["ibs"]).all()
