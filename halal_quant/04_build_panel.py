@@ -91,10 +91,14 @@ for cik, g in ys[ys.cik.isin(set(L.cik))].drop_duplicates(['cik', 'd']).groupby(
         if not len(w): continue
         e = np.abs(np.log(w.gap * r)); j = e.idxmin()
         if abs(np.log(r)) > 0.35:
-            if e[j] < 0.30: applied.append((cik, w.d[j], r, 'yahoo'))
+            if e[j] < max(0.30, 0.25 * abs(np.log(r))): applied.append((cik, w.d[j], r, 'yahoo'))
             else: nv.append((cik, d, r))
         else:
             k = w[w.d >= d]; applied.append((cik, k.d.iloc[0] if len(k) else w.d.iloc[-1], r, 'yahoo'))
+# special distributions / spin-offs worth >8% of price on names Yahoo covers: treat the value received as neutral instead of booking a fake loss
+q = yk[(yk.d <= min(END, LAST_ARCHIVE)) & (yk.c > 0)].sort_values(['ticker', 'd']); q['f'] = q.adj / q.c; q['s'] = q.f / q.groupby('ticker').f.shift(); q = q[(q.s > 1.08) & (q.s < 20)]; have = {(a[0], a[1]) for a in applied}
+for cik, d, r in q[q.cik.isin(set(L.cik))].drop_duplicates(['cik', 'd'])[['cik', 'd', 's']].itertuples(index=False):
+    if (cik, d) not in have and (G[cik].d == d).any(): applied.append((cik, d, float(r), 'distribution'))
 RAT = [1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30] + [1 / x for x in (2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50)]
 cand = L[(~L.cik.isin(in_yahoo)) & ((L.gap < 0.70) | (L.gap > 1.8))][['cik', 'd', 'gap']]; shg = {k: v for k, v in sh.groupby('cik')}
 for cik, d, gap in cand.itertuples(index=False):
@@ -112,9 +116,14 @@ for t, ds in NEUTRAL:
 sp = pd.DataFrame(applied, columns=['cik', 'd', 'ratio', 'src']).drop_duplicates(['cik', 'd']); print('splits', sp.src.value_counts().to_dict(), 'yahoo splits not visible in raw (thin/untraded then, not applied):', len(nv))
 L = L.merge(sp[['cik', 'd', 'ratio']], on=['cik', 'd'], how='left'); L['ratio'] = L.ratio.fillna(1.0)
 L['cum'] = L.groupby('cik').ratio.cumprod(); L['F'] = L.groupby('cik').cum.transform('last') / L.cum       # raw price / F = split-adjusted price
+late = ys[(ys.d > LAST_ARCHIVE) & ys.cik.isin(set(L.cik))].drop_duplicates(['cik', 'd']); lp = late.groupby('cik').ratio.prod(); L['F'] *= L.cik.map(lp).fillna(1.0); print('companies with splits after the archive end', len(lp))      # Yahoo tail is quoted in today's shares
 sp.to_parquet(f'{OUT}/splits.parquet')
 PX = ['o','h','l','c','pre_c','post_c','p0935','p1000','p1030','p1550','orh5','orl5','orh30','orl30','orb5_e','orb5_x','orb30_e','orb30_x']
 L['raw_c'] = L.c
+yb = yk[yk.d <= min(END, LAST_ARCHIVE)][['cik', 'key', 'd', 'o', 'h', 'l', 'c']]; own = L.groupby('cik').key.last().astype(str); yb = yb[yb.key == yb.cik.map(own)].drop_duplicates(['cik', 'd']).drop(columns='key').rename(columns={k: k + '_y' for k in 'ohlc'})
+yb = L[['cik', 'd', 'c', 'F']].merge(yb, on=['cik', 'd'], how='left'); assert len(yb) == len(L); rr = (yb.c / yb.F / yb.c_y); md = rr.groupby(yb.cik).transform(lambda x: x.rolling(21, center=True, min_periods=5).median()); bad_p = ((rr / md - 1).abs() > .04).values & (yb.c_y > 0).values
+for k in 'ohlc': L.loc[bad_p, k] = (yb[k + '_y'] * md * yb.F).values[bad_p].astype('float32')
+print('bad prints repaired from Yahoo', int(bad_p.sum()), 'of', len(L)); del yb, rr, md
 for c in PX: L[c] = (L[c] / L.F).astype('float32')
 for c in ['v', 'pre_v', 'orv5', 'orv30']: L[c] = (L[c] * L.F).astype('float32')
 # residual suspicious jumps
@@ -129,17 +138,23 @@ m20 = L.groupby('sid').dv.transform(lambda x: x.rolling(20, min_periods=15).medi
 print('securities', L.sid.nunique(), 'from companies', L.cik.nunique())
 
 # ---------- extend past archive end with Yahoo (split-adjusted to today, same basis) ----------
-Y = yk[(yk.d <= END) & (yk.d > LAST_ARCHIVE) & yk.cik.isin(set(L.cik))].copy(); pk = L.sort_values('d').groupby('cik').key.last()
+pk = L.sort_values('d').groupby('cik').key.last().astype(str); live = L[L.d >= L.d.max() - pd.Timedelta('7D')].groupby('cik').key.last().astype(str); after = set(yk.cik[yk.d > LAST_ARCHIVE].unique()); inL = set(L.cik.unique()); alt = {k: c for c, k in live.items() if c not in after}
+yk = yk[yk.d > LAST_ARCHIVE].copy(); mv = yk.key.isin(alt) & ~yk.cik.isin(inL); yk.loc[mv, 'cik'] = yk.key[mv].map(alt).astype('int64'); print('tail re-linked by ticker after a change of SEC id:', yk.key[mv].nunique())
+Y = yk[(yk.d <= END) & (yk.d > LAST_ARCHIVE) & yk.cik.isin(set(L.cik))].copy()
 Y['pri'] = (Y.key == Y.cik.map(pk)).astype(int); Y = Y.sort_values(['cik', 'd', 'pri']).drop_duplicates(['cik', 'd'], keep='last')
 chk = None
 tailL = L[L.d >= L.d.max() - pd.Timedelta('7D')].sort_values('d'); lastc = tailL.groupby('cik').c.last(); lastsid = tailL.groupby('cik').sid.last(); y0 = Y.sort_values('d').groupby('cik').o.first()
 chk = np.log(y0 / lastc).dropna(); badk = set(chk[chk.abs() > .35].index); print('yahoo splice rows', len(Y), 'ok', (chk.abs() <= .35).sum(), 'rejected', len(badk))
-Y = Y[~Y.cik.isin(badk) & Y.cik.isin(set(lastc.index))]; Y['dv'] = Y.v * (Y.h + Y.l + Y.c) / 3; Y['raw_c'] = Y.c; Y['F'] = 1.0; Y['sid'] = Y.cik.map(lastsid)
+Y = Y[~Y.cik.isin(badk) & Y.cik.isin(set(lastc.index))]; Y['dv'] = Y.v * (Y.h + Y.l + Y.c) / 3; Y['raw_c'] = Y.c; Y['F'] = 1.0
+late = late[late.cik.isin(set(Y.cik))]
+for cik, d, r in late[['cik', 'd', 'ratio']].itertuples(index=False): k = (Y.cik == cik) & (Y.d < d); Y.loc[k, 'F'] *= r
+Y['raw_c'] = Y.c * Y.F; Y['sid'] = Y.cik.map(lastsid)
 
 # ---------- matrices ----------
 dates = pd.DatetimeIndex(sorted(set(L.d) | set(Y[Y.d.isin(Y.d.value_counts()[lambda s: s > 500].index)].d))); ciks = np.array(sorted(L.sid.unique()))
 di, ci = pd.Series(range(len(dates)), dates), pd.Series(range(len(ciks)), ciks)
 L = L.reset_index(drop=True); A = L; ai, aj = A.d.map(di).values, A.sid.map(ci).values; Y = Y[Y.d.isin(dates)]; yi, yj = Y.d.map(di).values, Y.sid.map(ci).values
+Y['F'] = Y.F.astype('float32')
 for c in PX + ['v', 'dv', 'raw_c', 'pre_v', 'orv5', 'orv30', 'F']:
     m = np.full((len(dates), len(ciks)), np.nan, 'float32'); m[ai, aj] = A[c].values
     if c in Y: m[yi, yj] = Y[c].values
