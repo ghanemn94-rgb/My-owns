@@ -11,5 +11,6 @@
   "costs_per_side": {"brief": 0.0020, "standard_exchange": 0.0012, "zero_fee_venue": 0.0003, "zero_fee_2x_stress": 0.0006},
   "success_rule": "The 0.30%/day target counts as MET only if a candidate nets >= 0.30%/day geometric in BOTH 2022-2026 and 2024-2026 at 0.03%/side, and stays positive in both at 0.06%/side.",
   "winner_rule": "Highest 2022-2026 net/day at 0.03%/side among candidates positive at 0.06%/side in 2022-2026 and 2024-2026; otherwise no winner.",
-  "robustness": ["entry delayed one extra minute", "neighbour parameters", "ex-top-3 coins", "year by year", "order size vs entry-minute volume"]
+  "robustness": ["entry delayed one extra minute", "neighbour parameters", "ex-top-3 coins", "year by year", "order size vs entry-minute volume"],
+  "correction_after_opening": "First run credited a phantom +126,482% trade because Binance reused the LUNA ticker on 2022-05-31. Data loader and halt handling fixed; no trading rule, parameter or success criterion changed."
 }

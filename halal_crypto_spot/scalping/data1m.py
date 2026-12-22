@@ -56,6 +56,7 @@ def load_quarter(q, coins=None):
         for m in ms:
             f = RAW / f"{c}_{m}.npy"; T = pd.Timestamp(m + "-01").days_in_month * 1440; P.append(np.load(f) if f.exists() else np.full((T, 7), np.nan, np.float32))
         a = np.concatenate(P)
+        if c == 'LUNA_OLD': a[pd.date_range(q, periods=len(a), freq='min') > pd.Timestamp('2022-05-13 00:45')] = np.nan      # ticker reused for a new coin on 2022-05-31
         if np.isfinite(a[:, 3]).mean() > .2: out[c] = a
     return out, pd.date_range(q, periods=len(a), freq="min")
 

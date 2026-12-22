@@ -30,7 +30,7 @@ def sig_random(f, p=1 / 1440, seed=0): return pd.Series(np.random.default_rng(se
 @njit(cache=True)
 def _run(S, O, H, L, C, K, tp, sl, trail, hold, cool, cost, day_tp):
     """returns equity per minute and trades [entry_minute, exit_minute, coin, gross_ret, reason]"""
-    T, N = O.shape; cash = 1.; q = np.zeros(N); ep = np.zeros(N); et = np.zeros(N, np.int64); hi = np.zeros(N); cd = np.full(N, -10 ** 9); last = np.zeros(N); tr = []; eq = np.empty(T); n = 0; eq[0] = 1.; day0 = 1.; locked = False
+    T, N = O.shape; cash = 1.; q = np.zeros(N); ep = np.zeros(N); et = np.zeros(N, np.int64); hi = np.zeros(N); cd = np.full(N, -10 ** 9); last = np.zeros(N); lb = np.zeros(N, np.int64); tr = []; eq = np.empty(T); n = 0; eq[0] = 1.; day0 = 1.; locked = False
     for t in range(1, T):
         if t % 1440 == 0: day0 = eq[t - 1] if t > 1 else 1.; locked = False
         if day_tp > 0 and not locked and t > 1 and eq[t - 1] >= day0 * (1 + day_tp): locked = True      # daily target reached: flatten and stop until 00:00 UTC
@@ -42,6 +42,8 @@ def _run(S, O, H, L, C, K, tp, sl, trail, hold, cool, cost, day_tp):
                 elif L[t, i] <= st: px = min(O[t, i], st); why = 1
                 elif tp > 0 and H[t, i] > ep[i] * (1 + tp) * 1.0001: px = max(ep[i] * (1 + tp), O[t, i]); why = 2
                 if why: cash += q[i] * px * (1 - cost); tr.append((float(et[i]), float(t), float(i), px / ep[i] - 1, float(why))); q[i] = 0.; n -= 1; cd[i] = t + cool
+            elif q[i] > 0 and t - lb[i] > 720:                     # no trade for 12h = halted/delisted: write down to 90% of last price
+                px = .9 * last[i]; cash += q[i] * px * (1 - cost); tr.append((float(et[i]), float(t), float(i), px / ep[i] - 1, 5.)); q[i] = 0.; n -= 1
         E = cash
         for i in range(N):
             if q[i] > 0: E += q[i] * last[i]
@@ -51,7 +53,7 @@ def _run(S, O, H, L, C, K, tp, sl, trail, hold, cool, cost, day_tp):
                 if b > .5 * E / K: q[i] = b * (1 - cost) / O[t, i]; cash -= b; ep[i] = O[t, i]; et[i] = t; hi[i] = O[t, i]; n += 1
         E = cash
         for i in range(N):
-            if C[t, i] > 0: last[i] = C[t, i]; hi[i] = max(hi[i], H[t, i])
+            if C[t, i] > 0: last[i] = C[t, i]; lb[i] = t; hi[i] = max(hi[i], H[t, i])
             if q[i] > 0: E += q[i] * last[i]
         eq[t] = E
     for i in range(N):                                             # quarter end: flatten
