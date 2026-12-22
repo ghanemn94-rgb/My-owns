@@ -69,3 +69,19 @@ def costs(Y, r, kind='base', side='market'):
     big = Y.big[r]
     if side == 'limit': return np.full(len(r), dict(opt=1e-4, base=2e-4, user=5e-4)[kind])
     return np.where(big, *dict(opt=(2e-4, 5e-4), base=(5e-4, 10e-4), user=(10e-4, 15e-4))[kind])
+
+# ---------- researched cost model (SEC 2022 Table 9 half-spreads, time-of-day factor, per-share commission) ----------
+def half_spread(px, adv, mc, level='base'):
+    """day-average half-spread in fraction of price. buckets: ADV>=1B | mcap>=10B & ADV>=100M | ADV>=100M | rest; half-cent tick floor."""
+    px, adv, mc = map(np.asarray, (px, adv, mc)); b = level == 'base'; h = np.select([adv >= 1e9, (mc >= 10e9) & (adv >= 1e8), adv >= 1e8], [1.5, 3., 5.] if b else [.7, 1., 2.5], 10. if b else 5.) / 1e4; return np.maximum(h, (.005 if b else .0018) / px)
+def commission(px, notional, level='base'):
+    """per side, fraction. base = $0.015/share, min $1.89, +15% VAT (assumed standard Abyan rate); opt = $0.005/share, min $1."""
+    q = notional / np.asarray(px); return np.maximum(.015 * q, 1.89) * 1.15 / notional if level == 'base' else np.maximum(.005 * q, 1.) / notional
+def side_cost(px, adv, mc, m, order='market', level='base', notional=1e4, play=False):
+    """per-side cost fraction. m = minute bar of the fill (0..389). order: market | stop (extra half-spread in base) | limit (commission only; use pen() as the trade-through) | close (closing print). play = stock in play (gap>=4% or first-5-min relative volume>=2): wider spread before 10:00. Swing fills at the daily open: use order='open'."""
+    h = half_spread(px, adv, mc, level); k = commission(px, notional, level); b = level == 'base'
+    if order == 'limit': return k
+    if order == 'close': return np.where(np.asarray(adv) >= 1e8, 3. if b else 1.5, 5.5 if b else 3.) / 1e4 + k
+    if order == 'open': return h * (2. if b else 1.5) + k
+    f = np.maximum(.6, .6 * (390 / np.maximum(np.asarray(m, float), 5)) ** .4); f = f if b else 1 + (f - 1) / 2; s = h * f; s = np.where(np.asarray(play) & (np.asarray(m) < 30), np.maximum(s, 9e-4 if b else 5e-4), s); return s * (2 if order == 'stop' and b else 1) + k
+def pen(px, adv, mc, level='base'): """trade-through (in $) needed before a resting limit counts as filled"""; return np.maximum(.01, half_spread(px, adv, mc, 'base') * np.asarray(px)) if level == 'base' else np.full(np.shape(px), .01)
