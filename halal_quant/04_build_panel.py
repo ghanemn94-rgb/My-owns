@@ -96,9 +96,13 @@ for cik, g in ys[ys.cik.isin(set(L.cik))].drop_duplicates(['cik', 'd']).groupby(
         else:
             k = w[w.d >= d]; applied.append((cik, k.d.iloc[0] if len(k) else w.d.iloc[-1], r, 'yahoo'))
 # special distributions / spin-offs worth >8% of price on names Yahoo covers: treat the value received as neutral instead of booking a fake loss
-q = yk[(yk.d <= min(END, LAST_ARCHIVE)) & (yk.c > 0)].sort_values(['ticker', 'd']); q['f'] = q.adj / q.c; q['s'] = q.f / q.groupby('ticker').f.shift(); q = q[(q.s > 1.08) & (q.s < 20)]; have = {(a[0], a[1]) for a in applied}
-for cik, d, r in q[q.cik.isin(set(L.cik))].drop_duplicates(['cik', 'd'])[['cik', 'd', 's']].itertuples(index=False):
-    if (cik, d) not in have and (G[cik].d == d).any(): applied.append((cik, d, float(r), 'distribution'))
+# (primary share line only, because preferred-stock dividends must not count; and the price must really have dropped by about that much)
+lk = L.groupby('cik').key.last().astype(str)
+q = yk[(yk.d <= min(END, LAST_ARCHIVE)) & (yk.c > 0) & yk.cik.isin(set(L.cik))]; q = q[q.key == q.cik.map(lk)].sort_values(['ticker', 'd']).copy()
+q['f'] = q.adj / q.c; q['s'] = q.f / q.groupby('ticker').f.shift(); q = q[(q.s > 1.08) & (q.s < 20)]; have = {(a[0], a[1]) for a in applied}
+for cik, d, r in q.drop_duplicates(['cik', 'd'])[['cik', 'd', 's']].itertuples(index=False):
+    w = G[cik].gap[G[cik].d == d].dropna()
+    if (cik, d) not in have and len(w) and abs(np.log(w.iloc[0] * r)) < 0.25: applied.append((cik, d, float(r), 'distribution'))
 RAT = [1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30] + [1 / x for x in (2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50)]
 cand = L[(~L.cik.isin(in_yahoo)) & ((L.gap < 0.70) | (L.gap > 1.8))][['cik', 'd', 'gap']]; shg = {k: v for k, v in sh.groupby('cik')}
 for cik, d, gap in cand.itertuples(index=False):
