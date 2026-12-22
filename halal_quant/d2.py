@@ -1,0 +1,40 @@
+"""Design pass 2 (2015-2020 only): momentum plateau, episodic-pivot refinements, fundamentals, same-day entries."""
+import sys, grid; from grid import *
+D = boot(); S.growth(D); which = sys.argv[1]; c = []
+B = lambda tag, fn, run={}, **kw: c.append((tag, fn, kw, run))
+if which == 'mom':
+    m = dict(near_high=.9)
+    for nh in (.8, .85, .9, .93, .95, .97): B(f'm_nh{nh}', 'momentum', near_high=nh)
+    for K, M in ((2, 6), (3, 9), (5, 15), (6, 18), (8, 24)): B(f'm_K{K}', 'momentum', K=K, M=M, **m)
+    for M in (4, 8, 20, 40): B(f'm_M{M}', 'momentum', M=M, **m)
+    for t in (3, 4, 5, 6): B(f'm_tr{t}', 'momentum', trail=t, **m)
+    for r in ('none', 'fast', 'breadth', 'both', 'b200'): B(f'm_{r}', 'momentum', reg=r, **m)
+    B('m_reg1', 'momentum', reg_mode=1, **m)
+    for n, l in (('252-21', ((252, 21),)), ('126', ((126, 0),)), ('63', ((63, 0),)), ('63_21', ((63, 0), (21, 0))), ('252_126_63', ((252, 0), (126, 0), (63, 0))), ('126-21', ((126, 21),))): B('m_lb' + n, 'momentum', lbs=l, **m)
+    for n in (10, 21): B(f'm_reb{n}', 'momentum', reb=n, **m)
+    for g in (0., .15, .25, .4): B(f'm_g{g}', 'momentum', gmin=g, **m)
+    B('m_acc', 'momentum', acc=0.0, **m); B('m_g15acc', 'momentum', gmin=.15, acc=0.0, **m); B('m_ext', 'momentum', max_ext=1.3, **m); B('m_ma20', 'momentum', fast_exit=20, **m); B('m_ma50', 'momentum', fast_exit=50, **m); B('m_be', 'momentum', be=.2, trail=5, **m)
+if which == 'ep':
+    for h in (5, 10, 15, 20, 30, 40): B(f'e_h{h}', 'pivot', hold=h, trail=0)
+    for K in (3, 4, 6, 8): B(f'e_K{K}', 'pivot', hold=20, K=K)
+    for g in (.04, .06, .10, .15): B(f'e_g{g}', 'pivot', hold=20, gap=g)
+    for v in (2, 4, 6): B(f'e_rv{v}', 'pivot', hold=20, rv=v)
+    for q in (0., .7): B(f'e_clv{q}', 'pivot', hold=20, clv=q)
+    B('e_prior', 'pivot', hold=20, prior=.1); B('e_rs', 'pivot', hold=20, rsmin=.7); B('e_mom', 'pivot', hold=20, rank_by='mom'); B('e_gap', 'pivot', hold=20, rank_by='gap'); B('e_dv', 'pivot', hold=20, rank_by='dv')
+    B('e_gr15', 'pivot', hold=20, gmin=.15); B('e_gr0', 'pivot', hold=20, gmin=0.); B('e_ma20h40', 'pivot', hold=40, ma=20, trail=0); B('e_ma10', 'pivot', ma=10, trail=0); B('e_ma50', 'pivot', ma=50, trail=0, hold=120); B('e_atr2', 'pivot', hold=20, stop=2.0)
+    for g in (.04, .08, .12): B(f'gg_g{g}', 'gapgo', gap=g)
+    for v in (.25, 1.0): B(f'gg_rv{v}', 'gapgo', rv=v)
+    for h in (1, 3, 5, 10, 40): B(f'gg_h{h}', 'gapgo', hold=h)
+    B('gg_K3', 'gapgo', K=3); B('gg_K8', 'gapgo', K=8); B('gg_ma20', 'gapgo', ma=20, hold=60); B('gg_tr3', 'gapgo', trail=3); B('gg_gap', 'gapgo', rank_by='gap'); B('gg_reg', 'gapgo', reg='spy200')
+if which == 'brk':
+    for n in (20, 50, 120, 250): B(f'b_n{n}', 'breakout', n=n)
+    m = dict(n=250)
+    for r in (.7, .8, .9, .95): B(f'b_rs{r}', 'breakout', rs=r, **m)
+    for t in (.4, .5, .8, 9): B(f'b_t{t}', 'breakout', tight=t, **m)
+    for v in (1., 2., 3.): B(f'b_vx{v}', 'breakout', vx=v, **m)
+    for t in (2.5, 5, 7): B(f'b_tr{t}', 'breakout', trail=t, **m)
+    for K in (3, 4, 8): B(f'b_K{K}', 'breakout', K=K, **m)
+    for h in (10, 20, 40): B(f'b_h{h}', 'breakout', hold=h, **m)
+    B('b_noreg', 'breakout', reg='none', **m); B('b_rankv', 'breakout', rank_by='x', **m); B('b_ma50', 'breakout', trail=0, ma=50, **m); B('b_stop3', 'breakout', stop=3, **m)
+W = [('RK', (n,)) for n in (252, 126, 63, 21)] + [('RK', (252, 21)), ('RK', (126, 21)), ('AV', (50,)), ('VOL', (63,)), ('HH', (252,)), ('HH', (250,)), ('HH', (120,)), ('HH', (50,)), ('HH', (20,)), ('HH', (10,)), ('LL', (10,)), ('HH', (60,)), ('LL', (60,)), ('SMA', (50,)), ('SMA', (200,)), ('SMA', (20,)), ('SMA', (10,))] + [('REG', (r,)) for r in ('spy200', 'none', 'fast', 'breadth', 'both', 'b200')]
+go(c, warm=W)

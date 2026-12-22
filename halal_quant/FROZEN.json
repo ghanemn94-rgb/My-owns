@@ -1,0 +1,9 @@
+{"frozen_on": "2026-12-22", "design_window": ["2015-01-01", "2020-12-31"], "oos_window": ["2021-01-01", "2026-12-21"],
+ "primary": "C_ENGINE", "primary_reason": "widest design plateau (48 random parameter sets: median CAGR 35%, worst 21%); declared before any out-of-sample number was computed",
+ "architectures": {
+  "A_LEADERS": {"fn": "momentum", "kw": {"lbs": [[126, 0], [63, 0]], "near_high": 0.875, "trend": [50, 200], "K": 4, "M": 12, "reb": "W", "trail": 5.0, "reg": "spy200", "reg_mode": 2}},
+  "B_PIVOT": {"fn": "pivot", "kw": {"gap": 0.08, "rv": 3.0, "clv": 0.5, "K": 5, "hold": 20, "trail": 4.0, "stop": "low", "rank_by": "rv", "reg": "none"}},
+  "C_ENGINE": {"fn": "multi", "kw": {"K": 5, "reg": "b200", "sleeves": [["pivot", {"gap": 0.08, "rv": 3.0, "clv": 0.5, "hold": 20, "trail": 4.0, "stop": "low", "rank_by": "rv"}, {"reg": 0}], ["momentum", {"lbs": [[126, 0], [63, 0]], "near_high": 0.875, "trend": [50, 200], "M": 12, "reb": "W", "trail": 5.0, "reg_mode": 2}, {}]]}}},
+ "universe": {"min_adv": 20000000.0, "min_px": 5.0, "universe": "halal"},
+ "costs_per_side_bp": {"mcap>=10B and ADV>=100M": 5, "ADV>=20M": 10, "else": 20, "extra_stop_slippage": 5},
+ "protocol": "one continuous $50k run 2021-01-04..2026-12-21 per architecture; sub-windows are slices of that run rebased to $50k; robustness (2x cost, ex-top-5, random entry, plateau, capacity, survivorship) computed on the same frozen rules; no rule may change afterwards"}
