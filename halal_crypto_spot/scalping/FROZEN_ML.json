@@ -1,0 +1,10 @@
+{
+  "SC5 ML Scalper": "Gradient-boosted trees (settings and features exactly as in ml_design.py) predict the next 60-minute return of each of the 10 most liquid halal coins every 5 minutes. Buy at the next minute's open when the prediction exceeds 1.5 x the 0.03%/side round trip (0.09%). Hold 60 minutes. 3 slots, spot, long only, no leverage.",
+  "training": "Walk-forward: each quarter is predicted by a model trained only on earlier quarters (from 2018-04), seed 0, 700k sampled rows.",
+  "why_this_setting": "Best of 9 settings at 0.03%/side on 2019-2020 walk-forward.",
+  "status": "FIFTH candidate on a test period already used by SC1-SC4. Its preset gate (0.30%/day in 2019 and 2020 at 0.06%/side) FAILED. Opened because the user asked to continue after being told both facts.",
+  "cost_note": "0.03%/side is below the brief's 0.20% rule. It assumes a zero-fee venue with a very tight spread.",
+  "success_rule": "MET only if net >= 0.30%/day geometric in BOTH 2022-2026 and 2024-2026 at 0.03%/side, and the SAME trades stay positive in both at 0.06%/side.",
+  "diagnostics_not_for_selection": ["same trades at 0.06% and 0.20%", "threshold rescaled to each cost", "entry one minute later", "other holds and thresholds", "order size vs entry-minute volume"],
+  "end": "2026-11-30"
+}
