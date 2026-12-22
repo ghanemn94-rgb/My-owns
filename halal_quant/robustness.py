@@ -22,7 +22,7 @@ if part == 'plateau':
     for n in (126, 63): S.RK(D, n)
     S.RK(D, 126, 21); S.AV(D, 50); S.HH(D, 252); S.SMA(D, 50); S.SMA(D, 200); S.REG(D, 'spy200'); S.REG(D, 'b200')
     def job(kw): o = engine.Book(D).run(**{**S.multi(D, **kw), 'start': S0, 'end': E0}).stats(); return {**{k: o[k] for k in C}, 'cfg': json.dumps(kw)}
-    with mp.get_context('fork').Pool(3) as p: R = pd.DataFrame(p.map(job, J, chunksize=2))
+    with mp.get_context('fork').Pool(2) as p: R = pd.DataFrame(p.map(job, J, chunksize=2))
     R.to_csv('results/robust_plateau.csv', index=False); print(R[C].describe(percentiles=[.1, .25, .5, .75, .9]).round(3).to_string())
 if part == 'capacity':
     D = lib.load(design=False, **U); rows = []

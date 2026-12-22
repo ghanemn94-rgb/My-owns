@@ -1,0 +1,226 @@
+# Halal US equities at 0.30% a day: test result
+
+**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000.
+
+![Growth of $50,000 out of sample, and the 48 parameter variants before and after 2021](results/oos_overview.png)
+
+| 2021–2026, net of costs | %/day | CAGR | $50k becomes | Max drawdown | Sharpe |
+|---|---|---|---|---|---|
+| Target | 0.300 | 113% | $4,457,000 | | |
+| SPUS, buy and hold | 0.056 | 15.1% | $115,000 | −28.2% | 0.82 |
+| A Leaders | 0.032 | 8.4% | $80,832 | −66.0% | 0.40 |
+| C Engine (named primary before the test) | 0.005 | 1.3% | $54,021 | −56.6% | 0.24 |
+| B Pivot | −0.028 | −6.8% | $32,861 | −48.3% | −0.17 |
+
+---
+
+## A. Is 0.30% a day achievable long-only, with no leverage?
+
+**Not as a sustained average.** The arithmetic is the problem before any signal is chosen.
+
+- **What it compounds to.** 1.003^252 = 2.13, so +113% every year. $50,000 becomes about $4.5M in six years and about $94M in ten.
+- **What it demands.** Growth is roughly return minus half the variance. At the 41% volatility Engine C ran at, you need about 84% a year of average return, a Sharpe ratio near 2.1. At 25% volatility you need about 3.1. The best Sharpe here out of sample was 0.40.
+- **Per trade.** Engine C holds about 13 sessions and is 84% invested. To average 0.30% a day, each trade must earn about 5%. Out of sample the average trade earned 0.73% before costs.
+- **For scale.** Renaissance's Medallion fund is usually quoted at about 66% a year before fees. It used leverage and short selling, which are both ruled out here.
+- **Best case in-sample.** Of 315 daily-bar configurations tried on 2015–2020, the best made 0.171% a day. None reached 0.30%, even with the benefit of picking the winner afterwards.
+
+**A realistic ceiling.** My judgement, not a test result: 0.04–0.08% a day (about 10–22% a year) is a good long-run outcome under these rules. Strong stretches of 0.10–0.13% a day do happen, and they come with 35–65% drawdowns. Single days above 0.30% are common (43% of days for Engine C); the average is what fails.
+
+### Intraday and overnight ideas
+
+I tested these on real minute bars for 2015–2020. The effects before costs are real. Trading costs are larger.
+
+| Idea | Gain per trade before cost (bp) | Round-trip cost (bp) | Net result |
+|---|---|---|---|
+| Hold 6-month winners overnight | 11.0 | about 18 | about −19% a year |
+| 5-minute opening-range breakout, high volume | 7.7 to 14.6 | 17 to 22 | −1% to −37% a year |
+| 30-minute opening-range breakout | 0.4 to 6.8 | 12 to 18 | negative |
+| Gap above 5%, buy 10:00, sell close | 11 to 15 | 27 | negative |
+| Leaders gapping above 2%, same day | 29 to 30 | 27.5 | −0.9% to +0.4% a year; −6% to −20% at double cost |
+
+---
+
+## B. The three frozen architectures
+
+**Common to all**
+
+- **Universe:** US companies passing the halal screen on that date, 20-day median dollar volume of at least $20M, price of at least $5. About 507 names a day in 2021–2026.
+- **Timing:** signals use the close of day t and fill at the open of day t+1. Stops trigger during the day and fill at the stop price, or at the open if the stock gaps through it.
+- **Costs per side:** 5 bp for large liquid names (market cap ≥ $10B and volume ≥ $100M a day), 10 bp otherwise, plus 5 bp on stop exits. Positions are capped at 1% of daily volume.
+- **Cash:** earns 0%. No leverage, shorts, options or gold.
+
+### A Leaders: concentrated momentum
+
+1. **Regime:** SPY closes above its 200-day average. If not, sell everything and block new entries.
+2. **Eligible:** price at least 87.5% of its 52-week high, above its 50-day and 200-day averages, and a positive 6-month return.
+3. **Rank:** average of the 126-day and 63-day return ranks.
+4. **Entry:** at the week's last close, fill empty slots with the best-ranked names (top 8 only), bought at the next open. Four slots of 25% each.
+5. **Exit:** at the weekly check the stock is no longer in the top 12 or no longer meets rule 2 (including the halal screen), or price falls 5 ATR(20) below its highest close since entry, or the regime turns off.
+6. **Safe haven:** SPSK (sukuk) only while the regime is off; otherwise unused cash sits at 0%.
+
+### B Pivot: earnings-style gap continuation
+
+1. **Signal day:** opens at least 8% (and under 100%) above the prior close, volume at least 3× its 50-day average, closes in the upper half of the day's range and at least 6% above the prior close.
+2. **Entry:** next open, ranked by relative volume. Five slots of 20% each. No regime filter.
+3. **Exit:** the signal day's low, a 4-ATR trailing stop, or 20 sessions, whichever comes first. The halal screen is checked at entry only, so a stock that fails during the hold (20 sessions at most) is kept until its normal exit.
+4. **Safe haven:** none; unused cash sits at 0%.
+
+This uses the price and volume footprint of a surprise. It does not read the earnings figures themselves.
+
+### C Engine: both sleeves sharing capital (primary)
+
+1. Five shared slots of 20% each. B signals fill first, then A's ranked leaders.
+2. The leaders sleeve is on only when more than 45% of liquid, business-compliant stocks are above their own 200-day average. The pivot sleeve ignores the regime.
+3. Exits follow each sleeve's own rules.
+
+C was named primary before any 2021+ number was computed. It had the widest design plateau: 48 random parameter sets, median 35% a year, worst 21%.
+
+### Ideas tested and rejected on 2015–2020
+
+- **Tight-base breakouts** (volatility contraction): median variant 10.6% a year, and 2% without its best five stocks.
+- **Short-term mean reversion:** gains were consumed by costs.
+- **Two positions instead of four or five:** no better, with more risk.
+- **Smaller stocks** ($5M a day volume), a high-volatility tilt, and a revenue-growth filter: all worse.
+
+---
+
+## C. Scorecard
+
+### Design window, 2015–2020 (in-sample)
+
+| | %/day | CAGR % | $50k becomes | Max DD % | Sharpe | Calmar | Trades | Win % | PF |
+|---|---|---|---|---|---|---|---|---|---|
+| C Engine | 0.133 | 39.9 | 374,236 | −31.0 | 1.29 | 1.29 | 383 | 46.0 | 1.77 |
+| A Leaders | 0.130 | 38.6 | 354,347 | −43.2 | 1.13 | 0.89 | 269 | 43.1 | 1.81 |
+| B Pivot | 0.072 | 19.9 | 148,575 | −21.1 | 1.02 | 0.94 | 301 | 46.2 | 1.68 |
+
+2020 alone gave Engine C +143%. Without that year its design return was about 25% a year.
+
+### Locked test, 2021–2026
+
+Each strategy is one continuous run; every window is rebased to $50,000. 2026 runs to 21 December.
+
+**C Engine**
+
+| Window | Net %/day | CAGR % | $50k becomes | Max DD % | Sharpe | Calmar | Trades | Win % | PF | CAGR at 2× cost % | CAGR ex top 5 stocks % | P&L ex top 5 trades $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2021-2026 | 0.005 | 1.3 | 54,021 | −56.6 | 0.24 | 0.02 | 483 | 35.0 | 1.04 | −1.8 | −8.4 | −27,434 |
+| 2022-2026 | 0.021 | 5.5 | 65,283 | −45.9 | 0.33 | 0.12 | 390 | 36.4 | 1.13 | 2.3 | −1.9 | −14,670 |
+| 2024-2026 | 0.050 | 13.6 | 72,866 | −45.9 | 0.51 | 0.30 | 257 | 38.5 | 1.17 | 10.1 | 11.1 | −12,818 |
+| 2021 | −0.075 | −17.3 | 41,375 | −38.5 | −0.14 | −0.45 | 93 | 29.0 | 0.83 | −20.1 | −34.6 | −38,429 |
+| 2022 | −0.071 | −16.5 | 41,793 | −31.1 | −0.43 | −0.53 | 63 | 22.2 | 0.80 | −19.2 | −21.0 | −13,238 |
+| 2023 | 0.028 | 7.2 | 53,593 | −19.6 | 0.38 | 0.37 | 70 | 41.4 | 1.20 | 4.2 | −15.9 | −9,909 |
+| 2024 | 0.025 | 6.4 | 53,199 | −28.8 | 0.35 | 0.22 | 78 | 38.5 | 1.14 | 3.4 | 6.8 | −10,547 |
+| 2025 | −0.023 | −5.5 | 47,261 | −38.9 | 0.06 | −0.14 | 89 | 37.1 | 0.70 | −8.7 | −11.5 | −17,115 |
+| 2026 | 0.152 | 46.7 | 72,453 | −32.2 | 0.97 | 1.45 | 90 | 40.0 | 1.52 | 42.3 | 45.9 | −7,050 |
+
+**A Leaders**
+
+| Window | Net %/day | CAGR % | $50k becomes | Max DD % | Sharpe | Calmar | Trades | Win % | PF | CAGR at 2× cost % | CAGR ex top 5 stocks % | P&L ex top 5 trades $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2021-2026 | 0.032 | 8.4 | 80,832 | −66.0 | 0.40 | 0.13 | 303 | 39.6 | 1.14 | 5.9 | −2.9 | −37,196 |
+| 2022-2026 | 0.054 | 14.5 | 97,789 | −37.9 | 0.53 | 0.38 | 232 | 41.8 | 1.28 | 12.0 | 8.2 | −21,699 |
+| 2024-2026 | 0.099 | 28.4 | 104,873 | −32.8 | 0.74 | 0.87 | 166 | 44.6 | 1.34 | 25.3 | 16.8 | −19,675 |
+| 2021 | −0.076 | −17.3 | 41,330 | −52.5 | −0.04 | −0.33 | 71 | 32.4 | 0.83 | −19.9 | −43.1 | −49,219 |
+| 2022 | −0.096 | −21.5 | 39,283 | −22.7 | −1.32 | −0.95 | 21 | 33.3 | 0.50 | −22.5 | −21.5 | −7,750 |
+| 2023 | 0.069 | 18.8 | 59,342 | −21.5 | 0.73 | 0.88 | 45 | 35.6 | 1.14 | 16.1 | 18.8 | −9,625 |
+| 2024 | 0.050 | 13.3 | 56,673 | −24.0 | 0.50 | 0.56 | 51 | 47.1 | 1.45 | 10.7 | 13.3 | −9,693 |
+| 2025 | 0.143 | 43.2 | 71,399 | −29.8 | 0.98 | 1.45 | 54 | 46.3 | 1.20 | 39.7 | 33.3 | −11,172 |
+| 2026 | 0.106 | 30.7 | 64,794 | −32.8 | 0.74 | 0.93 | 61 | 41.0 | 1.37 | 27.3 | 5.1 | −36,337 |
+
+**B Pivot**
+
+| Window | Net %/day | CAGR % | $50k becomes | Max DD % | Sharpe | Calmar | Trades | Win % | PF | CAGR at 2× cost % | CAGR ex top 5 stocks % | P&L ex top 5 trades $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2021-2026 | −0.028 | −6.8 | 32,861 | −48.3 | −0.17 | −0.14 | 378 | 33.1 | 0.88 | −9.0 | −16.1 | −41,271 |
+| 2022-2026 | −0.015 | −3.6 | 41,698 | −48.3 | −0.03 | −0.07 | 312 | 32.4 | 0.95 | −5.8 | −12.6 | −29,786 |
+| 2024-2026 | −0.052 | −12.3 | 33,910 | −48.3 | −0.45 | −0.25 | 205 | 31.7 | 0.81 | −14.5 | −19.8 | −36,003 |
+| 2021 | −0.094 | −21.2 | 39,404 | −30.2 | −0.76 | −0.70 | 66 | 36.4 | 0.59 | −23.4 | −31.2 | −21,725 |
+| 2022 | −0.018 | −4.4 | 47,794 | −23.1 | −0.01 | −0.19 | 58 | 25.9 | 0.91 | −6.5 | −11.2 | −11,575 |
+| 2023 | 0.101 | 28.9 | 64,320 | −15.8 | 1.42 | 1.83 | 49 | 42.9 | 1.84 | 26.6 | 11.0 | −2,324 |
+| 2024 | 0.014 | 3.5 | 51,732 | −22.6 | 0.27 | 0.15 | 63 | 36.5 | 1.07 | 1.1 | −12.4 | −12,261 |
+| 2025 | −0.074 | −17.0 | 41,569 | −30.9 | −0.71 | −0.55 | 75 | 30.7 | 0.76 | −19.2 | −28.0 | −21,787 |
+| 2026 | −0.097 | −21.8 | 39,422 | −34.9 | −0.79 | −0.62 | 67 | 28.4 | 0.69 | −23.7 | −18.2 | −21,571 |
+
+**Benchmarks (total return, no trading costs)**
+
+| Window | SPUS CAGR % | SPUS max DD % | SPY CAGR % | SPY max DD % | Equal-weight halal universe CAGR % |
+|---|---|---|---|---|---|
+| 2021-2026 | 15.1 | −28.2 | 13.5 | −24.5 | 7.5 |
+| 2022-2026 | 11.3 | −27.8 | 10.6 | −24.5 | 6.1 |
+| 2024-2026 | 18.2 | −22.8 | 17.1 | −18.8 | 13.2 |
+| 2021 | 35.6 | −8.2 | 28.7 | −5.1 | 14.4 |
+| 2022 | −22.8 | −27.8 | −18.2 | −24.5 | −23.3 |
+| 2023 | 34.5 | −10.7 | 26.4 | −10.0 | 21.5 |
+| 2024 | 26.5 | −11.5 | 24.9 | −8.4 | 7.6 |
+| 2025 | 19.9 | −22.8 | 17.9 | −18.8 | 12.9 |
+| 2026 | 8.5 | −16.3 | 8.7 | −11.6 | 19.4 |
+
+
+### Robustness, 2021–2026
+
+| Test | Result |
+|---|---|
+| **Double cost** | A 5.9%, C −1.8%, B −9.0% a year |
+| **Remove the best 5 stocks** | A −2.9%, C −8.4%, B −16.1% a year. All three lose money. |
+| **Remove the best 5 trades** | Total P&L turns negative for all three |
+| **Random stocks, same dates and holding periods** | Average net trade: A 1.40% vs 0.22% random (p = 0.04); C 0.56% vs 0.13% (p = 0.17); B −0.20% vs −0.21% (p = 0.48). Only A's selection beats chance, and weakly given three tests. |
+| **Parameter plateau** | The same 48 Engine C variants: median went from +35% a year to −1.2%. The best made 11.4%. A lucky or unlucky setting does not explain the failure. |
+| **Allowing for 345 trials** | Probability the design Sharpe was better than luck: C 82%, A 69%, B 59%. All are below the usual 95% bar. |
+| **Uncertainty on daily return** | 90% interval: A −0.075% to +0.120%, C −0.094% to +0.097%, B −0.093% to +0.040%. No resample reached 0.30%. |
+| **Entry delay** | One day later: A 17.8%, C 9.8%, B −2.9% a year. Results that move this much on a one-day shift are mostly noise. |
+| **Survivorship** | Restricting to stocks still listed today lifts A from 8.4% to 18.5% a year, but barely changes C (1.3% to 0.5%) and hurts B (−6.8% to −11.9%). |
+| **No halal screen** | Worse in every case: A −5.9%, C −23.8%, B −25.6% a year. The screen is not what held returns back. |
+| **Turnover** | A 11.9×, B 12.4×, C 15.4× the portfolio a year |
+| **Liquidity** | At $50k–$500k returns are unchanged; a typical position at $500k is about 0.1–0.16% of daily volume. The 1% cap starts to bind between $1M and $5M. |
+
+---
+
+## D. The winner, and where it breaks
+
+**There is no winner to trade.** Engine C was the pre-declared choice and it failed. A Leaders did best of the three, but picking it now would be hindsight. It also trailed SPUS, and lost 66% on the way.
+
+**What went wrong**
+
+1. **Momentum crash.** A peaked on 16 February 2021, fell 66% by 9 May 2023, and did not recover until January 2026. C fell 57% and took until March 2026.
+2. **The gap edge disappeared.** B's win rate fell from 46% to 33%, and its average trade from +2.3% to about zero. It did no better than buying random stocks on the same days.
+3. **Regime filters whipsawed.** The breadth filter flipped 14 times in 2022 and 14 times in 2023, and stayed on through all of 2021 while the leaders fell.
+4. **A few stocks carry everything.** The typical trade loses money. Miss one or two big winners and the year is negative.
+5. **Design was flattered by 2020.** That year was unusually kind to this style.
+
+**Where it would break live**
+
+- **Overnight gaps through stops.** The worst single day was −15.1% for A and −13.1% for C. A stop does not cap that loss.
+- **Openings.** The model assumes the opening price plus 5–10 bp. Fast, news-driven names can cost more, most of all in B.
+- **Broker fees are extra.** At Abyan's rates ($0.0075 a share, $0.945 minimum) I estimate $190–$270 a year on top of the modelled costs. If the standard rate after the first month is double, that is about $385–$535. I could not confirm the later rate.
+- **Compliance can change after purchase.** A stock can fail the next quarterly screen, which forces a sale on the screen's schedule and not the strategy's.
+- **Behaviour.** Few people keep following rules through a five-year, 66% drawdown.
+
+**Bottom line.** 0.30% a day is not a realistic target for halal, long-only, unlevered stocks. If you want this exposure, a low-cost halal index fund is the benchmark to beat, and none of these beat it. SPUS has its own risks: it fell 28% in 2022 and is heavy in large technology companies. If you still want to explore momentum, paper trade A unchanged for at least a year before risking money, and judge it against SPUS.
+
+---
+
+## Method and limits
+
+**Data.** Minute bars for 2013-10 to 2026-03 including delisted stocks, rolled up to daily; Yahoo daily prices after that; SEC filings by acceptance time for the halal ratios. The panel has 3,326 sessions and 6,106 securities. Prices matched Yahoo closely: median daily difference 0.0 bp across 1,759 names. A check of 997 out-of-sample trades against Yahoo found two that differed by more than 2%, both reused tickers.
+
+**Halal screen.** Debt ≤ 30% of market cap, cash plus interest-bearing securities ≤ 30% of market cap, interest income ≤ 5% of revenue, plus business exclusions by industry code and a named list. I spot-checked names against Abyan's Sharia status.
+
+**The test was run twice, and both are logged** in `results/oos_runs.log`.
+
+| 2021–2026 CAGR | A | B | C |
+|---|---|---|---|
+| Run 1 | 13.1% | −7.5% | −0.4% |
+| Run 2 (reported above) | 8.4% | −6.8% | 1.3% |
+
+After run 1, I found stocks that should not have passed the screen, such as Sezzle and GameStop, and a bank linked to the wrong company. Run 2 fixes only that. The trading rules in `FROZEN.json` never changed. The verdict is the same in both.
+
+**Known limits**
+
+- **The screen is not a fatwa.** It uses industry codes and judgement. Some exclusions rely on today's status and are applied to the whole history. MVIS and AXTI, two of A's five best stocks, passed my screen when traded but are rated not halal by Abyan today.
+- **Prices from April 2026 cover surviving stocks only.** Results to March 2026: A 11.2%, B −3.3%, C 0.8%, SPUS 14.3% a year.
+- **Dividends on individual stocks are ignored,** while SPUS and SPY include them. This slightly understates the strategies. Purification is not modelled.
+- **The test is not perfectly blind.** I had general knowledge of how markets behaved after 2020 when choosing which ideas to test.
+- **The minute-bar archive has no stated licence.** It was used for private research and is not included here. Confirm with a paid source such as Norgate before relying on any figure.
+
+**Reproduce.** Run `01`–`05` to build the data, `evaluate.py "note"` for the scorecard, `robustness.py PART` for each check, `diagnose.py` for the failure analysis and `figures.py` for the chart. `test_engine.py` holds 9 tests, including a look-ahead check; all pass. Every trade is in `results/trades_*.csv`.
