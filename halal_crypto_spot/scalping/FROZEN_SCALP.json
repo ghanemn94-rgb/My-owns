@@ -1,0 +1,15 @@
+{
+  "design_window": "2018-04-01..2020-12-31 (1-minute Binance spot bars)",
+  "oos_window": "2021-01-01..2026-11-30, evaluated once",
+  "universe": "each quarter: BTC plus the 10 halal coins with highest trailing 90-day median volume at the prior day's close (universe.json)",
+  "candidates": {
+    "SC1 Volume Breakout": {"signal": "close >= prior 24h high AND 5-min volume > 7x its 24h average", "hold_min": 240, "slots": 4},
+    "SC2 Union": {"signal": "SC1 signal OR (5-min return > 5 sigma with taker-buy share > 60%) OR (15-min return < -5%)", "hold_min": 120, "slots": 3},
+    "SC3 Crash Bounce": {"signal": "15-min return < -5%", "hold_min": 240, "target": 0.03, "slots": 3}
+  },
+  "references_not_candidates": ["literal 0.3% take-profit with 1% stop", "SC2 that stops for the day at +0.3%", "random entry with SC2 exits"],
+  "costs_per_side": {"brief": 0.0020, "standard_exchange": 0.0012, "zero_fee_venue": 0.0003, "zero_fee_2x_stress": 0.0006},
+  "success_rule": "The 0.30%/day target counts as MET only if a candidate nets >= 0.30%/day geometric in BOTH 2022-2026 and 2024-2026 at 0.03%/side, and stays positive in both at 0.06%/side.",
+  "winner_rule": "Highest 2022-2026 net/day at 0.03%/side among candidates positive at 0.06%/side in 2022-2026 and 2024-2026; otherwise no winner.",
+  "robustness": ["entry delayed one extra minute", "neighbour parameters", "ex-top-3 coins", "year by year", "order size vs entry-minute volume"]
+}
