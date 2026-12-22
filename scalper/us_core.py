@@ -49,17 +49,22 @@ def momentum_path(day, hist_moves, prev_close, bars=None):
     return P, info
 
 
-def ibs_1550(day):
-    """internal bar strength at 15:50 (uses the first 76 five-minute bars)"""
-    hi, lo = np.nanmax(day["h"][:76]), np.nanmin(day["l"][:76]); return (day["c"][75]-lo)/max(hi-lo, 1e-9)
+def ibs_1550(day, end=78):
+    """internal bar strength ten minutes before the bell: 15:50 on normal days, 12:50 on half days (end = 42 bars)"""
+    n = end-2; hi, lo = np.nanmax(day["h"][:n]), np.nanmin(day["l"][:n]); return (day["c"][n-1]-lo)/max(hi-lo, 1e-9)
 
 
-def run(a, cost=2.5e-4, vol_target=None, n_bars=None, half_days=None):
+def session_bars(last_bar_count):
+    """78, or 42 when the finished session stopped at 13:00"""
+    return 42 if last_bar_count <= 42 else 78
+
+
+def run(a, cost=2.5e-4, vol_target=None, n_bars=None):
     """a: dict of (D,78) arrays. returns dict with daily net return, positions and diagnostics."""
     a = fill(a); D = len(a["o"]); mv = np.abs(a["c"]/a["o"][:, :1]-1); cl = a["c"][:, -1]; nb = np.full(D, 78) if n_bars is None else n_bars
     P = np.zeros((D, K)); gap = np.zeros(D); ibs = np.zeros(D)
     for d in range(D):
-        day = {k: a[k][d] for k in "ohlcv"}; ibs[d] = ibs_1550(day)
+        day = {k: a[k][d] for k in "ohlcv"}; ibs[d] = ibs_1550(day, session_bars(nb[d]))
         if d: gap[d] = split_adjusted_gap(a["o"][d, 0], cl[d-1])-1
         if d >= LOOK: P[d] = momentum_path(day, mv[d-LOOK:d], cl[d-1], nb[d])[0]
     dip = np.r_[0, (ibs[:-1] < IBS_MAX)*1.]; W = np.clip(P+dip[:, None], -1, 1)

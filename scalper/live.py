@@ -25,14 +25,14 @@ def state(sym, profile="full", now=None):
     if D < U.VOL_N+2: raise RuntimeError("not enough history")
     mv = np.abs(a["c"]/a["o"][:, :1]-1); cl = a["c"][:, -1]; mins = now.hour*60+now.minute-570; end = close_minute(now.date()); today = days[-1] == now.date() and mins < end; day = {k: a[k][-1] for k in "ohlcv"}
     done = lambda i: {k: a[k][i] for k in "ohlcv"}
-    y = -2 if today else -1; ib_prev = U.ibs_1550(done(y)); dip = ib_prev < U.IBS_MAX
+    y = -2 if today else -1; ib_prev = U.ibs_1550(done(y), U.session_bars(nb[y])); dip = ib_prev < U.IBS_MAX
     ret = np.array([U.split_adjusted_gap(a["o"][i, 0], cl[i-1])*cl[i]/a["o"][i, 0]-1 for i in range(1, D)]); hist = ret[:-1] if today else ret   # today's unfinished return never enters the volatility
     vt = PROFILES[profile]; scale = 1.0 if vt is None else min(1.0, vt/hist[-U.VOL_N:].std())
     out = dict(symbol=sym, time=now.strftime("%Y-%m-%d %H:%M ET"), price=float(cl[-1]), dip_from_yesterday=bool(dip), ibs_prev=round(float(ib_prev), 2), scale=round(float(scale), 2), momentum=0, levels=None, ibs_now=None)
     if today and mins >= 0:
         P, info = U.momentum_path(day, mv[-1-U.LOOK:-1], cl[-2], nb[-1]); out["momentum"] = int(info[-1]["pos"]) if info else 0; out["levels"] = info[-1] if info else None
         out["target"] = scale*float(np.clip(out["momentum"]+dip, -1, 1))
-        if nb[-1] >= end//5-2: out["ibs_now"] = round(float(U.ibs_1550(day)), 2); out["overnight_target"] = scale*float(out["ibs_now"] < U.IBS_MAX)
+        if nb[-1] >= end//5-2: out["ibs_now"] = round(float(U.ibs_1550(day, end//5)), 2); out["overnight_target"] = scale*float(out["ibs_now"] < U.IBS_MAX)
     else: out["target"] = scale*float(dip); out["note"] = "market closed: overnight position only"
     return out
 
