@@ -1,0 +1,20 @@
+# Research brief (read fully first)
+Goal: find intraday / short-horizon trading edges that survive realistic costs. The final portfolio target is ~0.3 %/day average, but an honest negative result is far more valuable than an overfit positive one. Never report a number you did not compute.
+## Data (all inside /tmp/claude-0/s/079399616019/scratchpad ; run scripts from that dir with `python3 yourscript.py`, `sys.path.insert(0,"lib")`)
+DEV ONLY. **The directory `locked/` is the untouched holdout. Never list, open, read, or run anything that touches it. Do not fetch any market data from the internet and do not use prices after the dev end date.**
+* Crypto perps (Binance USDT-M, ALL symbols incl. delisted -> survivorship free), dev = 2020-01-01..2025-06-30
+  - `data/panel/1h`, `data/panel/15m`: memmapped T x N float32 npy; use `from core import *; p=Panel("1h"); p.o p.h p.l p.c p.qv p.n p.tbq p.fund p.t p.syms`. (NaN = not trading.) `universe(p,topk,exclude=STABLE)` gives a point-in-time liquidity mask.
+  - `data/um5m_dev/<SYM>.parquet`: 5m bars per symbol; `data/um1m_dev/<SYM>.parquet` 1m bars for majors + PAXG/XAU perps; `data/spot1m_dev/` PAXG,BTC,ETH,XAUT spot 1m. columns t(open ms UTC),o,h,l,c,qv(quote volume),n(trades),tbq(taker-buy quote volume)
+* US equities, dev = 2016-01..2024-12 (New York time)
+  - `data/us1m/<YYYY-MM>.parquet` 1m incl. pre/after-market for ~40 key ETFs/megacaps (SPY QQQ TQQQ SQQQ SOXL SOXS IWM NVDA TSLA AAPL AMD COIN MSTR ...). loader `us1.mat(ticker,d0,d1)` -> day x 390 RTH matrices
+  - `data/us5m/<YYYY-MM>.parquet` 5m RTH bars, every liquid ticker (m5 = minute of day, 570 = 09:30); `data/usday/` daily bars (+ premarket vol/high/low), prices NOT split adjusted -> guard overnight ratios.
+  - `data/usrv1m/<YYYY-MM>.parquet` 1m RTH bars for the 60 names with highest first-5-minute relative volume each day; `data/usrv_c_<YYYY-MM>.parquet` the candidate table (rv, atr, adv, rk ...).
+## Engine
+`lib/core.py` (read it): `bt_weights(p,W)` trades at next bar OPEN, charges fee 5 bps taker + slip_bps(volume) per side, plus funding. For event/limit-order strategies write a numba simulator; rules: signals use closed bars only; market fills at next bar open + slippage; limit fills only when price trades THROUGH the limit by >=2 bps (maker fee 2 bps, no slippage) and never in the signal bar; stop fills at stop (or bar open if gapped) + slippage; if stop and target are both touched in one bar assume the stop. US: slippage >= max(1 cent, 2 bps) per side for liquid ETFs/megacaps, >= 5 bps per side for stop orders on stocks in play near the open, commission 0.0035 $/share.
+## Method rules
+1. Split dev: design on the first part (crypto <=2023-06; US <=2021-12), confirm on the rest of dev. Report both. No parameter chosen from the confirm part.
+2. Prefer few parameters, plateau not peak: show neighbouring parameters. Count every configuration you tried (n_trials) and report it.
+3. Report net mean %/day (at gross leverage 1 and at the leverage you propose), Sharpe, maxDD, per-year table, trades/day, average cost per trade, average edge per trade in bps.
+4. Check: does it survive 2x costs? one extra bar of delay? removing the best 1 % of days? long and short legs separately? Are the profits concentrated in a few symbols?
+5. Machine is shared: 4 cores, 15 GB RAM. Set OMP/POLARS/NUMBA threads to 1, keep each process < 2.5 GB, never more than one heavy process at once; vectorise / numba. Keep each command under ~2 minutes; run longer ones in background with a log.
+6. Write code under `work/<your-key>/`. For every strategy you consider alive write `work/<your-key>/strategy.py` exposing `daily_returns(root="data", start=None, end=None) -> (np.ndarray days as datetime64[D], np.ndarray net daily returns at gross leverage as specified)`; it must locate ALL inputs relative to `root` (so I can later run it once against the holdout root that has the same folder layout) and must not hardcode dates. For crypto use `Panel(tf, root=root+"/panel")`. Also save `work/<your-key>/dev_daily.csv` (day,ret).
