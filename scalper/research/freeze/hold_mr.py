@@ -1,0 +1,9 @@
+import sys; sys.path[:0]=["lib","work/mrev"]; import numpy as np, strategy as M; from core import stats
+R="work/final/mr_root"; d1,r1,X1=M.leg_s1(R); d2,r2,X2=M.leg_s2(R); a=min(d1[0],d2[0]); b=max(d1[-1],d2[-1]); g=np.arange(a,b+1); s1=np.zeros(len(g)); s2=np.zeros(len(g)); s1[(d1-a).astype(int)]=r1; s2[(d2-a).astype(int)]=r2
+C=np.genfromtxt("work/mrev/dev_daily.csv",delimiter=",",skip_header=1,dtype=None,encoding=None); cd=np.array([x[0] for x in C],dtype="datetime64[D]"); cr=np.array([x[1] for x in C],float); L=np.load("work/mrev/legs.npz")
+lo,hi=np.datetime64("2025-04-15"),np.datetime64("2025-06-20"); q=(g>=lo)&(g<hi); w=(cd>=lo)&(cd<hi); print("overlap with dev file: max diff",np.abs((s1+s2)[q]-cr[w]).max(),"n",q.sum())
+np.savez("work/final/sealed_mr.npz",d=g,s1=s1,s2=s2,pnl=X2["pnl"],g0=X2["g0"])
+def pr(n,r): s=stats(r,365); y=np.sort(r)[::-1]; k=max(1,len(r)//100); print(f"{n:22s} n{s['n']} {s['mean_day_pct']:.3f}%/d SR {s['sharpe']:.2f} t {s['t']:.2f} DD {s['maxdd_pct']:.1f} worst {s['worst_day']:.1f} best {s['best_day']:.1f} x{s['total_x']:.2f} | w/o best1% {100*(r.sum()-y[:k].sum())/len(r):.3f} | active days {100*(r!=0).mean():.0f}%"); return s
+k=(g>=np.datetime64("2025-07-01"))&(g<np.datetime64("2026-12-01")); print("== HOLDOUT 2025-07..2026-11"); pr("S1 majors 1m",s1[k]); pr("S2 top50 5m",s2[k]); pr("COMBO",(s1+s2)[k]); mo=g[k].astype("datetime64[M]"); r=(s1+s2)[k]; print("monthly"," ".join(f"{str(v)[2:]}:{100*r[mo==v].sum():.1f}" for v in np.unique(mo)))
+e=np.cumsum(X2["pnl"]); t=X2["g0"]+np.arange(len(e))*300000; j=t>=np.datetime64("2025-07-01","ms").astype(int); e=e[j]; print("S2 intraday DD on 5m closes (additive)",round(100*(e-np.maximum.accumulate(e)).min(),1))
+print("trades S2 in holdout",int((X2["Q"][:,-2]*300000+X2["g0"]>=np.datetime64("2025-07-01","ms").astype(int)).sum()))
