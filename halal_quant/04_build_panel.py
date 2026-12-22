@@ -28,8 +28,11 @@ fil['key'] = fil.key.fillna(fil.cik.map(cur.drop_duplicates('cik_str').set_index
 curp = set(zip(cur.key, cur.cik_str)); ext = fil[['cik', 'filed']].merge(cur[['cik_str', 'key']], left_on='cik', right_on='cik_str')                    # current ticker is also a claim from the first filing after the company's last prefix-ticker claim
 lastk = fil.sort_values('filed').groupby('cik').key.last(); ext = ext[(ext.key != ext.cik.map(lastk)) & (ext.filed >= END - pd.Timedelta('400D'))]; fil = pd.concat([fil, ext[['key', 'cik', 'filed']]])
 cl = fil.groupby(['key', 'cik']).filed.agg(['min', 'max', 'size']).reset_index(); cl['cur'] = [(k, c) in curp for k, c in zip(cl.key, cl.cik)]; drop = []
+# shared prefix -> owner = company the SEC lists under that ticker today; else a company that did not itself trade under another ticker at the time; else the larger balance sheet (a shell once using the prefix must not own a listed company's prices)
+con.register('ad', dom[['adsh', 'cik']]); ast = con.execute(f"select cik, median(value) a from read_parquet({sorted(glob.glob(f'{ROOT}/sec/num_*.parquet'))}) join ad using(adsh) where tag='Assets' and qtrs=0 group by 1").df().set_index('cik').a; cl['assets'] = cl.cik.map(ast).fillna(0)
+ct1 = cur.drop_duplicates('cik_str').set_index('cik_str').key; tk0 = tk.groupby('key').agg(d0=('d0', 'min'), d1=('d1', 'max')); tk0 = tk0.apply(pd.to_datetime); own2 = cl.cik.map(ct1); cl['own'] = ~((own2 != cl.key) & own2.isin(tk0.index) & (own2.map(tk0.d0) <= cl['min'] + pd.Timedelta('90D')) & (own2.map(tk0.d1) >= cl['max'] - pd.Timedelta('90D')))
 for k, g in cl[cl.key.duplicated(keep=False)].groupby('key'):                                            # several filers share a prefix (e.g. a subsidiary): one owner at a time
-    g = g.sort_values(['cur', 'size'], ascending=False).reset_index(drop=True)
+    g = g.sort_values(['cur', 'own', 'assets'], ascending=False).reset_index(drop=True)
     for i in range(1, len(g)):
         for q in range(i): drop.append((k, g.cik[i], g['min'][q] - pd.Timedelta('60D'), g['max'][q] + pd.Timedelta('60D')))
 dr = pd.DataFrame(drop, columns=['key', 'cik', 'lo', 'hi']); mm = fil.reset_index(drop=True).reset_index().merge(dr, on=['key', 'cik']); fil = fil.reset_index(drop=True).drop(mm['index'][(mm.filed >= mm.lo) & (mm.filed <= mm.hi)].unique())
