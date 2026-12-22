@@ -81,7 +81,7 @@ def side_cost(px, adv, mc, m, order='market', level='base', notional=1e4, play=F
     """per-side cost fraction. m = minute bar of the fill (0..389). order: market | stop (extra half-spread in base) | limit (commission only; use pen() as the trade-through) | close (closing print). play = stock in play (gap>=4% or first-5-min relative volume>=2): wider spread before 10:00. Swing fills at the daily open: use order='open'."""
     h = half_spread(px, adv, mc, level); k = commission(px, notional, level); b = level == 'base'
     if order == 'limit': return k
-    if order == 'close': return np.where(np.asarray(adv) >= 1e8, 3. if b else 1.5, 5.5 if b else 3.) / 1e4 + k
+    if order == 'close': ab = (np.asarray(adv) >= 1e9) | ((np.asarray(mc) >= 10e9) & (np.asarray(adv) >= 1e8)); return np.where(ab, 3. if b else 1.5, 5.5 if b else 3.) / 1e4 + k      # fixed before the freeze: mid-caps (mcap < $10B) pay the C/D rate
     if order == 'open': return h * (2. if b else 1.5) + k
     f = np.maximum(.6, .6 * (390 / np.maximum(np.asarray(m, float), 5)) ** .4); f = f if b else 1 + (f - 1) / 2; s = h * f; s = np.where(np.asarray(play) & (np.asarray(m) < 30), np.maximum(s, 9e-4 if b else 5e-4), s); return s * (2 if order == 'stop' and b else 1) + k
 def pen(px, adv, mc, level='base'): """trade-through (in $) needed before a resting limit counts as filled"""; return np.maximum(.01, half_spread(px, adv, mc, 'base') * np.asarray(px)) if level == 'base' else np.full(np.shape(px), .01)

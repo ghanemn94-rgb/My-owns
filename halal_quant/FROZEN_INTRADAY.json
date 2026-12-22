@@ -1,0 +1,89 @@
+{
+ "frozen_on": "2026-12-22",
+ "design_window": [
+  "2015-01-01",
+  "2020-12-31"
+ ],
+ "oos_window": [
+  "2021-01-01",
+  "2026-03-31"
+ ],
+ "oos_note": "minute bars end 2026-03-31. The minute data of 2021+ was never used for any rule. The DAILY data of 2021+ was already used once for the first report, so for the swing rules this test is weaker than for the same-day rules.",
+ "question": "Does any long-only, unlevered, cash-settled scalping or swing rule on halal US stocks net 0.30% a trading day?",
+ "hurdles": {
+  "target": "0.30% a day net at base cost",
+  "owner_goal_from_other_work": "0.16% a day (50% a year)",
+  "useful": "beats SPUS over the same days"
+ },
+ "primary": "STACK",
+ "frozen": [
+  {
+   "code": "STACK",
+   "id": "X_STACK_OVERSOLD_LIMIT_PLUS_LOSER",
+   "rule": "One cash account, 5 slots of 20% of equity. All signals use data up to the close of day t; orders act on day t+1. Sale money can be spent only from the next session.\n\nUNIVERSE at the close of t: D['elig'] (halal, raw price >= $5, 20-day dollar volume >= $20M). Exclude ticker DWTI, an oil note wrongly labelled as a halal stock.\n\nBOOK 1, first call on the cash.\n- Signal: 20-day dollar volume >= $100M; ATR63/close in the top half of eligible names; Wilder RSI(3) of closes < 20. Rank by lowest RSI(3), ties by higher ATR rank.\n- Order: before the open of t+1, rest a day-only buy limit at the daily-panel low of day t x 0.98 on the best N names not already held. N = slots empty before that morning's sales. Each order reserves its slot whether or not it fills. Orders are cancelled at 15:50.\n- Fill: only if the day's low before 15:50 <= limit - pen, where pen = max($0.01, base half-spread x price). At optimistic cost, pen = $0.01. Fill price = min(open, limit).\n- Exit: from the day after entry, a sell limit at the previous close x 1.03, renewed daily, filled if high >= target + pen at max(open, target). Otherwise sell at the open after 10 sessions held. No stop.\n\nBOOK 2, uses slots still empty at 15:50 of t+1.\n- Signal: 63-day return volatility above the 80th percentile of eligible names. No event in the last 5 sessions (event = open gap of 4% or more either way AND volume >= 2.5x the 50-day average lagged one day).\n- Gate: 20-day standard deviation of the equal-weight eligible-universe return is above its rolling 252-day 60th percentile.\n- Rank by the most negative 5-day return minus the median 5-day return of eligible names in the same 2-digit SIC group (universe median if the group has fewer than 5 names).\n- Buy at market at the first print from 15:50. Never more than 3 book-2 positions open, INCLUDING on days with no book-1 signal.\n- Exit: market at the open after 10 sessions held. No stop, no target.\n\nSIZE: min(equity/5, settled cash, 1% of 20-day dollar volume). Skip if below 25% of a slot. Names that vanish from the data exit at the last price, less 30% if performance-related.",
+   "design_day_net": {
+    "base": 0.1283,
+    "opt": 0.1337,
+    "base_x2": 0.1111
+   },
+   "passed_design_gate": true
+  },
+  {
+   "code": "F12",
+   "id": "F12_STACK_LEADERS",
+   "rule": "One cash account. All orders are sorted by day, minute, then score. Each takes min(target size, settled cash, 1% of 20-day dollar volume, room under its cap) and is skipped below 25% of target size. A stock already held is skipped. Sale money can be spent from the next session.\n\n(1) W6h20, no cap.\n- Setup at the close of t-1: halal-eligible; 20-day mean of (high/low - 1) >= 5%; 126-day return percentile >= 0.80 among liquid names; EMA9 > EMA21 > EMA50; close <= 0.97 x the 10-day high; that high was 3-7 sessions ago; low within 0.5 x ATR20 of any of the three EMAs; more than 50% of eligible stocks above their SMA50.\n- Trigger on day t: S = the highest of the three prior-close EMAs that is below the day's first print. At the end of each 5-minute block (bars 9, 14, ..., 239), if the day's low < S and last close > S and last close > session VWAP, buy the open of the next bar that exists.\n- Stop = day low so far - $0.01. Skip if the stop distance > min(3%, half the 20-day range).\n- Size = min(1% of equity / stop distance, 34%).\n- Exit on the stop (from the entry bar on, at min(open, stop)) or at the closing print of the 20th session after entry.\n\n(2) GAP20, open value at most 35% of equity.\n- Data through the 15:48 bar, eligible at t-1: first print / prior close - 1 >= 5%; volume so far >= 2x the 50-day mean daily volume; last price > open; last price in the upper half of the day's range. Rank by gap / (ATR20/prior close).\n\n(3) LEAD20, open value at most 35% of equity.\n- Last price > SMA50 (through t-1); ATR20/price in the top half of eligible names. Rank by the 126-session return.\n\nFor (2) and (3): the best 15 names a day are candidates. Buy the first print from 15:50, 20% of equity each, no stop, sell at the closing print of the 20th session after entry.",
+   "design_day_net": {
+    "base": 0.1499,
+    "opt": 0.1573,
+    "base_x2": 0.1323
+   },
+   "passed_design_gate": true
+  },
+  {
+   "code": "S1",
+   "id": "S1_DEEP_LIMIT_ARMED",
+   "rule": "UNIVERSE, prior close only: halal-eligible (Y.el), 20-day dollar volume >= $100M, raw price >= $20, ATR20/prior close >= 4%.\n\nLIMIT: P = last trade close at or before bar 29 (09:59). A = ATR20 of the prior close in dollars. Limit L = P - 1.0 x A, fixed for the day.\n\nARM: from bar 30, at the close of the first bar whose low <= L + 0.15 x A, send a buy limit at L. It is live from the next bar to bar 330 (bar 150 on early-close days).\n\nSLOTS: 2, each 1/2 of start-of-day equity, taken in order of arming minute, ties by higher ATR/price, then column number. An unfilled order holds its slot until it expires; a filled one holds it for the day. One order per stock per day.\n\nFILL: first live bar with low <= L - max($0.01, base half-spread x prior close); at optimistic cost the needed trade-through is $0.01. Fill price = min(bar open, L).\n\nEXIT: closing print. No stop, no target.\n\nCOSTS: commission only on entry; closing-print cost plus commission on exit, at $25,000 a trade.\n\nBAD PRINTS: ignore a bar whose close is more than 20% from the last close if the next bar returns to within 10% of that last close. A low more than 0.5 x A below the bar's open, close and the last close cannot fill unless the next bar's low retraces at least half that distance.",
+   "design_day_net": {
+    "base": 0.0577,
+    "opt": 0.0664,
+    "base_x2": 0.0444
+   },
+   "passed_design_gate": false,
+   "why_included": "best same-day rule any search group found; it failed the design gate (only 58% of its grid cells were positive) but gives the scalping belief its fair test"
+  }
+ ],
+ "context": {
+  "note": "Best rule of each other family, run on the same days for completeness. Declared before the lock was opened; none of them can be promoted to a recommendation on the strength of this test.",
+  "W1": "book 1 of STACK alone, +1.75% target",
+  "W1_K3_T3": "book 1 alone, 3 slots, +3% target, 10 sessions",
+  "W4": "book 2 family alone, bought at the open, 8 slots",
+  "S5": "abnormal gap down, limit 1 ATR below the open, sold at 13:30",
+  "ORB": "published 5-minute opening-range breakout, stop 10% of ATR, top 20 by relative volume, long only, no leverage",
+  "ORBX": "same breakout, liquid mid-caps only, no stop, 5 slots",
+  "W7": "random forest ranks large caps each evening, buy top 2 at the open, hold 5 sessions; yearly walk-forward on the prior 3 years, mean of 4 seeds",
+  "design_day_net_base": {
+   "W1": 0.0729,
+   "W1_K3_T3": 0.0948,
+   "W4": 0.0888,
+   "S5": 0.0192,
+   "ORB": -0.3262,
+   "ORBX": -0.038,
+   "W7_seed0": 0.0958
+  }
+ },
+ "costs": "intra.side_cost: base, optimistic and base x 2. The closing-print rate for mid-caps was corrected (3.0 -> 5.5 bp base) before this freeze.",
+ "protocol": "scalp/locked.py oos once per rule, $50,000 flat start, cash account with next-day settlement. Report base, opt and 2x cost, each year, 2021-23 vs 2024-26, without the best 5 days and best 5 stocks. No rule, parameter or cost may change afterwards; a coding error found later is reported together with the first number.",
+ "cells_searched": 838,
+ "code_sha256": {
+  "intra.py": "808e63ce3c47012cd88555936a6f2c7411848c2ecd4ead44dab016ab2394b342",
+  "lib.py": "c21884003e80efd5bf2483618020209bbe4a206b206ec3784064bdea2c18b94b",
+  "swing.py": "7b57e59811aad312bd9781e5c76dc4191654cf9b197be610b6d008a25a568a87",
+  "scalp/locked.py": "c8a26569e840a4faee5966b8bff58fd11dba7c001d3dfff6ae3a0bfd046a59b3",
+  "scalp/check_swing_reversion.py": "c91faab97ce069be454acda13e0f7809fd16367071d2e38d24155b90868e9562",
+  "scalp/swing_leaders_and_free.py": "ece54119b9ef1dd5c679eebbb2d3c0f4d5280963963d3fe47d89571a5e545769",
+  "scalp/passive_scalps.py": "23497ffcb7d3df68ef02bddfa56f83f2c79d85c36d674dccaad96178ea3d1270",
+  "scalp/open_vwap.py": "4c6d35a94beb3495724ca5a8138910fc385171ca464373df47d796ee5101b18a",
+  "scalp/check_published_daytrade.py": "5ef181b8735d4b2643f8cbb1cf3ead8db47a38f06bb9d1b6d73a7bf658000dbe",
+  "scalp/ml.py": "767be2229ae3d7003ae00e7b593952d5ff405b85fccc5392ea75268fe07d735f"
+ }
+}
