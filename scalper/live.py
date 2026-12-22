@@ -10,7 +10,11 @@ from . import us_core as U, yahoo as Y
 
 PAIRS = {"TQQQ": "SQQQ", "SOXL": "SOXS"}                # long ETF -> inverse ETF used for shorts
 LEDGER = os.path.join(os.path.dirname(__file__), "paper_ledger.json")
-PROFILES = {"full": None, "balanced": 0.04}             # daily-volatility target, None = always 1x of the sleeve
+PROFILES = {"full": (1.0, None), "balanced": (1.0, 0.04), "careful": (0.5, 0.03)}   # (largest size, daily-volatility target of the ETF)
+
+
+def size(profile, sigma20):
+    cap, vt = PROFILES[profile]; return cap if vt is None else min(cap, vt/sigma20)
 
 
 def close_minute(d):
@@ -27,11 +31,12 @@ def state(sym, profile="full", now=None):
     done = lambda i: {k: a[k][i] for k in "ohlcv"}
     y = -2 if today else -1; ib_prev = U.ibs_1550(done(y), U.session_bars(nb[y])); dip = ib_prev < U.IBS_MAX
     ret = np.array([U.split_adjusted_gap(a["o"][i, 0], cl[i-1])*cl[i]/a["o"][i, 0]-1 for i in range(1, D)]); hist = ret[:-1] if today else ret   # today's unfinished return never enters the volatility
-    vt = PROFILES[profile]; scale = 1.0 if vt is None else min(1.0, vt/hist[-U.VOL_N:].std())
+    scale = size(profile, hist[-U.VOL_N:].std())
     out = dict(symbol=sym, time=now.strftime("%Y-%m-%d %H:%M ET"), price=float(cl[-1]), dip_from_yesterday=bool(dip), ibs_prev=round(float(ib_prev), 2), scale=round(float(scale), 2), momentum=0, levels=None, ibs_now=None)
     if today and mins >= 0:
         P, info = U.momentum_path(day, mv[-1-U.LOOK:-1], cl[-2], nb[-1]); out["momentum"] = int(info[-1]["pos"]) if info else 0; out["levels"] = info[-1] if info else None
-        out["target"] = scale*float(np.clip(out["momentum"]+dip, -1, 1))
+        k = info[-1]["k"] if info else 0; want = np.clip(P+dip, -1, 1); held = U.cash_rule(want, float(dip))
+        out["target"] = scale*float(held[k]); out["blocked"] = bool(held[k] != want[k])
         if nb[-1] >= end//5-2: out["ibs_now"] = round(float(U.ibs_1550(day, end//5)), 2); out["overnight_target"] = scale*float(out["ibs_now"] < U.IBS_MAX)
     else: out["target"] = scale*float(dip); out["note"] = "market closed: overnight position only"
     return out
@@ -40,6 +45,7 @@ def state(sym, profile="full", now=None):
 def describe(s):
     t = s["target"]; etf = s["symbol"] if t >= 0 else PAIRS[s["symbol"]]; line = f"{s['symbol']:5s} {s['price']:.2f}  ->  " + (f"HOLD {abs(t):.0%} of sleeve in {etf}" if t else "CASH")
     line += f"   [momentum {s['momentum']:+d}, dip {'yes' if s['dip_from_yesterday'] else 'no'} (IBS {s['ibs_prev']}), scale {s['scale']}]"
+    if s.get("blocked"): line += "\n       no new position today: this sleeve already sold once, its cash is unsettled"
     if s["levels"]: L = s["levels"]; line += f"\n       band {L['lower']:.2f} - {L['upper']:.2f}, VWAP {L['vwap']:.2f}"
     if s.get("overnight_target") is not None: line += f"\n       at the 16:00 close hold {s['overnight_target']:.0%} {s['symbol']} overnight (IBS now {s['ibs_now']})"
     return line
@@ -62,14 +68,14 @@ def paper(profile, capital, cost_bps=5.0):
 def replay(profile):
     R = []; dd = None
     for sym in PAIRS:
-        d, a, nb = Y.cube(Y.fetch(sym)); x = U.run(a, n_bars=nb, vol_target=PROFILES[profile]); R.append(x["net"]); dd = d
+        d, a, nb = Y.cube(Y.fetch(sym)); x = U.run(a, n_bars=nb, vol_target=PROFILES[profile][1], cap=PROFILES[profile][0]); R.append(x["net"]); dd = d
     r = np.mean(R, 0)[U.VOL_N:]; dd = dd[U.VOL_N:]
     for d, x in zip(dd, r): print(d, f"{100*x:+.2f}%")
     print(f"{len(r)} sessions, mean {100*r.mean():.3f}%/day, total {100*(np.prod(1+r)-1):+.1f}%, worst day {100*r.min():.1f}%")
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["signal", "paper", "replay"]); ap.add_argument("--profile", choices=list(PROFILES), default="balanced"); ap.add_argument("--capital", type=float, default=10000); ap.add_argument("--loop", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["signal", "paper", "replay"]); ap.add_argument("--profile", choices=list(PROFILES), default="careful"); ap.add_argument("--capital", type=float, default=10000); ap.add_argument("--loop", action="store_true"); a = ap.parse_args()
     if a.cmd == "replay": return replay(a.profile)
     while True:
         if a.cmd == "signal": print("\n".join(describe(state(s, a.profile)) for s in PAIRS))

@@ -59,8 +59,21 @@ def session_bars(last_bar_count):
     return 42 if last_bar_count <= 42 else 78
 
 
-def run(a, cost=2.5e-4, vol_target=None, n_bars=None):
-    """a: dict of (D,78) arrays. returns dict with daily net return, positions and diagnostics."""
+def cash_rule(path, start):
+    """cash account: once something was sold today its proceeds are unsettled, so no NEW intraday position is opened after a sale
+    (the weak-close purchase at the bell is still fine: it is sold at the next close, after settlement).
+    path: wanted position per half-hour segment, start: position carried from yesterday -> position actually held"""
+    out = np.array(path, float); pos, sold = float(start), False
+    for k, w in enumerate(out):
+        if w != 0 and w != pos and (sold or pos != 0): w = 0.
+        if w != pos: sold = sold or pos != 0; pos = w
+        out[k] = w
+    return out
+
+
+def run(a, cost=5e-4, vol_target=None, n_bars=None, cash=True, cap=1.0):
+    """a: dict of (D,78) arrays. returns dict with daily net return, positions and diagnostics.
+    cost: flat cost per side. 5 bp is a cautious stand-in for the measured spreads + commissions used in research/us/sim.py."""
     a = fill(a); D = len(a["o"]); mv = np.abs(a["c"]/a["o"][:, :1]-1); cl = a["c"][:, -1]; nb = np.full(D, 78) if n_bars is None else n_bars
     P = np.zeros((D, K)); gap = np.zeros(D); ibs = np.zeros(D)
     for d in range(D):
@@ -68,11 +81,12 @@ def run(a, cost=2.5e-4, vol_target=None, n_bars=None):
         if d: gap[d] = split_adjusted_gap(a["o"][d, 0], cl[d-1])-1
         if d >= LOOK: P[d] = momentum_path(day, mv[d-LOOK:d], cl[d-1], nb[d])[0]
     dip = np.r_[0, (ibs[:-1] < IBS_MAX)*1.]; W = np.clip(P+dip[:, None], -1, 1)
+    if cash: W = np.array([cash_rule(w, s) for w, s in zip(W, dip)])
     px = np.concatenate([a["o"][:, ::STEP], cl[:, None]], 1); seg = px[:, 1:]/px[:, :-1]-1
     day_ret = (1+gap)*np.prod(1+seg, 1)-1
-    sc = np.ones(D)
+    sc = np.full(D, float(cap))
     if vol_target:
-        for d in range(D): sc[d] = min(1, vol_target/day_ret[d-VOL_N:d].std()) if d >= VOL_N else 0
+        for d in range(D): sc[d] = min(cap, vol_target/day_ret[d-VOL_N:d].std()) if d >= VOL_N else 0
     tr = np.abs(np.diff(np.concatenate([dip[:, None], W], 1), axis=1)).sum(1) + np.abs(np.r_[dip[1:], 0]-W[:, -1])
     r = sc*(dip*gap + (W*seg).sum(1) - tr*cost)
     return dict(net=r, W=W*sc[:, None], dip=dip*sc, scale=sc, trades=tr, ibs=ibs, bh=day_ret)
