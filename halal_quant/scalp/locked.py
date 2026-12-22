@@ -1,18 +1,25 @@
 """One harness for the frozen scalp/swing rules. It calls the exact frozen code and only changes the period.
-usage: locked.py design|dry|oos  RULE...      RULE in STACK F12 S1 W1 W1_K3_T3 W4 S5 ORB ORBX W7      then: locked.py design|dry|oos table
+usage: locked.py design|dry|oos|oosfix  RULE...      RULE in STACK F12 S1 W1 W1_K3_T3 W4 S5 ORB ORBX W7      then: locked.py design|dry|oos table
 design: design panel, 2015-2020 (must reproduce the design numbers).  dry: FULL panel, still 2015-2020 only (proves the row mapping before the lock is opened).
-oos: FULL panel, 2021-01-01 .. 2026-03-31 (last minute bar we have), $50,000 flat start. Refuses to run without FROZEN_INTRADAY.json. Every oos run is appended to results/scalp/oos_log.csv."""
+oos: FULL panel, 2021-01-01 .. 2026-03-31 (last minute bar we have), $50,000 flat start. Refuses to run without FROZEN_INTRADAY.json. Every oos run is appended to results/scalp/oos_log.csv.
+oosfix: the same, without three leveraged funds that were mislabelled as halal companies (data error found after the first run; both results are reported)."""
 import os, sys, json, time; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path[:0] = [ROOT, HERE]
 import numpy as np, pandas as pd, lib, intra as I
-MODE = sys.argv[1]; OOS = MODE == 'oos'; YRS = range(2021, 2027) if OOS else range(2015, 2021); START, END = ('2021-01-01', '2026-03-31') if OOS else ('2015-01-01', '2020-12-31'); WK = f'{lib.ROOT}/work/lock_{MODE}_'; RES = f'{ROOT}/results/scalp'
+MODE = sys.argv[1]; OOS = MODE in ('oos', 'oosfix'); FUNDS = ('GUSH', 'CWEB', 'DWTI')      # leveraged funds that the SEC ticker table links to unrelated companies; found AFTER the first oos run
+YRS = range(2021, 2027) if OOS else range(2015, 2021); START, END = ('2021-01-01', '2026-03-31') if OOS else ('2015-01-01', '2020-12-31'); WK = f'{lib.ROOT}/work/lock_{MODE}_'; RES = f'{ROOT}/results/scalp'
 if OOS and not os.path.exists(f'{ROOT}/FROZEN_INTRADAY.json'): raise SystemExit('locked: commit FROZEN_INTRADAY.json first')
-_load = lib.load; lib.load = lambda design=True, **k: _load(design=MODE == 'design', **k); LV = [('base', 'base', 1.), ('opt', 'opt', 1.), ('base_x2', 'base', 2.)]; geo = lambda r: 100 * np.expm1(np.log1p(r).mean())
+_load = lib.load; 
+def _ld(design=True, **k):
+    D = _load(design=MODE == 'design', **k)
+    if MODE == 'oosfix': b = np.isin(D['meta'].ticker.values, FUNDS); [D[q].__setitem__((slice(None), b), False) for q in ('elig', 'halal', 'liq')]
+    return D
+lib.load = _ld; LV = [('base', 'base', 1.), ('opt', 'opt', 1.), ('base_x2', 'base', 2.)]; geo = lambda r: 100 * np.expm1(np.log1p(r).mean())
 def out(rule, lv, r, G, w=None, inv=np.nan, **x):
     """r daily net return of the whole account; G trades with t (entry row), gross, net, ticker, w (share of equity)"""
     r = pd.Series(np.asarray(r, float), pd.DatetimeIndex(r.index), name='r'); e = (1 + r).cumprod(); g = G.gross.values; mu = g.mean(); c = pd.Series(g - mu).groupby(np.asarray(G.t)).sum(); y = r.index.year; cov = (r.index >= '2020-02-01') & (r.index <= '2020-04-30')
     q = dict(mode=MODE, rule=rule, level=lv, day_net=geo(r), CAGR=100 * (e.iloc[-1] ** (252 / len(r)) - 1), DD=100 * (e / np.maximum(e.cummax(), 1) - 1).min(), sharpe=r.mean() / r.std() * 252 ** .5, days=len(r), trades=len(G), win=100 * (G.net > 0).mean(), gross_bp=1e4 * mu, net_bp=1e4 * G.net.mean(), t=mu / (np.sqrt((c ** 2).sum()) / len(g)), invested=inv, ex5days=geo(r.drop(r.nlargest(5).index)), exFA20=geo(r[~cov]), final=5e4 * e.iloc[-1], **{f'y{k}': geo(v) for k, v in r.groupby(y)}, **({'p1_21_23': geo(r[y <= 2023]), 'p2_24_26': geo(r[y >= 2024])} if OOS else {}), **x)
     r.to_frame().to_parquet(f'{WK}r_{rule}_{lv}.parquet'); G.to_parquet(f'{WK}g_{rule}_{lv}.parquet'); pd.DataFrame([q]).to_csv(f'{WK}q_{rule}_{lv}.csv', index=False)
-    if OOS: L = f'{RES}/oos_log.csv'; pd.DataFrame([dict(run=time.strftime('%F %T'), rule=rule, level=lv, day_net=q['day_net'], CAGR=q['CAGR'], DD=q['DD'], trades=q['trades'])]).to_csv(L, mode='a', header=not os.path.exists(L), index=False)
+    if OOS: L = f'{RES}/oos_log.csv'; pd.DataFrame([dict(run=time.strftime('%F %T'), mode=MODE, rule=rule, level=lv, day_net=q['day_net'], CAGR=q['CAGR'], DD=q['DD'], trades=q['trades'])]).to_csv(L, mode='a', header=not os.path.exists(L), index=False)
     print({k: round(v, 4) if isinstance(v, float) else v for k, v in q.items()}, flush=True)
 # ---------------------------------------------------------------- swing rules on the limit-order book (STACK = primary)
 _L = {}

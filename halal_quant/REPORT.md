@@ -1,6 +1,6 @@
 # Halal US equities at 0.30% a day: test result
 
-**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000.
+**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E.
 
 ![Growth of $50,000 out of sample, and the 48 parameter variants before and after 2021](results/oos_overview.png)
 
@@ -178,7 +178,7 @@ Each strategy is one continuous run; every window is rebased to $50,000. 2026 ru
 
 ## D. The winner, and where it breaks
 
-**There is no winner to trade.** Engine C was the pre-declared choice and it failed. A Leaders did best of the three, but picking it now would be hindsight. It also trailed SPUS, and lost 66% on the way.
+**There is no winner to trade.** Engine C was the pre-declared choice and it failed. A Leaders did best of the three, but picking it now would be hindsight. It also trailed SPUS over the full period, and lost 66% on the way.
 
 **What went wrong**
 
@@ -196,7 +196,80 @@ Each strategy is one continuous run; every window is rebased to $50,000. 2026 ru
 - **Compliance can change after purchase.** A stock can fail the next quarterly screen, which forces a sale on the screen's schedule and not the strategy's.
 - **Behaviour.** Few people keep following rules through a five-year, 66% drawdown.
 
-**Bottom line.** 0.30% a day is not a realistic target for halal, long-only, unlevered stocks. If you want this exposure, a low-cost halal index fund is the benchmark to beat, and none of these beat it. SPUS has its own risks: it fell 28% in 2022 and is heavy in large technology companies. If you still want to explore momentum, paper trade A unchanged for at least a year before risking money, and judge it against SPUS.
+**Bottom line.** 0.30% a day is not a realistic target for halal, long-only, unlevered stocks. If you want this exposure, a low-cost halal index fund is the benchmark to beat, and none of these beat it over the full 2021–2026 period. A Leaders did beat it from 2022 on (14.5% against 11.3% a year) with a deeper drawdown, but skipping 2021, when it lost 17%, is hindsight. SPUS has its own risks: it fell 28% in 2022 and is heavy in large technology companies. If you still want to explore momentum, paper trade A unchanged for at least a year before risking money, and judge it against SPUS.
+
+---
+
+## E. Second question: is there a scalping or swing rule that makes 0.30% a day?
+
+**No rule I tested does.** I searched 838 same-day and swing rule variants on 2015–2020 daily and one-minute bars, wrote down the best ones, then ran them on 2021 to March 2026. The best variant made 0.150% a day in the design years. On the unseen years the chosen rule lost 0.043% a day.
+
+![Nine of ten rules lost money after 2021, and none came near the target. Labels are in Arabic](results/scalp/design_vs_unseen_ar.png)
+
+### Results, net of costs
+
+$50,000 start, 1,316 trading days, one cash account. Sale money can be reused only the next day. "Low cost" uses the best realistic spreads; "double" is twice the base cost. The 2015–20 figure for machine learning is from one seed.
+
+| Rule | 2015–20 %/day | 2021–26 %/day | Low cost | Double cost | CAGR | Max drawdown | $50k becomes |
+|---|---|---|---|---|---|---|---|
+| **Swing: buy sharp dips** (main choice) | 0.128 | −0.043 | −0.030 | −0.061 | −10.3% | −60% | $28,279 |
+| **Swing: market leaders** | 0.150 | −0.050 | −0.041 | −0.071 | −11.8% | −76% | $25,946 |
+| **Scalp: buy deep same-day drop** | 0.058 | −0.025 | −0.004 | −0.045 | −6.0% | −52% | $36,164 |
+| Swing: volatile five-day losers | 0.089 | 0.046 | 0.059 | 0.027 | 12.4% | −48% | $92,003 |
+| Swing: dip bounce, 1.75% target | 0.073 | −0.005 | 0.008 | −0.019 | −1.4% | −37% | $46,571 |
+| Swing: dip bounce, 3% target | 0.095 | −0.006 | 0.005 | −0.017 | −1.5% | −48% | $46,213 |
+| Swing: machine learning, mean of 4 seeds | 0.096 | −0.017 | 0.006 | −0.051 | −4.1% | −45% | $40,212 |
+| Scalp: buy gap down | 0.019 | −0.021 | −0.012 | −0.031 | −5.1% | −36% | $37,958 |
+| Scalp: opening breakout, mid-caps | −0.038 | −0.103 | 0.008 | −0.250 | −22.8% | −78% | $12,936 |
+| Scalp: published 5-minute breakout | −0.326 | −0.327 | −0.088 | −0.643 | −56.2% | −99% | $672 |
+| SPUS halal index, buy and hold | | 0.053 | | | 14.3% | −28% | $100,580 |
+
+- **The first three rows were frozen as candidates.** The first was named as the main choice before the test. The rest are the best of each other family, run for completeness, and cannot be promoted on the strength of this test.
+- **The only clearly positive rule is not usable evidence.** "Volatile five-day losers" made 0.046% a day, below SPUS, with a 48% drawdown. Take away its best five days and it made −0.003%.
+- **Ranges.** Resampling the main rule's daily returns 10,000 times gave a 95% range of −0.143% to +0.057% a day. No resample of any rule reached 0.30%.
+
+### Even with hindsight
+
+I then ran whole rule families on 2021–2026 and picked the best variant afterwards. That is cheating on purpose, to see what the ceiling was.
+
+| Family | Variants | Share that made money | Best %/day | Best: CAGR | Best: drawdown |
+|---|---|---|---|---|---|
+| Swing dip buying and rebounds | 420 | 43% | 0.107 | 30.8% | −30% |
+| Hold 1 to 5 momentum leaders | 256 | 20% | 0.143 | 43.5% | −84% |
+| Tight-range breakout approved in your own lab | 24 | 12% | 0.008 | 2.0% | −21% |
+| Opening-range breakouts | 216 | 12% | 0.013 | 3.2% | −14% |
+| Passive limit-order scalps | 84 | 23% | 0.013 | 3.3% | −19% |
+| Gap-down and opening rules | 90 | 3% | 0.009 | 2.4% | −7% |
+
+Nothing reached 0.16% a day, let alone 0.30%.
+
+### Why it fails
+
+1. **The edge needed is too big.** A cash account can turn its money over about once a day. Netting 0.30% a day then needs roughly 0.34–0.54% before costs on every trade, every day. The best same-day rule made 0.51% per trade in the design years but had capital in use only about a quarter of the time. On unseen data it made 0.02% per trade before costs.
+2. **A 0.3% target does not help.** Entering at random with a +0.3% target and a −0.3% stop won 45% of the time. After costs, breaking even needs 67%.
+3. **Costs beat small moves.** The published five-minute opening-range breakout traded 11,058 times and made about nothing before costs. The account fell 98.7%, almost all of it costs.
+4. **Edges fade.** Every rule that made money in 2015–2020 made less after 2021, and all but one of them lost.
+
+**It can look like it works for a while.** The main rule averaged 0.30% a day or more in 7 of 63 months and still lost money overall. The market-leaders rule did so in 17 months and lost about half the money.
+
+### Who does make 0.30% a day?
+
+I found no audited, long-only, unlevered US-stock record at 0.30% a day for three years or more. Not finding one is not proof that none exists.
+
+- **Contest winners** can borrow, short and use options. [One well-known winner](https://marketwizardstudy.com/studies/martin-luk-strategy) reported returns up to +2,115% with peak exposure of 200–350%.
+- **The published breakout paper** reports 41.6% a year with [up to 4× leverage, short sales and no slippage](https://www.alexandria.unisg.ch/server/api/core/bitstreams/3c2989c4-688d-4d78-8a71-f02690990d51/content). An [independent tick-level replication](https://zenodo.org/records/25454712) lost money every year.
+- **In Taiwan,** [less than 1% of day traders](https://econpapers.repec.org/RePEc:eee:finmar:v:18:y:2014:i:c:p:1-24) were reliably profitable after costs.
+
+### Checks and limits
+
+- **A data error was found after the first run.** GUSH and CWEB are leveraged funds, but the SEC ticker table linked them to unrelated companies, so they passed as halal stocks. I removed them and reran the same rules. The table shows the corrected run for every rule except machine learning, which takes half an hour to run and had 19 such trades in 8,763. They gained 7.6% on average, so they did not cause its loss. The first run is in `results/scalp/locked_oos.csv`. The main rule moved from −0.038% to −0.043% a day. No rule, setting or cost was changed.
+- **A second program agreed.** A separately written simulator ran the main signal at +0.088% a day in 2015–2020 and −0.025% in 2021–2026. The signal faded; it is not a coding fault.
+- **It did no better than chance.** 87 of 100 random stock pickers using the same order rules matched or beat the main rule (measured on the first run).
+- **Minute data ends on 31 March 2026.** Fills are inferred from one-minute bars: a buy limit counts only if the price traded through it.
+- **The swing test is weaker than the same-day test.** The 2021–2026 daily prices were already used once for the first report. The minute bars were not.
+- **This is not proof that no such method exists.** It covers rules that can be written down and tested on price, volume and company data. It does not cover news reading, order-book data or personal judgement.
+
+**Reproduce.** `python3 scalp/locked.py oosfix STACK F12 S1 …`, then `… oosfix table`, `scalp/hindsight.py FAMILY` and `scalp/after.py`. The frozen rules are in `FROZEN_INTRADAY.json`. Every unseen-data run is logged in `results/scalp/oos_log.csv`.
 
 ---
 
