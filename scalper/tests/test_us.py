@@ -44,3 +44,20 @@ def test_live_matches_backtest(monkeypatch):
         now = dt.datetime(2026, 2, 9, 9, 30, 20, tzinfo=yahoo.NY)+dt.timedelta(minutes=30*k)
         monkeypatch.setattr(yahoo, "fetch", lambda s: None); monkeypatch.setattr(yahoo, "cube", lambda r, n, b=b, done=done: (days, b, np.r_[np.full(39, 78), done]))
         assert live.state("TQQQ", "full", now)["target"] == bt["W"][-1, k]
+
+
+def test_paper_ledger_round_trip(monkeypatch, tmp_path):
+    """open a position, mark it, and check equity = position return minus cost"""
+    monkeypatch.setattr(live, "LEDGER", str(tmp_path/"l.json")); q = dict(target=1.0, price=100.)
+    monkeypatch.setattr(live, "state", lambda s, p, n: dict(symbol=s, time="t", price=q["price"], target=q["target"], momentum=0, dip_from_yesterday=False, ibs_prev=.5, scale=1, levels=None))
+
+    class T(dt.datetime):
+        @classmethod
+        def now(c, tz=None): return dt.datetime(2026, 12, 22, 11, 0, tzinfo=tz)
+    monkeypatch.setattr(live.dt, "datetime", T)
+    live.paper("full", 10000); q.update(price=110., target=0.0); live.paper("full", 10000)
+    import json; L = json.load(open(live.LEDGER)); assert abs(L["equity"] - 10000*(1-5e-4)*1.1*(1-5e-4)) < 1e-6 and len(L["log"]) == 4
+
+
+def test_half_days():
+    assert live.close_minute(dt.date(2026, 12, 24)) == 210 and live.close_minute(dt.date(2026, 11, 27)) == 210 and live.close_minute(dt.date(2026, 12, 22)) == 390

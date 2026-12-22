@@ -13,10 +13,17 @@ LEDGER = os.path.join(os.path.dirname(__file__), "paper_ledger.json")
 PROFILES = {"full": None, "balanced": 0.04}             # daily-volatility target, None = always 1x of the sleeve
 
 
+def close_minute(d):
+    """minutes from 09:30 to the closing bell: 210 on the usual NYSE half days, else 390"""
+    thanksgiving_friday = d.month == 11 and d.weekday() == 4 and 23 <= d.day <= 29
+    eve = (d.month, d.day) == (12, 24) and d.weekday() < 5 or (d.month, d.day) == (7, 3) and d.weekday() < 4
+    return 210 if thanksgiving_friday or eve else 390
+
+
 def state(sym, profile="full", now=None):
     now = now or dt.datetime.now(Y.NY); days, a, nb = Y.cube(Y.fetch(sym), now); a = U.fill(a); D = len(days)
     if D < U.VOL_N+2: raise RuntimeError("not enough history")
-    mv = np.abs(a["c"]/a["o"][:, :1]-1); cl = a["c"][:, -1]; mins = now.hour*60+now.minute-570; today = days[-1] == now.date() and mins < 390; day = {k: a[k][-1] for k in "ohlcv"}
+    mv = np.abs(a["c"]/a["o"][:, :1]-1); cl = a["c"][:, -1]; mins = now.hour*60+now.minute-570; end = close_minute(now.date()); today = days[-1] == now.date() and mins < end; day = {k: a[k][-1] for k in "ohlcv"}
     done = lambda i: {k: a[k][i] for k in "ohlcv"}
     y = -2 if today else -1; ib_prev = U.ibs_1550(done(y)); dip = ib_prev < U.IBS_MAX
     ret = np.array([U.split_adjusted_gap(a["o"][i, 0], cl[i-1])*cl[i]/a["o"][i, 0]-1 for i in range(1, D)]); hist = ret[:-1] if today else ret   # today's unfinished return never enters the volatility
@@ -25,7 +32,7 @@ def state(sym, profile="full", now=None):
     if today and mins >= 0:
         P, info = U.momentum_path(day, mv[-1-U.LOOK:-1], cl[-2], nb[-1]); out["momentum"] = int(info[-1]["pos"]) if info else 0; out["levels"] = info[-1] if info else None
         out["target"] = scale*float(np.clip(out["momentum"]+dip, -1, 1))
-        if nb[-1] >= 76: out["ibs_now"] = round(float(U.ibs_1550(day)), 2); out["overnight_target"] = scale*float(out["ibs_now"] < U.IBS_MAX)
+        if nb[-1] >= end//5-2: out["ibs_now"] = round(float(U.ibs_1550(day)), 2); out["overnight_target"] = scale*float(out["ibs_now"] < U.IBS_MAX)
     else: out["target"] = scale*float(dip); out["note"] = "market closed: overnight position only"
     return out
 
@@ -41,12 +48,12 @@ def describe(s):
 def paper(profile, capital, cost_bps=5.0):
     """mark the ledger to current prices, then move to the current targets at the last price +- cost"""
     L = json.load(open(LEDGER)) if os.path.exists(LEDGER) else dict(equity=capital, start=capital, pos={}, log=[])
-    now = dt.datetime.now(Y.NY); mins = now.hour*60+now.minute-570
+    now = dt.datetime.now(Y.NY); mins = now.hour*60+now.minute-570; end = close_minute(now.date())
     for sym in PAIRS:
-        s = state(sym, profile, now); p = L["pos"].get(sym, dict(w=0.0, px=s["price"], eq=L["equity"]/len(PAIRS)))
+        s = state(sym, profile, now); open_now = "note" not in s; p = L["pos"].get(sym, dict(w=0.0, px=s["price"], eq=L["equity"]/len(PAIRS)))
         p["eq"] *= 1+p["w"]*(s["price"]/p["px"]-1); p["w"] = p["w"]*(s["price"]/p["px"])/(1+p["w"]*(s["price"]/p["px"]-1)); p["px"] = s["price"]
-        tgt = s.get("overnight_target", s["target"]) if mins >= 385 else s["target"]
-        if 0 <= mins < 390 and abs(tgt-p["w"]) > .05:
+        tgt = s.get("overnight_target", s["target"]) if mins >= end-5 else s["target"]
+        if open_now and 0 <= mins < end and abs(tgt-p["w"]) > .05:
             p["eq"] *= 1-abs(tgt-p["w"])*cost_bps/1e4; L["log"].append(dict(time=s["time"], symbol=sym, frm=round(p["w"], 2), to=tgt, price=s["price"], sleeve=round(p["eq"], 2))); p["w"] = tgt
         L["pos"][sym] = p; print(describe(s))
     L["equity"] = sum(p["eq"] for p in L["pos"].values()); json.dump(L, open(LEDGER, "w"), indent=1); print(f"paper equity {L['equity']:.2f} ({L['equity']/L['start']-1:+.2%})  trades {len(L['log'])}")
@@ -69,7 +76,7 @@ def main():
         else: paper(a.profile, a.capital)
         if not a.loop: break
         n = dt.datetime.now(Y.NY); nxt = (n+dt.timedelta(minutes=30-n.minute % 30)).replace(second=20, microsecond=0)
-        alt = n.replace(hour=15, minute=56, second=0, microsecond=0)          # extra run just before the close for the overnight leg
+        e = 570+close_minute(n.date())-4; alt = n.replace(hour=e//60, minute=e % 60, second=0, microsecond=0)          # extra run just before the close for the overnight leg
         time.sleep(max(5, ((alt if n < alt < nxt else nxt)-n).total_seconds()))
 
 
