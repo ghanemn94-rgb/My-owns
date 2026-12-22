@@ -99,19 +99,23 @@
 
 المعتمدة أعلى عائداً من «الأصل كل 6 شهور» في 73% من نوافذ 12 شهراً وأقل هبوطاً في 83% منها (60 نافذة متداخلة، أي نحو 5 سنوات مستقلة فقط). الأصل تفوّق في المجموع بسبب 2026 وحدها (72.5% مقابل 30.2%) وأسهم التخزين. صف «بدون أقوى 3» يستخدم بديل المؤشر متساوي الأوزان بدل SPUS.
 
-## 5. ما لم يُحاكَ
+## 5. هدف 50% سنوياً
+
+لم يتحقق وفق شروط كُتبت قبل فتح الاختبار. التفاصيل والجداول في `goal50/VERDICT.md`، وجدول وزن الكريبتو مقابل الهبوط في `results/dial.csv`.
+
+## 6. ما لم يُحاكَ
 - ضريبة 30% على التوزيعات الأمريكية وتطهير الأرباح.
 - توزيعات 120 سهماً مشطوباً غير متوفرة، وهذا يخفض عائد الأسهم قليلاً.
 - الفرز الشرعي من بيانات SEC تقريب لمعايير AAOIFI وليس فتوى، وتصنيف النشاط حالي وليس تاريخياً.
 - الحد الأدنى للعمولة لكل أمر مختبر منفصلاً في `results/extra.txt`.
 
-## 6. التشغيل
+## 7. التشغيل
 ```
 export HALAL_DATA=/path/to/data
 python3 fetch_yahoo.py && python3 fetch_minute_gaps.py && python3 fetch_crypto.py && python3 fetch_crypto_pit.py
 python3 sec_names.py && python3 sec_facts.py && python3 build_prices.py && python3 build_crypto.py
 python3 sharia.py ratios && python3 sharia.py strict
-python3 audit.py all && python3 run_all.py && python3 final.py && python3 extra.py && python3 plan.py
+python3 audit.py all && python3 run_all.py && python3 final.py && python3 extra.py && python3 plan.py && python3 dial.py
 python3 robustness.py ambig|random|jitter|pit|misc
 python3 improve.py stocks|crypto|k|speeds|port
 ```
