@@ -1,0 +1,7 @@
+Read PROTOCOL.md first; everything there still applies (goal, hard rules, data seal, interface, evaluate.py). This is round 2. Differences:
+
+- Also sealed: hold_*.log, c?.log, verify_*, alt, data, the repo folder halal_strategy/goal50 and any trading-platform or finance tool. Do not open them.
+- What round 1 learned on DESIGN data (allowed knowledge): price-only tweaks of V1 (channels, multi-speed averages, other momentum horizons, stops) and alt picking by momentum gave no reliable skill; most extra return came from more market exposure; liquidity and low volatility ranked coins better than momentum; idle V1 cash is ~60% of the account on average. So more parameter tweaking of V1 is not wanted.
+- New files in $HALAL_DATA/alt (daily, date index): onchain_btc / onchain_eth (CoinMetrics community: CapMVRVCur, AdrActCnt, TxCnt, FeeTotNtv, HashRate, FlowInExNtv, FlowOutExNtv, SplyExNtv, CapMrktCurUSD), stablecoins (total USD supply, from 2017-11), fear_greed (from 2018-02), btc_funding (mean perpetual funding rate that day, from 2020-01; a SIGNAL only, derivatives are never traded), btc_2012_2016 (Bitstamp open/close: extra history for BTC-only ideas).
+- Publication lag: a value stamped day t may be used only for decisions at the close of day t+1 or later (funding: close of day t). Exchange-flow and exchange-supply series are relabelled after the fact by the vendor, so avoid them or justify them.
+- Four years is a tiny sample. Fix the sign and shape of a signal from economics before you look, prefer few looks, and count all of them.
