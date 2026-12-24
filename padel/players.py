@@ -17,6 +17,7 @@ from .tracks import I, Tracks, body_height_px, feet_px, fill_gaps
 DET_EVERY = 5
 KP_MIN = 0.3
 LOOK_DIM = 640
+NET_SLACK = 1.2     # متر: خطأ موقع مقبول حول الشبكة قبل ما نعتبره من الفريق الثاني
 
 
 class Vision(Protocol):
@@ -264,7 +265,8 @@ def track_window(video: Path, vis: Vision, court: Court | None, t0: float, t1: f
                 ft = feet_px(q)
                 g = court.to_m(ft)[0] if court is not None else ft / max(body_height_px(q), 1) * 1.7
                 if court is not None:
-                    if not (-2 < g[0] < 12 and -3 < g[1] < 23):
+                    crossed = g[1] < 10 - NET_SLACK if p < 2 else g[1] > 10 + NET_SLACK   # التقط لاعب من الفريق الثاني
+                    if crossed or not (-2 < g[0] < 12 and -3 < g[1] < 23):
                         boxes[p] = None
                         k[p] = np.nan
                         continue

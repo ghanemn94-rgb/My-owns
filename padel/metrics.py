@@ -24,15 +24,25 @@ METRICS: dict[str, tuple[str, str, str, bool, str]] = {
     "speed_p95": ("سرعتك القصوى المعتادة", "م/ث", "info", True, "أسرع 5% من حركتك"),
     "shots_per_rally": ("ضرباتك في النقطة", "", "info", False, "متوسط عدد ضرباتك في كل نقطة"),
     "team_share": ("نصيبك من ضربات فريقك", "%", "info", False, "50% يعني متساوين"),
-    "overhead_pct": ("الضربات فوق الراس", "%", "pro", False, "من مجموع ضرباتك بدون الإرسال"),
-    "volley_pct": ("الفولي", "%", "pro", True, "من مجموع ضرباتك بدون الإرسال"),
+    "overhead_pct": ("الضربات فوق الراس", "%", "info", False, "من مجموع ضرباتك بدون الإرسال"),
+    "volley_pct": ("الفولي", "%", "info", True, "من مجموع ضرباتك بدون الإرسال"),
     "net_contact_pct": ("ضرباتك من عند الشبكة", "%", "up", True, "ضربات تلامس الكرة فيها أقرب من 4 متر"),
     "rally_s": ("طول النقطة الوسيط", "ث", "info", False, "من الإرسال لآخر ضربة"),
     "overhead_contact_h": ("ارتفاع التماس فوق الراس", "× طولك", "up", False, "كل ما كان أعلى، صارت الضربة أسهل للتوجيه"),
-    "ground_contact_h": ("ارتفاع التماس في الضربات الأرضية", "× طولك", "pro", False, "فورهاند وباكهاند"),
+    "ground_contact_h": ("ارتفاع التماس في الضربات الأرضية", "× طولك", "info", False, "فورهاند وباكهاند"),
     "ground_knee_deg": ("زاوية الركبة في الضربات الأرضية", "°", "down", False, "أصغر يعني ثنيت ركبتك أكثر. 180 يعني واقف"),
     "swing_ground": ("سرعة يدك في الضربات الأرضية", "طول/ث", "info", False, "تقديرية من الصورة"),
     "swing_overhead": ("سرعة يدك فوق الراس", "طول/ث", "info", False, "تقديرية من الصورة"),
+}
+# عنوان مفهوم لكل مقياس: (إذا كان زين، إذا رقمك أقل من اللازم، إذا رقمك أعلى من اللازم)
+PHRASES = {
+    "net_pct": ("حضورك عند الشبكة قوي", "قرّب للشبكة أكثر", ""),
+    "mid_pct": ("ما تضيع بنص الملعب", "", "لا توقف بنص الملعب"),
+    "partner_gap": ("مسافتك مع شريكك مضبوطة", "افتح مسافة بينك وبين شريكك", "قرّب من شريكك"),
+    "unsync_pct": ("تتحركون سوا أنت وشريكك", "", "تحركوا سوا قدام وورا"),
+    "net_contact_pct": ("تضرب من عند الشبكة كثير", "اكسب كرات أكثر من عند الشبكة", ""),
+    "overhead_contact_h": ("تضرب الكرة العالية من فوق", "اضرب الكرة العالية من نقطة أعلى", ""),
+    "ground_knee_deg": ("تنزل للكرة زين", "", "اثنِ ركبك أكثر"),
 }
 FATIGUE_KEYS = ("dist_per_min", "speed_p95", "net_pct", "ground_knee_deg")
 
@@ -131,3 +141,16 @@ def heatmap(rallies: list[dict], bins=(10, 10)) -> list[list[float]]:
         x, y = np.where(far, 10 - xy[:, 0], xy[:, 0]), np.where(far, NET - xy[:, 1], xy[:, 1] - NET)
         H += np.histogram2d(y, x, bins=bins[::-1], range=((0, 10), (0, 10)))[0]
     return (H / H.sum()).round(4).tolist() if H.sum() else []
+
+
+def rally_pos(r: dict) -> dict:
+    """أرقام تمركز لنقطة وحدة، عشان نختار مقطع يثبت كل ملاحظة."""
+    q = rally_positions(r["tracks"], r["player"], r.get("mate"))
+    n = q["net"][~np.isnan(q["net"])]
+    if len(n) < 10:
+        return {}
+    out = dict(net_pct=100 * float((n < NET_ZONE).mean()), mid_pct=100 * float(((n >= NET_ZONE) & (n < BACK_ZONE)).mean()))
+    if "dy" in q and (~np.isnan(q["dy"])).sum() > 10:
+        out["unsync_pct"] = 100 * float((q["dy"][~np.isnan(q["dy"])] > 2.5).mean())
+        out["partner_gap"] = float(np.nanmedian(q["gap"]))
+    return {k: round(v, 1) for k, v in out.items()}

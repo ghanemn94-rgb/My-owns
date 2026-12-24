@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}رفع الفيديو{% endblock %}
+{% block body %}<h1>ارفع الفيديو</h1>
+<p>أي تصوير مقبول. الأفضل من خلف الزجاج والملعب كامل بالصورة. <a href="/guide">دليل التصوير</a></p>
+<section class="card" id="up" data-id="{{ m.id }}"><h2>من جهازك</h2>
+<input type="file" id="file" accept="video/*" aria-label="اختر الفيديو"><p class="mut" id="hint">لو انقطع النت، اختر نفس الملف ويكمل من مكانه.</p>
+<div id="bar" hidden><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><p id="msg" aria-live="polite"></p></div></section>
+<section class="card"><h2>أو من Google Drive</h2><p class="mut">غيّر مشاركة الملف إلى (أي شخص معه الرابط)، والصق الرابط هنا.</p>
+<form method="post" action="/m/{{ m.id }}/drive"><div class="field"><label for="url">رابط الملف</label><input id="url" type="url" name="url" dir="ltr" required placeholder="https://drive.google.com/file/d/..."></div><button class="btn main">جيب الفيديو</button></form></section>
+<form method="post" action="/m/{{ m.id }}/delete" data-confirm="نحذف هذي المباراة؟"><button class="btn bad">إلغاء المباراة</button></form>{% endblock %}
+{% block js %}<script src="{{ base }}/ui.js"></script><script src="{{ base }}/upload.js"></script>{% endblock %}

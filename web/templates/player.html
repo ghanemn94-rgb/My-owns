@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "form.html" as F %}
+{% block title %}بيانات اللاعب{% endblock %}
+{% block body %}<h1>{{ 'بياناتك' if pid else 'نتعرف عليك' }}</h1><p class="mut">المطلوب ثلاثة أسئلة بس. كل ما جاوبت أكثر، صارت الخطة أنسب لك.</p>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/players/{{ pid or 'new' }}">
+{% set ns = namespace(g='') %}{% for q in qs %}{% if q.group != ns.g %}<h2>{{ q.group }}</h2>{% set ns.g = q.group %}{% endif %}{{ F.field(q, v.get(q.key)) }}{% endfor %}
+<button class="btn main">احفظ وكمّل</button></form>
+{% if pid %}<h2>حذف</h2><form method="post" action="/players/{{ pid }}/delete" data-confirm="نحذف اللاعب وكل مبارياته وفيديوهاته نهائيًا. متأكد؟"><button class="btn bad">احذف اللاعب وكل بياناته</button></form>{% endif %}{% endblock %}
+{% block js %}<script src="{{ base }}/ui.js"></script>{% endblock %}

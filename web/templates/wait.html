@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}التحليل{% endblock %}
+{% block body %}{% if m.status == 'failed' %}<h1>ما اكتمل التحليل</h1><p class="note">{{ m.error }}</p>
+<div class="actions"><form method="post" action="/m/{{ m.id }}/rerun"><button class="btn main">جرب مرة ثانية</button></form>
+{% if has_video %}<a class="btn" href="/m/{{ m.id }}/setup">عدّل الملعب ومكانك</a>{% endif %}
+<form method="post" action="/m/{{ m.id }}/restart" data-confirm="نمسح الفيديو الحالي وترفع غيره. متأكد؟"><button class="btn">ارفع فيديو ثاني</button></form></div>
+{% else %}<h1>نحلل مباراة {{ p.profile.name }}</h1><div id="job" data-id="{{ m.id }}"><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i style="width:{{ (100 * m.progress)|round }}%"></i></div>
+<p id="stage" aria-live="polite">{{ 'بالطابور' if m.status == 'queued' else m.stage }}</p></div><p class="mut">تقدر تقفل الصفحة وترجع لها بعدين، والتحليل يكمل.</p>{% endif %}
+<form method="post" action="/m/{{ m.id }}/delete" data-confirm="نحذف المباراة والفيديو وكل بياناتها نهائيًا. متأكد؟"><button class="btn bad">احذف المباراة</button></form>{% endblock %}
+{% block js %}<script src="{{ base }}/ui.js"></script>{% endblock %}

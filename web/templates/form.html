@@ -1,0 +1,13 @@
+{% macro field(q, v) %}
+{% if q.type in ('choice', 'bool', 'multi') %}
+{% set opts = {'1': 'نعم', '0': 'لا'} if q.type == 'bool' else q.options %}
+<fieldset class="field"><legend>{{ q.label }}{% if q.required %} <span class="mut">(مطلوب)</span>{% endif %}</legend>{% if q.help %}<small>{{ q.help }}</small>{% endif %}
+<div class="opts">{% for k, t in opts.items() %}
+{% set on = (k in (v or [])) if q.type == 'multi' else ((v is not none and v is defined and v is sameas (k == '1')) if q.type == 'bool' else v == k) %}
+<label><input type="{{ 'checkbox' if q.type == 'multi' else 'radio' }}" name="{{ q.key }}" value="{{ k }}"{{ ' checked' if on }}{{ ' required' if q.required }}><span>{{ t }}</span></label>{% endfor %}</div></fieldset>
+{% else %}
+<div class="field"><label for="f-{{ q.key }}">{{ q.label }}{% if q.required %} <span class="mut">(مطلوب)</span>{% endif %}</label>
+<input id="f-{{ q.key }}" name="{{ q.key }}" type="{{ q.type }}" value="{{ v if v is defined and v is not none else '' }}"{{ ' required' if q.required }}
+{% if q.type == 'number' %}inputmode="decimal" min="{{ q.min }}" max="{{ q.max }}" step="{{ q.step }}"{% elif q.type == 'text' %}maxlength="60"{% endif %}>{% if q.help %}<small>{{ q.help }}</small>{% endif %}</div>
+{% endif %}
+{% endmacro %}

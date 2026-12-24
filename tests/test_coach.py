@@ -1,0 +1,169 @@
+from types import SimpleNamespace as NS
+
+import numpy as np
+import pytest
+
+from padel import benchmark, clips
+from padel.coach import facts as F
+from padel.coach import level, plan, write
+from padel.coach.claude import Budget, Claude, CoachError, OverBudget
+from padel.coach.schema import Item, Priority, RallyReview, ReportText, Stroke
+from padel.metrics import METRICS
+
+PROFILE = dict(name="س", side="left", hand="right", train_days=3, injuries=[])
+
+
+def analysis(grade="A"):
+    M = {k: dict(value=v, n=500) for k, v in dict(net_pct=18.0, mid_pct=60.0, partner_gap=6.2, unsync_pct=20.0, overhead_pct=27.0, ground_knee_deg=150.0).items()}
+    R = [dict(id=f"r{i:03d}", t0=i * 20.0, t1=i * 20.0 + 12, conf=0.8, me=0, mate=1, me_conf=0.9, end="near", pos=dict(net_pct=10.0 + i, mid_pct=60.0 - i, unsync_pct=20.0, partner_gap=6.0),
+              shots=[dict(id=f"s{i}{j}", t=i * 20 + 2.0 + j * 1.5, player=j % 4, team=int(j % 4 > 1), kind="forehand", net_dist=8.0, knee_deg=150.0 + i, contact_h=0.5) for j in range(5)]) for i in range(20)]
+    return dict(grade=grade, grade_info=dict(name="", gives="", missing=""), side="left", hand="right", compare=benchmark.compare(M, "left"), metrics=M, rallies=R, my_shots=40,
+                fatigue={}, mix={}, heatmap=[], pro_heatmap=[], play_s=200.0, duration=400.0, ask=[], size=[1920, 1080])
+
+
+def reviews(q=3, cause="late_preparation", n=20):
+    ks = ["forehand", "glass_defense", "forehand_volley", "bandeja", "lob"]
+    return {f"r{i:03d}": dict(shots=[dict(n=1, id=f"s{i}{j}", kind=ks[(i + j) % 5], quality=q, cause=cause, better="lob" if i % 5 == 0 else "none", note="تجهيزك تأخر", sure="high") for j in (0, 4)],
+                              winner="us" if i % 2 else "them", ended_by="me" if i % 4 == 0 else "opponent", how="unforced_error", outcome_sure="high", highlight="none", highlight_id=None, comment="ok")
+            for i in range(n)}
+
+
+def report(**kw):
+    base = dict(headline="شغلك على الشبكة", summary="وقتك عند الشبكة {{me.net_pct}} وهدفك {{goal.net_pct}}.", partner="", fitness="", level_reason="",
+                strengths=[Item(title="ثبات", text="زين", evidence=["r001"])], strokes=[], tactics=[],
+                priorities=[Priority(title="تجهيز", why="تكرر {{cause.late_preparation}} مرات", fix="جهز بدري", cue="بدري", drills=["shadow_prep"], evidence=["s00"])])
+    return ReportText(**(base | kw))
+
+
+def ctx():
+    A, R = analysis(), reviews()
+    T = F.tally(A, R)
+    return A, R, T, F.build(A, T), F.candidates(A, T)
+
+
+def test_numbers_only_come_from_code():
+    A, R, T, facts, _ = ctx()
+    ids, ok = write.evidence_ids(A, R), set(plan.allowed(PROFILE))
+    assert write._errors(report(), facts, ids, ok) == []
+    for bad in ("وقتك 40 مرة", "وقتك ٤٠", "أربعين بالمية", "نص الوقت", "{{me.invented}}"):
+        assert write._errors(report(summary=bad), facts, ids, ok), bad
+    assert F.fill("{{me.net_pct}}", facts) == "18%"
+
+
+def test_no_observation_without_real_evidence():
+    A, R, T, facts, _ = ctx()
+    ids, ok = write.evidence_ids(A, R), set(plan.allowed(PROFILE))
+    rt = report(strengths=[Item(title="أ", text="ب", evidence=[]), Item(title="ج", text="د", evidence=["s999"]), Item(title="هـ", text="و", evidence=["r002"])])
+    assert len(write._errors(rt, facts, ids, ok)) == 2
+    assert [s.title for s in write.clean(rt, facts, ids, ok).strengths] == ["هـ"]
+    # ضربة لاعب ثاني ما تصلح دليل
+    assert "s01" not in ids and "s00" in ids
+
+
+class FakeAsk:
+    def __init__(self, *answers):
+        self.answers, self.calls, self.budget = list(answers), 0, Budget(6)
+
+    def ask(self, *a, **k):
+        self.calls += 1
+        r = self.answers.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+def test_compose_retries_then_drops_unproven():
+    A, R, T, facts, c = ctx()
+    lv = level.estimate(A, T)
+    f = FakeAsk(report(summary="زدت 50"), report())
+    rt, notes = write.compose(f, A, R, T, facts, c, lv, PROFILE, {})
+    assert f.calls == 2 and notes == [] and "me.net_pct" in rt.summary
+    f = FakeAsk(report(summary="زدت 50"), report(summary="زدت 50"))
+    rt, notes = write.compose(f, A, R, T, facts, c, lv, PROFILE, {})
+    assert rt.summary == "" and notes
+
+
+def test_offline_report_passes_same_checks():
+    A = analysis()
+    for T in (None, F.tally(A, reviews())):
+        facts, c = F.build(A, T), F.candidates(A, T)
+        rt = write.offline(A, T, facts, c, PROFILE)
+        assert len(rt.priorities) == 3 and len({p.title for p in rt.priorities}) == 3
+        assert [x.title for x in rt.strengths] == ["تتحركون سوا أنت وشريكك"]
+        assert write._errors(rt, facts, write.evidence_ids(A, {}), set(plan.allowed(PROFILE))) == []
+
+
+def test_level_range_and_weight_never_matters():
+    A = analysis()
+    lo = level.estimate(A, F.tally(A, reviews(2)))
+    hi = level.estimate(A, F.tally(A, reviews(5, "none")))
+    assert lo["ok"] and lo["high"] < hi["high"] and lo["low"] < lo["high"] <= 7
+    assert not level.estimate(analysis("D"), F.tally(A, reviews()))["ok"]
+    assert not level.estimate(A, F.tally(A, reviews(n=3)))["ok"]
+    assert not level.estimate(A, None)["ok"]
+    import inspect
+    assert "weight_kg" not in inspect.getsource(level) and "profile" not in inspect.signature(level.estimate).parameters
+
+
+def test_corrections_override_reviews():
+    A, R = analysis(), reviews()
+    n = F.tally(A, R)["kinds"].get("smash", 0)
+    F.apply_corrections(R, [dict(event_id="s00", field="kind", new="smash"), dict(event_id="r000", field="winner", new="us")])
+    T = F.tally(A, R)
+    assert T["kinds"]["smash"] == n + 1 and "r000" in T["won"]
+
+
+@pytest.mark.parametrize("inj", ["elbow", "shoulder", "wrist", "back", "knee", "ankle", "calf_achilles"])
+def test_plan_respects_injuries_days_and_pain(inj):
+    pr = [dict(title="أ", cue="ب", drills=["ladder_feet", "bandeja_slow", "low_split"]), dict(title="ج", cue="د", drills=["rally_20"])]
+    for pain in (False, True):
+        p = PROFILE | dict(injuries=[inj], pain_now=pain, train_days=4)
+        pl = plan.build(pr, p, {})
+        assert len(pl["weeks"]) == 4 and all(len(w["sessions"]) == 4 for w in pl["weeks"])
+        D = [d for w in pl["weeks"] for s in w["sessions"] for d in s["drills"]]
+        assert D and all(inj not in d["avoid"] for d in D) and max(d["load"] for d in D) <= (1 if pain else 2)
+        assert all(s["drills"] for w in pl["weeks"] for s in w["sessions"]) and any("مختص" in n for n in pl["notes"])
+
+
+def test_every_weakness_has_a_drill():
+    from padel.coach.schema import BETTERS, CAUSES
+    tags = {t for d in plan.drills().values() for t in d["targets"]}
+    need = set(CAUSES) - {"unclear"} | set(BETTERS) | {k for k, v in METRICS.items() if v[2] != "info"} | {f"{g}_quality" for g in F.GROUPS}
+    assert not need - tags
+
+
+def _api(stop="end_turn", parsed=True, model="claude-opus-5-6", out=1000):
+    u = NS(input_tokens=2000, cache_creation_input_tokens=0, cache_read_input_tokens=0, output_tokens=out)
+    calls = []
+
+    def parse(**k):
+        calls.append(k)
+        return NS(model=model, usage=u, stop_reason=stop, parsed_output="ok" if parsed else None)
+    return NS(beta=NS(messages=NS(parse=parse)), calls=calls)
+
+
+def test_budget_never_exceeded_and_refusal_handled():
+    b = Budget(0.10)
+    c = Claude(b, _api())
+    ok = 0
+    with pytest.raises(OverBudget):
+        for _ in range(50):
+            c.ask("s", [], RallyReview, 2000, "medium", 2000)
+            ok += 1
+    assert ok >= 2 and b.spent <= 0.10 and abs(b.held) < 1e-9
+    assert b.spent == pytest.approx(ok * (2000 * 4 + 1000 * 20) / 1e6)
+    for stop in ("refusal", "max_tokens"):
+        b = Budget(6)
+        with pytest.raises(CoachError):
+            Claude(b, _api(stop)).ask("s", [], RallyReview, 2000, "medium", 2000)
+        assert b.spent > 0
+    k = _api()
+    Claude(Budget(6), k).ask("s", [], RallyReview, 2000, "medium", 2000)
+    assert k.calls[0]["fallbacks"] == "default" and "temperature" not in k.calls[0]
+
+
+def test_clip_spans_cover_evidence():
+    A, R, T, *_ = ctx()
+    C = clips.choose(A, R, T, [dict(title="أ", evidence=["s00", "r003"])])
+    assert C and all(c["t1"] > c["t0"] for c in C) and len({c["ref"] for c in C}) == len(C)
+    assert clips.span(A, "s00")[0] <= 2 <= clips.span(A, "s00")[1]

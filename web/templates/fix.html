@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}صحح التحليل{% endblock %}
+{% block body %}<h1>صحح التحليل</h1><p>شوف المقطع، وأكد أو عدّل. تصحيحك يحسّن تقريرك ويقيس دقتنا.</p>
+{% if checked %}<p class="note">راجعت {{ checked }}، و{{ right }} منها كانت صح.</p>{% endif %}
+<div id="fix" data-id="{{ m.id }}">
+{% for rid, r in R.items() if span.get(rid) %}<article class="card"><h3><button type="button" class="t" data-t0="{{ span[rid][0] }}" data-t1="{{ span[rid][1] }}">▶ {{ clock(span[rid][0]) }}</button></h3>
+{% for f, title in {'winner':'مين كسب النقطة؟','ended_by':'مين ضرب آخر ضربة؟','how':'كيف انتهت؟'}.items() %}<div class="q"><label for="{{ rid }}-{{ f }}">{{ title }}</label>
+<select id="{{ rid }}-{{ f }}" data-ev="{{ rid }}" data-f="{{ f }}" data-old="{{ r[f] }}">{% for k, t in outcomes[f].items() %}<option value="{{ k }}"{{ ' selected' if k == r[f] }}>{{ t }}</option>{% endfor %}</select>
+<button type="button" class="btn ok">{{ '✓ مؤكد' if (rid, f) in done else 'أكد' }}</button></div>{% endfor %}
+{% for s in r.shots %}<div class="q"><label for="{{ s.id }}-kind">ضربتك <button type="button" class="t" data-t0="{{ [times.get(s.id, 0) - 1.5, 0]|max }}" data-t1="{{ times.get(s.id, 0) + 1.5 }}">▶ {{ clock(times.get(s.id, 0)) }}</button></label>
+<select id="{{ s.id }}-kind" data-ev="{{ s.id }}" data-f="kind" data-old="{{ s.kind }}">{% for k, t in kinds.items() %}<option value="{{ k }}"{{ ' selected' if k == s.kind }}>{{ t }}</option>{% endfor %}</select>
+<button type="button" class="btn ok">{{ '✓ مؤكد' if (s.id, 'kind') in done else 'أكد' }}</button></div>{% endfor %}</article>{% endfor %}</div>
+<form method="post" action="/m/{{ m.id }}/rerun"><input type="hidden" name="job" value="coach"><button class="btn main">حدّث التقرير</button></form>
+<dialog id="vd"><video controls playsinline preload="none" data-src="/m/{{ m.id }}/video"></video><button type="button" class="btn">إغلاق</button></dialog><div id="tip" hidden></div>{% endblock %}
+{% block js %}<script src="{{ base }}/report.js"></script><script src="{{ base }}/fix.js"></script>{% endblock %}

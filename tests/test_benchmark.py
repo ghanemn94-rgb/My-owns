@@ -38,3 +38,7 @@ def test_compare_gives_three_numbers():
 
 def test_every_study_has_doi():
     assert all(re.match(r"10\.\d{4,}/", s["doi"]) for s in benchmark.studies())
+
+
+def test_every_actionable_metric_has_readable_titles():
+    assert set(metrics.PHRASES) == {k for k, v in metrics.METRICS.items() if v[2] != "info"}

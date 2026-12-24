@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}حدد الملعب ونفسك{% endblock %}
+{% block body %}<h1>خطوتين ونبدأ</h1>
+<p>تصويرك فئة <b>{{ grade }}</b>: {{ GRADES[grade].gives }}</p>
+{% for w in v.notes %}<p class="note">{{ w }}</p>{% endfor %}
+<section id="s1"><h2>1. وين أنت؟</h2><p>اضغط على نفسك في الصورة. لو ما أنت واضح، غيّر الوقت.</p>
+<div class="stage" id="pick"><img alt="لقطة من المباراة"><svg></svg></div>
+<div class="field"><label for="time">الوقت <output id="clock" dir="ltr"></output></label><input id="time" type="range" min="0" step="0.5"></div></section>
+<section id="s2"><h2>2. طابق خطوط الملعب</h2>
+<p>{% if conf >= 0.55 %}حددنا الملعب تلقائيًا. تأكد إن الخطوط فوق خطوط الملعب، واسحب النقاط لو فيها فرق.{% else %}اسحب النقاط الأربع لمكانها لين تجي الخطوط فوق خطوط الملعب.{% endif %}</p>
+<div class="stage" id="court"><img alt="لقطة من المباراة مع خطوط الملعب"><svg></svg></div><p id="hname" class="mut" aria-live="polite"></p>
+<label class="check"><input type="checkbox" id="nocourt"> الملعب مو واضح أو الكاميرا تتحرك (نحلل التكنيك بدون مسافات)</label></section>
+<p class="err" id="err" role="alert"></p><div class="actions"><button class="btn main" id="go" type="button" disabled>ابدأ التحليل</button></div>
+<form method="post" action="/m/{{ m.id }}/restart" data-confirm="نمسح الفيديو الحالي وترفع غيره. متأكد؟"><button class="btn">ارفع فيديو ثاني</button></form>
+<script type="application/json" id="data">{{ data|tojson }}</script>{% endblock %}
+{% block js %}<script src="{{ base }}/ui.js"></script><script src="{{ base }}/setup.js"></script>{% endblock %}

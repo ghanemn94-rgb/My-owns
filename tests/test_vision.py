@@ -113,3 +113,55 @@ def test_stitch_keeps_same_person_in_same_slot():
     b.look_t += 2
     w = stitch([a, b])
     assert len(w.tracks.t) == 60 and np.allclose(w.tracks.xy[-1, 0], (3, 15)) and w.look[-1, 0, 0] == 1
+
+
+def test_audio_trust_depends_on_neighbour_noise():
+    rng = np.random.default_rng(0)
+    t = np.arange(0, 60, 1 / 15)
+    S = np.full((len(t), 4), -4.0)
+    hits = np.arange(1, 59, 1.3)
+    for k, h in enumerate(hits):
+        S[int(h * 15), k % 4] = 3.0
+    assert shots.audio_trust(t, S, hits)["audio_gain"] > 3
+    assert shots.audio_trust(t, S, np.sort(np.r_[hits, rng.uniform(0, 60, 120)]))["audio_gain"] < 2
+    assert shots.audio_trust(t, S, np.zeros(0))["audio_gain"] < 2
+
+
+def test_near_slot_never_keeps_an_opponent(monkeypatch):
+    """لاعب قريب يختفي وخصم واقف عند الشبكة: الخانة تبقى فاضية وما تتبع الخصم."""
+    from padel import court, players
+
+    c = court.fit({"far_left": (700, 300), "far_right": (1220, 300), "near_right": (1700, 1000), "near_left": (220, 1000)}, (1920, 1080))
+    N = 60
+
+    def people(n):
+        p = [(3.0, 15.0), (7.0, 15.0), (3.0, 3.0), (7.0, 9.6 if n < 25 else 9.6 - 0.1 * (n - 25))]
+        return p if n < 10 else [p[0]] + p[2:]
+
+    class Fake:
+        def feet(self, n):
+            return c.to_px(np.array(people(n), float))
+
+        def detect(self, im):
+            self.n = int(im[0, 0, 0])
+            return np.array([[x - 20, y - 100, x + 20, y] for x, y in self.feet(self.n)])
+
+        def pose(self, im, boxes):
+            n, out = int(im[0, 0, 0]), []
+            for b in boxes:   # الأقرب للصندوق، مثل النموذج الحقيقي
+                f = self.feet(n)
+                x, y = f[np.argmin(np.abs(f - [(b[0] + b[2]) / 2, b[3]]).sum(1))]
+                k = np.c_[np.tile([x, y - 50.0], (17, 1)), np.ones(17)]
+                k[:, 1] = np.linspace(y - 95, y, 17)
+                k[:, 0] += np.resize([-15, 15], 17)
+                k[15:, 1] = y
+                out.append(k)
+            return np.array(out)
+
+    monkeypatch.setattr(players, "frames", lambda v, fps, a, b: ((i / 15, np.full((1080, 1920, 3), i, np.uint8)) for i in range(N)))
+    monkeypatch.setattr(players, "court_roi", lambda c, s: (0, 0, *s))
+    w = players.track_window(None, Fake(), c, 0, N / 15, 15)
+    near = w.tracks.xy[:, :2, 1]
+    assert np.nanmin(near) > 10 - players.NET_SLACK - 0.1
+    assert np.isnan(near[45:]).any(1).all()                       # الغايب غايب
+    assert np.isfinite(w.tracks.xy[45:, 2:, 1]).all()             # والخصوم متتبعين

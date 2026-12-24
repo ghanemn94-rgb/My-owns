@@ -113,9 +113,19 @@ class DB:
         with self._conn() as c:
             c.execute(f"UPDATE match SET {','.join(k + '=?' for k in fields)} WHERE id=? AND owner_id=?", (*vals, mid, owner))
 
-    def queued(self) -> list[dict]:
+    def next_job(self) -> dict | None:
         with self._conn() as c:
-            return [self._row(r) for r in c.execute("SELECT * FROM match WHERE status='queued' ORDER BY created_at")]
+            return self._row(c.execute("SELECT * FROM match WHERE status='queued' ORDER BY created_at LIMIT 1").fetchone())
+
+    def queue(self, owner: str, mid: str, job: str) -> None:
+        """job: prepare أو analyze أو coach."""
+        self.update_match(owner, mid, status="queued", stage=job, progress=0.0, error="")
+
+    def requeue_running(self) -> None:
+        """بعد انقطاع التشغيل: اللي كان شغال يرجع للطابور ويكمل من ملفاته المحفوظة."""
+        with self._conn() as c:
+            for r in c.execute("SELECT id, setup FROM match WHERE status='running'").fetchall():
+                c.execute("UPDATE match SET status='queued', stage=? WHERE id=?", ("analyze" if json.loads(r["setup"]) else "prepare", r["id"]))
 
     # التصحيحات
     def add_correction(self, owner: str, mid: str, event_id: str, field: str, old: str | None, new: str) -> None:

@@ -1,0 +1,58 @@
+"""أوامر التشغيل: padel serve و padel evaluate"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+
+def serve(x: argparse.Namespace) -> None:
+    import uvicorn
+
+    from web.app import create_app, safe_host
+
+    safe_host(x.host)
+    print(f"التطبيق شغال على http://{x.host}:{x.port}")
+    uvicorn.run(create_app(), host=x.host, port=x.port, log_level="warning")
+
+
+def evaluate(x: argparse.Namespace) -> None:
+    from . import config, pipeline
+    from . import evaluate as E
+    from .db import DB
+    from .storage import MatchFiles
+
+    db = DB()
+    m = db.match(config.DEFAULT_OWNER, x.match)
+    if not m or not m["setup"]:
+        raise SystemExit("المباراة غير موجودة أو ما تحللت.")
+    p = db.player(config.DEFAULT_OWNER, m["player_id"])["profile"]
+    f, L = MatchFiles(config.DEFAULT_OWNER, x.match, db.path.parent), E.load_labels(x.labels)
+    keep = f.path("analysis.json").read_bytes()
+    try:
+        cols = {"بدون ساعة": E.score(pipeline.analyze(f, p, m["context"], m["setup"]), L, f)}
+        s = f.read_json("sensor_sync.json")
+        if s:
+            cols["مع الساعة"] = E.score(pipeline.analyze(f, p, m["context"], m["setup"], sensor=s), L, f)
+    finally:
+        f.path("analysis.json").write_bytes(keep)
+    print(E.table(cols))
+
+
+def main() -> None:
+    a = argparse.ArgumentParser(prog="padel", description="محلل مباريات البادل")
+    s = a.add_subparsers(dest="cmd", required=True)
+    v = s.add_parser("serve", help="يشغل التطبيق")
+    v.add_argument("--host", default="127.0.0.1")
+    v.add_argument("--port", type=int, default=8000)
+    v.set_defaults(fn=serve)
+    e = s.add_parser("evaluate", help="يقيس الدقة على مقطع معلّم، بالساعة وبدونها")
+    e.add_argument("match")
+    e.add_argument("labels", type=Path)
+    e.set_defaults(fn=evaluate)
+    x = a.parse_args()
+    x.fn(x)
+
+
+if __name__ == "__main__":
+    main()

@@ -6,6 +6,7 @@ import hashlib
 import json
 import multiprocessing
 import os
+import shutil
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -13,7 +14,7 @@ from typing import Callable
 
 import numpy as np
 
-from . import audio, benchmark, config, ingest, metrics, rallies, shots, view
+from . import audio, benchmark, config, ingest, metrics, rallies, sensors, shots, view
 from .court import Court, fit
 from .players import RTM, Vision, Window, active_windows, coarse, find_me, smooth_me_no_court, stitch, track_window
 from .storage import MatchFiles
@@ -131,7 +132,7 @@ def detect_shots(tr: Tracks, hands: list[str], onsets: np.ndarray, court: bool, 
     on = onsets[(onsets >= tr.t[0] - 0.2) & (onsets <= tr.t[-1] + 0.2)]
     out: list[shots.Shot] = []
     last = -99.0
-    for i, p, sc in shots.decode(tr.t, S, team, on if len(onsets) else None):
+    for i, p, sc in shots.decode(tr.t, S, team, on if len(onsets) else None, **shots.audio_trust(tr.t, S, on)):
         t = float(tr.t[i])
         first = t - last > rallies.BREAK_S
         q = shots.features(tr, i, p, hands[p])
@@ -213,12 +214,14 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     who = find_me(cuts, side, marks) if court is not None else smooth_me_no_court(cuts, marks)
 
     R, all_r = [], []
+    shutil.rmtree(files.path("rallies"), ignore_errors=True)
+    files.path("rallies").mkdir()
     for seg, w, m in zip(segs, cuts, who):
         r, me = seg["rally"], m["slot"]
         if r is None:
             continue
         ts = None
-        if sensor and me is not None:
+        if sensor and me is not None and any(a <= seg["t0"] and seg["t1"] <= b for a, b in sensor.get("spans") or [[0, 1e9]]):
             ts = np.array([x for x in sensor["times"] if seg["t0"] <= x <= seg["t1"]])
         if me is not None and (hand == "left" or ts is not None):  # نعيد الكشف بيدك الصحيحة أو بأوقات الساعة
             hands = ["right"] * 4
@@ -230,7 +233,10 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         mate = None if me is None else me ^ 1
         all_r.append(dict(r.as_dict(), me=me, mate=mate, me_conf=m["conf"], end=None if me is None else ("far" if me >= 2 else "near")))
         if me is not None and len(w.tracks.t) > 5:
+            w.save(files.path(f"rallies/{r.id}.npz"))
             R.append(dict(tracks=w.tracks, player=me, mate=mate, shots=r.shots, t0=r.shots[0].t, t1=r.shots[-1].t))
+            if court is not None:
+                all_r[-1]["pos"] = metrics.rally_pos(R[-1])
     use = court is not None and grade in ("A", "B")
     M = metrics.compute(R, use)
     mine = [s for r in R for s in r["shots"] if s.player == r["player"]]
@@ -241,7 +247,7 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         pro_heatmap=benchmark.pro()["sides"][side]["heatmap"], fatigue=metrics.fatigue(R, use),
         play_s=round(sum(r["t1"] - r["t0"] for r in R), 1), my_shots=len(mine),
         ask=[dict(rally=r["id"], t=round(r["shots"][0]["t"], 1)) for r in all_r if r["me_conf"] < 0.6][:6],
-        sensor=sensor and {k: v for k, v in sensor.items() if k != "times"}, seconds=round(time.time() - started, 1),
+        sensor=sensors.summary(sensor, all_r) if sensor else None, seconds=round(time.time() - started, 1),
     )
     files.write_json("analysis.json", out)
     tick("خلصنا القياس", 1.0)

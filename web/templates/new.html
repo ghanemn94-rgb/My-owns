@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "form.html" as F %}
+{% block title %}مباراة جديدة{% endblock %}
+{% block body %}<h1>مباراة جديدة لـ {{ p.profile.name }}</h1>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/new?player={{ p.id }}">{% for q in qs %}{{ F.field(q, v.get(q.key)) }}{% endfor %}
+<div class="card"><p><b>الخصوصية</b></p><p>الفيديو يبقى على جهاز التطبيق. {% if ai() %}لقطات من النقاط تنرسل لـ Claude عشان يحللها، والشركة تحتفظ بها 30 يوم.{% else %}المحلل الذكي مو مشغّل، فما ينرسل شيء برا.{% endif %} تقدر تحذف كل شيء في أي وقت.</p>
+<label class="check"><input type="checkbox" name="consent" value="1" required{{ ' checked' if v.get('consent') }}> اللاعبين الباقين موافقين على التصوير والتحليل</label></div>
+<button class="btn main">كمّل لرفع الفيديو</button></form>{% endblock %}
