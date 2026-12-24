@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import secrets
+import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -9,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from .ingest import frames
+from .ingest import frames, probe
 from .players import Window
 from .storage import MatchFiles
 
@@ -63,7 +65,8 @@ def _cut(video: Path, a: float, b: float, dst: Path) -> None:
 
 
 def make(files: MatchFiles, clips: list[dict]) -> None:
-    files.path("clips").mkdir(exist_ok=True)
+    shutil.rmtree(files.path("clips"), ignore_errors=True)      # نسخ المشاركة القديمة تروح مع مقاطعها
+    files.path("clips").mkdir()
     v = files.path("video.mp4")
     with ThreadPoolExecutor(2) as ex:
         list(ex.map(lambda c: _cut(v, c["t0"], c["t1"], files.path(f"clips/{c['id']}.mp4")), clips))
@@ -74,23 +77,30 @@ def vertical(files: MatchFiles, analysis: dict, clip: dict) -> Path:
     dst = files.path(f"clips/{clip['id']}-share.mp4")
     if dst.exists():
         return dst
+    tmp = dst.with_name(f"{clip['id']}-{secrets.token_hex(4)}.part.mp4")
     w, h = analysis["size"]
     cw = int(h * 9 / 16) // 2 * 2
     r = next(r for r in analysis["rallies"] if r["id"] == clip["ref"] or any(s["id"] == clip["ref"] for s in r["shots"]))
     tr = Window.load(files.path(f"rallies/{r['id']}.npz")).tracks
     cx = np.nanmean(tr.kps[:, r["me"], :, 0], axis=1) if len(tr.t) else np.zeros(0)
     ok = ~np.isnan(cx)
-    fr = list(frames(files.path("video.mp4"), 30, clip["t0"], clip["t1"]))
-    t = np.array([a for a, _ in fr])
+    fps = min(30.0, probe(files.path("video.mp4")).fps)
+    t = np.arange(clip["t0"], clip["t1"] + 1, 1 / fps)     # المسار نحسبه أول، والصور تمر وحدة وحدة بدون ما تنحفظ بالذاكرة
     x = np.interp(t, tr.t[ok], cx[ok]) if ok.sum() > 2 else np.full(len(t), w / 2)
     x = np.clip(gaussian_filter1d(x, 12) - cw / 2, 0, max(0, w - cw)).astype(int)
-    ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{cw}x{h}", "-r", "30", "-i", "-", "-ss", f"{clip['t0']:.2f}",
+    ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{cw}x{h}", "-r", f"{fps:.3f}", "-i", "-", "-ss", f"{clip['t0']:.2f}",
                            "-t", f"{clip['t1'] - clip['t0']:.2f}", "-i", str(files.path("video.mp4")), "-map", "0:v", "-map", "1:a?", "-vf", "scale=720:1280", "-c:v", "libx264",
-                           "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "-movflags", "+faststart", str(dst)], stdin=subprocess.PIPE)
-    for (_, im), a in zip(fr, x):
-        ff.stdin.write(np.ascontiguousarray(im[:, a:a + cw]).tobytes())
-    ff.stdin.close()
-    if ff.wait():
-        dst.unlink(missing_ok=True)
-        raise RuntimeError("ما قدرنا نجهز نسخة المشاركة")
+                           "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "-movflags", "+faststart", str(tmp)], stdin=subprocess.PIPE)
+    try:
+        for (_, im), a in zip(frames(files.path("video.mp4"), fps, clip["t0"], clip["t1"]), x):
+            ff.stdin.write(np.ascontiguousarray(im[:, a:a + cw]).tobytes())
+        ff.stdin.close()
+        if ff.wait():
+            raise RuntimeError("ما قدرنا نجهز نسخة المشاركة")
+        tmp.replace(dst)
+    finally:
+        if ff.poll() is None:
+            ff.kill()
+            ff.wait()
+        tmp.unlink(missing_ok=True)
     return dst

@@ -88,9 +88,13 @@ def _run_jobs(fn, jobs: list, vision: Vision | None, tick: Callable[[float], Non
     with ProcessPoolExecutor(min(len(jobs), max(1, os.cpu_count() or 1)), initializer=_init_worker,
                              mp_context=multiprocessing.get_context("spawn")) as ex:
         fs = {ex.submit(fn, j): i for i, j in enumerate(jobs)}
-        for n, f in enumerate(as_completed(fs)):
-            out[fs[f]] = f.result()
-            tick((n + 1) / len(jobs))
+        try:
+            for n, f in enumerate(as_completed(fs)):
+                out[fs[f]] = f.result()
+                tick((n + 1) / len(jobs))
+        except BaseException:      # المباراة انحذفت أو صار خطأ: ما نكمل الباقي
+            ex.shutdown(wait=False, cancel_futures=True)
+            raise
     return out
 
 

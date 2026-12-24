@@ -90,7 +90,11 @@ def review_all(files: MatchFiles, analysis: dict, who: str, claude: Claude, tick
                         for _, q in fs[i + 1:]:
                             q.cancel()
                         break
-                tick((i + 1) / len(fs))
+                try:
+                    tick((i + 1) / len(fs))
+                except BaseException:      # المباراة انحذفت: ما ندفع على الباقي
+                    ex.shutdown(wait=False, cancel_futures=True)
+                    raise
     finally:
         b.limit = limit
     if fatal:

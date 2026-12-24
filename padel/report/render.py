@@ -88,5 +88,6 @@ def pdf(report: dict, dst: Path) -> Path:
         src = Path(d) / "r.html"
         src.write_text(page, encoding="utf-8")
         subprocess.run([exe, "--headless", "--no-sandbox", "--disable-gpu", f"--user-data-dir={d}/u", "--allow-file-access-from-files", "--no-pdf-header-footer",
-                        f"--print-to-pdf={dst}", src.as_uri()], check=True, capture_output=True, timeout=90)
+                        f"--print-to-pdf={d}/r.pdf", src.as_uri()], check=True, capture_output=True, timeout=90)
+        shutil.move(f"{d}/r.pdf", dst)
     return dst

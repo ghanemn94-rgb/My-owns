@@ -221,3 +221,35 @@ def test_player_delete_wipes_all_matches(done, tmp_path):
     assert c.post(f"/players/{pid}/delete", follow_redirects=False).status_code == 303
     assert not f.dir.exists() and db.players("local") == [] and db.matches("local") == []
     assert not [p for p in tmp_path.rglob("*") if p.is_file() and mid in str(p)]
+
+
+def test_share_copy_is_vertical_and_refreshed(done):
+    c, db, w, _, mid, f, _ = done
+    from padel import ingest
+
+    k = f.read_json("report.json")["clips"][0]
+    r = c.get(f"/m/{mid}/clip/{k['id']}?share=1")
+    share = f.path(f"clips/{k['id']}-share.mp4")
+    i = ingest.probe(share)
+    assert r.status_code == 200 and (i.width, i.height) == (720, 1280) and abs(i.duration - (k["t1"] - k["t0"])) < 0.5
+    assert not list(f.path("clips").glob("*.part.mp4"))
+    db.queue("local", mid, "coach")
+    w.run(db.next_job())
+    assert not share.exists()
+
+
+def test_deleting_while_reviewing_stops_paid_calls(done):
+    c, db, w, _, mid, f, _ = done
+    f.path("reviews.json").unlink()
+    real, w.client.calls = w.client.ask, 0
+
+    def ask(*a, **k):
+        if w.client.calls == 0:
+            db.delete_match("local", mid)
+        time.sleep(0.05)
+        return real(*a, **k)
+
+    w.client.ask = ask
+    db.queue("local", mid, "coach")
+    w.run(db.next_job())
+    assert db.match("local", mid) is None and not f.dir.exists() and w.client.calls <= 5     # 4 متوازية كحد أقصى تقريبًا من أصل 6
