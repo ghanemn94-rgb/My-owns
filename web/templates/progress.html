@@ -5,6 +5,6 @@
 <p class="actions"><a class="btn main" href="/new?player={{ p.id }}">مباراة جديدة</a></p>
 {% else %}
 {% if checks %}<section><h2>هل تحسنت أولوياتك؟</h2><p class="mut">نقارن آخر مباراتين. مباراة وحدة ما تكفي للحكم، والخصم يفرق.</p><ul class="list">{% for c in checks %}<li class="card"><b>{{ METRICS[c.key][0] }}</b><span>{{ fmt(c.a, METRICS[c.key][1]) }} ← {{ fmt(c.b, METRICS[c.key][1]) }}</span><span>{{ '✓ أقرب للهدف' if c.better else '• ما تغير أو أبعد' }}</span></li>{% endfor %}</ul></section>{% endif %}
-<section><h2>أرقامك مباراة بمباراة</h2><div class="card scroll"><table><thead><tr><th>المقياس</th>{% for m in ms[-5:] %}<th dir="ltr">{{ m.created_at[5:10] }}</th>{% endfor %}</tr></thead>
+<section><h2>أرقامك مباراة بمباراة</h2><div class="card scroll"><table><thead><tr><th>المقياس</th>{% for m in ms[-5:] %}<th dir="ltr">{{ (m.created_at|day)[:5] }}</th>{% endfor %}</tr></thead>
 <tbody>{% for k in series %}<tr><td>{{ METRICS[k][0] }}</td>{% for m in ms[-5:] %}<td>{{ fmt(m.summary.metrics[k], METRICS[k][1]) if k in m.summary.metrics else '–' }}</td>{% endfor %}</tr>{% endfor %}
 <tr><td>المستوى</td>{% for m in ms[-5:] %}<td dir="ltr">{{ m.summary.level.low ~ '–' ~ m.summary.level.high if m.summary.level.ok else '–' }}</td>{% endfor %}</tr></tbody></table></div></section>{% endif %}{% endblock %}

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import logging
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
+from typing import Callable, Iterator
 
 import cv2
 import numpy as np
@@ -32,7 +34,8 @@ class Info:
 def _run(cmd: list[str]) -> str:
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:
-        raise BadVideo("ما قدرنا نقرأ الفيديو. تأكد إن الملف سليم وكامل الرفع. (" + r.stderr.strip()[-200:] + ")")
+        logging.getLogger("padel").warning("%s: %s", cmd[0], r.stderr.strip()[-300:])
+        raise BadVideo("ما قدرنا نقرأ الفيديو. تأكد إن الملف سليم وكامل الرفع.")
     return r.stdout
 
 
@@ -57,13 +60,25 @@ def probe(path: Path) -> Info:
     return Info(dur, w, h, avg or real, any(s["codec_type"] == "audio" for s in d["streams"]), v["codec_name"], abs(avg - real) > 0.5)
 
 
-def make_proxy(src: Path, dst: Path, info: Info) -> Path:
+def make_proxy(src: Path, dst: Path, info: Info, tick: Callable[[float], None] = lambda p: None) -> Path:
     """نسخة 30 لقطة ثابتة، بعرض 1920 كحد أقصى، تشتغل في المتصفح ويسهل القفز داخلها."""
     fps = min(config.PROXY_FPS, info.fps or config.PROXY_FPS)
     vf = f"fps={fps:.3f},scale='min({config.PROXY_WIDTH},iw)':-2,format=yuv420p"
     tmp = dst.with_name(dst.stem + ".part.mp4")
-    _run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
-          "-crf", "26", "-g", "60", "-c:a", "aac", "-b:a", "96k", "-ac", "1", "-movflags", "+faststart", "-map_metadata", "-1", str(tmp)])
+    cmd = ["ffmpeg", "-y", "-v", "error", "-nostats", "-progress", "pipe:1", "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
+           "-crf", "26", "-g", "60", "-c:a", "aac", "-b:a", "96k", "-ac", "1", "-movflags", "+faststart", "-map_metadata", "-1", str(tmp)]
+    with tempfile.TemporaryFile("w+") as err:      # ملف عشان ما يتعلق لو كثرت رسائل الأخطاء
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=err, text=True) as p:
+            try:
+                for ln in p.stdout:
+                    if ln.startswith("out_time_us=") and ln[12:].strip().isdigit():
+                        tick(min(1.0, int(ln[12:]) / 1e6 / info.duration))
+            except BaseException:       # المستخدم حذف المباراة أو وقف التطبيق
+                p.kill()
+                raise
+        if p.returncode:
+            err.seek(0)
+            raise BadVideo("ما قدرنا نقرأ الفيديو. جرب ملف ثاني أو صدّره من جديد.") from RuntimeError(err.read()[-500:])
     tmp.replace(dst)
     return dst
 

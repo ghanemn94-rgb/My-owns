@@ -165,3 +165,29 @@ def test_near_slot_never_keeps_an_opponent(monkeypatch):
     assert np.nanmin(near) > 10 - players.NET_SLACK - 0.1
     assert np.isnan(near[45:]).any(1).all()                       # الغايب غايب
     assert np.isfinite(w.tracks.xy[45:, 2:, 1]).all()             # والخصوم متتبعين
+
+
+def test_proxy_reports_progress_and_stops_when_cancelled(tmp_path):
+    import subprocess
+
+    from padel import ingest
+
+    src = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=30:duration=20", "-pix_fmt", "yuv420p", "-preset", "ultrafast", str(src)], check=True)
+    info, seen = ingest.probe(src), []
+    ingest.make_proxy(src, tmp_path / "p.mp4", info, seen.append)
+    assert seen == sorted(seen) and seen[-1] > 0.9 and abs(ingest.probe(tmp_path / "p.mp4").duration - 20) < 0.2
+
+    class Stop(Exception):
+        pass
+
+    def stop(p):
+        raise Stop
+
+    with pytest.raises(Stop):
+        ingest.make_proxy(src, tmp_path / "q.mp4", info, stop)
+    assert not (tmp_path / "q.mp4").exists()
+    (tmp_path / "bad.mp4").write_bytes(b"xx" * 100)
+    with pytest.raises(ingest.BadVideo) as e:
+        ingest.probe(tmp_path / "bad.mp4")
+    assert str(tmp_path) not in str(e.value)

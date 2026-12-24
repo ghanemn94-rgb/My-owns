@@ -30,8 +30,8 @@ def prepare(files: MatchFiles, src: Path, tick: Tick = lambda s, p: None) -> dic
     tick("نجهز الفيديو", 0.05)
     proxy = files.path("video.mp4")
     if not proxy.exists():
-        ingest.make_proxy(src, proxy, info)
-    tick("نقيّم التصوير", 0.7)
+        ingest.make_proxy(src, proxy, info, lambda p: tick("نجهز الفيديو", 0.05 + 0.8 * p))
+    tick("نقيّم التصوير", 0.87)
     q = view.inspect(proxy, ingest.probe(proxy))
     q["source"] = dict(width=info.width, height=info.height, fps=round(info.fps, 1), has_audio=info.has_audio, vfr=info.vfr)
     q["duration"] = round(info.duration, 1)
@@ -229,7 +229,7 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
             S = detect_shots(w.tracks, hands, on, court is not None, ts, me)
             if len(S) >= 2:
                 r.shots = S
-        r.id = f"r{len(all_r) + 1:03d}"
+        r.id = f"r{int(r.shots[0].t):05d}"   # من الوقت مو الترتيب، فتصحيحاتك ما تروح لنقطة ثانية لو أعدنا التحليل
         mate = None if me is None else me ^ 1
         all_r.append(dict(r.as_dict(), me=me, mate=mate, me_conf=m["conf"], end=None if me is None else ("far" if me >= 2 else "near")))
         if me is not None and len(w.tracks.t) > 5:

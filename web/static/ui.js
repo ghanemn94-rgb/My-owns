@@ -15,3 +15,13 @@ if (job) {
   };
   poll();
 }
+// سؤال يد الساعة يطلع بس إذا كنت لابس ساعة
+const wrist = document.querySelector('input[name=watch_wrist]')?.closest('fieldset');
+if (wrist) {
+  const sync = () => {
+    wrist.hidden = (document.querySelector('input[name=watch_type]:checked')?.value ?? 'none') === 'none';
+    if (wrist.hidden) wrist.querySelectorAll('input').forEach(i => i.checked = false);
+  };
+  document.querySelectorAll('input[name=watch_type]').forEach(i => i.addEventListener('change', sync));
+  sync();
+}

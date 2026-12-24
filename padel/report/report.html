@@ -3,9 +3,10 @@
 {% if pdf %}<span class="t">{{ clock(s[0]) }}</span>{% else %}<button type="button" class="t" data-t0="{{ s[0] }}" data-t1="{{ s[1] }}">▶ {{ clock(s[0]) }}</button>{% endif %}
 {% endfor %}</span>
 {% endmacro %}
-{% macro drill(d) %}
+{% macro drill(d, seen) %}
+{% if pdf and d.id in seen %}<div class="drill again"><b>{{ d.name }}</b><span>{{ d.dose }} · {{ d.minutes }} د</span></div>{% else %}{% set _ = seen.append(d.id) %}
 <details class="drill"{{ ' open' if pdf }}><summary><b>{{ d.name }}</b><span>{{ d.minutes }} د{% if d.people > 1 %} · {{ d.people }} أشخاص{% endif %}</span></summary>
-<p>{{ d.how }}</p><p class="mut">{{ d.dose }} · <b>صح لما:</b> {{ d.check }}</p></details>
+<p>{{ d.how }}</p><p class="mut">{{ d.dose }} · <b>صح لما:</b> {{ d.check }}</p></details>{% endif %}
 {% endmacro %}
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -50,7 +51,7 @@
 <p>{{ p.why }}</p><p><b>الحل:</b> {{ p.fix }}</p>{% if p.cue %}<p class="cue">«{{ p.cue }}»</p>{% endif %}{{ ev(p.evidence) }}</div></article>{% endfor %}</section>{% endif %}
 
 {% if r.compare %}<section><h2>أرقامك مقابل المحترف في جهتك</h2>
-<div class="card"><p class="legend"><span><i class="k me"></i>أنت</span><span><i class="k goal"></i>هدفك الجاي</span><span><i class="k band"></i>نطاق المحترفين</span></p>
+<div class="card long"><p class="legend"><span><i class="k me"></i>أنت</span><span><i class="k goal"></i>هدفك الجاي</span><span><i class="k band"></i>نطاق المحترفين</span></p>
 {% for c in r.compare %}<div class="row {{ c.status }}"><div class="nm"><b>{{ c.name }}</b><small>{{ c.desc }}</small></div>
 <div class="val"><b>{{ fmt(c.value, c.unit) }}</b></div>{{ range_plot(c) }}
 <div class="ref">{% if c.target is not none %}<span>هدفك <b>{{ fmt(c.target, c.unit) }}</b></span>{% elif c.status == 'good' %}<span class="ok">✓ ضمن نطاق المحترفين أو أفضل</span>{% endif %}{% if c.pro is not none %}<span>محترف <b>{{ fmt(c.pro, c.unit) }}</b></span>{% endif %}</div></div>{% endfor %}
@@ -72,13 +73,13 @@
 {% if r.sensor %}<dl class="tiles">{% if r.sensor.hr_play %}<div><dt>نبضك وقت اللعب</dt><dd>{{ r.sensor.hr_play }}</dd></div>{% endif %}{% if r.sensor.hr_max %}<div><dt>أعلى نبض</dt><dd>{{ r.sensor.hr_max }}</dd></div>{% endif %}<div><dt>ضربات حستها الساعة</dt><dd>{{ r.sensor.strokes }}</dd></div>{% if r.sensor.rot_p90 %}<div><dt>أسرع دوران لمعصمك</dt><dd>{{ r.sensor.rot_p90 }} <small>راد/ث</small></dd></div>{% endif %}</dl>{% endif %}</div></section>{% endif %}
 
 {% if r.clips and not pdf %}<section><h2>مقاطعك</h2><div class="clips">
-{% for c in r.clips %}<article class="card"><video controls preload="metadata" playsinline src="{{ media }}/clip/{{ c.id }}"></video><h3>{{ {'best':'⭐','mistake':'🔁','decision':'💡','long':'⏱'}[c.kind] }} {{ c.title }}</h3>{% if c.note %}<p>{{ c.note }}</p>{% endif %}
+{% for c in r.clips %}<article class="card"><video controls preload="metadata" playsinline src="{{ media }}/clip/{{ c.id }}#t=0.1"></video><h3>{{ {'best':'⭐','mistake':'🔁','decision':'💡','long':'⏱'}[c.kind] }} {{ c.title }}</h3>{% if c.note %}<p>{{ c.note }}</p>{% endif %}
 <p><a href="{{ media }}/clip/{{ c.id }}?share=1" download>نسخة للمشاركة (طولية)</a></p></article>{% endfor %}</div></section>{% endif %}
 
 <section><h2>خطتك 4 أسابيع</h2>{% for n in r.plan.notes %}<p class="note">{{ n }}</p>{% endfor %}
-{% for w in r.plan.weeks %}<details class="card week"{{ ' open' if pdf or loop.first }}><summary><b>الأسبوع {{ w.week }}</b> {{ w.focus }}</summary>
+{% set seen = [] %}{% for w in r.plan.weeks %}<details class="card week"{{ ' open' if pdf or loop.first }}><summary><b>الأسبوع {{ w.week }}</b> {{ w.focus }}</summary>
 {% if w.match_goal %}<p class="cue">{{ w.match_goal }}</p>{% endif %}
-{% for s in w.sessions %}<div class="sess"><h4>يوم {{ s.day }}{% if s.priority %} · {{ s.priority }}{% endif %}</h4><p class="mut">{{ s.warmup }}</p>{% for d in s.drills %}{{ drill(d) }}{% endfor %}</div>{% endfor %}
+{% for s in w.sessions %}<div class="sess"><h4>يوم {{ s.day }}{% if s.priority %} · {{ s.priority }}{% endif %}</h4>{% if not pdf or loop.first and w.week == 1 %}<p class="mut">{{ s.warmup }}</p>{% endif %}{% for d in s.drills %}{{ drill(d, seen) }}{% endfor %}</div>{% endfor %}
 {% if w.refilm %}<p class="note">صوّر مباراة جديدة هذا الأسبوع بنفس المكان، ونقارن.</p>{% endif %}</details>{% endfor %}</section>
 
 <section><h2>وش ما قدرنا نقيسه</h2><div class="card"><ul>{% for m in r.missing + r.notes %}<li>{{ m }}</li>{% endfor %}</ul></div></section>

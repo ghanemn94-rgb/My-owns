@@ -137,3 +137,87 @@ def test_setup_is_validated_and_restart_resumes(ctx, tmp_path):
 def test_guide_renders():
     h = str(md.render("# عنوان\n- **أ** <script>\n- ب\n\n| س | ص |\n|---|---|\n| 1 | 2 |\n"))
     assert "<h1>عنوان</h1>" in h and "<b>أ</b> &lt;script&gt;" in h and h.count("<tr>") == 2 and "<th>س</th>" in h and "<td>1</td>" in h
+
+
+@pytest.fixture
+def done(ctx, tmp_path):
+    """مباراة محللة بالكامل: فيديو صغير، قياسات، ومراجعة من محلل وهمي."""
+    import subprocess
+
+    import numpy as np
+    from fake_claude import FakeClaude
+
+    from padel import benchmark, shots
+    from padel.coach import run
+    from padel.players import LOOK_DIM, Window
+    from padel.tracks import Tracks
+
+    c, db, w = ctx
+    pid = player(c, train_days="3", injuries="knee")
+    mid = match(c, pid)
+    f = MatchFiles("local", mid, tmp_path).ensure()
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=10:duration=130", "-f", "lavfi", "-i", "anullsrc=r=22050", "-shortest",
+                    "-pix_fmt", "yuv420p", "-preset", "ultrafast", "-g", "20", str(f.path("video.mp4"))], check=True)
+    f.path("rallies").mkdir()
+    R = []
+    for i in range(6):
+        t0 = 5.0 + 20 * i
+        t = np.arange(t0, t0 + 12, 1 / 15)
+        k = np.zeros((len(t), 4, 17, 3))
+        k[..., 0], k[..., 1], k[..., 2] = 200, np.linspace(100, 200, 17), 0.9
+        Window(Tracks(t, k, np.full((len(t), 4, 2), 5.0), np.full((len(t), 4), 100.0)), t[:1], np.zeros((1, 4, LOOK_DIM))).save(f.path(f"rallies/r{int(t0):05d}.npz"))
+        S = [shots.Shot(f"s{int(round((t0 + 1 + 1.5 * j) * 100)):07d}", t0 + 1 + 1.5 * j, [0, 2, 1, 3][j % 4], int(j % 2), "forehand", 0.8, net_dist=6.0, knee_deg=150.0, contact_h=0.5).as_dict() for j in range(7)]
+        R.append(dict(id=f"r{int(t0):05d}", t0=t0, t1=t0 + 12, shots=S, conf=0.8, me=0, mate=1, me_conf=0.9, end="near", pos=dict(net_pct=20.0, mid_pct=50.0, unsync_pct=20.0, partner_gap=5.0)))
+    M = {k: dict(value=v, n=500) for k, v in dict(net_pct=18.0, mid_pct=50.0, partner_gap=5.0, unsync_pct=20.0, ground_knee_deg=150.0).items()}
+    from padel.view import GRADES as G
+
+    f.write_json("analysis.json", dict(grade="B", grade_info=G["B"], side="left", hand="right", duration=130.0, court=None, size=[640, 360], windows=[], rallies=R, metrics=M, compare=benchmark.compare(M, "left"),
+                                       mix={}, heatmap=[], pro_heatmap=[], fatigue={}, play_s=72.0, my_shots=12, ask=[], sensor=None, seconds=1.0))
+    db.update_match("local", mid, setup=dict(court_points={}, no_court=True, taps=[dict(t=6, x=.5, y=.5)]))
+    w.client = FakeClaude()
+    db.queue("local", mid, "coach")
+    w.run(db.next_job())
+    assert db.match("local", mid)["status"] == "done", db.match("local", mid)["error"]
+    return c, db, w, pid, mid, f, run
+
+
+def test_report_clips_corrections_and_progress(done):
+    c, db, w, pid, mid, f, _ = done
+    page = c.get(f"/m/{mid}").text
+    assert "شغلك على الشبكة زين" in page and "18%" in page and "{{" not in page and "خطتك 4 أسابيع" in page
+    rep = f.read_json("report.json")
+    assert rep["ai"] and rep["clips"] and all(x["evidence"] for x in rep["text"]["strengths"] + rep["text"]["priorities"])
+    k = rep["clips"][0]["id"]
+    r = c.get(f"/m/{mid}/clip/{k}", headers={"Range": "bytes=0-99"})
+    assert r.status_code == 206 and len(r.content) == 100
+    assert c.get(f"/m/{mid}/clip/zzz").status_code == 404
+    assert c.get(f"/m/{mid}/frame?t=3").headers["content-type"] == "image/jpeg"
+
+    # تصحيح: يغير الحصيلة بعد التحديث، وما ندفع على نفس النقاط مرتين
+    R = f.read_json("reviews_final.json")
+    rid = next(i for i, x in R.items() if x["winner"] == "them")
+    assert "أكد" in c.get(f"/m/{mid}/fix").text
+    won, calls = rep["tally"]["won"], w.client.calls
+    assert c.post(f"/m/{mid}/fix", json=dict(event_id=rid, field="winner", old="them", new="us")).json() == {"ok": True}
+    assert c.post(f"/m/{mid}/fix", json=dict(event_id="s9999999", field="kind", old="x", new="lob")).status_code == 422
+    assert c.post(f"/m/{mid}/fix", json=dict(event_id=rid, field="winner", old="them", new="<b>")).status_code == 422
+    c.post(f"/m/{mid}/rerun", data=dict(job="coach"))
+    w.run(db.next_job())
+    rep = f.read_json("report.json")
+    assert rep["tally"]["won"] == won + 1 and w.client.calls == calls + 1      # طلب التقرير فقط
+    assert "راجعت 1" in c.get(f"/m/{mid}/fix").text
+
+    assert "نحتاج مباراتين" in c.get(f"/players/{pid}/progress").text
+    s = db.match("local", mid)["summary"]
+    m2 = db.add_match("local", pid, {})
+    db.update_match("local", m2, status="done", summary=s | dict(metrics=s["metrics"] | {"net_pct": 25.0}))
+    h = c.get(f"/players/{pid}/progress").text
+    assert "أقرب للهدف" in h and "25%" in h
+    assert c.get("/").status_code == 200
+
+
+def test_player_delete_wipes_all_matches(done, tmp_path):
+    c, db, _, pid, mid, f, _ = done
+    assert c.post(f"/players/{pid}/delete", follow_redirects=False).status_code == 303
+    assert not f.dir.exists() and db.players("local") == [] and db.matches("local") == []
+    assert not [p for p in tmp_path.rglob("*") if p.is_file() and mid in str(p)]

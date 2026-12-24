@@ -7,6 +7,7 @@ import hmac
 import os
 import re
 import secrets
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlparse
@@ -82,6 +83,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
     app.state.db, app.state.worker = db, worker
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     env = render.env([HERE / "templates"])
+    env.filters["day"] = lambda ts: time.strftime("%d-%m-%Y", time.localtime(ts))
     env.globals.update(METRICS=METRICS, GRADES=GRADES, LABELS=LABELS, ai=available)
 
     def page(name: str, status: int = 200, **ctx) -> HTMLResponse:

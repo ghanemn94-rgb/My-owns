@@ -34,10 +34,19 @@ def match_drills(tag: str, profile: dict, n: int = 2) -> list[str]:
     return [k for k, d in ok.items() if tag in d["targets"]][:n]
 
 
+def _pool(chosen: list[str], ok: dict[str, dict], size: int = 5) -> list[str]:
+    """تمارين الأولوية أول، وبعدها أقربها لنفس المشكلة، عشان الخطة ما تتكرر."""
+    want = [t for d in chosen for t in ok[d]["targets"]]
+    near = sorted((k for k, d in ok.items() if k not in chosen and set(d["targets"]) & set(want)), key=lambda k: -sum(t in ok[k]["targets"] for t in want))
+    return (chosen + near)[:size]
+
+
 def build(priorities: list[dict], profile: dict, fatigue: dict) -> dict:
     ok = allowed(profile)
     days = profile.get("train_days") or 2
     pools = [[d for d in p["drills"] if d in ok] or match_drills("consistency", profile) for p in priorities]
+    pools = [_pool(p, ok) for p in pools]
+    turn = [0] * len(pools)       # كل أولوية تكمل من التمرين اللي وقفت عنده
     extra = [CARE[i] for i in profile.get("injuries") or [] if CARE.get(i) in ok]
     if not extra:
         extra = [d for d in ("core_antirot", "calf_raise", "cuff_band") if d in ok]
@@ -50,10 +59,13 @@ def build(priorities: list[dict], profile: dict, fatigue: dict) -> dict:
             main = d % max(len(pools), 1)
             pick: list[str] = []
             if pools:
-                pick += pools[main][:2] if len(pools[main]) > 1 else pools[main][:1]
-                other = pools[(main + 1 + w) % len(pools)]
-                pick += [other[w % len(other)]] if other else []
-            pick.append(extra[(w + d) % len(extra)]) if extra else None
+                pool = pools[main]
+                pick += [pool[0]] + [pool[1 + turn[main] % (len(pool) - 1)]] if len(pool) > 1 else pool[:1]   # الأساسي دايم، والثاني يتغير
+                turn[main] += 1
+                other = [x for i, q in enumerate(pools) if i != main for x in q if x not in pick]
+                pick += [other[(w * days + d) % len(other)]] if other else []
+            left = [x for x in extra if x not in pick]
+            pick += [left[(w + d) % len(left)]] if left else []
             pick = list(dict.fromkeys(pick))
             sessions.append(dict(day=d + 1, priority=priorities[main]["title"] if priorities else "", warmup=WARMUP,
                                  drills=[dict(ok[x], minutes=max(5, int(round(ok[x]["minutes"] * k)))) for x in pick]))

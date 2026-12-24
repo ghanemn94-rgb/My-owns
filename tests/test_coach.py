@@ -125,6 +125,13 @@ def test_plan_respects_injuries_days_and_pain(inj):
         assert all(s["drills"] for w in pl["weeks"] for s in w["sessions"]) and any("مختص" in n for n in pl["notes"])
 
 
+def test_plan_keeps_the_priority_but_varies_the_rest():
+    pl = plan.build([dict(title="أ", cue="ب", drills=["shadow_prep"]), dict(title="ج", cue="د", drills=["lob_pressure"])], PROFILE, {})
+    S = [[d["id"] for d in s["drills"]] for w in pl["weeks"] for s in w["sessions"]]
+    assert all("shadow_prep" in x for x in S[0::3]) and len({x for s in S for x in s}) >= 7
+    assert all(a != b for a, b in zip(S, S[1:])) and all(3 <= len(s) == len(set(s)) for s in S)
+
+
 def test_every_weakness_has_a_drill():
     from padel.coach.schema import BETTERS, CAUSES
     tags = {t for d in plan.drills().values() for t in d["targets"]}
