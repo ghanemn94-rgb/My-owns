@@ -1,0 +1,237 @@
+"""فيديو الكوتش: كلامه بصوت، ووجهه يتحرك معه لقطة لقطة، ومقطعك يطلع وقت ما يشرح المشكلة."""
+
+from __future__ import annotations
+
+import base64
+import json
+import re
+import secrets
+import subprocess
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from markupsafe import Markup
+
+from . import voice
+from .coach import talk
+from .ingest import probe
+from .report import render
+from .storage import MatchFiles
+
+FPS, W, H = 25, 1080, 1920
+GAP = 0.32                          # سكتة بين الجمل
+FILM = (48, 293, 984, 562)          # مكان مقطعك في الصورة: x, y, w, h (نفس إطار talk.html)
+CAP = 34                            # حروف سطر الترجمة تقريبًا
+
+
+class NoVideo(Exception):
+    """ما قدرنا نطلع الفيديو، والتقرير ما يتأثر."""
+
+
+def lips(x: np.ndarray, sr: int, n: int) -> tuple[list[float], list[float], list[float]]:
+    """من الصوت: فتحة الفم، عرضه (عريض للياء والسين، ومدور للواو)، والتأكيد. قيمة لكل لقطة."""
+    win = int(0.04 * sr)
+    pad = np.pad(x, (win // 2, win + sr // FPS))
+    w = np.hanning(win)
+    F = np.stack([pad[int(i * sr / FPS):int(i * sr / FPS) + win] * w if int(i * sr / FPS) + win <= len(pad) else np.zeros(win) for i in range(n)])
+    rms = np.sqrt((F ** 2).mean(1))
+    top = np.percentile(rms[rms > 0.005], 92) if (rms > 0.005).any() else 1.0
+    a = np.clip((rms / top - 0.06) / 0.94, 0, 1) ** 0.75
+    P, f = np.abs(np.fft.rfft(F)) ** 2, np.fft.rfftfreq(win, 1 / sr)
+    band = lambda lo, hi: P[:, (f >= lo) & (f < hi)].sum(1)
+    front, back = band(1700, 5000), band(250, 1100) + 1e-9
+    wide = np.clip(0.9 * np.log10(front / back + 1e-6) + 0.75, -0.9, 0.9) * (a > 0.05)
+    hiss = np.clip((band(3500, 9000) / (band(100, 9000) + 1e-9) - 0.45) / 0.3, 0, 1)       # السين والشين: أسنان والفم شبه مسكر
+    a = a * (1 - 0.65 * hiss)
+    out = np.zeros(n)
+    for i in range(n):      # يفتح بسرعة ويسكر أهدى، زي الفم الحقيقي
+        p = out[i - 1] if i else 0.0
+        out[i] = p + (a[i] - p) * (0.8 if a[i] > p else 0.55)
+    out[a < 0.02] *= 0.4
+    k = np.array([1, 2, 1]) / 4
+    slow = np.convolve(rms / top, np.ones(9) / 9, "same")
+    push = np.clip((slow - 0.62) / 0.4, 0, 1)
+    push = np.convolve(push, np.ones(7) / 7, "same")
+    r = lambda v: [round(float(q), 3) for q in v]
+    return r(out), r(np.convolve(wide, k, "same")), r(push)
+
+
+def lines(text: str, a: float, b: float, rest: float = GAP) -> list[dict]:
+    """الترجمة سطر سطر. وقت كل سطر على قد طول كلامه المنطوق."""
+    parts: list[str] = []
+    for sent in re.split(r"(?<=[.!؟:])\s+", text):
+        k = int(np.ceil(len(sent) / CAP))       # أسطر متقاربة الطول، بدون كلمة لحالها في الأخير
+        cur, left = "", len(sent)
+        for w in sent.split():
+            if cur and k > 1 and len(cur) + 1 + len(w) / 2 > left / k:
+                parts.append(cur)
+                left, k, cur = left - len(cur) - 1, k - 1, w
+            else:
+                cur = f"{cur} {w}".strip()
+        parts.append(cur)
+    L = np.cumsum([0] + [len(talk.spoken(p)) + 3 for p in parts], dtype=float)
+    t = a + (b - a) * L / L[-1]
+    return [dict(text=p.rstrip("،.:"), t0=round(t[i], 3), t1=round(t[i + 1] if i + 1 < len(parts) else b + rest, 3)) for i, p in enumerate(parts)]
+
+
+def compose(segs: list[dict], say=None) -> tuple[list[dict], np.ndarray]:
+    """يسجل كل جملة ويحط وقتها. يرجع المقاطع بأوقاتها والصوت كامل."""
+    say = say or voice.speak
+    t, X = 0.35, [np.zeros(int(0.35 * voice.RATE), np.float32)]
+    out = []
+    for s in segs:
+        s = dict(s, t0=round(t - (0.15 if out else 0.35), 3), lines=[])
+        for i, part in enumerate(s["parts"]):
+            x = say(talk.spoken(part))
+            d, rest = len(x) / voice.RATE, GAP if i + 1 == len(s["parts"]) else 0.22
+            s["lines"] += lines(part, t, t + d, rest)
+            X += [x, np.zeros(int(rest * voice.RATE), np.float32)]
+            t += (len(x) + int(rest * voice.RATE)) / voice.RATE
+        if s["big"] and s["kind"] in ("good", "problem"):       # الرقم ينط لما يقوله
+            s["at"] = round(next((q["t0"] for q in s["lines"] if s["big"].split()[0] in q["text"]), s["t0"]) - s["t0"], 3)
+        out.append(s)
+    X.append(np.zeros(int(0.7 * voice.RATE), np.float32))
+    x = np.concatenate(X)
+    for a, b in zip(out, out[1:] + [None]):
+        a["t1"] = b["t0"] if b else round(len(x) / voice.RATE, 3)
+    return out, x
+
+
+class Tab:
+    """صفحة في Chromium نتحكم فيها مباشرة. نافذة لكل عامل عشان يشتغلون سوا."""
+
+    def __init__(self, exe: str, url: str, home: Path):
+        from websockets.sync.client import connect
+
+        self.p = subprocess.Popen([exe, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--mute-audio", "--no-first-run", "--disable-background-networking", "--disable-extensions",
+                                   "--allow-file-access-from-files", "--remote-debugging-port=0", f"--user-data-dir={home}", f"--window-size={W},{H}", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            f, end = home / "DevToolsActivePort", time.time() + 30
+            while not (f.exists() and len(f.read_text().split()) == 2):
+                if self.p.poll() is not None or time.time() > end:
+                    raise NoVideo("المتصفح ما اشتغل")
+                time.sleep(0.05)
+            port, path = f.read_text().split()
+            self.n, self.sid = 0, None
+            self.link = connect(f"ws://127.0.0.1:{port}{path}", max_size=None, proxy=None, compression=None)
+            self.ws = self.link.__enter__()
+            tid = self.call("Target.createTarget", url="about:blank")["targetId"]
+            self.sid = self.call("Target.attachToTarget", targetId=tid, flatten=True)["sessionId"]
+            self.call("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=1, mobile=False)
+            self.call("Page.navigate", url=url)
+            while self.js("typeof ready") != "object":
+                if time.time() > end:
+                    raise NoVideo("صفحة الكوتش ما فتحت")
+                time.sleep(0.05)
+            self.js("ready", wait=True)
+        except BaseException:
+            self.close()
+            raise
+
+    def call(self, method: str, **params):
+        self.n += 1
+        self.ws.send(json.dumps(dict(id=self.n, method=method, params=params) | (dict(sessionId=self.sid) if self.sid else {})))
+        while True:
+            m = json.loads(self.ws.recv(timeout=60))
+            if m.get("id") == self.n:
+                if "error" in m:
+                    raise NoVideo(m["error"].get("message", "خطأ في المتصفح"))
+                return m["result"]
+
+    def js(self, code: str, wait: bool = False):
+        r = self.call("Runtime.evaluate", expression=code, awaitPromise=wait, returnByValue=wait or code != "ready")
+        if "exceptionDetails" in r:
+            raise NoVideo(str(r["exceptionDetails"].get("exception", {}).get("description", r["exceptionDetails"]))[:300])
+        return r["result"].get("value", r["result"].get("type"))
+
+    def shot(self, i: int) -> bytes:
+        self.js(f"draw({i})")
+        return base64.b64decode(self.call("Page.captureScreenshot", format="jpeg", quality=88, optimizeForSpeed=True)["data"])
+
+    def close(self) -> None:
+        try:
+            self.link.__exit__(None, None, None)
+        except Exception:
+            pass
+        self.p.kill()
+        self.p.wait()
+
+
+def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers: int = 3, mark: str = "") -> Path:
+    """يطلع coach.mp4 وصورته coach.jpg في مجلد المباراة. tick يستقبل النسبة، وإذا رمى خطأ نوقف."""
+    exe = render.chromium()
+    if not exe:
+        raise NoVideo("ما لقينا متصفح يرسم الفيديو على هذا الجهاز.")
+    import soundfile as sf
+
+    segs, x = compose(talk.script(report), say)
+    tick(0.15)
+    n = int(np.ceil(len(x) / voice.RATE * FPS))
+    films = []
+    for s in segs:
+        c = s["clip"] and files.path(f"clips/{s['clip']}.mp4")
+        s["film"] = bool(c and c.exists())
+        if s["film"]:
+            films.append((c, s["t0"], s["t1"]))
+    o, w, p = lips(x, voice.RATE, n)
+    data = json.dumps(dict(fps=FPS, total=len(x) / voice.RATE, segs=segs, open=o, wide=w, push=p), ensure_ascii=False).replace("<", "\\u003c")
+    dst, tmp = files.path("coach.mp4"), files.path(f"coach-{secrets.token_hex(4)}.part.mp4")
+    tabs: list[Tab] = []
+    ff = None
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        D = Path(d)
+        (D / "s.html").write_text(render.env().get_template("talk.html").render(base=render.STATIC.as_uri(), data=Markup(data), mark=mark), encoding="utf-8")
+        sf.write(D / "v.wav", x, voice.RATE)
+        try:
+            with ThreadPoolExecutor(workers) as ex:
+                boot = [ex.submit(Tab, exe, (D / "s.html").as_uri(), D / f"u{i}") for i in range(workers)]
+                for b in boot:
+                    if b.exception() is None:
+                        tabs.append(b.result())
+                for b in boot:
+                    b.result()
+                ff = subprocess.Popen(_ffmpeg(D / "v.wav", films, tmp), stdin=subprocess.PIPE)
+                step = workers * 4
+                for a in range(0, n, step):         # كل عامل ياخذ لقطاته، ونكتبها بالترتيب
+                    jobs = [ex.submit(lambda k: [tabs[k].shot(i) for i in range(a + k, min(n, a + step), workers)], k) for k in range(workers)]
+                    got = [j.result() for j in jobs]
+                    for i in range(a, min(n, a + step)):
+                        ff.stdin.write(got[(i - a) % workers][(i - a) // workers])
+                    tick(0.15 + 0.83 * min(1.0, (a + step) / n))
+                ff.stdin.close()
+                if ff.wait():
+                    raise NoVideo("تجميع الفيديو ما نجح")
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "0.9", "-i", str(tmp), "-frames:v", "1", "-vf", "scale=720:-2", "-q:v", "4", str(files.path("coach.jpg"))], check=True)
+            tmp.replace(dst)
+        except (OSError, TimeoutError, subprocess.CalledProcessError) as e:
+            raise NoVideo(str(e)) from e
+        finally:
+            for t in tabs:
+                t.close()
+            if ff and ff.poll() is None:
+                ff.kill()
+                ff.wait()
+            tmp.unlink(missing_ok=True)
+    tick(1.0)
+    return dst
+
+
+def _ffmpeg(wav: Path, films: list[tuple[Path, float, float]], dst: Path) -> list[str]:
+    X, Y, w, h = FILM
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-", "-i", str(wav)]
+    g, last = [], "0:v"
+    for i, (c, a, b) in enumerate(films):
+        cmd += ["-i", str(c)]
+        dur = b - a
+        hold = max(0.0, dur - probe(c).duration + 0.2)      # مقطع أقصر من الكلام؟ نوقف على آخر لقطة
+        g.append(f"[{i + 2}:v]fps={FPS},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,tpad=stop_mode=clone:stop_duration={hold:.2f},trim=0:{dur:.3f},"
+                 f"format=yuva420p,fade=in:st=0:d=0.15:alpha=1,setpts=PTS-STARTPTS+{a:.3f}/TB[f{i}]")
+        g.append(f"[{last}][f{i}]overlay={X}:{Y}:eof_action=pass:enable='between(t,{a:.3f},{b - 0.05:.3f})'[o{i}]")
+        last = f"o{i}"
+    g.append(f"[{last}]format=yuv420p[v]")
+    g.append("[1:a]loudnorm=I=-16:TP=-1.5:LRA=9,aresample=44100[a]")
+    return cmd + ["-filter_complex", ";".join(g), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-r", str(FPS), "-c:a", "aac", "-b:a", "128k", "-ac", "1",
+                  "-shortest", "-movflags", "+faststart", str(dst)]
