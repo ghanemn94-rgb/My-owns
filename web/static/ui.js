@@ -15,6 +15,8 @@ if (job) {
   };
   poll();
 }
+const face = document.getElementById('face');
+if (face) face.innerHTML = coachSVG({ smile: 0.9, brow: 0.3, arm: 0.3 });
 // سؤال يد الساعة يطلع بس إذا كنت لابس ساعة
 const wrist = document.querySelector('input[name=watch_wrist]')?.closest('fieldset');
 if (wrist) {

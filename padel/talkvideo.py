@@ -23,7 +23,7 @@ from .storage import MatchFiles
 
 FPS, W, H = 25, 1080, 1920
 GAP = 0.32                          # سكتة بين الجمل
-FILM = (48, 293, 984, 562)          # مكان مقطعك في الصورة: x, y, w, h (نفس إطار talk.html)
+FILM = (40, 366, 1000, 562)         # مكان مقطعك في الصورة: x, y, w, h (نفس إطار talk.html)
 CAP = 34                            # حروف سطر الترجمة تقريبًا
 
 
@@ -183,7 +183,7 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
     ff = None
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         D = Path(d)
-        (D / "s.html").write_text(render.env().get_template("talk.html").render(base=render.STATIC.as_uri(), data=Markup(data), mark=mark), encoding="utf-8")
+        (D / "s.html").write_text(render.env().get_template("talk.html").render(base=render.STATIC.as_uri(), data=Markup(data), mark=mark, film=FILM), encoding="utf-8")
         sf.write(D / "v.wav", x, voice.RATE)
         try:
             with ThreadPoolExecutor(workers) as ex:

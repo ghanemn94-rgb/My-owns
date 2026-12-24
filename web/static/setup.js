@@ -18,7 +18,7 @@ pick.addEventListener('click', e => {
   const s = pick.querySelector('svg');
   s.replaceChildren();
   el('circle', { cx: x * W, cy: y * H, r: W * 0.028, fill: 'none', stroke: '#000', 'stroke-width': W / 160 }, s);
-  el('circle', { cx: x * W, cy: y * H, r: W * 0.028, fill: 'none', stroke: '#d9f22e', 'stroke-width': W / 300 }, s);
+  el('circle', { cx: x * W, cy: y * H, r: W * 0.028, fill: 'none', stroke: '#ff5a2e', 'stroke-width': W / 300 }, s);
   ready();
 });
 const ready = () => go.disabled = !tap;
@@ -37,7 +37,7 @@ function solve(src, dst) {
   return A.map((r, i) => r[8] / r[i]).concat(1);
 }
 const names = Object.keys(D.points), P = structuredClone(D.points), svg = court.querySelector('svg');
-const lines = el('g', { fill: 'none', 'stroke-width': W / 420, stroke: '#d9f22e' }, svg), dots = el('g', {}, svg);
+const lines = el('g', { fill: 'none', 'stroke-width': W / 300, stroke: '#ff5a2e' }, svg), dots = el('g', {}, svg);
 function draw() {
   lines.replaceChildren();
   const h = solve(names.map(k => D.model[k]), names.map(k => P[k]));

@@ -4,13 +4,18 @@ import json
 import re
 import shutil
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from padel import brand
+from padel.report import render
 from padel.storage import MatchFiles
 from web import app as webapp
 from web import jobs, md
+
+ROOT = Path(__file__).parents[1]
 
 
 @pytest.fixture
@@ -185,7 +190,7 @@ def done(ctx, tmp_path):
 def test_report_clips_corrections_and_progress(done, tmp_path):
     c, db, w, pid, mid, f, _ = done
     page = c.get(f"/m/{mid}").text
-    assert "شغلك على الشبكة زين" in page and "18%" in page and "{{" not in page and "خطتك 4 أسابيع" in page
+    assert "شغلك على الشبكة زين" in page and "18%" in page and "{{" not in page and 'id="plan"' in page
     rep = f.read_json("report.json")
     assert rep["ai"] and rep["clips"] and all(x["evidence"] for x in rep["text"]["strengths"] + rep["text"]["priorities"])
     k = rep["clips"][0]["id"]
@@ -313,7 +318,7 @@ def test_coach_video_follows_the_report(done):
     w.say = broken
     w.talk(*w.talks.popleft())
     h = c.get(f"/m/{mid}").text
-    assert 'data-state="failed"' in h and "الفيديو ما كمل" in h and "خطتك 4 أسابيع" in h and db.match("local", mid)["status"] == "done"
+    assert 'data-state="failed"' in h and "الفيديو ما كمل" in h and 'id="plan"' in h and db.match("local", mid)["status"] == "done"
 
     w.say = tone
     assert c.post(f"/m/{mid}/coach", follow_redirects=False).status_code == 303 and len(w.talks) == 1
@@ -361,4 +366,29 @@ def test_report_from_an_older_version_still_opens(done):
     del r["points"]
     f.write_json("report.json", r)
     h = c.get(f"/m/{mid}")
-    assert h.status_code == 200 and "نقطة بنقطة" not in h.text and "خطتك 4 أسابيع" in h.text
+    assert h.status_code == 200 and "نقطة بنقطة" not in h.text and 'id="plan"' in h.text and 'class="path"' not in h.text
+
+
+def test_ball_path_shows_every_point_with_its_result(done):
+    """كل نطة نقطة: العدد والنتيجة مثل التقرير، حتى لو 90 نقطة أو بدون محلل."""
+    c, _, _, _, mid, f, _ = done
+    r = f.read_json("report.json")
+    hops = lambda h, cls: len(re.findall(rf'<span class="b {cls}"', h))
+    h = c.get(f"/m/{mid}").text
+    assert hops(h, "won") == r["tally"]["won"] and hops(h, "lost") == r["tally"]["lost"] and h.count("data-res=") == len(r["points"])
+    assert f'{r["tally"]["won"]}/{len(r["points"])}' in h
+    P = [dict(id=f"r{i}", t0=i * 30.0, t1=i * 30.0 + 9, n=1 + i % 23, won=[True, False, None][i % 3], note="") for i in range(90)]
+    rows = render.flight(P)
+    assert [len(x) for x in rows] == [30, 30, 30] and [p["i"] for x in rows for p in x] == list(range(1, 91)) and all(0 < p["h"] <= 100 for x in rows for p in x)
+    f.write_json("report.json", r | dict(points=P))
+    assert [hops(c.get(f"/m/{mid}").text, k) for k in ("won", "lost", "unk")] == [30, 30, 30]
+    assert render.flight([]) == []
+
+
+def test_name_and_colours_come_from_one_place(done, monkeypatch):
+    c, _, _, _, mid, _, _ = done
+    monkeypatch.setattr(brand, "NAME", "اسم ثاني")
+    assert all("اسم ثاني" in c.get(u).text for u in ("/", "/guide", f"/m/{mid}"))
+    files = [p for d in ("web", "padel") for p in (ROOT / d).rglob("*") if p.suffix in (".css", ".js", ".html")]
+    assert len(files) > 15 and not [p.name for p in files if re.search("1b45d7|ddf52f|0a1440|d9f22e|257de0|1b64be", p.read_text(encoding="utf-8"), re.I)]
+    assert brand.THEME in (ROOT / "web/static/theme.css").read_text(encoding="utf-8")

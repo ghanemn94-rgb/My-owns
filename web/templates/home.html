@@ -1,17 +1,19 @@
 {% extends "base.html" %}
 {% block body %}
 {% if not players %}
-<h1>صوّر مباراتك، ونقول لك وش تحسّن</h1>
+<div class="intro"><div><h1>صوّر مباراتك، ونقول لك وش تحسّن</h1>
 <p class="lead">ترفع الفيديو، تجاوب على كم سؤال، ويطلع لك تقرير بمستواك وأخطائك ومقاطعها وخطة 4 أسابيع. والمقارنة بمحترف يلعب في جهتك.</p>
-<p class="actions"><a class="btn main" href="/players/new">ابدأ</a><a class="btn" href="/guide">كيف أصور؟</a></p>
+<p class="actions"><a class="btn main" href="/players/new">ابدأ</a><a class="btn" href="/guide">كيف أصور؟</a></p></div>
+<svg class="face" id="face" viewBox="-40 104 720 560" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg></div>
 {% else %}
 <h1>اللاعبين</h1>
 <ul class="list">{% for p in players %}<li class="card"><div><b>{{ p.profile.name }}</b> <span class="mut">جهة {{ {'right':'اليمين','left':'اليسار'}[p.profile.side] }}</span></div>
 <div class="actions tight"><a class="btn main" href="/new?player={{ p.id }}">مباراة جديدة</a><a class="btn" href="/players/{{ p.id }}/progress">التطور</a><a class="btn" href="/players/{{ p.id }}">بياناته</a></div></li>{% endfor %}</ul>
-<p><a class="btn" href="/players/new">أضف لاعب</a></p>
+<p class="actions"><a class="btn" href="/players/new">أضف لاعب</a></p>
 <h2>المباريات</h2>
-{% if matches %}<ul class="list">{% for m in matches %}<li class="card"><div><a href="/m/{{ m.id }}"><b>{{ names[m.player_id] }}</b> · {{ m.created_at|day }}</a>
-<div class="mut">{% if m.status == 'done' %}{{ m.summary.headline }}{% if m.summary.level.ok %} · المستوى <span dir="ltr" class="nw">{{ '%.1f – %.1f'|format(m.summary.level.low, m.summary.level.high) }}</span>{% endif %}
-{% elif m.status == 'failed' %}⚠ {{ m.error }}{% elif m.status == 'setup' %}باقي تحدد الملعب ونفسك{% elif m.status == 'uploading' %}باقي ترفع الفيديو{% else %}جاري العمل {{ (100 * m.progress)|round|int }}%{% endif %}</div></div></li>{% endfor %}</ul>
+{% if matches %}<ul class="list">{% for m in matches %}<li class="card"><a class="match" href="/m/{{ m.id }}"><span><b>{{ names[m.player_id] }}</b> · {{ m.created_at|day }}
+<span class="mut">{% if m.status == 'done' %}{{ m.summary.headline }}{% elif m.status == 'failed' %}⚠ {{ m.error }}{% elif m.status == 'setup' %}باقي تحدد الملعب ونفسك{% elif m.status == 'uploading' %}باقي ترفع الفيديو{% else %}جاري العمل {{ (100 * m.progress)|round|int }}%{% endif %}</span></span>
+{% if m.status == 'done' and m.summary.level.ok %}<strong dir="ltr" aria-label="المستوى {{ '%.1f – %.1f'|format(m.summary.level.low, m.summary.level.high) }}">{{ '%.1f – %.1f'|format(m.summary.level.low, m.summary.level.high) }}</strong>{% endif %}</a></li>{% endfor %}</ul>
 {% else %}<p class="mut">ما فيه مباريات للحين.</p>{% endif %}
 {% endif %}{% endblock %}
+{% block js %}{% if not players %}<script src="{{ base }}/coach.js"></script><script src="{{ base }}/ui.js"></script>{% endif %}{% endblock %}

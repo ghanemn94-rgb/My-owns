@@ -11,6 +11,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
+from .. import brand
 from ..coach.facts import GROUPS, fmt
 
 HERE = Path(__file__).parent
@@ -43,24 +44,36 @@ def range_plot(r: dict) -> Markup:
 
 
 def court_map(H: list[list[float]], top: float) -> Markup:
-    """نص ملعب والشبكة فوق، كل مربع متر. كل ما قوي اللون، وقفت هناك أكثر."""
+    """نص ملعب والشبكة فوق. كل متر دائرة، وكل ما كبرت وقفت هناك أكثر."""
     s = ['<svg class="hm" viewBox="-3 -6 206 209" role="img">']
     for i, row in enumerate(H):
         for j, v in enumerate(row):
             if v > 0.0005:
-                s.append(f'<rect x="{j * 20}" y="{i * 20}" width="20" height="20" class="z{0 if i < 4 else 1 if i < 7 else 2}" fill-opacity="{0.14 + 0.86 * (v / top) ** 0.5:.2f}" data-tip="{100 * v:.1f}% من وقت اللعب"/>')
+                s.append(f'<circle cx="{j * 20 + 10}" cy="{i * 20 + 10}" r="{max(1.0, 11 * (v / top) ** 0.5):.1f}" class="z{0 if i < 4 else 1 if i < 7 else 2}"/><rect x="{j * 20}" y="{i * 20}" width="20" height="20" data-tip="{100 * v:.1f}% من وقت اللعب"/>')
     s.append('<g class="cl"><rect x="0" y="0" width="200" height="200"/><path d="M0 139H200M100 0V139"/></g><path d="M-3 0H203" class="net"/></svg>')
     return Markup("".join(s))
 
 
 def racket(lo: float, hi: float) -> Markup:
-    """مضرب بسبع صفوف فتحات: كل صف مستوى. المليان مستواك الأكيد، والباهت الباقي من النطاق."""
+    """مضرب الكوتش بسبع صفوف فتحات: كل صف مستوى. الأبيض مستواك الأكيد، والفاتح الباقي من النطاق."""
     holes = "".join(f'<circle cx="{150 + (j - (n - 1) / 2) * 31:.0f}" cy="{66 + i * 33}" r="10.5"/>' for i, n in enumerate([4, 6, 7, 7, 7, 6, 4]) for j in range(n))
     y = lambda v: 66 + 6 * 33 + 16.5 - 33 * v
     return Markup(f'<svg class="racket" viewBox="0 0 300 430" role="img" aria-label="مستواك بين {lo:.1f} و{hi:.1f} من 7"><defs><clipPath id="hol">{holes}</clipPath></defs>'
-                  '<path class="rf" d="M150 12C70 12 18 70 18 150c0 62 34 112 84 140 14 8 24 20 26 36h44c2-16 12-28 26-36 50-28 84-78 84-140C282 70 230 12 150 12Z"/>'
-                  f'<rect class="rg" x="129" y="326" width="42" height="92" rx="12"/><path class="rt" d="M129 346h42M129 366h42M129 386h42"/><g class="rh">{holes}</g>'
+                  '<path class="rf" d="M150 6C66 6 12 68 12 150c0 64 36 116 88 145 13 8 23 19 25 35h50c2-16 12-27 25-35 52-29 88-81 88-145C288 68 234 6 150 6Z"/><path class="rl" d="M150 22C78 22 28 76 28 150c0 60 36 108 84 134h76c48-26 84-74 84-134C272 76 222 22 150 22Z"/>'
+                  f'<rect class="rg" x="129" y="326" width="42" height="98"/><g class="rh">{holes}</g>'
                   f'<g clip-path="url(#hol)"><rect class="r2" y="{y(hi):.1f}" width="300" height="{33 * (hi - lo):.1f}"/><rect class="r1" y="{y(lo):.1f}" width="300" height="{33 * lo:.1f}"/></g></svg>')
+
+
+ROW = 30     # أكثر من كذا نقطة في سطر واحد ما تنشاف على الجوال
+
+
+def flight(points: list[dict], row: int = ROW) -> list[list[dict]]:
+    """مسار الكرة: كل نطة نقطة لعبتها، وعلوها عدد ضرباتها، ومكان نزولها نتيجتها. يرجع النقاط أسطر."""
+    top = max((p["n"] for p in points), default=0) or 1
+    P = [dict(p, i=i, h=round(26 + 74 * p["n"] / top, 1), cls="won" if p["won"] else "lost" if p["won"] is False else "unk") for i, p in enumerate(points, 1)]
+    k = max(1, -(-len(P) // row))
+    m = -(-len(P) // k) or 1
+    return [P[a:a + m] for a in range(0, len(P), m)]
 
 
 def holes(v: float | None) -> Markup:
@@ -88,15 +101,9 @@ def many(n: int, one: str, two: str, few: str) -> str:
     return f"{one} وحدة" if n == 1 else two if n == 2 else f"{n} {few if 3 <= n % 100 <= 10 else one}"
 
 
-def halves(t: str) -> tuple[str, str]:
-    """العنوان: آخر جملة بعد الفاصلة تاخذ لون."""
-    a, sep, b = t.rpartition("،")
-    return (a + sep, b.strip()) if sep else (t, "")
-
-
 def env(extra: list[Path] = ()) -> Environment:
     e = Environment(loader=FileSystemLoader([str(HERE), str(STATIC), *map(str, extra)]), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
-    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, racket=racket, holes=holes, skill=skill, halves=halves, many=many)
+    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, racket=racket, holes=holes, skill=skill, many=many, flight=flight, brand=brand)
     return e
 
 
