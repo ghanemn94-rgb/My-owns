@@ -293,3 +293,72 @@ def test_analyst_is_on_only_with_a_key(monkeypatch):
     assert not available()
     monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
     assert available()
+
+
+def tone(text):
+    import numpy as np
+
+    return (0.3 * np.sin(np.arange(20000) / 40)).astype("float32")
+
+
+def test_coach_video_follows_the_report(done):
+    """الفيديو يجي بعد التقرير، وفشله ما يأثر عليه، وتحديث التقرير يجدده."""
+    c, db, w, _, mid, f, _ = done
+    assert list(w.talks) == [("local", mid)] and c.get(f"/m/{mid}/coach/status").json()["state"] == "working"
+    assert 'data-state="working"' in c.get(f"/m/{mid}").text and c.get(f"/m/{mid}/coach").status_code == 404
+
+    def broken(text):
+        raise OSError("ما فيه نت")
+
+    w.say = broken
+    w.talk(*w.talks.popleft())
+    h = c.get(f"/m/{mid}").text
+    assert 'data-state="failed"' in h and "الفيديو ما كمل" in h and "خطتك 4 أسابيع" in h and db.match("local", mid)["status"] == "done"
+
+    w.say = tone
+    assert c.post(f"/m/{mid}/coach", follow_redirects=False).status_code == 303 and len(w.talks) == 1
+    c.post(f"/m/{mid}/coach")       # ضغطتين ما تسوي فيديوهين
+    assert len(w.talks) == 1
+    w.talk(*w.talks.popleft())
+    s = c.get(f"/m/{mid}/coach/status").json()
+    assert s["state"] == "ready" and f"/coach?v={s['v']}" in c.get(f"/m/{mid}").text
+    r = c.get(f"/m/{mid}/coach?dl=1")
+    assert r.headers["content-type"] == "video/mp4" and "padel-coach.mp4" in r.headers["content-disposition"]
+
+    db.queue("local", mid, "coach")
+    w.run(db.next_job())
+    assert not f.has("coach.mp4") and len(w.talks) == 1
+
+
+def test_deleting_while_the_coach_records_leaves_nothing(done):
+    c, db, w, _, mid, f, _ = done
+
+    def say(text):
+        db.delete_match("local", mid)
+        return tone(text)
+
+    w.say = say
+    w.talk(*w.talks.popleft())
+    assert not f.dir.exists() and c.get(f"/m/{mid}/coach/status").status_code == 404
+
+
+def test_analysis_goes_before_coach_videos(ctx, monkeypatch):
+    _, db, w = ctx
+    order, jobs_left = [], [{"id": "a"}]
+    monkeypatch.setattr(db, "next_job", lambda: jobs_left.pop() if jobs_left else None)
+    monkeypatch.setattr(w, "run", lambda m: order.append("تحليل"))
+    monkeypatch.setattr(w, "talk", lambda o, m: (order.append("فيديو"), w.stop()))
+    w.talks.append(("local", "b"))
+    w._loop()
+    assert order == ["تحليل", "فيديو"]
+
+
+def test_report_from_an_older_version_still_opens(done):
+    c, _, _, _, mid, f, _ = done
+    r = f.read_json("report.json")
+    assert "نقطة بنقطة" in c.get(f"/m/{mid}").text and len(r["points"]) == r["rallies"]
+    assert sum(p["won"] is True for p in r["points"]) == r["tally"]["won"] and sum(p["won"] is False for p in r["points"]) == r["tally"]["lost"]
+    del r["points"]
+    f.write_json("report.json", r)
+    h = c.get(f"/m/{mid}")
+    assert h.status_code == 200 and "نقطة بنقطة" not in h.text and "خطتك 4 أسابيع" in h.text

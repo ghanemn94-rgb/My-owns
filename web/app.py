@@ -297,7 +297,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         if m["status"] == "setup":
             return RedirectResponse(f"/m/{mid}/setup", 303)
         if m["status"] == "done" and (r := f.read_json("report.json")):
-            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, can_fix=f.has("reviews_final.json"), ai_on=available()))
+            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, can_fix=f.has("reviews_final.json"), ai_on=available(), talk=worker.talk_state(owner, mid)))
         return page("wait.html", m=m, p=p, has_video=f.has("video.mp4"))
 
     @app.get("/m/{mid}/status")
@@ -399,6 +399,27 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             q = await run_in_threadpool(clips.vertical, f, f.read_json("analysis.json"), c)
             return FileResponse(q, media_type="video/mp4", filename=f"padel-{cid}.mp4")
         return FileResponse(f.path(f"clips/{cid}.mp4"), media_type="video/mp4")
+
+    @app.get("/m/{mid}/coach")
+    def coach_video(mid: str, dl: bool = False):
+        _, f = need(mid)
+        if not f.has("coach.mp4"):
+            raise HTTPException(404, "فيديو الكوتش مو جاهز")
+        return FileResponse(f.path("coach.mp4"), media_type="video/mp4", filename="padel-coach.mp4" if dl else None)
+
+    @app.get("/m/{mid}/coach/status")
+    def coach_status(mid: str):
+        need(mid)
+        return worker.talk_state(owner, mid)
+
+    @app.post("/m/{mid}/coach")
+    def coach_make(mid: str):
+        m, f = need(mid)
+        if m["status"] != "done" or not f.has("report.json"):
+            raise HTTPException(409, "التقرير مو جاهز")
+        if worker.talk_state(owner, mid)["state"] != "working":
+            worker.ask_talk(owner, mid)
+        return RedirectResponse(f"/m/{mid}", 303)
 
     @app.get("/m/{mid}/pdf")
     def pdf(mid: str):

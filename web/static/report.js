@@ -1,35 +1,126 @@
-const d = document.getElementById('vd'), v = d.querySelector('video');
-let stop = 0;
-document.addEventListener('click', e => {
-  const b = e.target.closest('button.t');
-  if (!b) return;
-  if (!v.src) v.src = v.dataset.src;
-  stop = +b.dataset.t1;
-  const go = () => { v.currentTime = +b.dataset.t0; v.play().catch(() => {}); };
-  v.readyState ? go() : v.addEventListener('loadedmetadata', go, { once: true });
-  if (!v.readyState) v.load();
-  d.showModal();
-});
-v.addEventListener('timeupdate', () => { if (stop && v.currentTime >= stop) { v.pause(); stop = 0; } });
-d.querySelector('button').onclick = () => d.close();
-d.addEventListener('close', () => v.pause());
-const tip = document.getElementById('tip');
-document.querySelectorAll('.hm').forEach(s => {
-  const show = e => {
-    const t = e.target.dataset && e.target.dataset.tip;
-    tip.hidden = !t;
-    if (t) { tip.textContent = t; tip.style.left = Math.min(e.clientX + 10, innerWidth - 170) + 'px'; tip.style.top = e.clientY - 40 + 'px'; }
+document.documentElement.classList.add('js');
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // تشغيل مباراتك من لحظة معينة
+  const d = $('#vd'), v = $('video', d);
+  let stop = 0;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button.t');
+    if (!b) return;
+    if (!v.src) v.src = v.dataset.src;
+    stop = +b.dataset.t1;
+    const go = () => { v.currentTime = +b.dataset.t0; v.play().catch(() => {}); };
+    v.readyState ? go() : v.addEventListener('loadedmetadata', go, { once: true });
+    if (!v.readyState) v.load();
+    d.showModal();
+  });
+  v.addEventListener('timeupdate', () => { if (stop && v.currentTime >= stop) { v.pause(); stop = 0; } });
+  $('button', d).onclick = () => d.close();
+  d.addEventListener('close', () => v.pause());
+
+  // الكوتش
+  const co = $('#coach');
+  if (co) {
+    const face = $('.face svg', co), cv = $('.face video', co), pc = $('.pc', co);
+    let seen = true, t0 = performance.now(), last = 0;
+    const show = s => { co.dataset.state = s; $$('[data-on]', co).forEach(x => x.hidden = x.dataset.on !== (s === 'failed' ? 'none' : s)); };
+    const paint = t => face.innerHTML = coachSVG(t === null ? { smile: 0.9, brow: 0.3 } : { smile: 0.8 + 0.2 * Math.sin(t * 0.7), brow: 0.25 + 0.2 * Math.sin(t * 0.5), blink: Math.max(0, 1 - Math.abs((t % 3.7) - 3.4) / 0.09), yaw: 0.35 * Math.sin(t * 0.6), tilt: 1.6 * Math.sin(t * 0.8), look: 0.3 * Math.sin(t * 0.4), arm: 0.25 + 0.2 * Math.sin(t * 1.1), breath: 0.5 + 0.5 * Math.sin(t * 1.8) });
+    paint(null);
+    if (!calm) {
+      new IntersectionObserver(x => seen = x[0].isIntersecting).observe(face);
+      const loop = now => { if (seen && !document.hidden && !co.classList.contains('on') && now - last > 40) { last = now; paint((now - t0) / 1000); } requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
+    $('.play', co).onclick = () => { co.classList.add('on'); cv.currentTime = 0; cv.play().catch(() => {}); cv.focus(); };
+    cv.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); co.classList.remove('on'); $('.say[data-on=ready] b', co).textContent = 'اسمعه مرة ثانية'; });
+    const poll = async () => {
+      try {
+        const s = await (await fetch(co.dataset.url + '/status')).json();
+        if (s.state === 'ready') cv.src = `${co.dataset.url}?v=${s.v}`;
+        if (s.state !== 'working') { if (s.state !== 'ready') location.reload(); return show(s.state); }
+        if (s.progress) pc.textContent = `خلصنا ${Math.round(100 * s.progress)}%، وكمل تقريرك`;
+      } catch { /* النت مقطوع، نحاول بعد شوي */ }
+      setTimeout(poll, 3000);
+    };
+    if (co.dataset.state === 'working') poll();
+    const a = $('.cshare', co);
+    a.onclick = async e => {
+      const probe = new File([''], 'padel-coach.mp4', { type: 'video/mp4' });
+      if (!navigator.canShare?.({ files: [probe] })) return;     // المتصفح ما يشارك ملفات: ينزل عادي
+      e.preventDefault();
+      try { await navigator.share({ files: [new File([await (await fetch(a.href)).blob()], probe.name, { type: probe.type })] }); }
+      catch (x) { if (x.name !== 'AbortError') location.href = a.href; }
+    };
+  }
+
+  // نقطة بنقطة
+  const bars = $$('.bars .b'), P = $('#point');
+  if (P && bars.length) {
+    const pick = (i, focus) => {
+      const b = bars[Math.max(0, Math.min(bars.length - 1, i))], x = b.dataset, go = $('.t', P);
+      press(bars, b);
+      bars.forEach(q => q.tabIndex = q === b ? 0 : -1);
+      P.i = bars.indexOf(b);
+      $('b', P).textContent = `نقطة ${x.n}${x.res ? ': ' + x.res : ''}`;
+      $('p', P).textContent = `${x.s}، من الدقيقة ${x.at}. ${x.note}`;
+      go.dataset.t0 = x.t0; go.dataset.t1 = x.t1;
+      $$('[data-step]', P).forEach(s => s.disabled = !bars[P.i + +s.dataset.step]);
+      if (focus) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    };
+    bars.forEach((b, i) => b.onclick = () => pick(i));
+    bars[0].parentNode.addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (s) { e.preventDefault(); pick(P.i + s, true); } });
+    $$('[data-step]', P).forEach(s => s.onclick = () => { pick(P.i + +s.dataset.step); bars[P.i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    P.hidden = false;
+    pick(0);
+  }
+
+  // الملعب
+  const court = $('.court');
+  if (court) {
+    const maps = $$('.seg button', court), zones = $$('.zone', court);
+    court.dataset.of = 'me';
+    maps.forEach(b => b.onclick = () => { court.dataset.of = b.dataset.map; press(maps, b); });
+    zones.forEach(z => z.onclick = () => { const on = z.getAttribute('aria-pressed') !== 'true'; press(zones, on ? z : null); $$('.hm', court).forEach(m => on ? m.dataset.z = z.dataset.z : delete m.dataset.z); });
+    const tip = $('#tip');
+    $$('.hm').forEach(s => {
+      const show = e => {
+        const t = e.target.dataset && e.target.dataset.tip;
+        tip.hidden = !t;
+        if (t) { tip.textContent = t; tip.style.left = Math.min(e.clientX + 10, innerWidth - 190) + 'px'; tip.style.top = e.clientY - 44 + 'px'; }
+      };
+      s.addEventListener('pointermove', show); s.addEventListener('pointerdown', show); s.addEventListener('pointerleave', () => tip.hidden = true);
+    });
+  }
+
+  // الأرقام
+  const F = $$('.filters button'), rows = $$('.row');
+  const filter = b => { press(F, b); const f = b.dataset.f; rows.forEach(r => r.hidden = f === 'gap' ? r.dataset.st !== 'gap' : f === 'top' && r.dataset.st === 'info'); $('#none').hidden = rows.some(r => !r.hidden); };
+  F.forEach(b => b.onclick = () => filter(b));
+  if (F.length) filter(rows.some(r => r.dataset.st !== 'info') ? F[0] : F[2]);
+
+  // الخطة: علامات التمارين محفوظة في متصفحك
+  const key = 'padel:' + (document.body.dataset.mid || ''), W = $$('.weeks button'), ticks = $$('.tick');
+  let mem = {};
+  try { mem = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* التخزين مقفل: تشتغل لين تقفل الصفحة */ }
+  const week = b => { press(W, b); $$('.week').forEach(w => w.hidden = w.dataset.week !== b.dataset.w); count(); };
+  const count = () => { const t = ticks.filter(x => !x.closest('.week').hidden), n = t.filter(x => x.checked).length; $('#done').textContent = `خلصت ${n} من ${t.length} هذا الأسبوع`; $('.prog i').style.width = 100 * n / (t.length || 1) + '%'; };
+  ticks.forEach(x => { x.checked = !!mem[x.dataset.k]; x.onchange = () => { x.checked ? mem[x.dataset.k] = 1 : delete mem[x.dataset.k]; try { localStorage.setItem(key, JSON.stringify(mem)); } catch { /* نفس الشي */ } count(); }; });
+  W.forEach(b => b.onclick = () => week(b));
+  if (W.length) week(W.find(b => ticks.some(x => x.closest('.week').dataset.week === b.dataset.w && !x.checked)) || W[0]);
+
+  // ملف الساعة
+  const watch = $('#watch');
+  if (watch) watch.onchange = async () => {
+    const m = $('#wmsg'), b = new FormData();
+    if (!watch.files[0]) return;
+    b.append('file', watch.files[0]);
+    watch.disabled = true; m.textContent = 'نزامن الساعة مع الفيديو...';
+    const r = await fetch(watch.dataset.url, { method: 'POST', body: b }).catch(() => null), j = r && await r.json().catch(() => ({}));
+    watch.disabled = false;
+    if (r?.ok) { m.textContent = `طابقنا ${j.strokes} ضربة. نعيد التحليل...`; setTimeout(() => location.reload(), 1500); }
+    else m.textContent = j?.error || 'ما وصل الملف. جرب مرة ثانية.';
   };
-  s.addEventListener('pointermove', show); s.addEventListener('pointerdown', show); s.addEventListener('pointerleave', () => tip.hidden = true);
 });
-const watch = document.getElementById('watch');
-if (watch) watch.onchange = async () => {
-  const m = document.getElementById('wmsg'), b = new FormData();
-  if (!watch.files[0]) return;
-  b.append('file', watch.files[0]);
-  watch.disabled = true; m.textContent = 'نزامن الساعة مع الفيديو...';
-  const r = await fetch(watch.dataset.url, { method: 'POST', body: b }).catch(() => null), j = r && await r.json().catch(() => ({}));
-  watch.disabled = false;
-  if (r?.ok) { m.textContent = `طابقنا ${j.strokes} ضربة. نعيد التحليل...`; setTimeout(() => location.reload(), 1500); }
-  else m.textContent = j?.error || 'ما وصل الملف. جرب مرة ثانية.';
-};

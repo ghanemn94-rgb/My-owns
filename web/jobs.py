@@ -7,9 +7,10 @@ import re
 import shutil
 import threading
 import urllib.request
+from collections import deque
 from pathlib import Path
 
-from padel import pipeline
+from padel import pipeline, talkvideo
 from padel.coach import run as coach_run
 from padel.coach.claude import CoachError
 from padel.db import DB
@@ -21,8 +22,10 @@ MAX_BYTES = 20 * 1024**3
 
 
 class Worker:
-    def __init__(self, db: DB, vision=None, client=None):
-        self.db, self.vision, self.client = db, vision, client
+    def __init__(self, db: DB, vision=None, client=None, say=None):
+        self.db, self.vision, self.client, self.say = db, vision, client, say
+        self.talks: deque[tuple[str, str]] = deque()        # فيديوهات الكوتش بالانتظار
+        self._talk: dict[tuple[str, str], dict] = {}
         self._wake, self._stop = threading.Event(), threading.Event()
         self._t = threading.Thread(target=self._loop, daemon=True, name="padel-worker")
 
@@ -40,11 +43,52 @@ class Worker:
     def _loop(self) -> None:
         while not self._stop.is_set():
             m = self.db.next_job()
-            if m is None:
+            if m:
+                self.run(m)
+            elif self.talks:        # التحليل أول، والفيديو لما نفضى
+                self.talk(*self.talks.popleft())
+            else:
                 self._wake.wait(5)
                 self._wake.clear()
-                continue
-            self.run(m)
+
+    def ask_talk(self, owner: str, mid: str) -> None:
+        """نطلب فيديو الكوتش. ينشال القديم لأن التقرير تغير."""
+        files, k = MatchFiles(owner, mid, self.db.path.parent), (owner, mid)
+        for n in ("coach.mp4", "coach.jpg"):
+            files.path(n).unlink(missing_ok=True)
+        self._talk[k] = dict(state="working", progress=0.0)
+        if k not in self.talks:
+            self.talks.append(k)
+        self.wake()
+
+    def talk_state(self, owner: str, mid: str) -> dict:
+        p = MatchFiles(owner, mid, self.db.path.parent).path("coach.mp4")
+        if p.exists():
+            return dict(state="ready", v=int(p.stat().st_mtime))
+        return self._talk.get((owner, mid)) or dict(state="none")
+
+    def talk(self, owner: str, mid: str) -> None:
+        """فيديو الكوتش. لو ما نجح، التقرير ما يتأثر."""
+        files, k = MatchFiles(owner, mid, self.db.path.parent), (owner, mid)
+
+        def tick(p: float) -> None:
+            m = self.db.match(owner, mid)
+            if m is None or m["status"] != "done" or self._stop.is_set():
+                raise Gone
+            self._talk[k] = dict(state="working", progress=round(p, 3))
+
+        try:
+            tick(0.0)
+            talkvideo.make(files, files.read_json("report.json"), tick, self.say)
+            self._talk.pop(k, None)
+        except Exception as e:
+            self._talk[k] = dict(state="failed")
+            m = self.db.match(owner, mid)
+            if m is None:
+                files.delete_all()
+                self._talk.pop(k, None)
+            elif not isinstance(e, Gone):
+                log.exception("فشل فيديو الكوتش للمباراة %s", mid)
 
     def run(self, m: dict) -> None:
         owner, mid, job = m["owner_id"], m["id"], m["stage"]
@@ -78,6 +122,7 @@ class Worker:
             up(status="done", stage="", progress=1.0, summary=dict(
                 level=r["level"], grade=r["grade"], headline=r["text"]["headline"], metrics={c["key"]: c["value"] for c in r["compare"]},
                 priorities=[x["title"] for x in r["text"]["priorities"]], gaps=[c["key"] for c in r["compare"] if c["status"] == "gap"], ai=r["ai"], cost=r["cost"]))
+            self.ask_talk(owner, mid)
         except Gone:
             files.delete_all()
         except (BadVideo, CoachError) as e:

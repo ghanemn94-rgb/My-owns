@@ -1,100 +1,113 @@
 {% macro ev(ids) %}
-<span class="evs">{% for i in ids if r.spans.get(i) %}{% set s = r.spans[i] %}
-{% if pdf %}<span class="t">{{ clock(s[0]) }}</span>{% else %}<button type="button" class="t" data-t0="{{ s[0] }}" data-t1="{{ s[1] }}">▶ {{ clock(s[0]) }}</button>{% endif %}
-{% endfor %}</span>
+{% set ids = ids | select('in', r.spans) | list %}{% if ids %}<span class="evs">{% for i in ids %}{% set s = r.spans[i] %}{% if s %}
+{% if pdf %}<span class="t">{{ clock(s[0]) }}</span>{% else %}<button type="button" class="t" data-t0="{{ s[0] }}" data-t1="{{ s[1] }}">شوفها {{ clock(s[0]) }}</button>{% endif %}
+{% endif %}{% endfor %}</span>{% endif %}
 {% endmacro %}
-{% macro drill(d, seen) %}
-{% if pdf and d.id in seen %}<div class="drill again"><b>{{ d.name }}</b><span>{{ d.dose }} · {{ d.minutes }} د</span></div>{% else %}{% set _ = seen.append(d.id) %}
-<details class="drill"{{ ' open' if pdf }}><summary><b>{{ d.name }}</b><span>{{ d.minutes }} د{% if d.people > 1 %} · {{ d.people }} أشخاص{% endif %}</span></summary>
-<p>{{ d.how }}</p><p class="mut">{{ d.dose }} · <b>صح لما:</b> {{ d.check }}</p></details>{% endif %}
+{% macro drill(d, seen, k) %}
+{% set again = pdf and d.id in seen %}{% set _ = seen.append(d.id) %}
+<div class="drill">{% if pdf %}<i class="box"></i>{% else %}<input type="checkbox" class="tick" data-k="{{ k }}-{{ d.id }}" aria-label="خلصت تمرين {{ d.name }}">{% endif %}
+{% if again %}<div class="dn"><b>{{ d.name }}</b><small>{{ d.dose }}</small></div>{% else %}
+<details{{ ' open' if pdf }}><summary><span class="dn"><b>{{ d.name }}</b><small>{{ d.dose }}{% if d.people > 1 %} · {{ d.people }} أشخاص{% endif %}</small></span></summary><p>{{ d.how }}</p><p><b>صح لما:</b> {{ d.check }}</p></details>{% endif %}<b class="mn">{{ d.minutes }} د</b></div>
 {% endmacro %}
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تقرير {{ r.name }}</title>
-<style>
-@font-face{font-family:Plex;font-weight:400;src:url("{{ base }}/fonts/plex-arabic-400.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
-@font-face{font-family:Plex;font-weight:600;src:url("{{ base }}/fonts/plex-arabic-600.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
-@font-face{font-family:Plex;font-weight:700;src:url("{{ base }}/fonts/plex-arabic-700.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
-@font-face{font-family:PlexL;font-weight:400;src:url("{{ base }}/fonts/plex-latin-400.woff2") format("woff2")}
-@font-face{font-family:PlexL;font-weight:600;src:url("{{ base }}/fonts/plex-latin-600.woff2") format("woff2")}
-@font-face{font-family:PlexL;font-weight:700;src:url("{{ base }}/fonts/plex-latin-700.woff2") format("woff2")}
-</style>
-{% if pdf %}<style>{% include "app.css" %}</style>{% else %}<link rel="stylesheet" href="{{ base }}/app.css">{% endif %}
+<link rel="stylesheet" href="{{ base }}/fonts.css"><link rel="stylesheet" href="{{ base }}/report.css">
+{% if not pdf %}<meta name="theme-color" content="#0A1440"><script src="{{ base }}/report.js"></script>{% endif %}
 </head>
-<body class="{{ 'print' if pdf else '' }}">
-{% if not pdf %}<nav class="top"><a href="/">الرئيسية</a><a class="brand" href="/">بادل</a>
-<a href="{{ media }}/pdf">PDF</a></nav>{% endif %}
-<main class="report">
-<header class="hero">
-  <p class="mut">{{ r.name }} · جهة {{ r.side_name }} · {{ r.made }} · تصوير فئة {{ r.grade }}</p>
-  <h1>{{ r.text.headline or 'تقرير مباراتك' }}</h1>
-  {% if r.text.summary %}<p class="lead">{{ r.text.summary }}</p>{% endif %}
-  {% if r.level.ok %}
-  <div class="level"><div><span class="mut">مستواك</span><strong dir="ltr">{{ '%.1f – %.1f'|format(r.level.low, r.level.high) }}</strong><span class="mut">من 7 · ثقة {{ r.level.confidence }}%</span></div>
-  <ul class="axes">{% for a in r.level.axes %}<li><span>{{ a.name }}</span>{% if a.value is not none %}{{ bar(a.value, 7) }}<b>{{ a.value }}</b>{% else %}<span class="mut">ما شفنا ما يكفي</span>{% endif %}</li>{% endfor %}</ul></div>
-  {% if r.text.level_reason %}<p>{{ r.text.level_reason }}</p>{% endif %}
-  <p class="mut">{{ r.level.note }}</p>
-  {% else %}<p class="note">المستوى: {{ r.level.why }}</p>{% endif %}
-  <dl class="tiles"><div><dt>نقاط</dt><dd>{{ r.rallies }}</dd></div><div><dt>ضرباتك</dt><dd>{{ r.my_shots }}</dd></div><div><dt>وقت اللعب الفعلي</dt><dd>{{ clock(r.play_s) }}</dd></div>
-  {% if r.tally %}<div><dt>كسبتوا / خسرتوا</dt><dd dir="ltr">{{ r.tally.won }} / {{ r.tally.lost }}</dd></div>{% endif %}</dl>
-</header>
+<body{{ ' class="print"'|safe if pdf }}{% if m %} data-mid="{{ m.id }}"{% endif %}>
+{% if not pdf %}<nav class="top"><a class="brand" href="/">بادل</a><span><a href="/">مبارياتي</a><a class="pill" href="{{ media }}/pdf">PDF</a></span></nav>{% endif %}
+<main>
+<header class="s blue"><div class="w hero">
+{% if talk %}<section class="coach" id="coach" data-url="{{ media }}/coach" data-state="{{ talk.state }}" aria-label="كوتشك الآلي">
+<div class="face"><svg viewBox="0 90 600 750" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><video controls playsinline preload="none"{% if talk.state == 'ready' %} src="{{ media }}/coach?v={{ talk.v }}"{% endif %}></video></div>
+<div class="say" data-on="ready"{{ ' hidden' if talk.state != 'ready' }}><button type="button" class="play" aria-label="شغّل فيديو الكوتش"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="M3 2v22l19-11z"/></svg></button><p><b>اسمع كوتشك</b>ملخص مباراتك في أقل من دقيقة</p></div>
+<div class="say" data-on="working"{{ ' hidden' if talk.state != 'working' }}><span class="spin" aria-hidden="true"></span><p aria-live="polite"><b>الكوتش يجهز كلامه</b><span class="pc">كمل تقريرك، وبنقول لك لما يجهز</span></p></div>
+<div class="say" data-on="none"{{ ' hidden' if talk.state not in ('none', 'failed') }}><p><b>{{ 'الفيديو ما كمل' if talk.state == 'failed' else 'خل الكوتش يشرح لك' }}</b>فيديو قصير لمباراتك، يجهز في دقيقة أو دقيقتين</p><form method="post" action="{{ media }}/coach"><button class="btn navy">{{ 'جرب مرة ثانية' if talk.state == 'failed' else 'جهّزه' }}</button></form></div>
+<p class="fine">شخصية مرسومة وصوت آلي. <a data-on="ready"{{ ' hidden' if talk.state != 'ready' }} class="cshare" href="{{ media }}/coach?dl=1" download>شارك الفيديو</a></p>
+</section>{% endif %}
+<div class="lead">
+<p class="who">{{ r.name }} · جهة {{ r.side_name }} · {{ r.made }} · تصوير فئة {{ r.grade }}</p>
+{% set h = halves(r.text.headline or 'تقرير مباراتك') %}<h1>{{ h[0] }}{% if h[1] %} <em>{{ h[1] }}</em>{% endif %}</h1>
+{% if r.text.summary %}<p class="sum">{{ r.text.summary }}</p>{% endif %}
+<dl class="score">{% if r.tally %}<div><dd>{{ r.tally.won }} – {{ r.tally.lost }}</dd><dt>كسبتوا وخسرتوا</dt></div>{% endif %}<div><dd>{{ r.rallies }}</dd><dt>نقاط</dt></div><div><dd>{{ r.my_shots }}</dd><dt>ضرباتك</dt></div><div><dd>{{ clock(r.play_s) }}</dd><dt>وقت اللعب</dt></div></dl>
+</div></div></header>
 
-{% if r.ask and not pdf %}<section class="card warn"><h2>⚠ نحتاج تأكيدك</h2><p>ما كنا متأكدين أي واحد أنت في {{ r.ask|length }} نقاط. <a href="{{ media }}/setup?t={{ r.ask[0].t }}">حدد نفسك فيها</a> ونحدّث التقرير.</p></section>{% endif %}
+{% if r.ask and not pdf %}<section class="s ball"><div class="w ask"><p><b>نحتاج تأكيدك.</b> ما كنا متأكدين أي واحد أنت في {{ many(r.ask|length, 'نقطة', 'نقطتين', 'نقاط') }}.</p><a class="btn navy" href="{{ media }}/setup?t={{ r.ask[0].t }}">حدد نفسك فيها</a></div></section>{% endif %}
 
-{% if r.text.strengths %}<section><h2>أقوى ما عندك</h2><div class="grid3">
-{% for s in r.text.strengths %}<article class="card good"><h3>{{ s.title }}</h3><p>{{ s.text }}</p>{{ ev(s.evidence) }}</article>{% endfor %}</div></section>{% endif %}
+<section class="s navy line"><div class="w{{ ' level' if r.level.ok }}">
+{% if r.level.ok %}{{ racket(r.level.low, r.level.high) }}
+<div><h2>مستواك</h2><p class="range"><strong dir="ltr">{{ '%.1f – %.1f'|format(r.level.low, r.level.high) }}</strong><span>من 7، بثقة {{ r.level.confidence }}%</span></p>
+<p class="mut">{{ r.text.level_reason or 'كل صف فتحات في المضرب مستوى.' }} {{ 'اضغط على المهارة وشف تفاصيلها.' if not pdf }}</p>
+<div class="skills">{% for a in r.level.axes %}{% set k = skill(r, a.key) %}<details name="skill"><summary><b>{{ a.name }}</b>{{ holes(a.value) }}<b class="sc">{{ '%.1f'|format(a.value) if a.value is not none else '؟' }}</b></summary>
+<div><p>{% if a.value is none %}ما شفنا ضربات كافية نحكم عليها.{% else %}حسبناها {{ k.how }}{% endif %}{% if k.group %} شفنا منها {{ k.group.n }}، ومتوسط جودتها {{ '%.1f'|format(k.group.quality) }} من 5.{% endif %}</p>
+{% if not pdf %}{% for s in k.strokes %}<p><b>{{ r.labels[s.kind] }}:</b> {{ s.good }} {{ s.improve }}</p>{{ ev(s.evidence) }}{% endfor %}{% endif %}</div></details>{% endfor %}</div>
+<p class="mut small">{{ r.level.note }}</p></div>
+{% else %}<h2>مستواك</h2><p>{{ r.level.why }}</p>{% endif %}</div></section>
 
-{% if r.text.priorities %}<section><h2>أولوياتك</h2>
-{% for p in r.text.priorities %}<article class="card prio"><span class="num">{{ loop.index }}</span><div><h3>{{ p.title }}</h3>
-<p>{{ p.why }}</p><p><b>الحل:</b> {{ p.fix }}</p>{% if p.cue %}<p class="cue">«{{ p.cue }}»</p>{% endif %}{{ ev(p.evidence) }}</div></article>{% endfor %}</section>{% endif %}
+{% if r.points %}{% set mx = r.points|map(attribute='n')|max %}<section class="s blue"><div class="w"><h2>مباراتك نقطة بنقطة</h2>
+<p class="legend">{% if r.ai %}<span><i class="sq won"></i>كسبتوها</span><span><i class="sq lost"></i>خسرتوها</span>{% if r.points|selectattr('won', 'none')|list %}<span><i class="sq unk"></i>ما تأكدنا</span>{% endif %}{% endif %}<span class="mut">كل ما طال العمود، زادت الضربات</span></p>
+<div class="bars" role="group" aria-label="نقاط المباراة بالترتيب"{% if r.points|length > 24 %} data-many{% endif %}>{% for p in r.points %}{% set res = 'كسبتوها' if p.won else 'خسرتوها' if p.won is false else 'ما تأكدنا من نتيجتها' if r.ai else '' %}<{{ 'div' if pdf else 'button type="button"'|safe }} class="b {{ 'won' if p.won else 'lost' if p.won is false else 'unk' if r.ai }}" style="--h:{{ (16 + 64 * p.n / (mx or 1))|round(1) }}%" data-t0="{{ p.t0 }}" data-t1="{{ p.t1 }}" data-n="{{ loop.index }}" data-res="{{ res }}" data-s="{{ many(p.n, 'ضربة', 'ضربتين', 'ضربات') }}" data-at="{{ clock(p.t0) }}" data-note="{{ p.note }}"{% if not pdf %} aria-label="نقطة {{ loop.index }}، {{ res + '، ' if res }}{{ many(p.n, 'ضربة', 'ضربتين', 'ضربات') }}"{% endif %}><b>{{ loop.index if r.points|length <= 24 or loop.index % 5 == 0 or loop.first }}</b><i></i></{{ 'div' if pdf else 'button' }}>{% endfor %}</div>
+{% if not pdf %}<div class="point" id="point" hidden><div aria-live="polite"><b></b><p></p></div><span><button type="button" class="btn line" data-step="-1">السابقة</button><button type="button" class="btn line" data-step="1">التالية</button><button type="button" class="btn t">شوف النقطة</button></span></div>{% endif %}</div></section>{% endif %}
 
-{% if r.compare %}<section><h2>أرقامك مقابل المحترف في جهتك</h2>
-<div class="card long"><p class="legend"><span><i class="k me"></i>أنت</span><span><i class="k goal"></i>هدفك الجاي</span><span><i class="k band"></i>نطاق المحترفين</span></p>
-{% for c in r.compare %}<div class="row {{ c.status }}"><div class="nm"><b>{{ c.name }}</b><small>{{ c.desc }}</small></div>
-<div class="val"><b>{{ fmt(c.value, c.unit) }}</b></div>{{ range_plot(c) }}
-<div class="ref">{% if c.target is not none %}<span>هدفك <b>{{ fmt(c.target, c.unit) }}</b></span>{% elif c.status == 'good' %}<span class="ok">✓ ضمن نطاق المحترفين أو أفضل</span>{% endif %}{% if c.pro is not none %}<span>محترف <b>{{ fmt(c.pro, c.unit) }}</b></span>{% endif %}</div></div>{% endfor %}
-<p class="mut">هدفك الجاي ثلث المسافة بينك وبين المحترف. مرجعنا 8 لاعبين من نهائيين.</p></div></section>{% endif %}
+{% if r.text.priorities or r.text.strengths %}<section class="s light"><div class="w">
+{% if r.text.priorities %}<h2>اشتغل على هذي بالترتيب</h2>
+{% for p in r.text.priorities %}<article class="prio{{ ' first' if loop.first }}"><div class="cue">{% if p.cue %}<span>{{ 'قلها لنفسك وقت اللعب' if p.cue.split()|length <= 4 else 'علامة إنك ضبطتها' }}</span><strong{{ ' class="long"'|safe if p.cue|length > 16 }}>{{ p.cue }}</strong>{% else %}<strong>{{ loop.index }}</strong>{% endif %}</div>
+<div class="why"><h3>{{ loop.index }}. {{ p.title }}</h3><p>{{ p.why }}</p><p><b>الحل:</b> {{ p.fix }}</p>{{ ev(p.evidence) }}</div></article>{% endfor %}{% endif %}
+{% if r.text.strengths %}<h2>أقوى ما عندك</h2><div class="cols">{% for s in r.text.strengths %}<article class="card up"><h3>{{ s.title }}</h3><p>{{ s.text }}</p>{{ ev(s.evidence) }}</article>{% endfor %}</div>{% endif %}</div></section>{% endif %}
 
-{% if r.heatmap %}<section><h2>وين توقف</h2><div class="card maps"><figure>{{ court_map(r.heatmap, heat_top) }}<figcaption>أنت</figcaption></figure><figure>{{ court_map(r.pro_heatmap, heat_top) }}<figcaption>محترف {{ r.side_name }}</figcaption></figure>
-<p class="mut">الشبكة فوق. كل ما غمق اللون، وقفت هناك أكثر.</p></div></section>{% endif %}
+{% if r.heatmap %}{% set C = {} %}{% for c in r.compare %}{% set _ = C.update({c.key: c}) %}{% endfor %}<section class="s blue"><div class="w court">
+<div><h2>وين توقف في الملعب</h2>
+<div class="seg js-only" role="group" aria-label="خريطة مين"><button type="button" data-map="me" aria-pressed="true">أنت</button><button type="button" data-map="pro" aria-pressed="false">محترف {{ r.side_name }}</button></div>
+{% for k, n, d in (('net_pct', 'عند الشبكة', 'أقرب من 4 متر'), ('mid_pct', 'منطقة الضياع', 'بين 4 و7 متر'), ('back_pct', 'في الخلف', 'أبعد من 7 متر')) if C[k] %}<{{ 'div' if pdf else 'button type="button" aria-pressed="false"'|safe }} class="zone" data-z="{{ loop.index0 }}"><span><b>{{ n }}</b><small>{{ d }}</small></span><strong data-of="me">{{ fmt(C[k].value, '%') }}{% if C[k].pro is not none %}<small>محترف <bdi>{{ fmt(C[k].pro, '%') }}</bdi></small>{% endif %}</strong>{% if C[k].pro is not none and not pdf %}<strong data-of="pro" class="js-only">{{ fmt(C[k].pro, '%') }}<small>أنت <bdi>{{ fmt(C[k].value, '%') }}</bdi></small></strong>{% endif %}</{{ 'div' if pdf else 'button' }}>{% endfor %}
+</div><div class="maps"><figure data-of="me">{{ court_map(r.heatmap, heat_top) }}<figcaption>أنت</figcaption></figure><figure data-of="pro">{{ court_map(r.pro_heatmap, heat_top) }}<figcaption>محترف {{ r.side_name }}</figcaption></figure><p class="mut small">الشبكة فوق. كل ما قوي اللون، وقفت هناك أكثر.</p></div></div></section>{% endif %}
 
-{% if r.text.strokes or r.causes %}<section><h2>ضرباتك</h2>
-{% if r.groups %}<div class="card"><h3>متوسط الجودة من 5</h3><ul class="axes">{% for g in r.groups.values() %}<li><span>{{ g.name }} <small class="mut">({{ g.n }})</small></span>{{ bar(g.quality, 5) }}<b>{{ '%.1f'|format(g.quality) }}</b></li>{% endfor %}</ul></div>{% endif %}
+{% if r.compare %}<section class="s navy line"><div class="w"><h2>أنت ضد محترف جهتك</h2>
+<div class="filters js-only" role="group" aria-label="وش نعرض"><button type="button" data-f="top" aria-pressed="false">الأهم</button><button type="button" data-f="gap" aria-pressed="false">تحتاج شغل</button><button type="button" data-f="all" aria-pressed="true">كل الأرقام</button></div>
+<p class="legend"><span><i class="k me"></i>أنت</span><span><i class="k goal"></i>هدفك الجاي</span><span><i class="k band"></i>نطاق المحترفين</span></p>
+<div class="rows">{% for c in r.compare|sort(attribute='status') %}<div class="row" data-st="{{ c.status }}"><div class="nm"><b>{{ c.name }}</b><small>{{ c.desc }}</small></div><b class="val">{{ fmt(c.value, c.unit) }}</b>{{ range_plot(c) }}
+<p class="ref">{% if c.pro is not none %}<span>محترف <b>{{ fmt(c.pro, c.unit) }}</b></span>{% endif %}{% if c.target is not none %}<span>هدفك الجاي <b>{{ fmt(c.target, c.unit) }}</b></span>{% elif c.status == 'good' %}<span>✓ ضمن نطاق المحترفين أو أفضل</span>{% endif %}</p></div>{% endfor %}</div>
+<p class="mut" id="none" hidden>ما فيه رقم بعيد عن نطاق المحترفين.</p>
+<p class="mut small">هدفك الجاي ثلث المسافة بينك وبين المحترف. مرجعنا 8 لاعبين من نهائيين.</p></div></section>{% endif %}
+
+{% if r.text.strokes or r.causes or r.text.tactics or r.text.partner %}<section class="s light"><div class="w">
+{% if r.text.strokes or r.causes %}<h2>ضرباتك</h2>
+<div class="cols">{% if r.groups %}<div class="card"><h3>متوسط الجودة من 5</h3><ul class="axes">{% for g in r.groups.values() %}<li><span>{{ g.name }} <small>({{ g.n }})</small></span>{{ bar(g.quality, 5) }}<b>{{ '%.1f'|format(g.quality) }}</b></li>{% endfor %}</ul></div>{% endif %}
 {% if r.causes %}<div class="card"><h3>أسباب الضعف حسب التكرار</h3>{% set mx = r.causes.values()|max %}<ul class="axes">{% for k, v in r.causes.items() %}<li><span>{{ k }}</span>{{ bar(v, mx) }}<b>{{ v }}</b></li>{% endfor %}</ul></div>{% endif %}
-<div class="grid2">{% for s in r.text.strokes %}<article class="card"><h3>{{ r.labels[s.kind] }}</h3>{% if s.good %}<p>{{ s.good }}</p>{% endif %}{% if s.improve %}<p><b>حسّن:</b> {{ s.improve }}</p>{% endif %}{{ ev(s.evidence) }}</article>{% endfor %}</div></section>{% endif %}
+{% for s in r.text.strokes %}<article class="card"><h3>{{ r.labels[s.kind] }}</h3>{% if s.good %}<p>{{ s.good }}</p>{% endif %}{% if s.improve %}<p><b>حسّن:</b> {{ s.improve }}</p>{% endif %}{{ ev(s.evidence) }}</article>{% endfor %}</div>{% endif %}
+{% if r.text.tactics or r.text.partner %}<h2>التكتيك وشريكك</h2><div class="cols">{% for t in r.text.tactics %}<article class="card"><h3>{{ t.title }}</h3><p>{{ t.text }}</p>{{ ev(t.evidence) }}</article>{% endfor %}
+{% if r.text.partner %}<article class="card"><h3>التفاهم مع شريكك</h3><p>{{ r.text.partner }}</p></article>{% endif %}</div>{% endif %}</div></section>{% endif %}
 
-{% if r.text.tactics or r.text.partner %}<section><h2>التكتيك وشريكك</h2>{% for t in r.text.tactics %}<article class="card"><h3>{{ t.title }}</h3><p>{{ t.text }}</p>{{ ev(t.evidence) }}</article>{% endfor %}
-{% if r.text.partner %}<article class="card"><h3>التفاهم مع شريكك</h3><p>{{ r.text.partner }}</p></article>{% endif %}</section>{% endif %}
+{% if r.clips and not pdf %}<section class="s blue"><div class="w"><h2>مقاطعك</h2><div class="clips">
+{% for c in r.clips %}<article><video controls preload="metadata" playsinline src="{{ media }}/clip/{{ c.id }}#t=0.1"></video><span class="tag {{ c.kind }}">{{ {'best':'نقطة قوة','mistake':'صلحها','decision':'قرار أفضل','long':'نقطة طويلة'}[c.kind] }}</span><h3>{{ c.title }}</h3>{% if c.note %}<p>{{ c.note }}</p>{% endif %}
+<p><a href="{{ media }}/clip/{{ c.id }}?share=1" download>نسخة للمشاركة (طولية)</a></p></article>{% endfor %}</div></div></section>{% endif %}
 
-{% if r.text.fitness or r.fatigue or r.sensor %}<section><h2>اللياقة</h2><div class="card">{% if r.text.fitness %}<p>{{ r.text.fitness }}</p>{% endif %}
-{% if r.fatigue %}<table><thead><tr><th>المقياس</th><th>أول ثلث</th><th>آخر ثلث</th></tr></thead><tbody>{% for k, v in r.fatigue.items() %}{% for c in r.compare if c.key == k %}<tr><td>{{ c.name }}</td><td>{{ fmt(v.first, c.unit) }}</td><td>{{ fmt(v.last, c.unit) }}</td></tr>{% endfor %}{% endfor %}</tbody></table>{% endif %}
-{% if r.sensor %}<dl class="tiles">{% if r.sensor.hr_play %}<div><dt>نبضك وقت اللعب</dt><dd>{{ r.sensor.hr_play }}</dd></div>{% endif %}{% if r.sensor.hr_max %}<div><dt>أعلى نبض</dt><dd>{{ r.sensor.hr_max }}</dd></div>{% endif %}<div><dt>ضربات حستها الساعة</dt><dd>{{ r.sensor.strokes }}</dd></div>{% if r.sensor.rot_p90 %}<div><dt>أسرع دوران لمعصمك</dt><dd>{{ r.sensor.rot_p90 }} <small>راد/ث</small></dd></div>{% endif %}</dl>{% endif %}</div></section>{% endif %}
+{% if r.text.fitness or r.fatigue or r.sensor %}<section class="s navy line"><div class="w"><h2>اللياقة</h2>{% if r.text.fitness %}<p>{{ r.text.fitness }}</p>{% endif %}
+{% if r.sensor %}<dl class="score">{% if r.sensor.hr_play %}<div><dd>{{ r.sensor.hr_play }}</dd><dt>نبضك وقت اللعب</dt></div>{% endif %}{% if r.sensor.hr_max %}<div><dd>{{ r.sensor.hr_max }}</dd><dt>أعلى نبض</dt></div>{% endif %}<div><dd>{{ r.sensor.strokes }}</dd><dt>ضربات حستها الساعة</dt></div>{% if r.sensor.rot_p90 %}<div><dd>{{ r.sensor.rot_p90 }}</dd><dt>أسرع دوران لمعصمك (راد/ث)</dt></div>{% endif %}</dl>{% endif %}
+{% if r.fatigue %}<table><thead><tr><th>المقياس</th><th>أول ثلث</th><th>آخر ثلث</th></tr></thead><tbody>{% for k, v in r.fatigue.items() %}{% for c in r.compare if c.key == k %}<tr><td>{{ c.name }}</td><td>{{ fmt(v.first, c.unit) }}</td><td>{{ fmt(v.last, c.unit) }}</td></tr>{% endfor %}{% endfor %}</tbody></table>{% endif %}</div></section>{% endif %}
 
-{% if r.clips and not pdf %}<section><h2>مقاطعك</h2><div class="clips">
-{% for c in r.clips %}<article class="card"><video controls preload="metadata" playsinline src="{{ media }}/clip/{{ c.id }}#t=0.1"></video><h3>{{ {'best':'⭐','mistake':'🔁','decision':'💡','long':'⏱'}[c.kind] }} {{ c.title }}</h3>{% if c.note %}<p>{{ c.note }}</p>{% endif %}
-<p><a href="{{ media }}/clip/{{ c.id }}?share=1" download>نسخة للمشاركة (طولية)</a></p></article>{% endfor %}</div></section>{% endif %}
+<section class="s light"><div class="w" id="plan"><div class="ph"><h2>خطتك 4 أسابيع</h2><b class="js-only" id="done" aria-live="polite"></b></div>
+<div class="prog js-only" aria-hidden="true"><i></i></div>
+{% for n in r.plan.notes %}<p class="note">{{ n }}</p>{% endfor %}
+<div class="weeks js-only" role="group" aria-label="الأسابيع">{% for w in r.plan.weeks %}<button type="button" data-w="{{ w.week }}" aria-pressed="false"><b>الأسبوع {{ w.week }}</b><span>{{ w.focus }}</span></button>{% endfor %}</div>
+{% set seen = [] %}{% for w in r.plan.weeks %}<div class="week" data-week="{{ w.week }}"><h3 class="wh">الأسبوع {{ w.week }}: {{ w.focus }}</h3>
+{% if w.match_goal %}<p class="goal">{{ w.match_goal }}</p>{% endif %}
+<div class="days">{% for s in w.sessions %}<div class="day"><h4>يوم {{ s.day }}</h4>{% if s.priority %}<small>{{ s.priority }}</small>{% endif %}{% if not pdf or loop.first and w.week == 1 %}<p class="mut">{{ s.warmup }}</p>{% endif %}{% for d in s.drills %}{{ drill(d, seen, '%s-%s'|format(w.week, s.day)) }}{% endfor %}</div>{% endfor %}</div>
+{% if w.refilm %}<p class="note">صوّر مباراة جديدة هذا الأسبوع بنفس المكان، ونقارن.</p>{% endif %}</div>{% endfor %}</div></section>
 
-<section><h2>خطتك 4 أسابيع</h2>{% for n in r.plan.notes %}<p class="note">{{ n }}</p>{% endfor %}
-{% set seen = [] %}{% for w in r.plan.weeks %}<details class="card week"{{ ' open' if pdf or loop.first }}><summary><b>الأسبوع {{ w.week }}</b> {{ w.focus }}</summary>
-{% if w.match_goal %}<p class="cue">{{ w.match_goal }}</p>{% endif %}
-{% for s in w.sessions %}<div class="sess"><h4>يوم {{ s.day }}{% if s.priority %} · {{ s.priority }}{% endif %}</h4>{% if not pdf or loop.first and w.week == 1 %}<p class="mut">{{ s.warmup }}</p>{% endif %}{% for d in s.drills %}{{ drill(d, seen) }}{% endfor %}</div>{% endfor %}
-{% if w.refilm %}<p class="note">صوّر مباراة جديدة هذا الأسبوع بنفس المكان، ونقارن.</p>{% endif %}</details>{% endfor %}</section>
-
-<section><h2>وش ما قدرنا نقيسه</h2><div class="card"><ul>{% for m in r.missing + r.notes %}<li>{{ m }}</li>{% endfor %}</ul></div></section>
-
-{% if not pdf and m %}<section><h2>التقرير غلط في شيء؟</h2><div class="card"><div class="actions">
-{% if can_fix %}<a class="btn main" href="{{ media }}/fix">صحح الضربات والنقاط</a>{% endif %}<a class="btn" href="{{ media }}/setup">عدّل الملعب أو مكانك</a>
-{% if ai_on and not r.ai %}<form method="post" action="{{ media }}/rerun"><input type="hidden" name="job" value="coach"><button class="btn main">شغّل المحلل الذكي</button></form>{% endif %}</div>
+<section class="s navy line"><div class="w foot"><div><h2>وش ما قدرنا نقيسه</h2><ul>{% for x in r.missing + r.notes %}<li>{{ x }}</li>{% endfor %}</ul></div>
+{% if not pdf and m %}<div><h2>التقرير غلط في شيء؟</h2><div class="actions">
+{% if can_fix %}<a class="btn" href="{{ media }}/fix">صحح الضربات والنقاط</a>{% endif %}<a class="btn line" href="{{ media }}/setup">عدّل الملعب أو مكانك</a>
+{% if ai_on and not r.ai %}<form method="post" action="{{ media }}/rerun"><input type="hidden" name="job" value="coach"><button class="btn">شغّل المحلل الذكي</button></form>{% endif %}</div>
 <h3>ملف الساعة</h3><p class="mut">{% if r.sensor %}الساعة مربوطة. تقدر ترفع ملف ثاني لبقية المباراة.{% else %}إذا سجلت بـ SensorLog، ارفع ملف CSV ونحسّن عد ضرباتك.{% endif %}</p>
 <input type="file" id="watch" accept=".csv,text/csv" data-url="{{ media }}/sensor" aria-label="ملف الساعة"><p id="wmsg" aria-live="polite"></p>
-<form method="post" action="{{ media }}/delete" data-confirm="نحذف المباراة والفيديو والتقرير نهائيًا. متأكد؟"><button class="btn bad">احذف المباراة وكل بياناتها</button></form></div></section>{% endif %}
-
-<section class="mut small"><h2>المصادر</h2><ul>{% for s in r.studies %}<li>{{ s.text }} <a href="https://doi.org/{{ s.doi }}" dir="ltr">doi</a></li>{% endfor %}
+<form method="post" action="{{ media }}/delete" data-confirm="نحذف المباراة والفيديو والتقرير نهائيًا. متأكد؟"><button class="btn bad">احذف المباراة وكل بياناتها</button></form></div>{% endif %}
+<div class="src"><h2>المصادر</h2><ul>{% for s in r.studies %}<li>{{ s.text }} <a href="https://doi.org/{{ s.doi }}" dir="ltr">doi</a></li>{% endfor %}
 <li>مرجع المحترفين: <span dir="ltr">{{ r.source }}</span>{% for u in r.pro_clips %} · <a href="{{ u }}">مباراة {{ loop.index }}</a>{% endfor %}</li></ul>
-{% if r.cost %}<p>تكلفة التحليل: <span dir="ltr">${{ '%.2f'|format(r.cost) }}</span></p>{% endif %}</section>
+{% if r.cost %}<p>تكلفة التحليل: <span dir="ltr">${{ '%.2f'|format(r.cost) }}</span></p>{% endif %}</div></div></section>
 </main>
-{% if not pdf %}<dialog id="vd"><video controls playsinline preload="none" data-src="{{ media }}/video"></video><button type="button" class="btn">إغلاق</button></dialog><div id="tip" hidden></div>
-<script src="{{ base }}/ui.js"></script><script src="{{ base }}/report.js"></script>{% endif %}
+{% if not pdf %}<dialog id="vd" aria-label="مقطعك"><video controls playsinline preload="none" data-src="{{ media }}/video"></video><button type="button" class="btn navy">إغلاق</button></dialog><div id="tip" hidden></div>
+<script src="{{ base }}/ui.js"></script>{% if talk %}<script src="{{ base }}/coach.js"></script>{% endif %}{% endif %}
 </body></html>

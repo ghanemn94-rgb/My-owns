@@ -11,11 +11,10 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
-from ..coach.facts import fmt
+from ..coach.facts import GROUPS, fmt
 
 HERE = Path(__file__).parent
 STATIC = HERE.parents[1] / "web" / "static"
-RAMP = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e"]
 
 
 def clock(t: float) -> str:
@@ -24,7 +23,7 @@ def clock(t: float) -> str:
 
 
 def range_plot(r: dict) -> Markup:
-    """خط واحد: نطاق المحترفين (رمادي)، أنت (نقطة زرقا)، هدفك (حلقة)."""
+    """خط واحد من اليمين لليسار: نطاق المحترفين، أنت (نقطة)، هدفك (حلقة)."""
     v, lo, hi, g = r["value"], r["lo"], r["hi"], r["target"]
     if lo is None:
         return Markup("")
@@ -34,36 +33,70 @@ def range_plot(r: dict) -> Markup:
         a, b = min(v, lo), max(v, hi)
         pad = 0.18 * (b - a or 1)
         a, b = a - pad, b + pad
-    x = lambda q: 8 + 284 * (min(max(q, a), b) - a) / (b - a)
-    s = ['<svg class="rp" viewBox="0 0 300 26" role="img" aria-hidden="true">', '<line x1="8" x2="292" y1="13" y2="13" class="ax"/>',
-         f'<rect x="{x(lo):.1f}" y="8" width="{max(4, x(hi) - x(lo)):.1f}" height="10" rx="4" class="band"/>',
-         f'<line x1="{x(r["pro"]):.1f}" x2="{x(r["pro"]):.1f}" y1="6" y2="20" class="pro"/>']
+    x = lambda q: 390 - 380 * (min(max(q, a), b) - a) / (b - a)
+    s = ['<svg class="rp" viewBox="0 0 400 24" aria-hidden="true">', '<path d="M10 12H390" class="ax"/>', f'<rect x="{x(hi):.1f}" y="6" width="{max(4, x(lo) - x(hi)):.1f}" height="12" class="band"/>',
+         f'<path d="M{x(r["pro"]):.1f} 3V21" class="pro"/>']
     if g is not None:
-        s.append(f'<circle cx="{x(g):.1f}" cy="13" r="5.5" class="goal"/>')
-    s.append(f'<circle cx="{x(v):.1f}" cy="13" r="6" class="me"/></svg>')
+        s.append(f'<circle cx="{x(g):.1f}" cy="12" r="6.5" class="goal"/>')
+    s.append(f'<circle cx="{x(v):.1f}" cy="12" r="10" class="me"/></svg>')
     return Markup("".join(s))
 
 
 def court_map(H: list[list[float]], top: float) -> Markup:
-    """نص ملعب والشبكة فوق. اللون نسبة وقتك في كل متر مربع."""
-    s = ['<svg class="hm" viewBox="-3 -6 206 212" role="img">']
+    """نص ملعب والشبكة فوق، كل مربع متر. كل ما قوي اللون، وقفت هناك أكثر."""
+    s = ['<svg class="hm" viewBox="-3 -6 206 209" role="img">']
     for i, row in enumerate(H):
         for j, v in enumerate(row):
             if v > 0.0005:
-                c = RAMP[min(len(RAMP) - 1, int(v / top * len(RAMP)))]
-                s.append(f'<rect x="{j * 20 + 0.7:.1f}" y="{i * 20 + 0.7:.1f}" width="18.6" height="18.6" rx="2" fill="{c}" data-tip="{100 * v:.1f}% من وقت اللعب"/>')
-    s.append('<g class="cl"><rect x="0" y="0" width="200" height="200" rx="1"/><line x1="0" x2="200" y1="139" y2="139"/><line x1="100" x2="100" y1="0" y2="139"/></g>'
-             '<line x1="-3" x2="203" y1="0" y2="0" class="net"/></svg>')
+                s.append(f'<rect x="{j * 20}" y="{i * 20}" width="20" height="20" class="z{0 if i < 4 else 1 if i < 7 else 2}" fill-opacity="{0.14 + 0.86 * (v / top) ** 0.5:.2f}" data-tip="{100 * v:.1f}% من وقت اللعب"/>')
+    s.append('<g class="cl"><rect x="0" y="0" width="200" height="200"/><path d="M0 139H200M100 0V139"/></g><path d="M-3 0H203" class="net"/></svg>')
     return Markup("".join(s))
+
+
+def racket(lo: float, hi: float) -> Markup:
+    """مضرب بسبع صفوف فتحات: كل صف مستوى. المليان مستواك الأكيد، والباهت الباقي من النطاق."""
+    holes = "".join(f'<circle cx="{150 + (j - (n - 1) / 2) * 31:.0f}" cy="{66 + i * 33}" r="10.5"/>' for i, n in enumerate([4, 6, 7, 7, 7, 6, 4]) for j in range(n))
+    y = lambda v: 66 + 6 * 33 + 16.5 - 33 * v
+    return Markup(f'<svg class="racket" viewBox="0 0 300 430" role="img" aria-label="مستواك بين {lo:.1f} و{hi:.1f} من 7"><defs><clipPath id="hol">{holes}</clipPath></defs>'
+                  '<path class="rf" d="M150 12C70 12 18 70 18 150c0 62 34 112 84 140 14 8 24 20 26 36h44c2-16 12-28 26-36 50-28 84-78 84-140C282 70 230 12 150 12Z"/>'
+                  f'<rect class="rg" x="129" y="326" width="42" height="92" rx="12"/><path class="rt" d="M129 346h42M129 366h42M129 386h42"/><g class="rh">{holes}</g>'
+                  f'<g clip-path="url(#hol)"><rect class="r2" y="{y(hi):.1f}" width="300" height="{33 * (hi - lo):.1f}"/><rect class="r1" y="{y(lo):.1f}" width="300" height="{33 * lo:.1f}"/></g></svg>')
+
+
+def holes(v: float | None) -> Markup:
+    """قيمة من 7 على شكل سبع فتحات."""
+    return Markup('<span class="holes" aria-hidden="true">' + "".join(f'<i style="--f:{100 * min(1, max(0, (v or 0) - i)):.0f}%"></i>' for i in range(7)) + "</span>")
 
 
 def bar(v: float, top: float) -> Markup:
     return Markup(f'<span class="bar"><i style="width:{100 * min(1, max(0.02, v / top)):.1f}%"></i></span>')
 
 
+SKILLS = {      # المهارة: كيف حسبناها، ومجموعة الضربات اللي تخصها
+    "consistency": ("من أخطائك السهلة مقابل عدد ضرباتك.", None), "decision": ("من الضربات اللي كان لها حل أفضل.", None), "glass": ("من جودة ضرباتك بعد الزجاج.", "glass"),
+    "net": ("من جودة الفولي.", "volley"), "overhead": ("من جودة ضرباتك فوق الراس.", "overhead"), "lob": ("من جودة اللوب.", "lob")}
+
+
+def skill(r: dict, key: str) -> dict:
+    how, g = SKILLS[key]
+    q = (r["groups"] or {}).get(g)
+    return dict(how=how, group=q, strokes=[s for s in r["text"]["strokes"] if g and s["kind"] in GROUPS[g][1]])
+
+
+def many(n: int, one: str, two: str, few: str) -> str:
+    """'ضربتين'، '5 ضربات'، '16 ضربة'."""
+    return f"{one} وحدة" if n == 1 else two if n == 2 else f"{n} {few if 3 <= n % 100 <= 10 else one}"
+
+
+def halves(t: str) -> tuple[str, str]:
+    """العنوان: آخر جملة بعد الفاصلة تاخذ لون."""
+    a, sep, b = t.rpartition("،")
+    return (a + sep, b.strip()) if sep else (t, "")
+
+
 def env(extra: list[Path] = ()) -> Environment:
     e = Environment(loader=FileSystemLoader([str(HERE), str(STATIC), *map(str, extra)]), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
-    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock)
+    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, racket=racket, holes=holes, skill=skill, halves=halves, many=many)
     return e
 
 
