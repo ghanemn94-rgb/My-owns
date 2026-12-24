@@ -1,0 +1,12 @@
+{
+  "SC6 Panic Liquidity": "Spot, long only, no borrowing. Three equal cash slots. Each minute every free slot rests ONE post-only bid 5% below the 15-minute average price of the coin, on the free halal coins with the largest 5-minute high-low range at the previous close. Skip coins more than 40% below their 24h high. Sell limit at +3.35% (0.67 x 5%), otherwise market sell after 240 minutes.",
+  "fills": "Post-only; own tick-rounded price; price must trade at least one tick and 0.05% beyond the order; at most 10% of that minute's volume; $50k account, reset each quarter (profits withdrawn).",
+  "universe": "Every allowed halal coin with >=200 days of history and trailing 90-day median volume above $0.5M at quarter start (10-48 coins in 2018-2020, more later). No cap on the number of coins.",
+  "design": "2018-04..2020-12, 0.184%/day at 0.20%/side, all three years positive, drawdown -11.5%. Neighbours 0.08-0.20%.",
+  "reason_to_open": "Design average is below 0.30%, but 2020 with 20-48 coins made 0.389%/day against 0.085% in 2019 with 15-19. The bet is that breadth, not a better parameter, closes the gap.",
+  "status": "SIXTH candidate on 2021-2026. Opened after the user set a new goal: think differently and achieve it.",
+  "primary_cost_per_side": 0.0020,
+  "success_rule": "MET only if net >= 0.30%/day geometric in BOTH 2022-01..2026-11 and 2024-01..2026-11 at 0.20%/side, and positive in both at 0.40%/side.",
+  "diagnostics_not_for_selection": ["0.10/0.15 and 0/0.05 cost tiers", "orders one minute stale", "price must pass the bid by 0.2%", "neighbour parameters", "no breaker", "account size", "concentration by coin and day"],
+  "end": "2026-11-30"
+}
