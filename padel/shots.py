@@ -145,15 +145,18 @@ def fit_linear(X: np.ndarray, y: np.ndarray, n_class: int, l2: float = 0.02) -> 
 
 
 def decode(t: np.ndarray, score: np.ndarray, team: np.ndarray, onsets: np.ndarray | None = None,
-           threshold: float = 0.0, audio_gain: float = 1.5, floor: float = -3.0) -> list[tuple[int, int, float]]:
+           threshold: float = 0.0, audio_gain: float = 1.5, floor: float = -3.0, new_rally: float = 1.5) -> list[tuple[int, int, float]]:
     """أفضل تسلسل ضربات: قمم الحركة + الصوت + تناوب الفريقين + فاصل معقول. يرجع [(لقطة، لاعب، نقاط)].
 
     score (T,P) من نموذج التماس. onsets أوقات أصوات الضربات بالثواني (تشمل ضجيج الملاعب المجاورة).
+    فاصل أطول من 6 ثواني يعني نقطة جديدة، وتكلف new_rally عشان ما تنحسب حركة وحدة طايشة.
     """
     S = np.nan_to_num(score, nan=-9.0).copy()
     dt = float(np.median(np.diff(t))) if len(t) > 1 else 0.1
     if onsets is not None and len(onsets):
-        near = np.abs(t[:, None] - np.asarray(onsets)[None]).min(1)
+        on = np.sort(np.asarray(onsets, float))
+        j = np.clip(np.searchsorted(on, t), 1, len(on) - 1) if len(on) > 1 else np.zeros(len(t), int)
+        near = np.minimum(np.abs(t - on[j]), np.abs(t - on[np.maximum(j - 1, 0)]))
         S = S + np.where(near <= max(0.10, dt), audio_gain, -audio_gain * 0.6)[:, None]
     cand = []
     r = max(1, int(round(0.2 / dt)))
@@ -161,19 +164,22 @@ def decode(t: np.ndarray, score: np.ndarray, team: np.ndarray, onsets: np.ndarra
         s = S[:, p]
         for i in np.flatnonzero(s > floor):
             if s[i] >= s[max(0, i - r):i + r + 1].max():
-                cand.append((i, p, float(s[i]) - threshold))
+                cand.append((int(i), p, float(s[i]) - threshold))
     if not cand:
         return []
     cand.sort()
     best, prev = [], []
+    done, done_j, ptr = 0.0, -1, 0  # أفضل سلسلة انتهت قبل أكثر من 6 ثواني
     for j, (i, p, s) in enumerate(cand):
-        b, a = 0.0, -1
-        for k in range(j - 1, -1, -1):
-            g = (i - cand[k][0]) * dt
+        while ptr < j and t[i] - t[cand[ptr][0]] > 6:
+            if best[ptr] > done:
+                done, done_j = best[ptr], ptr
+            ptr += 1
+        b, a = done - new_rally, done_j
+        for k in range(j - 1, ptr - 1, -1):
+            g = t[i] - t[cand[k][0]]
             if g < 0.45:
                 continue
-            if g > 6:
-                break
             same = team[i, p] == team[cand[k][0], cand[k][1]]
             v = best[k] - (1.8 if same and g < 2.2 else 0.0) - (0.8 * max(0.0, g - 2.4)) + (0.9 if not same and g < 2.4 else 0.0)
             if v > b:

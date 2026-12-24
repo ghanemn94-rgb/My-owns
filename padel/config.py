@@ -14,6 +14,6 @@ DEFAULT_OWNER = "local"
 CLAUDE_MODEL = os.environ.get("PADEL_CLAUDE_MODEL", "claude-opus-5-6")
 BUDGET_USD = float(os.environ.get("PADEL_BUDGET_USD", "6"))
 
-PROXY_WIDTH = 1280
+PROXY_WIDTH = 1920
 PROXY_FPS = 30
-POSE_FPS = 10
+POSE_FPS = 15

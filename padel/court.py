@@ -82,7 +82,8 @@ def fit(points_px: dict[str, tuple[float, float]], size: tuple[int, int]) -> Cou
         raise ValueError("نحتاج 4 نقاط على الأقل")
     px = np.array([points_px[n] for n in names], float)
     m = np.array([POINTS[n] for n in names], float)
-    if min(np.linalg.matrix_rank(np.c_[m, np.ones(len(m))]), np.linalg.matrix_rank(np.c_[px, np.ones(len(px))], tol=1.0)) < 3:
+    flat = lambda q: np.linalg.svd(q - q.mean(0), compute_uv=False)
+    if flat(m)[1] < 1.0 or flat(px)[1] < 0.02 * size[0]:
         raise ValueError("النقاط على خط واحد. اختر نقاط متباعدة")
     center, scale = (size[0] / 2, size[1] / 2), size[0] / 2
 
@@ -138,6 +139,10 @@ def suggest(img: np.ndarray) -> tuple[Court | None, float]:
         return None, 0.0
     dt = np.minimum(cv2.distanceTransform(255 - mask, cv2.DIST_L2, 5), 14.0)
     pts = _samples(LINES)
+    # بعد نهاية خطوط الإرسال لازم ما يكون فيه خط، وإلا طابقنا جزء من الملعب بس
+    beyond = _samples([((a, y), (b, y)) for y in (NET - SERVICE, NET + SERVICE) for a, b in ((-1.6, -0.5), (W + 0.5, W + 1.6))])
+    n_in = len(pts)
+    pts = np.concatenate([pts, beyond])
     src = np.array([POINTS[k] for k in ("far_service_left", "far_service_right", "near_service_right", "near_service_left")], np.float32)
 
     def cost(c: np.ndarray) -> float:
@@ -149,7 +154,9 @@ def suggest(img: np.ndarray) -> tuple[Court | None, float]:
         ok = (p[:, 0] >= 0) & (p[:, 0] < w - 1) & (p[:, 1] >= 0) & (p[:, 1] < h - 1)
         d = np.full(len(p), 14.0)
         d[ok] = cv2.remap(dt, p[ok, 0].astype(np.float32), p[ok, 1].astype(np.float32), cv2.INTER_LINEAR).ravel()
-        return float(d.mean())
+        out = ok[n_in:]
+        extra = np.maximum(0.0, 4.0 - d[n_in:][out]).sum() / len(beyond) if out.any() else 0.0
+        return float(d[:n_in].mean() + 2.0 * extra)
 
     seeds = []
     for y1 in np.linspace(0.18, 0.55, 12):

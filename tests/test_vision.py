@@ -1,0 +1,115 @@
+import numpy as np
+import pytest
+
+from padel import audio, rallies, shots, view
+from padel.court import POINTS, Court, fit
+from padel.players import Window, active_windows, find_me, stitch
+from padel.tracks import Tracks, body_height_px, fill_gaps
+
+SIZE = (1920, 1080)
+P = np.array(list(POINTS.values()), float)
+
+
+def cam(k1=0.0) -> Court:
+    px = {"far_left": (580, 315), "far_right": (1340, 315), "near_right": (1705, 945), "near_left": (225, 945)}
+    c = fit(px, SIZE)
+    return Court(c.H, k1, (960, 540), 960)
+
+
+def test_homography_round_trip_and_four_points():
+    c = cam()
+    px = c.to_px(P)
+    f = fit({n: px[i] for i, n in enumerate(POINTS) if n in ("far_left", "far_right", "near_right", "near_left")}, SIZE)
+    assert np.abs(f.to_m(px) - P).max() < 0.02
+
+
+def test_wide_lens_is_corrected_with_more_points():
+    c = cam(0.12)
+    px = c.to_px(P)
+    f = fit(dict(zip(POINTS, map(tuple, px))), SIZE)
+    assert abs(f.k1 - 0.12) < 0.03 and np.abs(f.to_m(px) - P).max() < 0.1
+
+
+def test_bad_points_are_rejected():
+    with pytest.raises(ValueError):
+        fit({"far_left": (0, 0), "far_right": (10, 0), "near_left": (0, 9)}, SIZE)
+    with pytest.raises(ValueError):
+        fit({"near_service_left": (0, 500), "near_service_mid": (900, 500), "near_service_right": (1800, 500), "near_left": (30, 505)}, SIZE)
+
+
+def test_grades():
+    c = cam()
+    assert view.grade(3600, True, c, SIZE) == "A"
+    assert view.grade(3600, False, c, SIZE) == "C"
+    assert view.grade(3600, True, None, SIZE) == "C"
+    assert view.grade(60, True, c, SIZE) == "D"
+    side = fit({"far_left": (200, 700), "far_right": (700, 330), "near_right": (1800, 500), "near_left": (1300, 1000)}, SIZE)
+    assert view.grade(3600, True, side, SIZE) == "B"
+
+
+def test_audio_onsets_and_claps():
+    sr, rng = audio.SR, np.random.default_rng(0)
+    x = rng.normal(0, 0.003, sr * 30).astype(np.float32)
+    want = [3, 3.5, 4, 4.5, 5, 12.2, 13.4, 15.1, 20.0, 22.7]
+    for t in want:
+        i = int(t * sr)
+        x[i:i + 600] += (rng.normal(0, 0.4, 600) * np.exp(-np.arange(600) / 120)).astype(np.float32)
+    t, z = audio.onsets(x)
+    assert all(np.abs(t - w).min() < 0.03 for w in want) and len(t) < 20
+    assert abs(audio.claps(t)[0] - 3) < 0.05
+
+
+def test_decode_handles_long_dead_time():
+    t = np.arange(0, 60, 1 / 15)
+    S = np.full((len(t), 4), -4.0)
+    team = np.tile([0, 0, 1, 1], (len(t), 1))
+    want = [(2, 0), (3.2, 2), (4.5, 1), (5.8, 3), (40, 2), (41.3, 0), (42.5, 3)]
+    for s, p in want:
+        S[int(s * 15), p] = 2.0
+    S[int(20 * 15), 1] = 0.4  # حركة طايشة في الوقت الميت
+    d = shots.decode(t, S, team)
+    assert [(round(t[i], 1), p) for i, p, _ in d] == [(s, p) for s, p in want]
+    R = rallies.group([shots.Shot(str(i), t[i], p, team[i, p], "forehand", 1) for i, p, _ in d])
+    assert [len(r.shots) for r in R] == [4, 3]
+
+
+def _win(xy, looks):
+    T = 30
+    k = np.zeros((T, 4, 17, 3))
+    return Window(Tracks(np.arange(T) / 15, k, np.tile(np.array(xy, float), (T, 1, 1)), body_height_px(k)), np.zeros(1), looks[None])
+
+
+def test_find_me_after_side_switch():
+    rng = np.random.default_rng(0)
+    L = np.abs(rng.normal(0, 1, (4, 640)))
+    L /= np.linalg.norm(L, axis=1, keepdims=True)
+    near, far = [(3, 15), (7, 15), (7, 5), (3, 5)], None  # الخانات: قريب يسار، قريب يمين، بعيد يسار، بعيد يمين
+    before = _win(near, L)
+    after = _win(near, L[[2, 3, 0, 1]])  # الفريقين بدلوا، وأنت (اللون 0) صرت بعيد يسار
+    r = find_me([before, before, after, after], "left", [dict(window=0, slot=0)])
+    assert [x["slot"] for x in r] == [0, 0, 2, 2]
+    same = np.tile(L[:1], (4, 1))
+    r = find_me([before, _win(near, same)], "left", [dict(window=0, slot=0)])
+    assert r[1]["conf"] < 0.95
+
+
+def test_active_windows_keep_play_and_drop_empty_court():
+    rng = np.random.default_rng(0)
+    cz = [(float(t), rng.uniform(0, 10, (4, 2)) if t < 30 or t >= 90 else np.zeros((1, 2))) for t in range(120)]
+    w = active_windows(cz, np.zeros(0), 120)
+    assert len(w) == 2 and w[0][1] < 40 and w[1][0] > 80
+
+
+def test_fill_gaps_only_short():
+    x = np.array([0, np.nan, 2, np.nan, np.nan, np.nan, np.nan, 7.0])[:, None]
+    y = fill_gaps(x, 3)[:, 0]
+    assert y[1] == 1 and np.isnan(y[4])
+
+
+def test_stitch_keeps_same_person_in_same_slot():
+    L = np.eye(4, 640)
+    a, b = _win([(3, 15), (7, 15), (7, 5), (3, 5)], L), _win([(7, 15), (3, 15), (7, 5), (3, 5)], L[[1, 0, 2, 3]])
+    b.tracks.t += 2
+    b.look_t += 2
+    w = stitch([a, b])
+    assert len(w.tracks.t) == 60 and np.allclose(w.tracks.xy[-1, 0], (3, 15)) and w.look[-1, 0, 0] == 1
