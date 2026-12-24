@@ -11,7 +11,7 @@
 <p><a class="btn" href="/players/new">أضف لاعب</a></p>
 <h2>المباريات</h2>
 {% if matches %}<ul class="list">{% for m in matches %}<li class="card"><div><a href="/m/{{ m.id }}"><b>{{ names[m.player_id] }}</b> · {{ m.created_at|day }}</a>
-<div class="mut">{% if m.status == 'done' %}{{ m.summary.headline }}{% if m.summary.level.ok %} · المستوى <span dir="ltr">{{ m.summary.level.low }}–{{ m.summary.level.high }}</span>{% endif %}
+<div class="mut">{% if m.status == 'done' %}{{ m.summary.headline }}{% if m.summary.level.ok %} · المستوى <span dir="ltr" class="nw">{{ '%.1f – %.1f'|format(m.summary.level.low, m.summary.level.high) }}</span>{% endif %}
 {% elif m.status == 'failed' %}⚠ {{ m.error }}{% elif m.status == 'setup' %}باقي تحدد الملعب ونفسك{% elif m.status == 'uploading' %}باقي ترفع الفيديو{% else %}جاري العمل {{ (100 * m.progress)|round|int }}%{% endif %}</div></div></li>{% endfor %}</ul>
 {% else %}<p class="mut">ما فيه مباريات للحين.</p>{% endif %}
 {% endif %}{% endblock %}

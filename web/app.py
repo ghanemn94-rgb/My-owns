@@ -19,8 +19,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from padel import clips, config, ingest
+from padel import benchmark, clips, config, ingest
 from padel.coach.claude import available
+from padel.coach.progress import before_after, closer
 from padel.coach.schema import BETTERS, CAUSES
 from padel.court import EDGES, LINES, POINT_LABELS, POINTS, Court, fit
 from padel.db import DB
@@ -184,6 +185,15 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             raise HTTPException(404, "اللاعب غير موجود")
         return RedirectResponse("/", 303)
 
+    def _pairs(ms: list[dict], side: str) -> list[dict]:
+        if len(ms) < 2:
+            return []
+        fa, fb = (MatchFiles(owner, m["id"], db.path.parent) for m in ms[-2:])
+        A, B, r = fa.read_json("analysis.json"), fb.read_json("analysis.json"), fa.read_json("report.json")
+        if not (A and B and r) or A["side"] != B["side"]:       # جهتين مختلفتين ما تنقارن
+            return []
+        return before_after(A, fa.read_json("reviews_final.json"), r["text"]["priorities"], B, fb.read_json("reviews_final.json"), side)
+
     @app.get("/players/{pid}/progress")
     def progress(pid: str):
         p = person(pid)
@@ -195,10 +205,9 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             for k in a["summary"].get("gaps", []):
                 x, y = a["summary"]["metrics"].get(k), b["summary"]["metrics"].get(k)
                 if x is not None and y is not None and b is ms[-1]:
-                    from padel import benchmark
                     ref = benchmark.pro()["sides"][p["profile"]["side"]]["metrics"][k]["value"]
-                    checks.append(dict(key=k, a=x, b=y, better=abs(y - ref) < abs(x - ref) - 0.02 * abs(ref)))
-        return page("progress.html", p=p, ms=ms, series={k: v for k, v in series.items() if len(v) >= 2}, checks=checks)
+                    checks.append(dict(key=k, a=x, b=y, better=closer(x, y, ref)))
+        return page("progress.html", p=p, ms=ms, series={k: v for k, v in series.items() if len(v) >= 2}, checks=checks, pairs=_pairs(ms, p["profile"]["side"]))
 
     # مباراة جديدة ورفعها
     @app.get("/new")

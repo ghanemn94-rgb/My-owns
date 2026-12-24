@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 import time
 
 import pytest
@@ -181,7 +182,7 @@ def done(ctx, tmp_path):
     return c, db, w, pid, mid, f, run
 
 
-def test_report_clips_corrections_and_progress(done):
+def test_report_clips_corrections_and_progress(done, tmp_path):
     c, db, w, pid, mid, f, _ = done
     page = c.get(f"/m/{mid}").text
     assert "شغلك على الشبكة زين" in page and "18%" in page and "{{" not in page and "خطتك 4 أسابيع" in page
@@ -212,7 +213,14 @@ def test_report_clips_corrections_and_progress(done):
     m2 = db.add_match("local", pid, {})
     db.update_match("local", m2, status="done", summary=s | dict(metrics=s["metrics"] | {"net_pct": 25.0}))
     h = c.get(f"/players/{pid}/progress").text
-    assert "أقرب للهدف" in h and "25%" in h
+    assert "أقرب للهدف" in h and "25%" in h and "قبل وبعد" not in h     # الثانية بدون ملفات: ما نعرض مقاطع
+    lv = dict(ok=True, low=3.0, high=4.0, confidence=70, axes=[], note="")
+    db.update_match("local", m2, summary=s | dict(level=lv))
+    f.write_json("report.json", rep | dict(level=lv))
+    assert all("3.0 – 4.0" in c.get(u).text for u in ("/", f"/m/{mid}", f"/players/{pid}/progress"))
+    shutil.copytree(f.dir, MatchFiles("local", m2, tmp_path).dir)
+    h = c.get(f"/players/{pid}/progress").text
+    assert "قبل وبعد" in h and f"/m/{mid}/video#t=" in h and f"/m/{m2}/video#t=" in h and "ما تحسنت للحين" in h
     assert c.get("/").status_code == 200
 
 

@@ -34,7 +34,7 @@ def estimate(analysis: dict, T: dict | None) -> dict:
     w = np.array([AXES[k][1] for k in have])
     mid = float(np.average(list(have.values()), weights=w))
     half = 0.25 + 0.5 * (1 - w.sum()) + 0.25 * float(np.sqrt(MIN_SHOTS / T["sure"])) + {"A": 0.0, "B": 0.1}.get(analysis["grade"], 0.25)
-    r = lambda x: round(x * 4) / 4
+    r = lambda x: np.floor(2 * x + 0.5).item() / 2       # لأقرب نص مستوى. النطاق دايم أوسع من نص، فما ينطبق طرفيه
     conf = int(round(100 * float(np.clip(1.05 - 0.6 * half, 0.3, 0.85)) / 5) * 5)
     return dict(ok=True, low=max(0.0, r(mid - half)), high=min(7.0, r(mid + half)), mid=round(mid, 2), confidence=conf, axes=axes,
                 note="تقدير أولي. يصير أدق لما نعايره بمباريات لاعبين معروف مستواهم.")

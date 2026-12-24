@@ -32,7 +32,7 @@
   <h1>{{ r.text.headline or 'تقرير مباراتك' }}</h1>
   {% if r.text.summary %}<p class="lead">{{ r.text.summary }}</p>{% endif %}
   {% if r.level.ok %}
-  <div class="level"><div><span class="mut">مستواك</span><strong dir="ltr">{{ '%.2g'|format(r.level.low) if r.level.low % 1 else '%.1f'|format(r.level.low) }} – {{ r.level.high if r.level.high % 1 else '%.1f'|format(r.level.high) }}</strong><span class="mut">من 7 · ثقة {{ r.level.confidence }}%</span></div>
+  <div class="level"><div><span class="mut">مستواك</span><strong dir="ltr">{{ '%.1f – %.1f'|format(r.level.low, r.level.high) }}</strong><span class="mut">من 7 · ثقة {{ r.level.confidence }}%</span></div>
   <ul class="axes">{% for a in r.level.axes %}<li><span>{{ a.name }}</span>{% if a.value is not none %}{{ bar(a.value, 7) }}<b>{{ a.value }}</b>{% else %}<span class="mut">ما شفنا ما يكفي</span>{% endif %}</li>{% endfor %}</ul></div>
   {% if r.text.level_reason %}<p>{{ r.text.level_reason }}</p>{% endif %}
   <p class="mut">{{ r.level.note }}</p>

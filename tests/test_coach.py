@@ -5,7 +5,7 @@ import pytest
 
 from padel import benchmark, clips
 from padel.coach import facts as F
-from padel.coach import level, plan, write
+from padel.coach import level, plan, progress, write
 from padel.coach.claude import Budget, Claude, CoachError, OverBudget
 from padel.coach.schema import Item, Priority, RallyReview, ReportText, Stroke
 from padel.metrics import METRICS
@@ -98,11 +98,34 @@ def test_level_range_and_weight_never_matters():
     lo = level.estimate(A, F.tally(A, reviews(2)))
     hi = level.estimate(A, F.tally(A, reviews(5, "none")))
     assert lo["ok"] and lo["high"] < hi["high"] and lo["low"] < lo["high"] <= 7
+    assert all(x * 2 == int(x * 2) for v in (lo, hi) for x in (v["low"], v["high"])) and lo["low"] <= lo["mid"] <= lo["high"]
     assert not level.estimate(analysis("D"), F.tally(A, reviews()))["ok"]
     assert not level.estimate(A, F.tally(A, reviews(n=3)))["ok"]
     assert not level.estimate(A, None)["ok"]
     import inspect
     assert "weight_kg" not in inspect.getsource(level) and "profile" not in inspect.signature(level.estimate).parameters
+
+
+def test_before_after_compares_the_same_problem():
+    A, ra = analysis(), reviews()
+    P = [dict(title="جهّز بدري", evidence=["s00", "s14"]), dict(title="نفس المشكلة بعنوان ثاني", evidence=["s24"]), dict(title="ارجع للشبكة", evidence=F.evidence_for(A, "net_pct", True)[:2])]
+    good = reviews(5, "none")
+    for i in range(3):
+        good[f"r{i:03d}"]["shots"][0]["cause"] = "late_preparation"
+    B = analysis()
+    B["compare"] = benchmark.compare(B["metrics"] | {"net_pct": dict(value=30.0, n=500)}, "left")
+    x, y = progress.before_after(A, ra, P, B, good, "left")            # المشكلة المكررة ما تنحسب مرتين
+    assert x["better"] and x["fixed_shot"] and (x["was"], x["now"]) == ("تكررت 40 من 40 ضربة", "3 من 40")
+    assert x["before"] == clips.span(A, "s00") and x["after"]
+    assert y["better"] and "18%" in y["was"] and y["now"] == "30%" and y["before"] and y["after"]
+
+    x, y = progress.before_after(A, ra, P, A, ra, "left")               # ما تغير شيء: ما نقول تحسن
+    assert not x["better"] and not x["fixed_shot"] and x["after"] and not y["better"]
+    only = progress.before_after(A, None, P, B, None, "left")           # بدون المحلل: الأرقام فقط
+    assert [z["title"] for z in only] == ["ارجع للشبكة"]
+    lob = [dict(title="اختر اللوب", drills=["lob_pressure"], evidence=["s00", "s04"])]      # نفس الضربات فيها تجهيز متأخر، بس التمرين للوب
+    assert progress.before_after(A, ra, lob, A, ra, "left")[0]["was"] == "تكررت 8 من 40 ضربة"
+    assert progress.before_after(A, ra, [dict(title="؟", evidence=["s99"])], B, good, "left") == []
 
 
 def test_corrections_override_reviews():
