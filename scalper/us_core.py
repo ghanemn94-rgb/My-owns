@@ -1,12 +1,14 @@
-"""US leveraged-ETF scalper: one rule set shared by the backtest, the paper ledger and the live signal.
+"""US leveraged-ETF system: one rule set shared by the backtest, the paper ledger and the live signal.
 
 Input is 5-minute regular-session bars shaped (days, 78): 09:30 bar = column 0, 15:55 bar = column 77.
 
-A) Intraday momentum ("noise area"): every 30 minutes compare price with a band around the open whose width is
-   the average absolute move-from-open at that same time of day over the previous 14 sessions.
-   Above band and VWAP -> long, below both -> short (inverse ETF), back inside -> flat. Always flat at the close.
-B) Weak-close dip buy: if the 15:50 price sits in the bottom 30 % of the day's range, own the ETF from the close to the next close.
-The two positions are added and clipped to +-1x of the sleeve, so margin is never needed.
+A) Weak-close dip buy: a few minutes before the bell, if the price of the ETF (or of SPY) sits in the bottom 30 % of its own
+   day range, own the ETF from now to the same time tomorrow. While a dip position is open nothing else is traded in that sleeve.
+B) Intraday momentum ("noise area"), only on days without a dip position, only in the direction of the opening gap, one entry a day:
+   every 30 minutes compare price with a band around the open whose width is the average absolute move-from-open at that same
+   time of day over the previous 14 sessions. Gap up and price above band and VWAP -> long. Gap down and price below both -> short
+   through the inverse ETF. Back inside -> flat for the rest of the day. Always flat at the close.
+One position per sleeve at most, so margin is never needed.
 """
 import numpy as np
 
@@ -30,31 +32,35 @@ def fill(a):
 
 
 def split_adjusted_gap(o0, prev_close):
+    """open / previous close. A jump that sits within 12 % of a usual split ratio is read as a split; any other jump is a real move."""
     j = o0 / prev_close
-    if j > 1.6 or j < .62: j /= SPLITS[np.argmin(np.abs(np.log(SPLITS / j)))]
+    if j > 1.6 or j < .62:
+        e = np.abs(np.log(SPLITS / j)); i = np.argmin(e)
+        if e[i] < .12: j /= SPLITS[i]
     return j
 
 
 def momentum_path(day, hist_moves, prev_close, bars=None):
     """positions decided at the close of bars 6,12,...,72 -> array of K segment positions (index 0 = 09:30-10:00, always 0)."""
-    o, h, l, c, v = (day[k] for k in "ohlcv"); bars = 78 if bars is None else bars; P = np.zeros(K); pos = 0
-    op = o[0]; p = prev_close if np.isfinite(prev_close) and .7 < op/prev_close < 1.4 else op; ub, lb = max(op, p), min(op, p)
+    o, h, l, c, v = (day[k] for k in "ohlcv"); bars = 78 if bars is None else bars; P = np.zeros(K); pos = 0; entered = False
+    op = o[0]; p = op/split_adjusted_gap(op, prev_close) if np.isfinite(prev_close) else op; ub, lb = max(op, p), min(op, p); gap = np.sign(op-p)
     pv = np.cumsum((h+l+c)/3*v); vv = np.cumsum(v); info = []
     for k in range(1, K):
         m = k*STEP - 1
         if m >= bars: P[k:] = pos; break
         s = hist_moves[:, m].mean(); U, B = ub*(1+s), lb*(1-s); x = c[m]; w = pv[m]/vv[m] if vv[m] > 0 else x
-        if pos == 1 and x < max(U, w): pos = 0
-        if pos == -1 and x > min(B, w): pos = 0
-        if x > U and x > w: pos = 1
-        elif x < B and x < w: pos = -1
-        P[k] = pos; info.append(dict(k=k, price=float(x), upper=float(U), lower=float(B), vwap=float(w), pos=pos))
+        if pos == 1 and x < max(U, w) or pos == -1 and x > min(B, w): pos = 0
+        if pos == 0 and not entered:
+            if gap > 0 and x > U and x > w: pos, entered = 1, True
+            elif gap < 0 and x < B and x < w: pos, entered = -1, True
+        P[k] = pos; info.append(dict(k=k, price=float(x), upper=float(U), lower=float(B), vwap=float(w), gap=int(gap), pos=pos))
     return P, info
 
 
-def ibs_1550(day, end=78):
-    """internal bar strength ten minutes before the bell: 15:50 on normal days, 12:50 on half days (end = 42 bars)"""
-    n = end-2; hi, lo = np.nanmax(day["h"][:n]), np.nanmin(day["l"][:n]); return (day["c"][n-1]-lo)/max(hi-lo, 1e-9)
+def ibs(day, bars):
+    """where the last price sits between the day's low (0) and high (1), using the first `bars` bars"""
+    if not np.isfinite(day["c"][bars-1]): return np.nan
+    hi, lo = np.nanmax(day["h"][:bars]), np.nanmin(day["l"][:bars]); return (day["c"][bars-1]-lo)/max(hi-lo, 1e-9)
 
 
 def session_bars(last_bar_count):
@@ -62,34 +68,22 @@ def session_bars(last_bar_count):
     return 42 if last_bar_count <= 42 else 78
 
 
-def cash_rule(path, start):
-    """cash account: once something was sold today its proceeds are unsettled, so no NEW intraday position is opened after a sale
-    (the weak-close purchase at the bell is still fine: it is sold at the next close, after settlement).
-    path: wanted position per half-hour segment, start: position carried from yesterday -> position actually held"""
-    out = np.array(path, float); pos, sold = float(start), False
-    for k, w in enumerate(out):
-        if w != 0 and w != pos and (sold or pos != 0): w = 0.
-        if w != pos: sold = sold or pos != 0; pos = w
-        out[k] = w
-    return out
-
-
-def run(a, cost=5e-4, vol_target=None, n_bars=None, cash=True, cap=1.0):
-    """a: dict of (D,78) arrays. returns dict with daily net return, positions and diagnostics.
-    cost: flat cost per side. 5 bp is a cautious stand-in for the measured spreads + commissions used in research/us/sim.py."""
-    a = fill(a); D = len(a["o"]); mv = np.abs(a["c"]/a["o"][:, :1]-1); cl = a["c"][:, -1]; nb = np.full(D, 78) if n_bars is None else n_bars
-    P = np.zeros((D, K)); gap = np.zeros(D); ibs = np.zeros(D)
+def run(a, spy, cost=5e-4, vol_target=None, n_bars=None, cap=1.0):
+    """a, spy: dicts of (D,78) arrays for the same days (ETF and SPY). returns dict with daily net return, positions and diagnostics.
+    Simplified on purpose: dip decision with the price at 15:55 (live 15:57), held close to close, no fill delay, inverse ETF = -1 x the ETF.
+    That makes it a little better than the 1-minute engine behind the published numbers (README). cost: flat cost per side."""
+    a, spy = fill(a), fill(spy); D = len(a["o"]); mv = np.abs(a["c"]/a["o"][:, :1]-1); cl = a["c"][:, -1]; nb = np.full(D, 78) if n_bars is None else n_bars
+    P = np.zeros((D, K)); gap = np.zeros(D); sig = np.zeros((D, 2))
     for d in range(D):
-        day = {k: a[k][d] for k in "ohlcv"}; ibs[d] = ibs_1550(day, session_bars(nb[d]))
+        day = {k: a[k][d] for k in "ohlcv"}; n = session_bars(nb[d])-1; sig[d] = ibs(day, n), ibs({k: spy[k][d] for k in "hlc"}, n)
         if d: gap[d] = split_adjusted_gap(a["o"][d, 0], cl[d-1])-1
-        if d >= LOOK: P[d] = momentum_path(day, mv[d-LOOK:d], cl[d-1], nb[d])[0]
-    dip = np.r_[0, (ibs[:-1] < IBS_MAX)*1.]; W = np.clip(P+dip[:, None], -1, 1)
-    if cash: W = np.array([cash_rule(w, s) for w, s in zip(W, dip)])
+        if d >= LOOK: P[d] = momentum_path(day, mv[d-LOOK:d], cl[d-1], min(nb[d], n))[0]      # n: no entry at the closing bell itself
+    dip = np.r_[0, (np.fmin.reduce(sig[:-1], 1) < IBS_MAX)*1.]; W = np.where(dip[:, None] > 0, 1., P)
     px = np.concatenate([a["o"][:, ::STEP], cl[:, None]], 1); seg = px[:, 1:]/px[:, :-1]-1
     day_ret = (1+gap)*np.prod(1+seg, 1)-1
     sc = np.full(D, float(cap))
     if vol_target:
         for d in range(D): sc[d] = min(cap, vol_target/day_ret[d-VOL_N:d].std()) if d >= VOL_N else 0
     tr = np.abs(np.diff(np.concatenate([dip[:, None], W], 1), axis=1)).sum(1) + np.abs(np.r_[dip[1:], 0]-W[:, -1])
-    r = sc*(dip*gap + (W*seg).sum(1) - tr*cost)
-    return dict(net=r, W=W*sc[:, None], dip=dip*sc, scale=sc, trades=tr, ibs=ibs, bh=day_ret)
+    held = np.where(dip > 0, day_ret, (1+W*seg).prod(1)-1)
+    return dict(net=sc*(held-tr*cost), W=W*sc[:, None], dip=dip*sc, scale=sc, trades=tr, ibs=sig, bh=day_ret)

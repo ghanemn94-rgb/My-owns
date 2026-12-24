@@ -26,7 +26,7 @@ def band(o,h,l,c,v,pc,last,mode,flat,delay):
             P[d,m+1+delay]=pos
         P[d,last[d]+1:]=0
     return P
-def run(X,k=379,fk=0,mom="old",trend=0.,spy=False,cm=1.,delay=1,th=.30,vt=.40,parts=False):
+def run(X,k=379,fk=0,mom="old",trend=0.,spy=False,cancel=False,cm=1.,delay=1,th=.30,vt=.40,parts=False):
     day=X["day"]; n=len(day); a=np.arange(n); half=X["half"]; last=np.where(half,209,389); kk=np.where(half,k-180,k); mk=np.arange(390)[None]<=kk[:,None]
     def ibs(M): lo=np.where(mk,M["l"],np.inf).min(1); hi=np.where(mk,M["h"],-np.inf).max(1); return (M["c"][a,kk]-lo)/np.maximum(hi-lo,1e-9)
     S=ibs(X["SPY"]) if spy else None; ok=np.column_stack([X["ok"][t] for t,_ in PAIR]); ns=np.maximum(ok.sum(1),1); q=X["QQQ"]; qn=X["qtr"]*q["c"][a,kk]/q["c"][a,last]; E=np.zeros(n); H=np.r_[X.get("qhist",np.zeros(0)),X["qtr"]]; h0=len(H)-n; cs=np.r_[0,np.cumsum(H)]
@@ -36,12 +36,12 @@ def run(X,k=379,fk=0,mom="old",trend=0.,spy=False,cm=1.,delay=1,th=.30,vt=.40,pa
         M,I=X[t],X[iv]; c=CL[t]*cm; ci=CI*cm; O=M["o"][:,0]; C=M["c"][a,last]; F=M["o"][a,np.minimum(kk+1+fk-1,last)] if fk else C; on=X["on"][t]; pc=O/(1+on); w=(ibs(M)<th)&ok[:,j]
         if spy: w|=(S<th)&ok[:,j]
         w&=np.r_[ok[1:,j],True]; dips[:,j]=w; held=np.r_[False,w[:-1]]; Cb=I["c"][a,last]; mode={None:0,"old":1,"gap":2}[mom]
-        P=band(M["o"],M["h"],M["l"],M["c"],M["v"],pc,last,mode,~held&ok[:,j],delay) if mode else np.zeros((n,391),np.int8)
+        P=band(M["o"],M["h"],M["l"],M["c"],M["v"],pc,last,mode,~held&ok[:,j],delay) if mode else np.zeros((n,391),np.int8); Q=band(M["o"],M["h"],M["l"],M["c"],M["v"],pc,last,1,held,delay) if cancel else P
         for d in range(1,n):
             if not ok[d,j]: continue
             eq=1.; p=P[d]
             if held[d]:                                             # position bought yesterday near the close at F[d-1]
-                eq*=C[d-1]/F[d-1]*(1+on[d]); e=O[d]; x=np.nonzero(p[:last[d]+1]<0)[0] if mode==1 else []
+                eq*=C[d-1]/F[d-1]*(1+on[d]); e=O[d]; x=np.nonzero(Q[d][:last[d]+1]<0)[0] if mode==1 or cancel else []
                 if len(x): eq*=M["o"][d,x[0]]/e*(1-c); held_=False      # shipped rule: a sell signal closes the dip position, no new intraday position that day
                 else: held_=True
                 if held_:
