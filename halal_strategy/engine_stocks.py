@@ -17,7 +17,7 @@ class StockData:
         P = pd.read_pickle(DATA / "panel.pkl"); H = pd.read_pickle(DATA / sharia); bc, bo = pd.read_pickle(DATA / "bench_close.pkl"), pd.read_pickle(DATA / "bench_open.pkl")
         if last is not None: P = {k: (v.loc[:last] if k != "T" else v) for k, v in P.items()}; H = {k: (v.loc[:last] if isinstance(v, pd.DataFrame) else v) for k, v in H.items()}; bc, bo = bc.loc[:last], bo.loc[:last]
         cols = [c for c in P["close"].columns if H["ok"][c].any() and c not in drop]
-        C = P["close"][cols]; s.last = np.array([C.index.get_loc(C[c].last_valid_index()) for c in cols])
+        C = P["close"][cols]; s.last = np.array([C.index.get_loc(C[c].last_valid_index()) for c in cols]); s.last[s.last == len(C) - 1] = len(C)      # still trading on the last row: not delisted
         C = C.ffill(limit=5); O = P["open"][cols]; O = O.where(O.notna(), C.shift().where(C.notna()))   # isolated vendor holes: trade at last close
         for j, l in enumerate(s.last): C.iloc[l + 1:, j] = np.nan; O.iloc[l + 1:, j] = np.nan
         s.idx, s.names, s.C, s.O = C.index, cols, C.values, O.values; s.dfC = C

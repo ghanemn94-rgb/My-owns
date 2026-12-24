@@ -20,7 +20,7 @@ class CryptoData:
         if last is not None: C, O = C.loc[:last], O.loc[:last]
         keep = [c for c in C.columns if c not in drop]; C, O = C[keep], O[keep]; s.names = keep; s.btc = keep.index("BTC"); s.idx = C.index; s.dfC = C; s.C, s.O = C.values, O.values
         s.age = C.notna().cumsum().values; s._c = {}
-        l = C.apply(lambda x: x.last_valid_index()); s.last = np.array([C.index.get_loc(v) if pd.notna(v) else -1 for v in l])
+        l = C.apply(lambda x: x.last_valid_index()); s.last = np.array([C.index.get_loc(v) if pd.notna(v) else -1 for v in l]); s.last[s.last == len(C) - 1] = len(C)      # still trading on the last row: not delisted
     def m(s, k, f):
         if k not in s._c: s._c[k] = f()
         return s._c[k]
