@@ -261,3 +261,35 @@ def test_deleting_while_reviewing_stops_paid_calls(done):
     db.queue("local", mid, "coach")
     w.run(db.next_job())
     assert db.match("local", mid) is None and not f.dir.exists() and w.client.calls <= 5     # 4 متوازية كحد أقصى تقريبًا من أصل 6
+
+
+@pytest.mark.parametrize("ok_calls", [0, 3])
+def test_bad_key_or_no_credit_still_gives_a_report(done, ok_calls):
+    c, db, w, _, mid, f, _ = done
+    from padel.coach.claude import CoachError
+
+    f.path("reviews.json").unlink()
+    real, n = w.client.ask, []
+
+    def ask(*a, **k):
+        n.append(1)
+        if len(n) > ok_calls:
+            raise CoachError("رصيد Claude API خلص.")
+        return real(*a, **k)
+
+    w.client.ask = ask
+    db.queue("local", mid, "coach")
+    w.run(db.next_job())
+    r, m = f.read_json("report.json"), db.match("local", mid)
+    assert m["status"] == "done" and r["compare"] and r["plan"]["weeks"] and any("رصيد" in x for x in r["notes"]) and r["ai"] == bool(ok_calls)
+    assert "رصيد" in c.get(f"/m/{mid}").text
+
+
+def test_analyst_is_on_only_with_a_key(monkeypatch):
+    from padel.coach.claude import available
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("PADEL_CLAUDE", "1")
+    assert not available()
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    assert available()

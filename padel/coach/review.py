@@ -97,9 +97,11 @@ def review_all(files: MatchFiles, analysis: dict, who: str, claude: Claude, tick
                     raise
     finally:
         b.limit = limit
-    if fatal:
-        raise fatal
     notes = []
+    if fatal:
+        if not done:
+            raise fatal
+        notes.append(f"{fatal} راجعنا {len(done)} نقطة بس.")
     if stopped:
         notes.append("وقفنا مراجعة النقاط عند سقف التكلفة، فبعض النقاط ما انراجعت.")
     if failed:

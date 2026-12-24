@@ -28,8 +28,7 @@ class CoachError(RuntimeError):
 
 
 def available() -> bool:
-    """المفتاح يا في متغير بيئة، أو محفوظ في إعدادات البيئة والوسيط يضيفه (PADEL_CLAUDE=1)."""
-    return bool(os.environ.get("ANTHROPIC_API_KEY")) or os.environ.get("PADEL_CLAUDE") == "1"
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
 def image_tokens(w: int, h: int) -> int:
@@ -70,7 +69,7 @@ class Claude:
     def __init__(self, budget: Budget, client: anthropic.Anthropic | None = None, model: str | None = None):
         self.budget = budget
         self.model = model or config.CLAUDE_MODEL
-        self.client = client or anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY") or "added-by-proxy", max_retries=4, timeout=300)
+        self.client = client or anthropic.Anthropic(max_retries=4, timeout=300)
 
     def ask(self, system: str, content: list[dict], schema: type[T], max_tokens: int, effort: str, est_input: int) -> T:
         """طلب واحد بشكل محدد. لو رفض النموذج الأساسي، الخدمة نفسها تحوله لنموذج بديل (fallbacks)."""

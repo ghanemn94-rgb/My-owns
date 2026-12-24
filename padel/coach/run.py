@@ -53,7 +53,11 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
     if on:
         client = client or Claude(Budget())
         tick("المحلل يراجع نقاطك", 0.02)
-        R, notes = review.review_all(files, A, who_text(profile, A), client, lambda p: tick("المحلل يراجع نقاطك", 0.02 + 0.68 * p))
+        try:
+            R, notes = review.review_all(files, A, who_text(profile, A), client, lambda p: tick("المحلل يراجع نقاطك", 0.02 + 0.68 * p))
+        except CoachError as e:     # مشكلة في المفتاح أو الرصيد ما تضيع عليك باقي التقرير
+            on, notes = False, [f"المحلل الذكي ما اشتغل: {e} هذا تقرير من القياسات فقط. صلّح المشكلة وحدّث التقرير."]
+    if on:
         R = {k: v for k, v in R.items() if any(r["id"] == k for r in A["rallies"])}
         for r in R.values():  # أي نص فيه رقم مخترع ينشال
             r["comment"] = "" if F.check_text(r["comment"], {}) else r["comment"]
