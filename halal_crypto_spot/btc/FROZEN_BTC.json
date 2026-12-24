@@ -1,0 +1,110 @@
+{
+ "candidates": [
+  "trend",
+  "intraday",
+  "swing"
+ ],
+ "design": "Binance BTCUSDT 2017-08-17..2020-12-31",
+ "design_results": {
+  "trend": {
+   "net_per_day": 0.2215,
+   "max_dd": -29.1,
+   "sharpe": 1.92,
+   "years": {
+    "2017": 0.77,
+    "2018": 0.004,
+    "2019": 0.171,
+    "2020": 0.284
+   },
+   "changes_per_day": 0.101,
+   "exposure": 0.401,
+   "net_2x_cost": 0.2063
+  },
+  "intraday": {
+   "net_per_day": 0.2268,
+   "max_dd": -32.4,
+   "sharpe": 2.0,
+   "years": {
+    "2017": 0.604,
+    "2018": 0.079,
+    "2019": 0.216,
+    "2020": 0.244
+   },
+   "changes_per_day": 0.105,
+   "exposure": 0.433,
+   "net_2x_cost": 0.211
+  },
+  "swing": {
+   "net_per_day": 0.208,
+   "max_dd": -37.5,
+   "sharpe": 1.72,
+   "years": {
+    "2017": 0.568,
+    "2018": -0.002,
+    "2019": 0.174,
+    "2020": 0.317
+   },
+   "changes_per_day": 1.944,
+   "exposure": 0.48,
+   "net_2x_cost": 0.1604
+  },
+  "ml": {
+   "net_per_day": 0.1378,
+   "max_dd": -24.1,
+   "sharpe": 1.53,
+   "years": {
+    "2017": 0.0,
+    "2018": -0.001,
+    "2019": 0.186,
+    "2020": 0.28
+   },
+   "changes_per_day": 0.087,
+   "exposure": 0.311,
+   "net_2x_cost": 0.1282
+  },
+  "Hold BTC": {
+   "net_per_day": 0.1549,
+   "max_dd": -83.2,
+   "sharpe": 1.11,
+   "years": {
+    "2017": 0.852,
+    "2018": -0.358,
+    "2019": 0.182,
+    "2020": 0.381
+   },
+   "changes_per_day": 0.0,
+   "exposure": 1.0
+  },
+  "BTC > SMA50": {
+   "net_per_day": 0.2102,
+   "max_dd": -64.3,
+   "sharpe": 1.66,
+   "years": {
+    "2017": 0.846,
+    "2018": -0.156,
+    "2019": 0.162,
+    "2020": 0.387
+   },
+   "changes_per_day": 0.048,
+   "exposure": 0.51
+  }
+ },
+ "selection": "Five families were searched by separate agents on design data only (478 + 659 + 1219 + 562 + 1103 = 4021 configurations). Chosen: the three highest design returns among those that passed the audit. Not chosen: liquidity (failed 2020; audit found the fills too generous), ml (lowest return, behaves like the trend rule).",
+ "target": "PRIMARY: at least 0.30% net per day (geometric) at base cost in BOTH 2022-2026 and 2024-2026. Anything less is NOT MET.",
+ "secondary": [
+  "On 2012-2017 (never used in this project): does the rule beat buy & hold and BTC > SMA50 in return, and in drawdown? A return above 0.30% there does not count as meeting the target, because holding Bitcoin through that rise may itself exceed it. 2014-2017 is weighted more than 2012-2013, when the market was thin.",
+  "December 2026 (never used) is reported but is too short to prove anything."
+ ],
+ "prior_use": "2021-2026 Bitcoin prices were already used by one daily study and six scalping tests in this repository, so that window is not fresh. 2012-2017 and December 2026 were not used. The author knows the general history of Bitcoin in all periods; the design agents were told not to use it.",
+ "expectation": "No candidate reached 0.30% even on the design data (best 0.227%). The designers expected 0.05% to 0.20% on locked data.",
+ "rules": "One run of exam.py. No parameter changes afterwards.",
+ "sha256": {
+  "lib.py": "e876120c2a3d1dd7a1f23d8775a145211e8f14459e8599180289c643d2bf935e",
+  "exam.py": "f24edc944c681085e64802a2dc6f65d07a5515449b5720d509c84048814f356b",
+  "cands/trend.py": "77fb0806877f00e169dc2f45d803d5beb98979b9e434d61c8df56e4e990e4bc6",
+  "cands/intraday.py": "d1fc9c24d5d93cae32f77fc2bf7cb7c968b1cdd9295a45336972e96103acdd07",
+  "cands/swing.py": "bad7e06efd973f14dcb9530adaad024cc2c044c7d196a3c8953933861ad100d9",
+  "cands/ml.py": "2bd8c29c2112d781ed7a5d03726a0de46e9a6979a8f81473a6995dab4b826517",
+  "cands/liquidity.py": "2ffec5d365c7bd575423354d952d5f26c6a9e515276ea7b5e4855458cff320c7"
+ }
+}
