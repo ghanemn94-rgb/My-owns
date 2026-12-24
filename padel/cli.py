@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import warnings
 from pathlib import Path
 
 
@@ -51,6 +52,7 @@ def main() -> None:
     e.add_argument("labels", type=Path)
     e.set_defaults(fn=evaluate)
     x = a.parse_args()
+    warnings.filterwarnings("ignore", "Mean of empty slice|All-NaN|Degrees of freedom")   # لاعب مو ظاهر في لقطات، والكود يتعامل معها
     x.fn(x)
 
 
