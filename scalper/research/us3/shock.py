@@ -1,0 +1,4 @@
+import sys; sys.path[:0]=["work/imp3/lead"]
+from v3 import *; import pickle; X=pickle.load(open("work/imp3/lead/REAL.pkl","rb")); r,i=v3(X,"locked/imp_all",T=.06,L=None,parts=True); W=i["weights"]; q=W.sum(1)>0; d=X["day"]
+s=(W*np.array([.60,.70]))[q].mean(1); print("overnight index -20 %%: loss of the account on dip nights, mean %.0f median %.0f 90%% %.0f max %.0f"%tuple(100*np.r_[s.mean(),np.quantile(s,[.5,.9,1])])); print("share of nights with a dip position",q.mean().round(2),"mean size on those",W[q][W[q]>0].mean().round(2),"stops",int((i["stop_minute"]>=0).sum()),"of",int((W>0).sum()),"dip holds; days with stop per year",((i["stop_minute"]>=0).any(1).sum()/16).round(1)); e=np.nonzero(np.abs(i["extra"])>0)[0]; print("event days a year",round(len(e)/16,1),"extra 2010-26 total",(100*i["extra"].sum()).round(1),"since 2025",(100*i["extra"][d>=np.datetime64("2025-01-01")].sum()).round(1))
+# orders per year
