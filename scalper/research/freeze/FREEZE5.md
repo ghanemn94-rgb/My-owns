@@ -47,3 +47,7 @@ base 0.310 %/day, Sharpe 1.67, DD -36.6, worst -15.8 | C2 0.198, 1.75, -23.6, -6
     e8316bc75fb4bd67da0de4fde22c99d26b7a9f067386534478f593440c8e548e  strat_smooth.py
     d7f4edb7dd46ee4a712f735ef386eb67c0ced368a8a2ad38bd6ed599a2355a3a  v3.py
     a39bdb4a7901338afcdc9605ead6b16d02376f2cfdf2b763576fd2309d3fde65  world_ibs.py
+
+## Correction added on 2026-12-24, after the opening (nothing above was changed)
+* The five "new" pairs were not untouched: older versions of the dip rule had been tried on these funds in 2016-24 and 2025-26. Only V1 (2010..2015) was unopened.
+* Rule 4 names A. A had failed rule 1, F was shipped in commit 06b1bda without this check, and F fails it (Sharpe at 2x cost 0.34, base 0.42). See `../us3/NOTES.md` for what replaced it.
