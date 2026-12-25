@@ -1,12 +1,13 @@
-"""Live signal + paper account for the US leveraged-ETF system. No broker connection, no real orders.
+"""Live signal + paper account: TQQQ/SOXL after a weak close and, only with --stocks, stocks overnight when neither fund is bought. No broker connection, no real orders.
 
   python -m scalper.live signal          what to hold, and when to decide next
   python -m scalper.live paper --loop    paper account: one decision a day, three minutes before the bell
-  python -m scalper.live replay          the rule over the last ~40 sessions
+  python -m scalper.live replay          the fund rule over the last ~40 sessions
+  python -m scalper.night names          renew the list of stock candidates, about once a month
 """
 import argparse, json, os, time, datetime as dt
 import numpy as np
-from . import us_core as U, yahoo as Y
+from . import night as N, us_core as U, yahoo as Y
 
 COST = {"TQQQ": 2e-4, "SOXL": 5e-4}                     # half of the money for each; paper cost per side
 EARLY = 3                                               # the decision is taken 3 minutes before the bell (15:57, or 12:57 on half days)
@@ -85,26 +86,67 @@ def quote(sym, now, live, then=None):
     return float(a["c"][-1, nb[-1]-1]), (names[-1], int(nb[-1]-1)), k
 
 
-def paper(profile, capital, now=None):
+def stocks(S, now, capital, plan):
+    """tonight's stocks, only when both funds stay in cash: [[symbol, share of the money, price, bar], ...]. The first list of a day is kept. S: state() of both funds in the last minutes before the bell.
+    plan: the commission (dollars a share, minimum an order, percent) or None for an account without stocks"""
+    if plan is None or any(s["weight"] or not s["kept"] for s in S): return []
+    book = saved(); d = book.setdefault(str(now.date()), {})
+    if "stocks" not in d: d["stocks"] = [list(x) for x in N.picks(now, capital, plan)]; write(DECISIONS, dict(sorted(book.items())[-10:]))
+    return d["stocks"]
+
+
+def sell_stocks(L, now, plan):
+    """paper account: the stocks of the last bell were sold at the first trade of the next session"""
+    own = L.get("stocks"); minute = now.hour*60+now.minute-570
+    if not own or str(now.date()) < own["after"] or str(now.date()) == own["after"] and minute < 10: return
+    got = {s: N.first_trade(s, (own["day"], px), now) for s, w, px, _ in own["list"]}; none = [s for s, x in got.items() if x is None]
+    if len(none) == len(got): raise RuntimeError("no opening prices yet for the stocks")
+    if none: print("NOTE: no opening price for", *none, "- counted as unchanged")
+    gain = sum(w*((got[s] or 1)*(1-N.SPREAD[1])-1)-N.fee(w*L["equity"], px, plan or (0, 0, 0))/L["equity"] for s, w, px, _ in own["list"]); L["log"].append(dict(time=now.strftime("%Y-%m-%d %H:%M ET"), etf="stocks", frm=round(sum(x[1] for x in own["list"]), 2), to=0, result=round(gain, 5))); L["stocks"] = None
+    for p in L["sleeves"].values(): p["eq"] *= 1+gain
+    print(f"the stocks bought on {own['day']} were sold at the opening: {gain:+.2%}")
+
+
+def paper(profile, capital, now=None, plan=None):
     """mark both halves at current prices; in the last minutes before the bell, bring them to the decision. returns True when it should be tried again soon"""
-    L = read(LEDGER, dict(start=capital, equity=capital, sleeves={}, log=[])); now = now or dt.datetime.now(Y.NY); S = {s: state(s, profile, now) for s in COST}; live = all(s["phase"] == "decide" for s in S.values()); bad = any(s["stale"] for s in S.values()); P = L["sleeves"]
+    L = read(LEDGER, dict(start=capital, equity=capital, sleeves={}, log=[])); now = now or dt.datetime.now(Y.NY); S = {s: state(s, profile, now) for s in COST}; live = all(s["phase"] == "decide" for s in S.values()); bad = any(s["stale"] for s in S.values()); P = L["sleeves"]; sell_stocks(L, now, plan)
     for sym, s in S.items():
         print(describe(s)); p = P.setdefault(sym, dict(eq=capital/len(COST), etf=sym, w=0.0, px=None, at=None))
         if p["w"]:                                         # mark to market
             x, at, split = quote(p["etf"], now, live, (p["at"], p["px"])); r = x/(p["px"]*split); g = 1+p["w"]*(r-1); p.update(eq=p["eq"]*g, w=p["w"]*r/g, px=x, at=at)
     if live and not bad:
+        tonight = [] if L.get("stocks") else [[a, w*PROFILES[profile], px, bar] for a, w, px, bar in stocks(S.values(), now, L["equity"]*PROFILES[profile], plan)]          # asked first: when it fails nothing has changed yet
         total = sum(p["eq"] for p in P.values()); L["decided"] = str(now.date())
         for sym, s in S.items():
             p = P[sym]; have = p["w"]*p["eq"]*len(COST)/total; w = s["weight"]; same = p["etf"] == sym; p.update(eq=total/len(COST), w=have)          # both halves restart equal
             if not (w or have) or same and w and have and abs(w-have) <= KEEP: continue
             p["eq"] *= 1-(abs(w-have) if same else have+w)*COST[sym]; p.update(etf=sym, w=w); p["px"], p["at"], _ = quote(sym, now, True); L["log"].append(dict(time=s["time"], etf=sym, frm=round(have, 2), to=round(w, 2), price=p["px"], sleeve=round(p["eq"], 2)))
+        if tonight:
+            share = sum(x[1] for x in tonight); L["stocks"] = dict(day=str(now.date()), after=str(next_decision(now.replace(hour=16)).date()), list=tonight); L["log"].append(dict(time=now.strftime("%Y-%m-%d %H:%M ET"), etf="stocks", frm=0, to=round(share, 2), names=[x[0] for x in tonight])); print(listing(tonight, total))
+            cost = share*N.SPREAD[0]+sum(N.fee(w*total, px, plan)/total for _, w, px, _ in tonight)
+            for p in P.values(): p["eq"] *= 1-cost
     elif not live and L.get("decided", "9") < max(s["decided"] for s in S.values()): print(f"NOTE: no decision was taken since {L['decided']}: the account kept its old position")
     L["equity"] = sum(p["eq"] for p in P.values()); write(LEDGER, L); print(f"paper equity {L['equity']:.2f} ({L['equity']/L['start']-1:+.2%})  trades {len(L['log'])}"); return bad
 
 
-def signal(profile):
-    """print the decision for both funds. returns True when it should be tried again soon"""
-    S = [state(s, profile) for s in COST]; print("\n".join(describe(s) for s in S)); return any(s["phase"] == "decide" and not s["kept"] for s in S)
+def listing(own, money):
+    """the shopping list"""
+    return "\n".join(f"       {s:6s} {w:5.1%}  {px:9.2f}  {int(money*w/px):5d} shares" for s, w, px, *_ in own)
+
+
+def signal(profile, capital=10000, plan=None):
+    """print the decision for both funds and, when both are in cash, tonight's stocks. returns True when it should be tried again soon"""
+    now = dt.datetime.now(Y.NY); S = [state(s, profile, now) for s in COST]; print("\n".join(describe(s) for s in S)); size = PROFILES[profile]; minute = now.hour*60+now.minute-570; phase = S[0]["phase"]
+    if any(s["phase"] == "decide" and not s["kept"] for s in S): return True
+    if plan is None: return False
+    try:
+        if minute < 0 and Y.is_session(now.date()) and saved().get(S[0]["decided"], {}).get("stocks"): print("STOCKS  sell the stocks of the last bell in this opening auction (market order sent before 09:28)")
+        elif phase == "decide" and not any(s["weight"] for s in S) or phase == "wait" and minute >= N.READY:
+            own = [[a, w*size, *x] for a, w, *x in (stocks(S, now, capital*size, plan) if phase == "decide" else N.picks(now, capital*size, plan))]
+            if not own: print("STOCKS  none tonight: half day, or this commission costs more than the stocks are expected to earn")
+            else: print(f"STOCKS  {'NOW, before the bell: buy' if phase == 'decide' else 'PREPARE: if both funds say CASH at 15:57, buy'} these {len(own)} for {capital:.0f} USD, sell all of them in the next opening auction (market order sent before 09:28)\n{listing(own, capital)}")
+    except Exception as e: print("STOCKS  no list yet, try again:", e); return True
+    return False
 
 
 def replay(profile):
@@ -113,16 +155,18 @@ def replay(profile):
         d, a, nb = Y.cube(Y.fetch(sym)); x = U.run(a, match(d, spy), cost=COST[sym], n_bars=nb, size=PROFILES[profile]); R[sym] = dict(zip(d[U.VOL_N+1:], x["net"][U.VOL_N+1:]))
     dd = sorted(set.intersection(*(set(r) for r in R.values()))); r = np.array([np.mean([x[d] for x in R.values()]) for d in dd])
     for d, x in zip(dd, r): print(d, f"{100*x:+.2f}%")
-    print(f"{len(r)} sessions, mean {100*r.mean():.3f}%/day, total {100*(np.prod(1+r)-1):+.1f}%, worst day {100*r.min():.1f}%  (decision at 15:55 on 5-minute bars)")
+    print(f"{len(r)} sessions, mean {100*r.mean():.3f}%/day, total {100*(np.prod(1+r)-1):+.1f}%, worst day {100*r.min():.1f}%  (funds only, decision at 15:55 on 5-minute bars)")
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["signal", "paper", "replay"]); ap.add_argument("--profile", choices=list(PROFILES), default="careful"); ap.add_argument("--capital", type=float, default=10000); ap.add_argument("--loop", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["signal", "paper", "replay"]); ap.add_argument("--profile", choices=list(PROFILES), default="careful"); ap.add_argument("--capital", type=float, default=10000); ap.add_argument("--loop", action="store_true")
+    ap.add_argument("--stocks", nargs=3, type=float, metavar=("PER_SHARE", "MINIMUM", "PERCENT"), help="also trade stocks overnight when both funds are in cash. Your commission: dollars a share, minimum dollars an order, percent of the amount. Example: 0.0035 0.35 0"); a = ap.parse_args()
     if a.cmd == "replay": return replay(a.profile)
     clock = lambda: dt.datetime.now(Y.NY)
     while True:
         t = next_decision(clock())+dt.timedelta(seconds=5)          # taken before the run: a slow run cannot skip a bell
-        try: retry = paper(a.profile, a.capital) if a.cmd == "paper" else signal(a.profile)
+        if a.cmd == "signal" and a.stocks and (early := t-dt.timedelta(minutes=960-EARLY-570-N.READY)) > clock(): t = early          # the list of stocks at 15:46
+        try: retry = paper(a.profile, a.capital, plan=a.stocks) if a.cmd == "paper" else signal(a.profile, a.capital, a.stocks)
         except Exception as e:
             if not a.loop: raise
             print("failed, will retry:", e); retry = True

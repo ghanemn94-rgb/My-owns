@@ -247,7 +247,7 @@ def test_loop_retries_only_when_needed(monkeypatch):
         def now(cls, tz=None): return t[0]
     monkeypatch.setattr(live.dt, "datetime", Clock); monkeypatch.setattr(live.time, "sleep", lambda s: t.__setitem__(0, t[0]+dt.timedelta(seconds=s))); monkeypatch.setattr("sys.argv", ["live", "paper", "--loop"])
 
-    def paper(p, c):
+    def paper(p, c, plan):
         seen.append(t[0].strftime("%d %H:%M:%S"))
         if len(seen) == 1: return True
         if len(seen) == 2: raise OSError("network")
