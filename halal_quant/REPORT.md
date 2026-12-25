@@ -1,6 +1,6 @@
 # Halal US equities at 0.30% a day: test result
 
-**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E. A third and deeper search found a method that made 0.336% a day in the years it was built on, then lost 78% on 2021–2026: see section F.
+**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E. A third and deeper search found a method that made 0.336% a day in the years it was built on, then lost 78% on 2021–2026: see section F. A fourth search demanded that rules work in two separate periods. Its best rule made 0.12% a day on 2021–2026, still well short: see section G.
 
 ![Growth of $50,000 out of sample, and the 48 parameter variants before and after 2021](results/oos_overview.png)
 
@@ -335,6 +335,85 @@ Checks on the design years did not reveal it: 60 random nearby settings made 0.1
 - **The earnings rule uses the actual release date.** Live trading would need a calendar of announced dates.
 
 **Reproduce.** `python3 deep/book.py trades`, then with `DEEP_MODE=oos`: `deep/kit.py build oos`, `deep/insider.py oos`, `deep/filings_earnings.py get`, `deep/oos_run.py build`, `deep/oos_run.py run`, `deep/hindsight.py`. The frozen rules are in `FROZEN_DEEP.json`. Every variant tried is in `results/deep/`.
+
+---
+
+## G. Fourth search: a different way of looking
+
+**The target was missed again, but one rule kept most of its edge.** It buys one stock at 15:50 and sells it at the next open. On the years I had locked away it made 0.12% a day after costs, against 0.05% for holding SPUS. That is 40% of the target. The gain came from five stocks: without them the rule lost money.
+
+![What each plan made a day in the years it was chosen on, and on 2021–2026. Labels are in Arabic](results/deep/fourth_ar.png)
+
+### What changed in the method
+
+The third search failed because its rules only suited 2015–2020. This time a rule had to work with one set of parameters in two separate periods, 2005–2013 and 2015–2020, and was ranked by the worse of the two. That needed a new price panel for 2003–2013: 6,532 stocks, of which 3,524 later disappeared.
+
+About 1,250 variants were tried in five families: earnings reactions, trend leaders, machine learning, tiny companies and calendar effects. I also tried using the same money twice a day, once overnight and once during the session. A separate reviewer re-coded the five leading rules and found no look-ahead.
+
+### The locked test, 2021 to March 2026
+
+The rules were pushed in commit `fd175f6` before they read any price after 2020. They were run once. $50,000 start.
+
+| | Chosen on: 2005–13 / 2015–20 | 2021–26 %/day | Double cost | Max drawdown | $50k becomes |
+|---|---|---|---|---|---|
+| **A. Night and day with the same money** (primary) | 0.189 / 0.237 | 0.056 | −0.133 | −73% | $104,072 |
+| **B. Night and day in a cash account** | 0.172 / 0.152 | 0.035 | −0.061 | −65% | $78,999 |
+| **C. Half earnings gaps held, half night** | 0.150 / 0.155 | 0.083 | 0.028 | −34% | $149,399 |
+| Night rule alone | 0.152 / 0.146 | 0.120 | 0.040 | −46% | $241,889 |
+| Earnings gaps held up to 40 days, alone | 0.138 / 0.153 | 0.035 | 0.007 | −39% | $79,229 |
+| Earnings gaps sold the same day, alone | 0.117 / 0.122 | −0.067 | −0.128 | −76% | $20,781 |
+| SPUS, buy and hold | | 0.053 | | −28% | $100,580 |
+
+### The night rule: real, but fragile
+
+Eight models learn each year from all earlier data. At 15:50 the rule buys the one liquid halal stock whose expected overnight gain most exceeds its trading cost, and sells at the opening auction.
+
+- **The edge is measurable.** Over 1,161 nights the pick beat the average liquid halal stock by 0.23% a night (t = 3.2). It was ahead in every year except 2021.
+- **It leans on a few names.** NVDA, LITE, SNDK, CRWV and MRVL made the profit. Without the best five stocks it lost 0.018% a day.
+- **It leans on early 2026.** Without those three months it made 0.089% a day.
+- **It needs exact fills.** Selling at 09:35 instead of the opening auction cuts it to 0.053%, the same as SPUS.
+- **Range.** Resampling gives a 90% range of 0.006% to 0.230% a day. Only 0.3% of the resamples reached 0.30%.
+- **Settlement.** It spends each morning's sale money the same afternoon. Whether a cash account allows that every day is a question for the broker.
+
+I name this rule after seeing the locked result. The plan named primary beforehand was A. It made about what SPUS made, with a 73% drawdown.
+
+### The third search's rules on two more unseen periods
+
+The rules from section F were run unchanged on years nobody had tuned them to.
+
+| %/day after costs | 2005–2013 | April to December 21, 2026 |
+|---|---|---|
+| Earnings nights and crash dips together | −0.001 (with breakouts) | −0.393 |
+| Earnings nights, simple score | −0.002 | 0.030 |
+| Earnings nights, machine learning | 0.011 | −0.156 |
+| Crash dips | −0.066 | −0.479 |
+| SPY, buy and hold, price only | 0.015 | 0.069 |
+| SPUS, buy and hold | not launched yet | 0.074 |
+
+**Crypto, outside the stock-only mandate.** A spot rule across all coins made 0.314% a day in 2018–2020. It then made 0.057% in 2021 to November 2026, with a 63% drawdown.
+
+### Is 0.30% a day possible at all?
+
+I found no checked record of anyone, with or without borrowing, holding 0.30% a day for five years.
+
+| Record | A year | A day |
+|---|---|---|
+| Target | 113% | 0.300% |
+| Sean Ryan, US Investing Championship, seven years, borrowing and shorting allowed, not audited | about 81% | 0.235% |
+| Firsthand Technology Value Fund 1995–1999, long only, then −18% a year for five years | 58% | 0.18% |
+| Medallion fund, net, with heavy borrowing | about 39% | 0.13% |
+| Best long-only funds over ten years or more | 28–29% | 0.10% |
+
+Making $150 a day at SPUS's pace of 0.053% takes about $283,000 of capital. With $50,000, the same pace is about $26 a day.
+
+### Checks and limits
+
+- **These years are not fully fresh.** Their prices were used in three earlier tests, though never by these rules.
+- **The halal screen for 2005–2013 covers business type only.** Debt and cash ratios are not available that far back. The later years use the full screen.
+- **Two traded names fail today's screen.** Abyan now rates SMCI and VST not halal. Both were inside the limits on the dates they were traded. I could not check CRWV, LITE or SNDK there.
+- **April to December 2026 has daily prices only.** The night rule needs intraday prices, so it could not be tested there.
+
+**Reproduce.** `deep/old_panel.py` builds 2003–2013, `deep/two_*.py` hold the families, `deep/stack.py` the shared account, `deep/lock4.py run` the locked test and `deep/lock4_after.py` the checks on it. The frozen rules are in `FROZEN_FOURTH.json`.
 
 ---
 
