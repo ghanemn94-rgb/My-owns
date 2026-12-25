@@ -1,0 +1,10 @@
+FIXED BEFORE ANY LOOK (c_playbook)
+States from the BTC close c, SMA50, SMA200, 20-day vol, and a capitulation trigger (vol-scaled, so era-neutral):
+ STRONG   c>SMA50, c>SMA200, vol20<=80%      carry the trend: fully invested, alts allowed when breadth is wide
+ HOT      same but vol20>80% or c/SMA50 stretched   trend alive, crash risk high: smaller or tighter exit
+ PULLBACK c<=SMA50, c>SMA200                 correction / sideways inside a long up-trend: dips get bought -> short-hold dip buying or cash
+ BOUNCE   c>SMA50, c<=SMA200                 bear rally or new bull: BTC only, size to be tested
+ FALLING  c<=SMA50, c<=SMA200                cash unless capitulation
+ CAPIT    trigger: 5-day return <= -k x its own prior 60-day sigma AND 10-day vol > 60-day vol, c<SMA50; held H days, hard exit. Forced sellers pay the buyer.
+ REBOUND  after a capitulation the slow SMA50 is far above price: re-enter on a faster trend signal
+Samples: BTC 2012-07..2016-12 (A), 2017..2020 (B); coins: user and pit. Each module tested alone in its state v cash and v BTC.

@@ -1,0 +1,16 @@
+PRE-REGISTERED before any committee result was computed (design data only).
+EXPERTS (coin legs only: the crypto account holds no stocks): V1, D1, nonprice, cointrend, timing, selection, unified (coin leg = V1 book ordered by unified's score), learned, BTC>SMA50, BTC>SMA200,
+ equal-weight trending coins (each coin above its own SMA50 gets 1/max(number trending, 4)). 'allocation' is left out: its coin leg IS V1, so it would only give V1 two votes. 11 experts, all with prior weight 1/11.
+PAPER BOOKS: every expert runs its own frozen engine on paper with its own costs from the first day of data; at each close it reports the weights it wants for tomorrow's open.
+STATES (from BTC price only, defined by economics, never by results): RISE = above SMA50 and SMA200; DIP = below SMA50, above SMA200 (pullback / top); FALL = below both; REBOUND = above SMA50, below SMA200.
+ One alternative map: RISE split by breadth (at least half of the coins beat BTC over 60 days or not), because trust in alt pickers should depend on whether alts lead.
+TRUST: log weight of expert i in state s = eta * [ G(i, past days in s) + rho * G(i, past days outside s) ], G = sum of past daily log growth of the paper book known at the decision close.
+ eta = 1 is the theory value (Bayes / Cover: weight = wealth earned). rho = 0.5: evidence from other states counts half.  PRIMARY = eta 1, rho .5, 4 states.
+ Looks planned: EQ (equal weights, control) | rho 1 (no states) | rho .5 PRIMARY | rho 0 (states only) | eta 2 | eta 4 | 5-state map | follow-the-leader per state, switch only if the challenger leads by .10 of log growth | half-life 730 days on the evidence.
+BOOK: target = sum of trust x expert weights, one account; whole book is moved to target at the next open when the total gap exceeds 5% of equity; lines with a gap under .5% of equity are left; costs .15% a side.
+CONTROLS: V1, best single expert in hindsight, equal weights, state labels shifted in time (placebo), expert records swapped at random (placebo), module table (expert x state against cash and BTC).
+CHOICE RULE: freeze the PRIMARY unless another look is better in user AND pit, 2017-20 and 2018.6-20, and in the neighbours' median.
+AFTER THE 9 PLANNED LOOKS (+ V1): higher eta / follow-the-leader look better on 2017-20, but (a) all of the gain comes from ONE expert, 'selection', whose rule was chosen on these same years: without it learning loses to equal weights (178.9 EQ, 176.9 eta 1, 163.7 eta 4, 124 FTL);
+ (b) on BTC-only 2012-16, which most experts were not designed on, equal weights 33.7% beat eta 1 32.2%, eta 4 22.8%, FTL 18.6% (2014-16). So the choice rule's candidates eta 2 / eta 4 / FTL are rejected although they pass it on paper.
+EXTRA LOOKS, decided now: eta .5 (records made on design years are in-sample, so they count half) ; cash whenever BTC is below its SMA50 (DIP and FALL modules earned nothing in any of the three samples), with eta .5 and with equal weights. Then freeze.
+FROZEN: gate + eta .5 (12 committee configurations looked at).

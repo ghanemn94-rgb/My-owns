@@ -14,3 +14,14 @@ Fixed 2026-12-24 after the audits and before opening the holdout: the best desig
 # Round 3 (stocks only), fixed 2026-12-24 before its research starts
 The user asked for one crypto strategy and one stock strategy, each with 50% a year or more. Crypto: the user's own D1 rule, unchanged, no further search on the used years. Stocks: three new tracks (earnings, focus, swing), frozen on data to 2020-12-31, opened once on 2021-01..2026-11.
 MET for stocks only if one frozen rule has a neighbour-median CAGR >= 50% on 2021-01..2026-11 AND on 2022-01..2026-11. "Partly met" = only the primary run clears 50%. One combination only: equal thirds of the three tracks, reset every 6 months.
+# Round 4, fixed 2026-12-25 before its research starts
+New user goal: crypto account 60% a year, US-market account 50% a year, each a strategy with several rules by market state. Tracks: c_playbook, c_experts (crypto); u_playbook, u_broad (US). Frozen on data to 2020-12-31, opened once.
+MET (crypto): neighbour-median CAGR >= 60% on the user's coins AND on coins incl. dead ones for 2021-01..2026-11, AND >= 60% on the user's coins from 2022.
+MET (US): neighbour-median CAGR >= 50% for 2021-01 to the last date of its data AND from 2022. "Partly met" = only the primary run clears the target.
+This test window has been opened three times already for other rules, so a pass would still need forward confirmation.
+Fixed before opening c_playbook (2026-12-25): c_playbook is the PRIMARY crypto strategy of round 4 (best design result, clean audit); c_experts is secondary. Whatever 2021-2026 shows, the choice between them is not changed by it. No parameter will be changed after opening.
+Opened 2026-12-25: c_playbook (13.8 / neighbours 8.6 user, 12.8 / 7.9 pit, 1.7 from 2022), c_experts (39.5 / 36.4 user, 31.1 / 28.8 pit, 19.9 / 20.4 from 2022): crypto target of 60% NOT MET by either.
+Round 4B, fixed before its research: tracks u_lead and u_event on the whole US market (design 2012-07..2020-12, test 2021-01..2026-01-28). Same US criterion: neighbour-median CAGR >= 50% from 2021 AND from 2022, at 0.10% a side. This wider universe has not been opened after 2020 before, except that the data checks printed a few split dates and jumps.
+Before opening: the candidate with the higher neighbour median over 2012-07..2020-12 after audit is the primary one.
+Fixed before opening u_playbook: it is the only S&P-universe candidate of round 4; no parameter changes after opening.
+Opened 2026-12-25: u_playbook 17.5 / neighbours 14.8, DD -53, from 2022 16.2 / 14.0: US target of 50% NOT MET on the S&P universe.

@@ -1,0 +1,16 @@
+Written before any per-state result was looked at (only whole-period figures of focus/swing/stocks/earnings on design were seen).
+STATES (close of t, SPY and all index members): dd = SPY / 252-day high - 1; vol = 20-day realised vol, annualised; br = share of members above own SMA50; sma200.
+ stress = (dd <= -10% and SPY < SMA200) or br < 15%
+ 5 REBOUND    first close with br > 50% after a stress day in the last 63 sessions; lasts 63 sessions; ends early on a new stress day
+ 4 BEAR       dd <= -10% and SPY < SMA200
+ 3 CORRECTION dd <= -5%
+ 2 NERVOUS    dd > -5%, vol >= 15% (long-run median of S&P realised vol is ~13-15%)
+ 1 CALM       dd > -5%, vol < 15%
+RULES a priori
+ CALM -> leaders (3-6m risk-adj. momentum + beta + revenue acceleration, few names, weekly, 25% trail). Momentum pays after UP markets and at low volatility (Cooper/Gutierrez/Hameed 2004, Barroso/Santa-Clara 2015).
+ NERVOUS -> 3/5/10-day losers with high beta, 8 names, daily. Reversal = pay for providing liquidity, rises with volatility (Nagel 2012).
+ CORRECTION -> low-beta / low-vol halal names.  BEAR -> SPSK (cash before 2019-12-31).  REBOUND -> 6/12m winners with high beta.
+TEST: swap test. Module in its own state, halal index in all others, versus halal index always; same for every module x state cell (counted as looks, used as controls); random-pick controls by permuting names; beta-only control; then combine only those that earn their place.
+Benchmarks for the whole: focus always on, swing always on, halal index always.
+added before results: a new state needs 3 closes in a row (conf=3), rebound at once.
+repair after first table: with states flickering between nervous/correction/bear the counter reset and March 2020 stayed 'calm' until 9 March; now 3 closes in a row OUTSIDE the current state move to today's raw state.
