@@ -3,15 +3,19 @@ F=np.array([1.5,2,3,4,5,6,7,8,9,10,12,15,20,25,30,35,40,50,60,75,100]); LF=np.lo
 OFF={}
 _o=pd.read_parquet(D+'split.parquet'); _o=_o[(_o.to_factor.astype(float)>0)&(_o.for_factor.astype(float)>0)]
 for a,b,c,d in zip(_o.act_symbol,pd.to_datetime(_o.ex_date).values.astype('datetime64[D]'),_o.to_factor.astype(float),_o.for_factor.astype(float)): OFF.setdefault(a,[]).append((b,np.log(c/d)))
+# well-known splits missing from both the official table and the volume test
+for a,b,f in (('TSLA','2020-08-31',5),('ODFL','2020-03-25',1.5),('ROST','2011-12-16',2),('RES','2012-03-12',1.5),('AME','2012-07-02',1.5),('CERN','2013-07-01',2),('MD','2013-12-20',2),('OTEX','2014-02-19',2)): OFF.setdefault(a,[]).append((np.datetime64(b),np.log(f)))
 def med(v,i): lo=v[max(0,i-20):i]; hi=v[i:i+5]; return np.log((np.median(hi)+1)/(np.median(lo)+1)) if len(lo)>4 else np.nan
 def one(sym,x):
-    x=x.drop_duplicates('date'); dt=x.date.values.astype('datetime64[D]'); o,h,l,c,v=(x[k].values.astype(float) for k in 'ohlcv'); cut=np.r_[0,np.flatnonzero(np.diff(dt).astype(int)>30)+1,len(c)]; out=[]; nn=0
+    x=x.drop_duplicates('date'); mv=x.v.rolling(21,min_periods=5).median(); ch=(x.c/x.c.shift()-1).abs(); x=x[~((x.v<.02*mv)&(ch>.2))]; dt=x.date.values.astype('datetime64[D]'); o,h,l,c,v=(x[k].values.astype(float) for k in 'ohlcv'); cut=np.unique(np.r_[0,np.flatnonzero(np.diff(dt).astype(int)>30)+1,np.searchsorted(dt,np.datetime64('2020-03-02')) if sym=='IR' else 0,len(c)]); out=[]; nn=0
     for e,(a,b) in enumerate(zip(cut[:-1],cut[1:])):                     # a gap over 30 days = a new entity (ticker reuse, relisting)
         if b-a<30: continue
         O,H,L,C,V,T=o[a:b],h[a:b],l[a:b],c[a:b],v[a:b],dt[a:b]; O=np.where(O>0,O,C); sp=np.zeros(b-a); X=-np.log(O[1:]/C[:-1]); Y=-np.log(C[1:]/C[:-1])
         for i in np.flatnonzero(np.abs(X)>.36):
             f=LF[np.abs(X[i]-LF).argmin()]; lv=med(V,i+1)
-            if abs(X[i]-f)<(.03 if abs(f)<.5 else .08) and abs(Y[i]-f)<.25 and (np.isnan(lv) or abs(lv-f)<abs(lv)): sp[i+1]=f; SP.append((T[i+1],sym,round(float(np.exp(f)),3),C[i+1]))
+            off=any(abs((T[i+1]-q).astype(int))<=6 and abs(f-g)<.15 for q,g in OFF.get(sym,()))
+            dv=C*V; m0=np.median(dv[max(0,i-19):i+1]); calm=dv[i+1]<2.*m0 and max(H[i+1]/L[i+1]-1,0)<.12       # a real split changes no dollar volume; a crash on news trades several times the usual dollars
+            if abs(X[i]-f)<(.03 if abs(f)<.5 else .08) and abs(Y[i]-f)<.25 and (off or (calm and (np.isnan(lv) or abs(lv-f)<abs(lv)))): sp[i+1]=f; SP.append((T[i+1],sym,round(float(np.exp(f)),3),C[i+1]))
         for q,f in OFF.get(sym,()):                                        # official split the volume test missed: accept it where the price jumps by that factor within 6 days
             if abs(f)<.2: continue
             k=np.flatnonzero((np.abs((T[1:]-q).astype(int))<=6)&(np.abs(Y-f)<.2)&(np.abs(X-f)<.2))

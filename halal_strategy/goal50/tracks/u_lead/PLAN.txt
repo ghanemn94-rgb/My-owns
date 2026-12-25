@@ -1,0 +1,33 @@
+PLAN, u_lead (growth leaders by market state). Written BEFORE any return figure of broad.npz was looked at (only counts per year were printed:
+250-475 eligible names a day from 2012, revenue growth known for 80-90% of them). I have seen the design figures in PROTOCOL4B and in tracks/u_playbook/f1.txt, eval.txt (S&P halal list, to 2020).
+
+STATES (close of t; SPY close and all eligible names EL of that day). dd = SPY / 252-day highest close - 1; vol = 20-day realised vol annualised;
+b50 = share of EL names above their own 50-day average; ma200 = SPY 200-day average.
+ stress day = (dd <= -10% and SPY < ma200) or b50 < 15%
+ R REBOUND  first close with b50 > 50% after a stress day in the last 63 sessions; lasts 63 sessions; ends at once on a new stress day      (thrust logic: selling exhausted, buyers back in most names)
+ B BEAR     dd <= -10% and SPY < ma200
+ N NERVOUS  not B/R, and any of: dd <= -5%, vol >= 15%, b50 < 40%    (narrow or shaky market: breakouts fail)
+ G GOOD     the rest: index near high, quiet, at least 40% of names above their 50-day average
+ A state R or B starts at once; leaving to another state needs 3 closes in a row (no flicker). Values are round / taken from u_playbook, not tuned here.
+
+MODULES
+ G (good)    L1 leader ranking, weekly: price score = mean of ranks of {126-day return, closeness to 252-day high}, growth score = mean of ranks of {GROW, ACC}. Variants: price only (P), growth only (F), both (PF).
+             L2 breakout book, daily: close > highest close of the prior 50 sessions, volume >= 1.5 x its 50-day average, within 10% of... (at) the 252-day high zone (>= 0.90), rank of 126-day return in the top 30%; with and without GROW >= 20% (or ACC > 0);
+                among same-day candidates the highest score enters. K = 8 (4, 6, 12 as neighbours). Initial stop 10% below entry; trailing 25% below the highest close since entry; no profit target; no rank exit (winners run).
+             reason: 52-week-high anchoring (George/Hwang 2004), slow reaction to revenue news (Jegadeesh/Livnat 2006), momentum pays after up markets at low volatility (Cooper et al 2004, Barroso/Santa-Clara 2015).
+ N (nervous) N1 pullback: 5-day losers among leaders (252-day-high ratio >= .75, 126-day return top half). N2 5-day losers x high beta over the whole list (liquidity provision, Nagel 2012). N3 low-volatility names. N4 leaders held on with no new buys. N5 cash.
+ B (bear)    B1 cash. B2 the pullback book N2. B3 low beta/low vol names. 
+ R (rebound) R1 126/252-day winners with high beta. R2 deepest losers with high beta (junk rebound). R3 first names to a new 126-day high (relative strength in the decline). 
+TESTS
+ module alone in its state, cash elsewhere; compared with the equal-weight halal book in the same state (cash elsewhere) and with cash; 2012-07..2016-12 and 2017-01..2020-12 separately. Keep only if ahead of BOTH in both periods, and ahead of the
+ 95th percentile (better: 90th at least) of random picks from the same list under the same rule; beta-matched random; two random halves of the names; without the 5 best names.
+ Size question: the same L1/L2 on terciles of 60-day median dollar volume (no market cap in the data: dollar volume stands in for size), and equal-weight terciles by themselves.
+ Fundamentals question: P vs PF vs F at the same K, on names with GROW known, plus growth filter applied to random picks.
+ In the end one frozen combination. If nothing robust: freeze the most defensible, beats_baseline false.
+LOOKS are logged in looks.csv by the test harness (every distinct config counted).
+Amendment 1 (after seeing only the state calendar and the index per state, no module): with the definition above a rebound cannot start before SPY is back within 10% of its high or over its 200-day average (2020: 27 May), because the bear test keeps
+ re-arming the stress. That contradicts the thrust logic. Changed to: the thrust (b50 > 50% after a stress day in the last 63 sessions) starts R even while SPY is still in the bear zone; R ends after 63 sessions or on a new washout (b50 < 15%). Old version = v1, kept as a control at the end.
+Amendment 2 (after the module tables). Data repairs added (clean()). Findings: breakouts on volume added nothing to being a leader (event study), closeness to the high did not help the ranking, stops did not raise return; the leader rule became
+ rank(126d return) + rank(revenue growth), 12 names, weekly, 25% trailing exit. N: planned N2 (dips x beta) passed. B: B1 cash, B2 dips, B3 low risk, leaders: none beat the equal-weight halal market in both sub-periods -> market kept.
+ R: planned R1 (126/252d winners + beta) and R2 (deep losers) failed; "growth leaders + beta" passed (added after seeing R1 fail: counts as an extra look). Bug fixed on the way: after a switch from the 400-name book the leader book kept up to 36 tiny positions and sat in cash.
+FROZEN: strat.py. Checks: chk.py (truncation), xsim.py (broad.sim replay), ctl.txt (controls), ev.txt (evaluate_us).

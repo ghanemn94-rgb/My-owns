@@ -1,0 +1,20 @@
+u_event - written before any forward return was looked at (only row counts of the panel had been printed: 250-480 eligible names a day, GROW known for ~83%).
+
+STATES (close of t; SPY + breadth of the eligible names; no result used to choose the levels)
+ vol = 21-day realised SPY volatility, annualised. Long-run mean of the S&P is ~15-16%.
+ dd  = SPY / its 252-day high - 1.
+ CRASH    an episode opens when dd <= -10% (the usual "correction" mark) and stays open until SPY is back above -5%.
+ REBOUND  inside an open episode: from the first STRONG CLOSE after the low (>= 85% of eligible names up AND SPY up >= 1.5 of its own daily sigma) for 63 sessions (one quarter); cancelled by a close below the episode low.
+ NERVOUS  no episode, vol >= 15%.
+ CALM     no episode, vol < 15%.
+MODULES and why
+ A GAP DRIFT (home: CALM). Open >= +5% over the previous close, day volume >= 3x its 60-day median, close still >= 5% over the previous close (news accepted). Attention is low and arbitrage slow in calm markets, so good news is under-reacted to (Bernard/Thomas 1989; drift smaller at high VIX). Hold 40 sessions (inside one quarter, before the next report). Cuts to look at: size 5-10 / 10-20 / >20; prior 6-month trend up/down; GROW > 10% or not; hold 5/20/40/60.
+ B WASHOUT (home: NERVOUS and CRASH). 5-day loss of at least 2.5 of own 60-day sigma AND 10% worse, with volume >= 1.5x normal on the 5 days, in a sound company (revenue growing, above its 200-day average before the fall). Payment for giving liquidity, grows with volatility (Nagel 2012). Hold 5 sessions (3/5/10).
+ C FIRST STRONG CLOSE (home: REBOUND). On the strong close buy the highest-beta names / the names with the largest fall from high among growing companies / highest-beta 12-month winners. Forced selling ends, risk premium is highest. Hold 63 sessions (21/42/63).
+ D YOUNG COMPANIES (home: CALM). Entities 252-756 sessions old at a new all-time high: lock-ups gone, analysts and funds still building positions. A priori doubtful: IPOs lag on average for 3 years (Ritter 1991), so it must show up only with growth/new high.
+ E FILLER. Idle slots: equal-weight halal book (monthly reset) or cash per state.
+ F down-gap (<= -5%, 3x volume) = under-reaction to bad news: only usable as an exclusion from the filler (long only).
+BOOK: 10 slots of 10% (5-15 as neighbours). New event takes a slot only if one is free; same-day excess ranked by event strength (volume ratio). Filler is sold down to fund a slot. Exit by time, by loss of OK (21 sessions), or by death of the entity.
+TEST ORDER: 1) data check of events (biggest jumps). 2) event study, open t+1 to open t+1+H, minus the equal-weight halal book over the same days, clustered by month, by state x sub-period, incl. the wrong states as controls. 3) each module alone as a slot book in its state, filler elsewhere, versus filler always and cash. 4) combine only what earns its place in both sub-periods. 5) controls, truncation, evaluate_us.
+Every table cell that could change a decision counts as a look.
+DATA REPAIRS decided before any forward return: (a) factor 1.4-2.1 "splits" on >= 4x dollar volume with a raw fall are real crashes that the automatic cleaner hid (SRPT 2016-01, STMP 2019-05, IMMU 2019-01, HALO 2014-04, ALKS 2016-01, YELP 2018-11, MED 2019-11, MYGN 2019-08, ESPR 2018-05, INFN 2016-07, EDU 2012-07, PBYI 2018-11 ...): undo the split factor. (b) days with < 3% of normal dollar volume and a > 15% jump are prints of another security (AAP 2012-01, 2014-09, 2016-02; OLED 2016-02): blank them. (c) an open > 8% off that is fully back at the close on normal volume is a bad print: use the close. (d) not companies / clearly not permitted: EDC (3x fund), EEM, CWI and other fund tickers; SGMS, CHDN (gambling); CRON (cannabis).

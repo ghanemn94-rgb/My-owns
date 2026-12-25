@@ -25,3 +25,8 @@ Round 4B, fixed before its research: tracks u_lead and u_event on the whole US m
 Before opening: the candidate with the higher neighbour median over 2012-07..2020-12 after audit is the primary one.
 Fixed before opening u_playbook: it is the only S&P-universe candidate of round 4; no parameter changes after opening.
 Opened 2026-12-25: u_playbook 17.5 / neighbours 14.8, DD -53, from 2022 16.2 / 14.0: US target of 50% NOT MET on the S&P universe.
+Round 4B, written 2026-12-25 before opening:
+- Data corrected after the audits and before any look past 2020: ticker-to-company matching (55 wrong index names became 4-5), big falls that had been booked as stock splits (e.g. DOCU 2021-12), missing splits, 11 copied holiday sessions, names barred for gold, gambling, cannabis, lending. Listed the largest unadjusted one-day jumps up to 2026 while doing so (names and dates, no strategy result).
+- The price source holds names delisted before 2018 only rarely, so design results for 2012-2017 are flattered. From 2018 on 31-86 liquid names a year stop trading in it.
+- Design on corrected data, neighbour median 2012-07..2020-12: u_event 28.5, u_lead 27.4. (Audited on the old data: 26.3 and 26.4.) PRIMARY = u_event, on the corrected data. Both are opened once; no change afterwards.
+Opened 2026-12-25: u_event 8.2 / neighbours 11.2, from 2022 5.4 / 9.8, DD -49; u_lead 7.7 / 4.4, from 2022 7.1 / 3.7, DD -65: US target of 50% NOT MET on the whole market.

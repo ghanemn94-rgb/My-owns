@@ -1,5 +1,10 @@
 # assemble broad.npz: full version in data/, version cut at 2020-12-31 (days and entities) in goal/design/
-import numpy as np,pandas as pd,shutil; D=__import__('os').environ['HALAL_DATA']+'/broad/'; z=np.load(D+'wide.npz'); h=np.load(D+'halal.npz'); cal=pd.DatetimeIndex(z['cal']); ent=z['ent']; ck=h['cik']
+import numpy as np,pandas as pd,shutil; D=__import__('os').environ['HALAL_DATA']+'/broad/'; z=dict(np.load(D+'wide.npz')); h=dict(np.load(D+'halal.npz'))
+# COPY: sessions on which more than half of the liquid names repeat the previous close and dollar volume are holidays filled by the vendor
+C0,V0=z['ac'],z['dv']; same=np.zeros(C0.shape,bool); same[1:]=(z['c'][1:]==z['c'][:-1])&(V0[1:]==V0[:-1])&(V0[1:]>2e7); liq0=V0>2e7; bad=same.sum(1)>.5*np.maximum(liq0.sum(1),1); print('copied sessions dropped',[str(x)[:10] for x in z['cal'][bad]])
+for k in('ao','ac','c','dv'): z[k]=z[k][~bad]
+z['cal']=z['cal'][~bad]; h['ok']=h['ok'][~bad]
+cal=pd.DatetimeIndex(z['cal']); ent=z['ent']; ck=h['cik']
 r=pd.read_parquet(D+'rev.parquet'); f=pd.read_parquet(D+'frames.parquet'); U=set(ck[ck>0]); R=r[r.tag!='NetIncomeLoss']; R=R[R.cik.isin(U)].groupby(['cik','per']).agg(val=('val','max'),end=('end','max')).reset_index()
 a=f[f.tag.isin(['Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','SalesRevenueNet'])&f.cik.isin(U)&f.per.str.fullmatch(r'CY\d{4}')].groupby(['cik','per']).agg(val=('val','max'),end=('end','max')).reset_index(); a['y']=a.per.str[2:].astype(int)
 R['y'],R['q']=R.per.str[:4].astype(int),R.per.str[5].astype(int); P=R.pivot(index=['cik','y'],columns='q',values='val'); A=a.set_index(['cik','y'])
