@@ -1,0 +1,29 @@
+{
+ "frozen_on": "2026-12-25",
+ "statement": "Fourth search. Written and pushed before any row after 2020-12-31 was read by these rules. One run: python3 deep/lock4.py run, window 2021-01-01..2026-03-31. Nothing below may change afterwards, whatever comes out.",
+ "how_chosen": "Every rule had to work with ONE parameter set in two separate eras (2005-01..2013-09 and 2015-01..2020-12) and was ranked by its WORSE era. 1,250 or so logged portfolio cells in five families (results/deep/two_*.csv). The machine-learning leg is walk-forward: year y is predicted by models trained on 2003..y-1.",
+ "rules": {
+  "A": "PRIMARY. night+day in an account that lets unsettled sale money trade again (margin-type account used WITHOUT borrowing). Night: two_ml.overnight K=1 (15:50 -> next opening print, predicted edge above its own round-trip cost, names >= $20M a day, price >= $3). Day: two_events.sameday (results out before the open, last pre-market trade >= 6% above the close, pre-market shares >= 1% of a normal day, close within 10% of the 252-day high, >= $10M a day, at most 3 names, opening print -> 15:50). deep/stack.py sim mode swing",
+  "B": "the same two legs in a plain CASH account (T+1): half of the equity stays out of the night leg for the day leg; night K=2. deep/stack.py sim mode cash, share 0.5",
+  "C": "half two_events.beat with entry at 09:35 (results gap-up >= 8% near the 252-day high, >= $10M a day, K=2, hold up to 40 sessions, a newer signal replaces the oldest), half the night leg of A (K=1); two sub-accounts made equal once a year. The two rules the independent re-check kept. two_winners.group_trend is reported alone only"
+ },
+ "in_sample_pct_per_day_old_design": {
+  "A": [
+   0.189,
+   0.237
+  ],
+  "B": [
+   0.172,
+   0.152
+  ],
+  "C": [
+   0.15,
+   0.155
+  ]
+ },
+ "expected_honestly": "about half of the in-sample numbers",
+ "reported_whatever_happens": "A, B, C, each leg alone, costs x 2, optimistic costs, without the best 5 names, SPUS/SPY/QQQ held",
+ "already_used": "2021-2026 prices were used three times before for OTHER rules by the same author, so this is a holdout for these rules but not a virgin period; no choice above was made with it",
+ "independent_recheck": "a second agent re-coded the leaders from their descriptions: no look-ahead found; keep overnight K1 and beat; do not keep group_trend_monthly (timing luck) and sameday alone (depends on the opening print: .063/.077 if bought at 09:35; x2 costs .031/.060). A and B still use sameday because day and night legs are the only way found for one dollar to work twice a day. Its forecast for unseen years: .06-.10 per rule",
+ "training_note": "models learn from small_old as first built (a few hundred bad prints were repaired later; the refit on the repaired panel gave .191/.135 for the night leg)"
+}
