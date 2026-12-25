@@ -1,3 +1,4 @@
+import threading
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -5,10 +6,11 @@ import pytest
 
 from padel import benchmark, clips
 from padel.coach import facts as F
-from padel.coach import level, plan, progress, write
+from padel.coach import level, plan, progress, review, write
 from padel.coach.claude import Budget, Claude, CoachError, OverBudget
 from padel.coach.schema import Item, Priority, RallyReview, ReportText, Stroke
 from padel.metrics import METRICS
+from padel.storage import MatchFiles
 
 PROFILE = dict(name="س", side="left", hand="right", train_days=3, injuries=[])
 
@@ -197,3 +199,22 @@ def test_clip_spans_cover_evidence():
     C = clips.choose(A, R, T, [dict(title="أ", evidence=["s00", "r003"])])
     assert C and all(c["t1"] > c["t0"] for c in C) and len({c["ref"] for c in C}) == len(C)
     assert clips.span(A, "s00")[0] <= 2 <= clips.span(A, "s00")[1]
+
+
+def test_reviews_already_paid_for_survive_running_out_of_credit(tmp_path, monkeypatch):
+    late, done = threading.Event(), []
+
+    def one(files, rally, *a):
+        if rally["id"] == "r0":         # الأولى تفشل بعد ما تنجح اللي معها بنفس اللحظة
+            late.wait(5)
+            raise CoachError("رصيد Claude API خلص.")
+        done.append(rally["id"])
+        if len(done) == 3:
+            late.set()
+        return dict(shots=[])
+
+    monkeypatch.setattr(review, "one", one)
+    monkeypatch.setattr(review, "choose", lambda rs: rs)
+    A = dict(size=[1920, 1080], rallies=[dict(id=f"r{i}", t0=float(i), me=0, shots=[]) for i in range(4)])
+    R, notes = review.review_all(MatchFiles("local", "m1", tmp_path).ensure(), A, "", NS(budget=Budget(6)), lambda p: None)
+    assert set(R) == {"r1", "r2", "r3"} and any("رصيد" in x for x in notes)

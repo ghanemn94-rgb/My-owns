@@ -17,13 +17,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تقرير {{ r.name }}</title>
-<link rel="stylesheet" href="{{ base }}/fonts.css"><link rel="stylesheet" href="{{ base }}/theme.css"><link rel="stylesheet" href="{{ base }}/report.css">
+<title>تقرير {{ r.name }} · {{ brand.NAME }}</title>
+{% include "head.html" %}<link rel="stylesheet" href="{{ base }}/report.css">
 {% if not pdf %}<meta name="theme-color" content="{{ brand.THEME }}"><script src="{{ base }}/report.js"></script>{% endif %}
 </head>
 {% set T = r.text %}{% set first = T.priorities[0] if T.priorities %}{% set O = ' open' if pdf else '' %}
 <body{{ ' class="print"'|safe if pdf }}{% if m %} data-mid="{{ m.id }}"{% endif %}>
-<nav class="top"><a class="brand" href="/">{{ brand.MARK }}{{ brand.NAME }}</a>{% if not pdf %}<span><a href="/">مبارياتي</a><a href="{{ media }}/pdf">PDF</a></span>{% endif %}</nav>
+<nav class="top"><a class="brand" href="/" aria-label="{{ brand.NAME }}، الرئيسية">{{ brand.MARK }}</a>{% if not pdf %}<span><a href="/">مبارياتي</a><a href="{{ media }}/pdf">PDF</a></span>{% endif %}</nav>
 <main>
 <header class="hero{{ ' solo' if not talk }}">
 <div class="lead"><p class="who">{{ r.name }} · جهة {{ r.side_name }} · {{ r.made }}</p>

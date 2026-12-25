@@ -92,7 +92,7 @@ def test_video_is_vertical_in_sync_and_keeps_your_clip(tmp_path):
     s = next(s for s in segs if s["kind"] == "problem")
     X, Y, w, h = talkvideo.FILM
     on, off = (ingest.frame_at(p, t)[Y + h // 2, X + w // 2] for t in ((s["t0"] + s["t1"]) / 2, s["t0"] - 0.3))     # BGR
-    assert on[2] > 200 and on[0] < 60 and off[0] > 180
+    assert on[2] > 200 and on[0] < 60 and off[2] < 150 and off[0] > off[2]      # قبله خلفية الكوتش البنفسجية، مو مقطعك
 
 
 def test_cancel_stops_and_leaves_nothing(tmp_path):

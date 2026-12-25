@@ -2,7 +2,7 @@
 // yaw و pitch من -1 إلى 1، tilt بالدرجات، blink و open و smile من 0 إلى 1، wide من -1 (مدور) إلى 1 (عريض)، brow من -1 إلى 1، look من -1 إلى 1، arm و breath من 0 إلى 1.
 (function (g) {
   const n = v => Math.round(v * 10) / 10, lim = v => Math.max(0, Math.min(1, v));
-  const C = { ink: '#2A0F33', ink2: '#4B2059', ink3: '#6E3A86', skin1: '#F4BE97', skin2: '#D98F66', skin3: '#A2543F', skin4: '#7A3630', lip: '#B9604D', mouth: '#1B0820', tongue: '#A8473F', hot: '#D63A12', hot2: '#A82A0B', white: '#fff', shade: '#D9CDEB' };
+  const C = { ink: '#2A0F33', ink2: '#4B2059', ink3: '#6E3A86', skin1: '#F4BE97', skin2: '#D98F66', skin3: '#A2543F', skin4: '#7A3630', lip: '#B9604D', mouth: '#1B0820', tongue: '#A8473F', hot: '#DDF23F', hot2: '#A9BF1E', white: '#fff', shade: '#D9CDEB' };
   const FACE = 'M208 226C204 290 214 336 240 368C260 394 284 408 300 408C316 408 340 394 360 368C386 336 396 290 392 226C392 158 352 122 300 122C248 122 208 158 208 226Z';
   const MESH = [4, 5, 6, 6, 5, 4].map((m, i) => Array.from({ length: m }, (_, j) => `<circle cx="${n((j - (m - 1) / 2) * 23)}" cy="${-262 + i * 25}" r="7"/>`).join('')).join('');
 

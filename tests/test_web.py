@@ -1,5 +1,6 @@
 """التطبيق من الرفع للحذف، مع محلل صور وهمي وبدون نت."""
 
+import itertools
 import json
 import re
 import shutil
@@ -274,11 +275,10 @@ def test_bad_key_or_no_credit_still_gives_a_report(done, ok_calls):
     from padel.coach.claude import CoachError
 
     f.path("reviews.json").unlink()
-    real, n = w.client.ask, []
+    real, turn = w.client.ask, itertools.count(1)
 
     def ask(*a, **k):
-        n.append(1)
-        if len(n) > ok_calls:
+        if next(turn) > ok_calls:       # عدّاد واحد لكل طلب، لأن الطلبات تجي متوازية
             raise CoachError("رصيد Claude API خلص.")
         return real(*a, **k)
 
@@ -390,5 +390,36 @@ def test_name_and_colours_come_from_one_place(done, monkeypatch):
     monkeypatch.setattr(brand, "NAME", "اسم ثاني")
     assert all("اسم ثاني" in c.get(u).text for u in ("/", "/guide", f"/m/{mid}"))
     files = [p for d in ("web", "padel") for p in (ROOT / d).rglob("*") if p.suffix in (".css", ".js", ".html")]
-    assert len(files) > 15 and not [p.name for p in files if re.search("1b45d7|ddf52f|0a1440|d9f22e|257de0|1b64be", p.read_text(encoding="utf-8"), re.I)]
-    assert brand.THEME in (ROOT / "web/static/theme.css").read_text(encoding="utf-8")
+    old = "1b45d7|ddf52f|0a1440|d9f22e|257de0|1b64be|d63a12|7e1a02|a82a0b"      # الأزرق والليموني والبرتقالي القديمة
+    assert len(files) > 15 and not [p.name for p in files if re.search(old, p.read_text(encoding="utf-8"), re.I)]
+    css = (ROOT / "web/static/theme.css").read_text(encoding="utf-8")
+    assert f"--bg:{brand.THEME}" in css and f"--night:{brand.NIGHT}" in css
+
+
+def test_logo_and_icons_are_served(ctx):
+    client, _, _ = ctx
+    page = client.get("/").text
+    assert brand.NAME == "Grow padel" and "<title>مبارياتي · Grow padel</title>" in page and str(brand.MARK) in page
+    r = client.get("/static/manifest.webmanifest")
+    m = r.json()
+    assert r.status_code == 200 and (m["name"], m["background_color"]) == (brand.NAME, brand.NIGHT) and any(i.get("purpose") == "maskable" for i in m["icons"])
+    links = [x for x in re.findall(r'(?:href|src)="(/static/[^"]+)"', page) if "/brand/" in x] + [f"/static/{i['src']}" for i in m["icons"]]
+    assert len(links) > 6 and all(client.get(x).status_code == 200 for x in links)
+    for i in m["icons"]:
+        png = client.get(f"/static/{i['src']}").content
+        assert f"{int.from_bytes(png[16:20])}x{int.from_bytes(png[20:24])}" == i["sizes"]
+
+
+def contrast(a: str, b: str) -> float:
+    def lum(h: str) -> float:
+        v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        return sum(k * (x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for k, x in zip((0.2126, 0.7152, 0.0722), v))
+    x, y = sorted((lum(a), lum(b)))
+    return (y + 0.05) / (x + 0.05)
+
+
+def test_text_colours_are_readable():
+    css = (ROOT / "web/static/theme.css").read_text(encoding="utf-8")
+    v = dict(re.findall(r"--([\w-]+):(#[0-9A-Fa-f]{6})", css))
+    for text, back in (("ink", "bg"), ("mut", "bg"), ("hot-ink", "bg"), ("ink", "hot"), ("ink", "pale"), ("on", "ink"), ("on", "night"), ("hot", "night")):
+        assert contrast(v[text], v[back]) >= 4.5, (text, back)

@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}{{ brand.NAME }}{% endblock %}</title><meta name="theme-color" content="{{ brand.THEME }}">
-<link rel="stylesheet" href="{{ base }}/fonts.css"><link rel="stylesheet" href="{{ base }}/theme.css"><link rel="stylesheet" href="{{ base }}/app.css">
+<title>{% block title %}{% endblock %} · {{ brand.NAME }}</title><meta name="theme-color" content="{% block theme %}{{ brand.THEME }}{% endblock %}">
+{% include "head.html" %}<link rel="stylesheet" href="{{ base }}/app.css">
 </head>
-<body>
-<nav class="top"><a class="brand" href="/" aria-label="{{ brand.NAME }}، الرئيسية">{{ brand.MARK }}{{ brand.NAME }}</a><span><a href="/">مبارياتي</a><a href="/guide">كيف أصور؟</a></span></nav>
+<body class="{% block body_cls %}{% endblock %}">
+{% block nav %}{% include "nav.html" %}{% endblock %}
 <main class="{% block cls %}{% endblock %}">{% block body %}{% endblock %}</main>
 {% block js %}{% endblock %}
 </body></html>

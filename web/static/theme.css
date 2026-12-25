@@ -3,9 +3,17 @@
 --bg:#BDA6E6;      /* خزامى: خلفية كل شيء */
 --ink:#2A0F33;     /* عنابي غامق: النص والرسوم والمساحات الغامقة */
 --mut:#4B2059;     /* نص ثانوي على الخزامى */
---hot:#D63A12;     /* برتقالي محمر: الزر الأهم والنقاط اللي كسبتوها */
---hot-ink:#7E1A02; /* نفس اللون لما يكون نص على الخزامى */
+--hot:#DDF23F;     /* أصفر كرة البادل: الزر الأهم والنقاط اللي كسبتوها. الكلام فوقه دايم بلون --ink */
+--hot-ink:#4B2059; /* تنبيه مكتوب على الخزامى، لأن الأصفر ما ينقرا عليه */
 --pale:#E9E0F8;    /* حقول الكتابة والاختيار */
 --on:#CDBBEE;      /* نص ثانوي على الغامق */
+--night:#190321;   /* خلفية الشعار: أول شاشة وفيديو الكوتش */
 --rule:2px solid var(--ink);--hair:1px solid rgba(42,15,51,.32);
 --disp:Changa,ChangaL,Plex,sans-serif;--num:Score,Changa,sans-serif;--text:Plex,PlexL,Tahoma,sans-serif}
+.mk{display:block;height:28px;width:auto;overflow:visible}
+/* الشعار المجسم: الضوء يبدأ من طرف الـG ويلف حول الكرة، وبعده يطلع اللي عليه .after. بدون حركة يبان كامل */
+@property --sweep{syntax:"<angle>";inherits:false;initial-value:384deg}
+.orb{position:relative;aspect-ratio:1}.orb img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.orb .light{--sweep:384deg;-webkit-mask:conic-gradient(from 65deg,#000 calc(var(--sweep) - 24deg),transparent var(--sweep));mask:conic-gradient(from 65deg,#000 calc(var(--sweep) - 24deg),transparent var(--sweep))}
+@media(prefers-reduced-motion:no-preference){.live .light{animation:sweep-g 1.4s cubic-bezier(.45,.05,.25,1) .15s both}.live .ball{animation:ball-in .5s ease-out both}.after{animation:after .6s ease-out 1.25s both}}
+@keyframes sweep-g{from{--sweep:0deg}to{--sweep:384deg}}@keyframes ball-in{from{opacity:0;transform:scale(.86)}}@keyframes after{from{opacity:0;transform:translateY(10px)}}

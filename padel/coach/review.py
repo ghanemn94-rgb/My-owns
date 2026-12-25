@@ -76,6 +76,8 @@ def review_all(files: MatchFiles, analysis: dict, who: str, claude: Claude, tick
         with ThreadPoolExecutor(4) as ex:
             fs = [(r["id"], ex.submit(one, files, r, who, tuple(analysis["size"]), claude)) for r in todo]
             for i, (rid, f) in enumerate(fs):
+                if f.cancelled():
+                    continue
                 try:
                     v = f.result()
                     if v:
@@ -84,12 +86,11 @@ def review_all(files: MatchFiles, analysis: dict, who: str, claude: Claude, tick
                 except OverBudget:
                     stopped = True
                 except CoachError as e:
-                    failed += 1
+                    failed += fatal is None
                     if any(w in str(e) for w in ("مفتاح", "رصيد", "المفتاح")):
-                        fatal = e
-                        for _, q in fs[i + 1:]:
+                        fatal = fatal or e
+                        for _, q in fs[i + 1:]:      # ما نبدأ غيرها. واللي بدت ونجحت مدفوعة، فناخذها
                             q.cancel()
-                        break
                 try:
                     tick((i + 1) / len(fs))
                 except BaseException:      # المباراة انحذفت: ما ندفع على الباقي
