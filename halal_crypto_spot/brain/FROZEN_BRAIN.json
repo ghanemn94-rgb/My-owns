@@ -1,0 +1,164 @@
+{
+ "primary": "council",
+ "brains": [
+  "council",
+  "online",
+  "meta",
+  "regime"
+ ],
+ "experts": [
+  "information.capital_inflow",
+  "information.valuation_shock",
+  "information.miner_growth",
+  "information.attention_rising",
+  "information.quiet_inflow",
+  "information.dollar_weak",
+  "information.risk_calm",
+  "information.mood_rising",
+  "learners.outside",
+  "learners.trees",
+  "learners.analog",
+  "learners.regime",
+  "learners.net4h",
+  "learners.policy",
+  "learners.jump",
+  "reversal.capitulation",
+  "reversal.rejection",
+  "reversal.calm_breakout",
+  "reversal.uptrend_dip",
+  "reversal.volume_up_day",
+  "reversal.turn_of_month",
+  "reversal.weekend_dip",
+  "trend.fast",
+  "trend.squeeze",
+  "trend.ratchet",
+  "trend.accel",
+  "trend.smooth",
+  "trend.steady",
+  "trend.anchor",
+  "trend.bear"
+ ],
+ "design": "Bitcoin 2012-01-01..2020-12-31 (Bitstamp, then Binance from 2017-08-17). Expert rules chosen on 2014-2017 and scored once on 2018-2020. Brain settings chosen on 2014-2019; 2020 looked at once by each brain's author for at most two finalists.",
+ "design_results": {
+  "council": {
+   "net": 0.2729,
+   "dd": -29.8,
+   "sharpe": 2.31,
+   "years": {
+    "2014": 0.055,
+    "2015": 0.159,
+    "2016": 0.251,
+    "2017": 0.878,
+    "2018": 0.01,
+    "2019": 0.229,
+    "2020": 0.331
+   },
+   "net_2018_2020": 0.1899,
+   "net_2x_cost": 0.26,
+   "exposure": 0.49
+  },
+  "online": {
+   "net": 0.2587,
+   "dd": -30.4,
+   "sharpe": 2.27,
+   "years": {
+    "2014": 0.017,
+    "2015": 0.121,
+    "2016": 0.227,
+    "2017": 0.864,
+    "2018": 0.005,
+    "2019": 0.241,
+    "2020": 0.337
+   },
+   "net_2018_2020": 0.1946,
+   "net_2x_cost": 0.25,
+   "exposure": 0.466
+  },
+  "meta": {
+   "net": 0.2957,
+   "dd": -30.4,
+   "sharpe": 2.33,
+   "years": {
+    "2014": 0.139,
+    "2015": 0.18,
+    "2016": 0.288,
+    "2017": 0.868,
+    "2018": 0.036,
+    "2019": 0.232,
+    "2020": 0.328
+   },
+   "net_2018_2020": 0.1989,
+   "net_2x_cost": 0.2816,
+   "exposure": 0.498
+  },
+  "regime": {
+   "net": 0.2661,
+   "dd": -30.2,
+   "sharpe": 2.23,
+   "years": {
+    "2014": 0.006,
+    "2015": 0.18,
+    "2016": 0.244,
+    "2017": 0.902,
+    "2018": -0.017,
+    "2019": 0.218,
+    "2020": 0.332
+   },
+   "net_2018_2020": 0.1778,
+   "net_2x_cost": 0.2559,
+   "exposure": 0.506
+  },
+  "Hold BTC": {
+   "net": 0.145,
+   "dd": -83.2,
+   "sharpe": 1.08,
+   "years": {
+    "2014": -0.226,
+    "2015": 0.081,
+    "2016": 0.221,
+    "2017": 0.737,
+    "2018": -0.358,
+    "2019": 0.182,
+    "2020": 0.381
+   }
+  },
+  "BTC > SMA50": {
+   "net": 0.1712,
+   "dd": -64.3,
+   "sharpe": 1.45,
+   "years": {
+    "2014": -0.017,
+    "2015": 0.132,
+    "2016": 0.18,
+    "2017": 0.511,
+    "2018": -0.156,
+    "2019": 0.162,
+    "2020": 0.387
+   }
+  }
+ },
+ "selection": "705 expert configurations (trend 195, reversal 301, information 113, learners 96) and 1108 brain configurations (online 363, meta 588, regime 157), all on design data. No expert was removed after its 2018-2020 score. The primary system is the plain average of the three brains, fixed before anything after 2020 was opened, so that no brain can be picked afterwards.",
+ "candidates": "ONE candidate: the council. The three brains inside it are reported to explain the result; if one of them does better than the council that is hindsight, not success.",
+ "target": "PRIMARY: council at least 0.30% net per day (geometric) at base cost (0.20% per side) in BOTH 2022-2026 and 2024-2026. Anything less is NOT MET.",
+ "secondary": [
+  "Does the council beat BTC > SMA50 and buy & hold, in return and in drawdown?",
+  "Is the learning worth anything: does the council beat the two simple rivals (all in when the plain average of experts is above 0.3; equal trust with the same sizing)?"
+ ],
+ "prior_use": "This is the ninth time 2021-2026 Bitcoin prices are used in this repository (one daily study, six scalping tests, one Bitcoin-only test). The window is not fresh. The rules here were not fitted to it, but the author knows Bitcoin's general history and knew the earlier results. Only prices after 2026-12-23 are truly new; paper/ledger.csv is meant for those.",
+ "audit": "Two separate auditors: no lookahead (23 cut dates, 9 noise replacements, null test with random signs gives about zero), and an independent rebuild from the written rules gave the same results. Known limits: the learned trust adds little over equal trust; the design figures sit at the favourable end (with tiny price noise they fall by about 0.015 per day).",
+ "expectation": "Not expected to reach 0.30%. No brain did so even on the design years. Expected on 2022-2026: 0.05% to 0.15% per day.",
+ "rules": "One run of exam.py. No parameter changes afterwards.",
+ "sha256": {
+  "lib.py": "361792df9f57a155e3738c3e6c12eaa4a22f98a54d4a189dd4e6552d28bb0a2d",
+  "exam.py": "9170bbc212280ff0a7f1efa5f7c134aec1c0be90efdef31d57e3fb780e7b3441",
+  "feeds.py": "0c57c7449a5bc553708d98a142c57219767ab73409594aa523a0e83ca1353ea4",
+  "brains/council.py": "b152a36ddf4c0404288601684ffc63c17d88b24cf7d4db7047518fe3d3812182",
+  "brains/meta.py": "d315ba266ad12b40dd60d964620dc9430f31c0cc9f7cfc07f465fa31abca62a4",
+  "brains/online.py": "4f4ccdff7275b59b784f50a0d84b2e547403dee6a0b6c8da9473c4174fcf672d",
+  "brains/regime.py": "e9acfe8da94ed59849e3462c0022a98c4a7ee7c0290500e636b66e9953d858a0",
+  "experts/information.py": "efa0b44e28522d6320297ca0716e02736d9e6c56f6556290d8fc6fe50106543f",
+  "experts/learners.py": "5a7c615e3fad0f227448cb44c63304697a581d821f9a7d7f69e2c4242a01f312",
+  "experts/reversal.py": "e0649a0b900ec6d110d40027648d5debce98ef337015b6daa38e2d604bf2f71e",
+  "experts/trend.py": "d47e95ba5948b510f4c0f64fa45f80f3ee28ac694942a847347fea6e2e639348"
+ }
+}
