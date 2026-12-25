@@ -5,7 +5,7 @@ Test period 1 Jan 2021 to 20 Dec 2026, net of costs, long-only spot, cash earnin
 
 Scalping on 1-minute bars was tested separately and also misses the target: see [SCALPING_REPORT.md](SCALPING_REPORT.md) (Arabic).
 
-A later Bitcoin-only study, including 2012–2016 prices, misses it as well: see [btc/REPORT_BTC.md](btc/REPORT_BTC.md) (Arabic).
+A later Bitcoin-only study, including 2012–2016 prices, misses it as well: see [btc/REPORT_BTC.md](btc/REPORT_BTC.md) (Arabic). So does a 30-method Bitcoin system with self-learning allocators (0.036% per day in 2022–2026): see [brain/REPORT_BRAIN.md](brain/REPORT_BRAIN.md) (Arabic).
 
 ![Equity](results/oos/equity.png)
 
