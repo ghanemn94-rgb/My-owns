@@ -6,8 +6,8 @@ import subprocess
 import numpy as np
 import pytest
 
-from padel import ingest, talkvideo, voice
-from padel.coach import plan, talk
+from padel import clips, ingest, mouth, talkvideo, voice
+from padel.coach import demo, plan, talk
 from padel.report import render
 from padel.storage import MatchFiles
 
@@ -68,7 +68,7 @@ def test_mouth_follows_the_sound():
 
 
 def test_captions_cover_the_speech_in_order():
-    segs, x = talkvideo.compose(talk.script(report()), tone)
+    segs, x, _ = talkvideo.compose(talk.script(report()), tone)
     end = len(x) / voice.RATE
     assert segs[0]["t0"] == 0 and segs[-1]["t1"] == pytest.approx(end, abs=0.01)
     assert all(a["t1"] == b["t0"] for a, b in zip(segs, segs[1:]))
@@ -86,7 +86,7 @@ def test_video_is_vertical_in_sync_and_keeps_your_clip(tmp_path):
     seen = []
     p = talkvideo.make(f, r, seen.append, say=lambda t: tone(t)[: voice.RATE // 2])
     i = ingest.probe(p)
-    segs, x = talkvideo.compose(talk.script(r), lambda t: tone(t)[: voice.RATE // 2])
+    segs, x, _ = talkvideo.compose(talk.script(r), lambda t: tone(t)[: voice.RATE // 2])
     assert (i.width, i.height, i.has_audio) == (1080, 1920, True) and i.duration == pytest.approx(len(x) / voice.RATE, abs=0.1)
     assert f.has("coach.jpg") and seen[-1] == 1.0 and seen == sorted(seen) and not list(f.dir.glob("*.part.mp4"))
     s = next(s for s in segs if s["kind"] == "problem")
@@ -104,3 +104,93 @@ def test_cancel_stops_and_leaves_nothing(tmp_path):
     with pytest.raises(KeyError):
         talkvideo.make(f, report(clips=[]), stop, say=tone)
     assert not list(f.dir.iterdir())
+
+
+def fake_speech(text: str) -> tuple[np.ndarray, list]:
+    """نرسم كلام من بصمات الحروف نفسها، فنعرف وقت كل حرف بالضبط: (خصائص، [(حرف، بداية، نهاية)])."""
+    mu, _ = mouth.model()
+    X, at, rng = [], [], np.random.default_rng(1)
+    for u, skip, _ in mouth.units(text):
+        if not skip:
+            at.append((u, len(X)))
+            X += [mu[u][k] for k in range(3) for _ in range(rng.integers(2, 5))]
+    return np.array(X), at
+
+
+def test_letters_land_on_their_sound():
+    text = "جهز المضرب بدري وقف قدام الشبكة"
+    X, at = fake_speech(text)
+    U = mouth.units(text)
+    seg = mouth.viterbi(mouth.score(X, U, *mouth.model()), U)
+    got = [s for (_, skip, _), s in zip(U, seg) if not skip]
+    assert len(got) == len(at) and np.median([abs(a - t) for (_, t), (a, _) in zip(at, got)]) <= 1
+    assert all(a <= b for _, b in seg for a in [0]) and [s for s in seg if s[1]] == sorted(s for s in seg if s[1])
+
+
+def test_mouth_shape_matches_the_letter():
+    L = [("_", 0, .2, -1), ("ا", .2, .5, 0), ("ب", .5, .55, 0), ("ا", .55, .9, 0), ("و", .9, 1.2, 0), ("س", 1.2, 1.4, 0), ("ف", 1.4, 1.5, 0), ("_", 1.5, 2, -1)]
+    n = 50
+    S = mouth.shapes(L, ([0.8] * n, [0.0] * n), n, 25)
+    at = lambda k, t: S[k][round((t - mouth.LEAD) * 25 - .5)]
+    assert at("open", .35) > .6 > .3 > at("open", 1.75) and at("press", .525) == 1 and at("open", .525) == 0       # الباء تطبق الشفايف حتى وهي أقصر من لقطة ونص
+    assert at("round", 1.05) > .9 and at("teeth", 1.3) > .9 and at("fv", 1.45) == 1 and at("press", .35) < .1
+    assert set(mouth.SHAPE) >= set(mouth.model()[0]) and all(0 <= v <= 1 for v in sum(S.values(), []))
+
+
+def analysis(kind="forehand", hand="right"):
+    return dict(hand=hand, size=[640, 360], compare=[], rallies=[dict(id="r1", t0=0.0, t1=4.0, me=0, mate=1, shots=[dict(id="s1", t=2.0, kind=kind)])])
+
+
+@pytest.mark.parametrize("title, drills, kind, want", [
+    ("جهّز بدري", ["shadow_prep"], "backhand_volley", ("backhand_volley", "racket")), ("ارفعها", ["lob_pressure"], "forehand", ("lob", None)), ("اصبر", ["glass_wait"], "return", ("glass", "ball")),
+    ("تقدموا", ["net_advance"], "forehand", ("advance", None)), ("لياقتك", ["intervals"], "forehand", None)])
+def test_demo_shows_the_move_that_fixes_this_mistake(title, drills, kind, want):
+    p = dict(title=title, drills=drills, evidence=["s1"])
+    d = demo.pick(p, "s1", analysis(kind), None)
+    assert (d and (d.get("move") or d.get("court"), (d.get("joint") or [None])[0])) == want
+
+
+def test_every_demo_exists_and_credits_its_source():
+    M = demo.moves()
+    assert "CC BY" in M["source"] and set(demo.COURT.values()) <= set(M["court"]) and {m for m in demo.MOVE.values() if m} <= set(M["swings"])
+    for m in M["swings"].values():
+        assert len(m["kps"]) == len(m["ball"]) == 61 and all(len(k) == 2 * len(M["joints"]) for k in m["kps"]) and m["ball"][M["hit"]]
+    assert all(set(ok) <= set(M["swings"]) for *_, ok in demo.BODY.values() if ok)
+    assert demo.pick(dict(title="x", drills=["shadow_prep"], evidence=[]), "s1", analysis(hand="left"), None)["left"]
+
+
+def test_your_clip_zooms_on_you_and_marks_the_spot(tmp_path):
+    """لاعب أحمر يمشي يمين والمقطع يلحقه: يبقى وسط الصورة، والدائرة تطلع وقت الوقفة بس."""
+    import cv2
+    from padel.players import LOOK_DIM, Window
+    from padel.tracks import I, KP, Tracks
+
+    f = MatchFiles("local", "m1", tmp_path).ensure()
+    f.path("rallies").mkdir()
+    t = np.arange(0, 4, 0.04)
+    x = 150 + 80 * t
+    out = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "640x360", "-r", "25", "-i", "-", "-pix_fmt", "yuv420p", str(f.path("video.mp4"))], stdin=subprocess.PIPE)
+    for q in x:
+        im = np.zeros((360, 640, 3), np.uint8)
+        cv2.rectangle(im, (int(q) - 12, 150), (int(q) + 12, 250), (0, 0, 255), -1)
+        out.stdin.write(im.tobytes())
+    out.stdin.close()
+    assert out.wait() == 0
+    K = np.full((len(t), 4, 17, 3), np.nan)
+    K[:, 0, :, 0], K[:, 0, :, 1], K[:, 0, :, 2] = x[:, None], np.linspace(150, 250, len(KP)), 1
+    h = np.full((len(t), 4), np.nan)
+    h[:, 0] = 100
+    Window(Tracks(t, K, np.full((len(t), 4, 2), np.nan), h), np.zeros(0), np.zeros((0, 4, LOOK_DIM))).save(f.path("rallies/r1.npz"))
+    p = clips.focus(f, analysis(), "s1", tmp_path / "o.mp4", 6.0, (1000, 562), 0.0, ["knL"])
+    assert ingest.probe(p).duration == pytest.approx(6.0, abs=0.05)
+    F = [im for _, im in ingest.frames(p, 25)]
+    red = [np.argwhere((im[..., 2] > 150) & (im[..., 1] < 90)) for im in F[::10]]
+    assert all(abs(q[:, 1].mean() - 500) < 90 and np.ptp(q[:, 0]) > 200 for q in red)       # في الوسط ومقرّب
+    plan = clips.replay(2.0, 2.0, 6.0)
+    hold, move = next(i for i, (_, a) in enumerate(plan) if a == 1) + 8, 5
+    y = lambda im: ((im[..., 1] > 170) & (im[..., 2] > 150) & (im[..., 0] < 140)).sum()
+    assert y(F[hold]) > y(F[move]) + 800
+    K[:, 0] = np.nan
+    Window(Tracks(t, K, np.full((len(t), 4, 2), np.nan), h), np.zeros(0), np.zeros((0, 4, LOOK_DIM))).save(f.path("rallies/r1.npz"))
+    with pytest.raises(LookupError):
+        clips.focus(f, analysis(), "s1", tmp_path / "o2.mp4", 6.0, (1000, 562))

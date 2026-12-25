@@ -15,9 +15,9 @@ from pathlib import Path
 import numpy as np
 from markupsafe import Markup
 
-from . import voice
-from .coach import talk
-from .ingest import probe
+from . import clips, mouth, voice
+from .coach import demo, talk
+from .ingest import BadVideo, probe
 from .report import render
 from .storage import MatchFiles
 
@@ -59,8 +59,8 @@ def lips(x: np.ndarray, sr: int, n: int) -> tuple[list[float], list[float], list
     return r(out), r(np.convolve(wide, k, "same")), r(push)
 
 
-def lines(text: str, a: float, b: float, rest: float = GAP) -> list[dict]:
-    """الترجمة سطر سطر. وقت كل سطر على قد طول كلامه المنطوق."""
+def lines(text: str, a: float, b: float, rest: float = GAP, starts: list[float] | None = None) -> list[dict]:
+    """الترجمة سطر سطر. starts: وقت بداية كل كلمة منطوقة إذا عرفناه، وإلا نقدّر على قد طول الكلام."""
     parts: list[str] = []
     for sent in re.split(r"(?<=[.!؟:])\s+", text):
         k = int(np.ceil(len(sent) / CAP))       # أسطر متقاربة الطول، بدون كلمة لحالها في الأخير
@@ -74,20 +74,30 @@ def lines(text: str, a: float, b: float, rest: float = GAP) -> list[dict]:
         parts.append(cur)
     L = np.cumsum([0] + [len(talk.spoken(p)) + 3 for p in parts], dtype=float)
     t = a + (b - a) * L / L[-1]
+    W = np.cumsum([0] + [len(mouth.words(talk.spoken(p))) for p in parts])
+    if starts and len(starts) == W[-1]:
+        t[1:-1] = [starts[i] for i in W[1:-1]]
     return [dict(text=p.rstrip("،.:"), t0=round(t[i], 3), t1=round(t[i + 1] if i + 1 < len(parts) else b + rest, 3)) for i, p in enumerate(parts)]
 
 
-def compose(segs: list[dict], say=None) -> tuple[list[dict], np.ndarray]:
-    """يسجل كل جملة ويحط وقتها. يرجع المقاطع بأوقاتها والصوت كامل."""
+def compose(segs: list[dict], say=None) -> tuple[list[dict], np.ndarray, list[tuple]]:
+    """يسجل كل جملة ويحط وقتها. يرجع المقاطع بأوقاتها، والصوت كامل، ووقت كل حرف فيه."""
     say = say or voice.speak
     t, X = 0.35, [np.zeros(int(0.35 * voice.RATE), np.float32)]
-    out = []
+    out, letters = [], []
     for s in segs:
         s = dict(s, t0=round(t - (0.15 if out else 0.35), 3), lines=[])
         for i, part in enumerate(s["parts"]):
-            x = say(talk.spoken(part))
-            d, rest = len(x) / voice.RATE, GAP if i + 1 == len(s["parts"]) else 0.22
-            s["lines"] += lines(part, t, t + d, rest)
+            text = talk.spoken(part)
+            x = say(text)
+            d, rest = len(x) / voice.RATE, GAP + s.get("hold", 0) if i + 1 == len(s["parts"]) else 0.22
+            al = [(u, t + a, t + b, w) for u, a, b, w in mouth.align(text, x, voice.RATE)]
+            letters += al
+            first = {}
+            for u, a, _, w in al:
+                if w >= 0 and u != "_":
+                    first.setdefault(w, a)
+            s["lines"] += lines(part, t, t + d, rest, [first[w] for w in sorted(first)])
             X += [x, np.zeros(int(rest * voice.RATE), np.float32)]
             t += (len(x) + int(rest * voice.RATE)) / voice.RATE
         if s["big"] and s["kind"] in ("good", "problem"):       # الرقم ينط لما يقوله
@@ -97,7 +107,7 @@ def compose(segs: list[dict], say=None) -> tuple[list[dict], np.ndarray]:
     x = np.concatenate(X)
     for a, b in zip(out, out[1:] + [None]):
         a["t1"] = b["t0"] if b else round(len(x) / voice.RATE, 3)
-    return out, x
+    return out, x, letters
 
 
 class Tab:
@@ -167,17 +177,23 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
         raise NoVideo("ما لقينا متصفح يرسم الفيديو على هذا الجهاز.")
     import soundfile as sf
 
-    segs, x = compose(talk.script(report), say)
+    report = report | dict(clips=[c for c in report["clips"] if files.has(f"clips/{c['id']}.mp4")])
+    A, show = files.read_json("analysis.json"), None
+    if A and report["text"]["priorities"]:
+        top = report["text"]["priorities"][0]
+        ref = next((c.get("ref") for c in report["clips"] if c["kind"] == "mistake" and c["title"] == top["title"]), None)
+        show = demo.pick(top, ref, A, files.read_json("reviews_final.json"))
+    segs, x, letters = compose(talk.script(report, bool(show)), say)
     tick(0.15)
     n = int(np.ceil(len(x) / voice.RATE * FPS))
-    films = []
-    for s in segs:
-        c = s["clip"] and files.path(f"clips/{s['clip']}.mp4")
-        s["film"] = bool(c and c.exists())
-        if s["film"]:
-            films.append((c, s["t0"], s["t1"]))
     o, w, p = lips(x, voice.RATE, n)
-    data = json.dumps(dict(fps=FPS, total=len(x) / voice.RATE, segs=segs, open=o, wide=w, push=p), ensure_ascii=False).replace("<", "\\u003c")
+    lip = mouth.shapes(letters, (o, w), n, FPS) if letters else dict(open=o, wide=w)
+    for s in segs:
+        s["film"] = bool(s["clip"])
+        if show and s["kind"] == "fix":
+            M = demo.moves()
+            s |= dict(film=True, demo=show | dict(m=M["swings"][show["move"]] if "move" in show else M["court"][show["court"]], hit=M["hit"]))
+    data = json.dumps(dict(fps=FPS, total=len(x) / voice.RATE, segs=segs, mouth=lip, push=p), ensure_ascii=False).replace("<", "\\u003c")
     dst, tmp = files.path("coach.mp4"), files.path(f"coach-{secrets.token_hex(4)}.part.mp4")
     tabs: list[Tab] = []
     ff = None
@@ -185,6 +201,7 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
         D = Path(d)
         (D / "s.html").write_text(render.env().get_template("talk.html").render(base=render.STATIC.as_uri(), data=Markup(data), mark=mark, film=FILM), encoding="utf-8")
         sf.write(D / "v.wav", x, voice.RATE)
+        films = [(_film(files, A, report, s, show, D / f"{s['kind']}.mp4"), s["t0"], s["t1"]) for s in segs if s["clip"]]
         try:
             with ThreadPoolExecutor(workers) as ex:
                 boot = [ex.submit(Tab, exe, (D / "s.html").as_uri(), D / f"u{i}") for i in range(workers)]
@@ -217,6 +234,19 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
             tmp.unlink(missing_ok=True)
     tick(1.0)
     return dst
+
+
+def _film(files: MatchFiles, A: dict | None, report: dict, s: dict, show: dict | None, dst: Path) -> Path:
+    """مقطعك المقرّب لهذا الكلام. إذا ما كنت باين فيه نجرب دليل ثاني لنفس الشي، وإلا نعرض المقطع زي ما هو."""
+    me = next(c for c in report["clips"] if c["id"] == s["clip"])
+    d = show if show and s["kind"] == "problem" else {}
+    for c in [me] + [c for c in report["clips"] if c is not me and (c["kind"], c["title"]) == (me["kind"], me["title"]) and s["kind"] == "problem"]:
+        if A and c.get("ref"):
+            try:
+                return clips.focus(files, A, c["ref"], dst, max(1.2, s["t1"] - s["t0"]), FILM[2:], (d["key"] - demo.HIT) / 30 if "key" in d else 0.0, d.get("joint", []), "court" in d)
+            except (BadVideo, LookupError, StopIteration, OSError, RuntimeError, ValueError):
+                continue
+    return files.path(f"clips/{me['id']}.mp4")
 
 
 def _ffmpeg(wav: Path, films: list[tuple[Path, float, float]], dst: Path) -> list[str]:

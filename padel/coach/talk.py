@@ -85,8 +85,9 @@ def _big(t: str) -> str:
     return m.group(0).strip() if m else ""
 
 
-def script(r: dict) -> list[dict]:
-    """كل مقطع: kind، text (ينكتب)، say (ينقال)، parts (نفس النص مقسوم لو بينه سكتة)، big (رقم أو كلمة كبيرة)، clip (رقم مقطعك إذا فيه)."""
+def script(r: dict, demo: bool = False) -> list[dict]:
+    """demo: عندنا حركة محترف نعرضها مع الحل، ونسكت بعدها لحظة (hold) عشان تنشاف.
+    كل مقطع: kind، text (ينكتب)، say (ينقال)، parts (نفس النص مقسوم لو بينه سكتة)، big (رقم أو كلمة كبيرة)، clip (رقم مقطعك إذا فيه)."""
     x, name = r["text"], r["name"].strip()
     arabic = bool(re.fullmatch(r"[\u0621-\u064a ]{2,20}", name)) and len(name.split()) <= 2
     S = [dict(kind="hello", text=f"هلا {name}! أنا كوتشك الآلي." if arabic else "هلا! أنا كوتشك الآلي.")]
@@ -100,8 +101,9 @@ def script(r: dict) -> list[dict]:
         S.append(dict(kind="good", text=f"أقوى شيء عندك: {_end(s['title'])}", more=_first(s["text"], 9), sub=s["title"], clip=_clip(r, "best")))
     if x["priorities"]:
         p = x["priorities"][0]
-        S.append(dict(kind="problem", text=f"وأهم شيء تشتغل عليه: {_end(p['title'])}", more=_first(p["why"], 9), sub=p["title"], clip=_clip(r, "mistake", p["title"])))
-        S.append(dict(kind="fix", text=f"الحل: {_end(p['fix'])}", sub="الحل", parts=["الحل:", _end(p["fix"])]))
+        S.append(dict(kind="problem", text=f"وأهم شيء تشتغل عليه: {_end(p['title'])}" + (" شوف وش سويت." if _clip(r, "mistake", p["title"]) else ""), more=_first(p["why"], 9), sub=p["title"], clip=_clip(r, "mistake", p["title"])))
+        head = "والمفروض:" if demo else "الحل:"
+        S.append(dict(kind="fix", text=f"{head} {_end(p['fix'])}", sub=head.strip("و:"), parts=[head, _end(p["fix"])], hold=1.3 if demo else 0))
         cue = p["cue"].strip(" .!؟«»")
         if cue:
             short = len(cue.split()) <= 4

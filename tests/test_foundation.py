@@ -18,7 +18,8 @@ def _git(*a):
 
 def test_no_private_files_tracked():
     tracked = _git("ls-files").split()
-    assert not [f for f in tracked if Path(f).suffix.lower() in PRIVATE or f.startswith("data/")]
+    ours = {f"web/static/brand/icon-{k}.png" for k in ("180", "192", "512", "512-mask")}       # أيقونات التطبيق نفسه، مو ملفات لاعبين
+    assert not [f for f in tracked if (Path(f).suffix.lower() in PRIVATE and f not in ours) or f.startswith("data/")]
 
 
 def test_private_files_are_ignored():
