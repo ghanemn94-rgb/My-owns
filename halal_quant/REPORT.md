@@ -1,6 +1,6 @@
 # Halal US equities at 0.30% a day: test result
 
-**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E.
+**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E. A third and deeper search found a method that made 0.336% a day in the years it was built on, then lost 78% on 2021–2026: see section F.
 
 ![Growth of $50,000 out of sample, and the 48 parameter variants before and after 2021](results/oos_overview.png)
 
@@ -270,6 +270,71 @@ I found no audited, long-only, unlevered US-stock record at 0.30% a day for thre
 - **This is not proof that no such method exists.** It covers rules that can be written down and tested on price, volume and company data. It does not cover news reading, order-book data or personal judgement.
 
 **Reproduce.** `python3 scalp/locked.py oosfix STACK F12 S1 …`, then `… oosfix table`, `scalp/hindsight.py FAMILY` and `scalp/after.py`. The frozen rules are in `FROZEN_INTRADAY.json`. Every unseen-data run is logged in `results/scalp/oos_log.csv`.
+
+---
+
+## F. Third search: smaller companies, insiders, earnings nights, machine learning
+
+**One method passed 0.30% a day in the years I searched. It then lost 78% of the account on the years I had locked away.** Eight new families were searched on 2015–2020, 14,523 variants in all. The best stock rules were re-coded by separate reviewers, and three were combined in one cash account. That account made 0.336% a day after costs. On 2021 to March 2026 the same code lost 0.114% a day and turned $50,000 into $11,177.
+
+![The combined method grew $50,000 to $7.95M in 2015–2020 and shrank it to $11,177 in 2021–2026. Labels are in Arabic](results/deep/book_ar.png)
+
+### What was frozen before the test
+
+The rules, sizes and code were pushed in commit `5e2fc32` before any of them read a 2021+ price, filing or insider row.
+
+- **Earnings nights.** Buy at 15:50 before an after-close release in names that tend to jump on results, and sell at the next open.
+- **Crash dips.** In volatile names that have already fallen hard, buy when the price is 10% below the previous close. Sell at +20% or after about a month.
+- **New-high breakouts.** Buy volatile names up 8–10% on the day and above every earlier close. Hold ten sessions.
+
+The main account trades all three. A second adds purchases that follow company insiders. A third swaps in a machine-learning version of the earnings rule.
+
+### Results, net of costs
+
+$50,000 start, 1,316 trading days. Sale money can be reused only the next day. Costs are charged on the real order size.
+
+| | 2015–20 %/day | 2021–26 %/day | Double cost | CAGR | Max drawdown | $50k becomes |
+|---|---|---|---|---|---|---|
+| **Main account: all three rules** | 0.336 | −0.114 | −0.204 | −24.9% | −87% | $11,177 |
+| Second account: adds insiders | 0.336 | −0.202 | −0.222 | −39.9% | −95% | $3,493 |
+| Third account: machine-learning earnings | 0.325 | −0.147 | −0.224 | −30.9% | −93% | $7,235 |
+| SPUS halal index, buy and hold | | 0.053 | | 14.3% | −28% | $100,580 |
+
+Each rule alone, shown only to explain the result:
+
+| | 2015–20 %/day | 2021–26 %/day | Before costs, per trade: 2015–20 | 2021–26 | Max drawdown 2021–26 |
+|---|---|---|---|---|---|
+| Earnings nights, machine learning | 0.211 | 0.064 | 1.26% | 0.67% | −46% |
+| Earnings nights, simple score | 0.156 | 0.047 | 1.12% | 0.40% | −50% |
+| Insiders' purchases | 0.163 | −0.055 | 18.6% | 1.8% | −70% |
+| Crash dips | 0.188 | −0.069 | 7.9% | 0.8% | −85% |
+| New-high breakouts | 0.172 | −0.181 | 6.0% | −2.5% | −94% |
+
+- **The earnings nights kept part of their edge.** They made about what SPUS made, with a deeper drawdown, and at double cost they made nothing.
+- **Range.** Resampling the main account's daily returns 10,000 times gave a 95% range of −0.275% to +0.055% a day. No resample reached 0.30%.
+- **It can look like it works.** The main account averaged 0.30% a day or more in 17 of 63 months.
+
+### Even with hindsight
+
+I then picked mixes, sizes and slot counts after seeing 2021–2026, to find the ceiling. The best was 0.085% a day with a 40% drawdown. Only 2 of the 23 mixes of these rules made money.
+
+### Outside the stock-only mandate: Bitcoin and Ethereum
+
+One spot rule was frozen as a separate line. It buys BTC and ETH on a breakout and holds while the price is above the 20-day average. It made 0.271% a day in 2018–2020 and 0.057% in 2021 to November 2026, with a 56% drawdown. Holding BTC made 0.049% and ETH 0.055%.
+
+### Why a good backtest failed
+
+Checks on the design years did not reveal it: 60 random nearby settings made 0.19–0.32% a day, and doubling the costs still left 0.266%. All of those checks reuse the same six years. They cannot show whether the market will keep behaving that way.
+
+### Checks and limits
+
+- **It is not a coding fault.** The same code on the same data files gives 0.337% a day for 2015–2020. The account simulator matches a second, separately written version to nine digits.
+- **Traded names were audited.** I found no fund, no wrong company link among the largest winners and losers, and no missed split while holding. One betting company, Elys Game Technology, passed the halal screen and was bought once by the insider rule. It lost 23% and is not in the main account.
+- **Two guards changed after the freeze.** One now drops filings dated after 31 March 2026 where it used to stop with an error. The other raised a limit on the length of the crypto test. No trading rule changed.
+- **These years are not fully fresh.** Their prices were used in the two earlier tests, though never by these rules.
+- **The earnings rule uses the actual release date.** Live trading would need a calendar of announced dates.
+
+**Reproduce.** `python3 deep/book.py trades`, then with `DEEP_MODE=oos`: `deep/kit.py build oos`, `deep/insider.py oos`, `deep/filings_earnings.py get`, `deep/oos_run.py build`, `deep/oos_run.py run`, `deep/hindsight.py`. The frozen rules are in `FROZEN_DEEP.json`. Every variant tried is in `results/deep/`.
 
 ---
 

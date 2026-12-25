@@ -1,0 +1,8 @@
+"""Frozen BTC/ETH rule VBH on 2021-01-01..2026-11-30, run once. OUTSIDE the stock-only mandate: context line. python3 deep/crypto_oos.py (after: crypto_spot.py download 2020-10 2026-11 5m,1h BTCUSDT,ETHUSDT)"""
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import warnings; warnings.filterwarnings('ignore')
+import numpy as np, pandas as pd, crypto_spot as C
+P = ('2020-10', '2026-11'); W = ('2021-01-01', '2026-11-30'); O = {'BTCUSDT', 'ETHUSDT'}; C.build(*P, '1h', only=O); C.build(*P, '5m', only=O); H = C.clean(C.load('1h', *P)); M = C.load('5m', *P); DS = {o: C.daily(H, o) for o in C.OFFS}; rows = []
+for n, k in (('VBH', {}), ('VBH costs x 2', dict(mult=2.)), ('VBH optimistic', dict(level='opt', lag=0))): a = C.ens('VBH', DS, M, win=W, **k); r = a['r']; s = a['s']; rows.append(dict(book=n, day_net=s['us_day'], DD=s['DD'], sharpe=s['sharpe'], trades=len(a['tr']), end_cash=5e4 * (1 + r).prod(), **{f'y{y}': C.us(np.log1p(g).sum(), len(g)) for y, g in r.groupby(r.index.year)})); r.rename('r').to_frame().to_parquet(f'{C.WK}/oos_{n.replace(" ", "_")}.parquet')
+c = pd.DataFrame(H['c'], H['ix'], H['syms']).ffill(); c = c[c.index.hour == 23]; c.index = c.index.normalize()
+for n in ('BTC', 'ETH'): p = c[n]['2020-12-31':W[1]]; r = p.pct_change().iloc[1:]; rows.append(dict(book=n + ' held', day_net=C.us(np.log1p(r).sum(), len(r)), DD=100 * (p / p.cummax() - 1).min(), sharpe=r.mean() / r.std() * 365.25 ** .5, end_cash=5e4 * p.iloc[-1] / p.iloc[0], **{f'y{y}': C.us(np.log1p(g).sum(), len(g)) for y, g in r.groupby(r.index.year)}))
+o = pd.DataFrame(rows).round(3); o.to_csv(f'{C.os.path.dirname(C.os.path.dirname(os.path.abspath(__file__)))}/results/deep/oos_crypto.csv', index=False); print(o.to_string())
