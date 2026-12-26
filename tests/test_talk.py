@@ -1,5 +1,7 @@
 """كلام الكوتش وفيديوه: الأرقام من التقرير فقط، وتنقرأ صح، والفم يتبع الصوت."""
 
+import ast
+import builtins
 import json
 import re
 import subprocess
@@ -135,6 +137,15 @@ def test_studio_files_fit_together():
     assert (studio.HERE / at["photo"]).exists() and at["crop"][2] <= at["size"]
     z = np.load(studio.HERE / "voices.npz")
     assert {k.split(".")[0] for k in z} == set(studio.VOICES) and studio.VOICE in studio.VOICES
+
+
+@pytest.mark.parametrize("name", ["face", "hear", "speak", "worker"])
+def test_studio_code_has_no_missing_names(name):
+    """ملفات الاستوديو تشتغل في بيئة ثانية وما نقدر نستوردها هنا، فنتأكد إن كل اسم فيها معرّف."""
+    T = list(ast.walk(ast.parse((studio.HERE / f"{name}.py").read_text(encoding="utf-8"))))
+    known = set(dir(builtins)) | {"__file__"} | {n.id for n in T if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)} | {n.arg for n in T if isinstance(n, ast.arg)}
+    known |= {n.name for n in T if isinstance(n, ast.FunctionDef | ast.ClassDef)} | {(a.asname or a.name).split(".")[0] for n in T if isinstance(n, ast.Import | ast.ImportFrom) for a in n.names}
+    assert not {n.id for n in T if isinstance(n, ast.Name)} - known
 
 
 def test_studio_reports_progress_errors_and_stops(tmp_path, monkeypatch):

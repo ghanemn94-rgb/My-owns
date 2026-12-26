@@ -73,7 +73,7 @@ class Face:
         """خصائص الصوت لكل لقطة (16 كيلو)."""
         n, size = math.ceil(len(x) * FPS / 16000), 6480
         p = np.concatenate([np.zeros(size - 4480, np.float32), x.astype(np.float32), np.zeros(size, np.float32)])
-        s = ort.InferenceSession(str(self.m / FILES[-1]), self.opts, providers=["CPUExecutionProvider"])
+        s = ort.InferenceSession(str(self.m / GET[-1][2]), self.opts, providers=["CPUExecutionProvider"])
         out = [s.run(None, {"input_values": p[i * 640:i * 640 + size][None]})[0][-14:-4].reshape(5, 2, 1024).mean(1) for i in range(0, n, 5)]
         return np.concatenate(out)[:n]
 
