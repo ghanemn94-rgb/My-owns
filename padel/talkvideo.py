@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from markupsafe import Markup
 
-from . import clips, mouth, voice
+from . import clips, mouth, studio, voice
 from .coach import demo, talk
 from .ingest import BadVideo, probe
 from .report import render
@@ -158,7 +158,7 @@ class Tab:
         return r["result"].get("value", r["result"].get("type"))
 
     def shot(self, i: int) -> bytes:
-        self.js(f"draw({i})")
+        self.js(f"draw({i})", wait=True)
         return base64.b64decode(self.call("Page.captureScreenshot", format="jpeg", quality=88, optimizeForSpeed=True)["data"])
 
     def close(self) -> None:
@@ -170,8 +170,18 @@ class Tab:
         self.p.wait()
 
 
-def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers: int = 3, mark: str = "") -> Path:
-    """يطلع coach.mp4 وصورته coach.jpg في مجلد المباراة. tick يستقبل النسبة، وإذا رمى خطأ نوقف."""
+def _rate(x: np.ndarray, a: int, b: int) -> np.ndarray:
+    from scipy.signal import resample_poly
+
+    g = np.gcd(a, b)
+    return x if a == b else resample_poly(x, b // g, a // g).astype(np.float32)
+
+
+def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers: int = 3, mark: str = "", cast=None) -> Path:
+    """يطلع coach.mp4 وصورته coach.jpg في مجلد المباراة. tick يستقبل النسبة، وإذا رمى خطأ نوقف.
+    cast: من يعطينا الصوت السعودي والوجه الحقيقي (padel/studio). إذا الاستوديو مو جاهز نستخدم الصوت والوجه البسيطين."""
+    if cast is None and say is None and studio.ready():
+        cast = studio
     exe = render.chromium()
     if not exe:
         raise NoVideo("ما لقينا متصفح يرسم الفيديو على هذا الجهاز.")
@@ -183,8 +193,18 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
         top = report["text"]["priorities"][0]
         ref = next((c.get("ref") for c in report["clips"] if c["kind"] == "mistake" and c["title"] == top["title"]), None)
         show = demo.pick(top, ref, A, files.read_json("reviews_final.json"))
-    segs, x, letters = compose(talk.script(report, bool(show)), say)
-    tick(0.15)
+    script, a = talk.script(report, bool(show)), 0.25 if cast else 0.15        # a: نسبة الصوت من الشغل
+    if cast:
+        for s in script:        # النموذج السعودي يسكت عند النقطتين لحاله، والجملة الكاملة نطقها أوضح من كلمتين
+            s["parts"] = [s["text"]]
+        texts = list(dict.fromkeys(talk.spoken(p) for s in script for p in s["parts"]))
+        try:
+            sound, rate = cast.say(texts, lambda p: tick(a * p))
+        except studio.StudioError as e:
+            raise NoVideo(str(e)) from e
+        say = {t: _rate(q, rate, voice.RATE) for t, q in zip(texts, sound)}.__getitem__
+    segs, x, letters = compose(script, say)
+    tick(a)
     n = int(np.ceil(len(x) / voice.RATE * FPS))
     o, w, p = lips(x, voice.RATE, n)
     lip = mouth.shapes(letters, (o, w), n, FPS) if letters else dict(open=o, wide=w)
@@ -193,13 +213,21 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
         if show and s["kind"] == "fix":
             M = demo.moves()
             s |= dict(film=True, demo=show | dict(m=M["swings"][show["move"]] if "move" in show else M["court"][show["court"]], hit=M["hit"]))
-    data = json.dumps(dict(fps=FPS, total=len(x) / voice.RATE, segs=segs, mouth=lip, push=p), ensure_ascii=False).replace("<", "\\u003c")
     dst, tmp = files.path("coach.mp4"), files.path(f"coach-{secrets.token_hex(4)}.part.mp4")
     tabs: list[Tab] = []
     ff = None
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
-        D = Path(d)
-        (D / "s.html").write_text(render.env().get_template("talk.html").render(base=render.STATIC.as_uri(), data=Markup(data), mark=mark, film=FILM), encoding="utf-8")
+        D, real = Path(d), None
+        if cast:        # آخر الفيديو ينزل الكوتش ويطلع الشعار، فما نرسم وجهه بعدها
+            m = min(n, int((segs[-1]["t0"] + 0.5) * FPS) + 1) if segs[-1]["kind"] == "bye" else n
+            (D / "face").mkdir()
+            try:
+                real = dict(cast.face(_rate(x, voice.RATE, 16000), [q < 0.03 for q in o], lip.get("press", [0.0] * n), m, D / "face", lambda p: tick(a + 0.6 * p)), dir=(D / "face").as_uri(), n=m)
+            except studio.StudioError as e:
+                raise NoVideo(str(e)) from e
+            a += 0.6
+        data = json.dumps(dict(fps=FPS, total=len(x) / voice.RATE, segs=segs, mouth=lip, push=p, real=real), ensure_ascii=False).replace("<", "\\u003c")
+        (D / "s.html").write_text(render.env().get_template("talk.html").render(base=render.STATIC.as_uri(), data=Markup(data), mark=mark, film=FILM, real=real), encoding="utf-8")
         sf.write(D / "v.wav", x, voice.RATE)
         films = [(_film(files, A, report, s, show, D / f"{s['kind']}.mp4"), s["t0"], s["t1"]) for s in segs if s["clip"]]
         try:
@@ -212,12 +240,12 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
                     b.result()
                 ff = subprocess.Popen(_ffmpeg(D / "v.wav", films, tmp), stdin=subprocess.PIPE)
                 step = workers * 4
-                for a in range(0, n, step):         # كل عامل ياخذ لقطاته، ونكتبها بالترتيب
-                    jobs = [ex.submit(lambda k: [tabs[k].shot(i) for i in range(a + k, min(n, a + step), workers)], k) for k in range(workers)]
+                for b in range(0, n, step):         # كل عامل ياخذ لقطاته، ونكتبها بالترتيب
+                    jobs = [ex.submit(lambda k: [tabs[k].shot(i) for i in range(b + k, min(n, b + step), workers)], k) for k in range(workers)]
                     got = [j.result() for j in jobs]
-                    for i in range(a, min(n, a + step)):
-                        ff.stdin.write(got[(i - a) % workers][(i - a) // workers])
-                    tick(0.15 + 0.83 * min(1.0, (a + step) / n))
+                    for i in range(b, min(n, b + step)):
+                        ff.stdin.write(got[(i - b) % workers][(i - b) // workers])
+                    tick(a + (0.98 - a) * min(1.0, (b + step) / n))
                 ff.stdin.close()
                 if ff.wait():
                     raise NoVideo("تجميع الفيديو ما نجح")

@@ -15,7 +15,7 @@ from . import render
 MAX_FILE = 30 * 1024**2      # حد الملف الواحد على الرابط الخاص 32 ميقا، ونخلي هامش
 AUDIO_BPS = 64_000
 FULL_BPS = 900_000           # أقل من كذا والصورة ما تنفع
-SHARED = ("fonts.css", "theme.css", "report.css", "report.js", "coach.js", "fonts", "brand/icon.svg")
+SHARED = ("fonts.css", "theme.css", "report.css", "report.js", "fonts", "brand/icon.svg", "brand/coach-cut.webp", "brand/coach-live.webp")
 
 
 def _merge(spans: list[tuple[float, float]], end: float) -> list[tuple[float, float]]:

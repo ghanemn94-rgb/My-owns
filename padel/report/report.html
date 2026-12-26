@@ -34,10 +34,10 @@
 {% if r.points %}<div class="path" role="img" aria-label="مسار مباراتك: كل نطة نقطة لعبتها، وعددها {{ r.points|length }}{% if r.tally %}. كسبتوا {{ r.tally.won }} وخسرتوا {{ r.tally.lost }}{% endif %}">{{ path(r.points, False) }}
 <p class="legend">{% if r.tally %}<span><i class="m won"></i>كسبتوا {{ r.tally.won }}</span><span><i class="m lost"></i>خسرتوا {{ r.tally.lost }}</span>{% endif %}<span>كل نطة نقطة</span></p></div>{% endif %}
 {% if talk %}<section class="coach" id="coach" data-url="{{ media }}/coach" data-state="{{ talk.state }}" aria-label="كوتشك الآلي">
-<svg class="face" viewBox="-40 104 720 740" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
-{% set say %}<svg width="26" height="28" viewBox="0 0 24 26" aria-hidden="true"><path d="M3 1v24l20-12z" fill="currentColor"/></svg><span><b>اسمع كوتشك</b>شخصية مرسومة وصوت آلي</span>{% endset %}{% if static %}<button type="button" class="say play" data-on="ready" data-v="coach.mp4">{{ say }}</button>{% else %}<a class="say play" data-on="ready"{{ ' hidden' if talk.state != 'ready' }} href="{{ media }}/coach{{ '?v=%s'|format(talk.v) if talk.state == 'ready' }}">{{ say }}</a>{% endif %}
+<img class="face" src="{{ base }}/brand/coach-cut.webp" alt="" width="820" height="894">
+{% set say %}<svg width="26" height="28" viewBox="0 0 24 26" aria-hidden="true"><path d="M3 1v24l20-12z" fill="currentColor"/></svg><span><b>اسمع كوتشك</b>شخصية وصوت بالذكاء الاصطناعي</span>{% endset %}{% if static %}<button type="button" class="say play" data-on="ready" data-v="coach.mp4">{{ say }}</button>{% else %}<a class="say play" data-on="ready"{{ ' hidden' if talk.state != 'ready' }} href="{{ media }}/coach{{ '?v=%s'|format(talk.v) if talk.state == 'ready' }}">{{ say }}</a>{% endif %}
 {% if not static %}<div class="say" data-on="working"{{ ' hidden' if talk.state != 'working' }}><i class="spin" aria-hidden="true"></i><p aria-live="polite"><b>الكوتش يجهز كلامه</b><span class="pc">كمل تقريرك، وبنقول لك لما يجهز</span></p></div>
-<form class="say" data-on="none"{{ ' hidden' if talk.state not in ('none', 'failed') }} method="post" action="{{ media }}/coach"><p><b>{{ 'الفيديو ما كمل' if talk.state == 'failed' else 'خل الكوتش يشرح لك' }}</b>شخصية مرسومة وصوت آلي</p><button class="btn">{{ 'جرب مرة ثانية' if talk.state == 'failed' else 'جهّزه' }}</button></form>{% endif %}
+<form class="say" data-on="none"{{ ' hidden' if talk.state not in ('none', 'failed') }} method="post" action="{{ media }}/coach"><p><b>{{ 'الفيديو ما كمل' if talk.state == 'failed' else 'خل الكوتش يشرح لك' }}</b>شخصية وصوت بالذكاء الاصطناعي</p><button class="btn">{{ 'جرب مرة ثانية' if talk.state == 'failed' else 'جهّزه' }}</button></form>{% endif %}
 </section>{% endif %}</header>
 
 {% if r.ask and not pdf and not static %}<section class="ask"><p><b>نحتاج تأكيدك.</b> ما كنا متأكدين أي واحد أنت في {{ many(r.ask|length, 'نقطة', 'نقطتين', 'نقاط') }}.</p><a class="btn" href="{{ media }}/setup?t={{ r.ask[0].t }}">حدد نفسك فيها</a></section>{% endif %}
@@ -123,5 +123,5 @@
 </main>
 {% if not pdf %}<dialog id="vd" aria-label="مقطعك"><video controls playsinline preload="none" data-src="{{ 'play.mp4' if static else media ~ '/video' }}"></video><button type="button" class="btn">إغلاق</button></dialog><div id="tip" hidden></div>
 {% if talk %}<dialog id="cd" aria-label="فيديو الكوتش"><video controls playsinline preload="none"></video><p class="actions">{% if not static %}<a class="btn cshare" href="{{ media }}/coach?dl=1" download>شارك الفيديو</a>{% endif %}<button type="button" class="btn">إغلاق</button></p></dialog>{% endif %}
-{% if not static %}<script src="{{ base }}/ui.js"></script>{% endif %}{% if talk %}<script src="{{ base }}/coach.js"></script>{% endif %}{% endif %}
+{% if not static %}<script src="{{ base }}/ui.js"></script>{% endif %}{% endif %}
 </body></html>

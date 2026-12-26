@@ -37,15 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const co = $('#coach');
   if (co) {
     const face = $('.face', co), cd = $('#cd'), cv = $('video', cd), pc = $('.pc', co);
-    let seen = true, t0 = performance.now(), last = 0;
     const show = s => { co.dataset.state = s; $$('[data-on]', co).forEach(x => x.hidden = x.dataset.on !== (s === 'failed' ? 'none' : s)); };
-    const paint = t => face.innerHTML = coachSVG(t === null ? { smile: 0.9, brow: 0.3 } : { smile: 0.8 + 0.2 * Math.sin(t * 0.7), brow: 0.25 + 0.2 * Math.sin(t * 0.5), blink: Math.max(0, 1 - Math.abs((t % 3.7) - 3.4) / 0.09), yaw: 0.6 * Math.sin(t * 0.6), tilt: 1.5 * Math.sin(t * 0.8), look: 0.4 * Math.sin(t * 0.4), arm: 0.3 + 0.3 * Math.sin(t * 1.1), breath: 0.5 + 0.5 * Math.sin(t * 1.8) });
-    paint(null);
-    if (!calm) {
-      new IntersectionObserver(x => seen = x[0].isIntersecting).observe(face);
-      const loop = now => { if (seen && !document.hidden && !cd.open && now - last > 40) { last = now; paint((now - t0) / 1000); } requestAnimationFrame(loop); };
-      requestAnimationFrame(loop);
-    }
+    if (!calm) { const v = new Image(); v.onload = () => face.src = v.src; v.src = face.src.replace('coach-cut', 'coach-live'); }      // الصورة تطلع فورًا، والمتحركة لما تنزل
     $('.play', co).onclick = e => { e.preventDefault(); if (!cv.src) cv.src = e.currentTarget.dataset.v || e.currentTarget.href; cd.showModal(); cv.currentTime = 0; cv.play().catch(() => {}); };
     $('button', cd).onclick = () => cd.close();
     cd.addEventListener('close', () => cv.pause());

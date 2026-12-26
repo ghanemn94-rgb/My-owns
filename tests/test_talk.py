@@ -1,12 +1,16 @@
 """كلام الكوتش وفيديوه: الأرقام من التقرير فقط، وتنقرأ صح، والفم يتبع الصوت."""
 
+import json
 import re
 import subprocess
+import sys
+import time
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from padel import clips, ingest, mouth, talkvideo, voice
+from padel import clips, ingest, mouth, studio, talkvideo, voice
 from padel.coach import demo, plan, talk
 from padel.report import render
 from padel.storage import MatchFiles
@@ -93,6 +97,63 @@ def test_video_is_vertical_in_sync_and_keeps_your_clip(tmp_path):
     X, Y, w, h = talkvideo.FILM
     on, off = (ingest.frame_at(p, t)[Y + h // 2, X + w // 2] for t in ((s["t0"] + s["t1"]) / 2, s["t0"] - 0.3))     # BGR
     assert on[2] > 200 and on[0] < 60 and off[2] < 150 and off[0] > off[2]      # قبله خلفية الكوتش البنفسجية، مو مقطعك
+
+
+class Cast:
+    """بدل الاستوديو: صوت نغمة، ووجه أخضر."""
+
+    def say(self, texts, tick):
+        self.texts = texts
+        tick(1.0)
+        return [tone(t)[: voice.RATE // 2][::2] for t in texts], voice.RATE // 2
+
+    def face(self, x16, quiet, press, upto, out, tick):
+        import cv2
+
+        self.n, self.sec = (len(quiet), len(press), upto), len(x16) / 16000
+        for i in range(upto):
+            cv2.imwrite(str(out / f"{i:05d}.jpg"), np.full((64, 64, 3), (0, 255, 0), np.uint8))
+        tick(1.0)
+        return dict(crop=[142, 0, 740], size=64, head=[515, 75])
+
+
+def test_real_coach_uses_the_studio_voice_and_face(tmp_path):
+    f, c, seen = MatchFiles("local", "m1", tmp_path).ensure(), Cast(), []
+    r = report(clips=[])
+    r["text"] |= dict(headline="", strengths=[])
+    p = talkvideo.make(f, r, seen.append, cast=c)
+    i = ingest.probe(p)
+    n = round(i.duration * talkvideo.FPS)
+    assert len(c.texts) == len(set(c.texts)) and c.sec == pytest.approx(i.duration, abs=0.1)
+    assert c.n[0] == c.n[1] and abs(c.n[0] - n) <= 1 and c.n[2] <= c.n[0] and seen == sorted(seen) and seen[-1] == 1.0
+    b, g, red = ingest.frame_at(p, 1.0)[1100, 540]
+    assert g > 180 and b < 90 and red < 90
+
+
+def test_studio_files_fit_together():
+    at = json.loads((studio.HERE / "face.json").read_text())
+    assert (studio.HERE / at["photo"]).exists() and at["crop"][2] <= at["size"]
+    z = np.load(studio.HERE / "voices.npz")
+    assert {k.split(".")[0] for k in z} == set(studio.VOICES) and studio.VOICE in studio.VOICES
+
+
+def test_studio_reports_progress_errors_and_stops(tmp_path, monkeypatch):
+    (tmp_path / "worker.py").write_text("import json, sys, time\nj = json.load(sys.stdin)\nprint(0.5, flush=True)\nif j['do'] == 'bad': raise SystemExit('النموذج ناقص')\nif j['do'] == 'long': time.sleep(60)\nprint(1.0)\n", encoding="utf-8")
+    monkeypatch.setattr(studio, "HERE", tmp_path)
+    monkeypatch.setattr(studio, "python", lambda: Path(sys.executable))
+    seen = []
+    studio.work(dict(do="ok"), seen.append)
+    assert seen == [0.5, 1.0]
+    with pytest.raises(studio.StudioError, match="النموذج ناقص"):
+        studio.work(dict(do="bad"))
+
+    def stop(p):
+        raise KeyError
+
+    t = time.time()
+    with pytest.raises(KeyError):
+        studio.work(dict(do="long"), stop)
+    assert time.time() - t < 20
 
 
 def test_cancel_stops_and_leaves_nothing(tmp_path):

@@ -1,8 +1,9 @@
-"""أوامر التشغيل: padel serve و padel export و padel evaluate"""
+"""أوامر التشغيل: padel serve و padel studio و padel export و padel evaluate"""
 
 from __future__ import annotations
 
 import argparse
+import subprocess
 import warnings
 from pathlib import Path
 
@@ -51,6 +52,16 @@ def export(x: argparse.Namespace) -> None:
         raise SystemExit(str(e))
 
 
+def studio(a: argparse.Namespace) -> None:
+    from . import studio as S
+
+    try:
+        S.setup()
+    except (S.StudioError, OSError, subprocess.CalledProcessError) as e:
+        raise SystemExit(f"الاستوديو ما تجهز. شغل الأمر مرة ثانية ويكمل من وين وقف.\n{e}")
+    print("جاهز. فيديو الكوتش الجاي بالصوت السعودي والوجه الحقيقي.")
+
+
 def main() -> None:
     a = argparse.ArgumentParser(prog="padel", description="محلل مباريات البادل")
     s = a.add_subparsers(dest="cmd", required=True)
@@ -67,6 +78,7 @@ def main() -> None:
     o.add_argument("folder", type=Path)
     o.add_argument("--note", default="", help="سطر يطلع فوق التقرير")
     o.set_defaults(fn=export)
+    s.add_parser("studio", help="يجهز صوت الكوتش السعودي ووجهه الحقيقي، مرة وحدة").set_defaults(fn=studio)
     x = a.parse_args()
     warnings.filterwarnings("ignore", "Mean of empty slice|All-NaN|Degrees of freedom")   # لاعب مو ظاهر في لقطات، والكود يتعامل معها
     x.fn(x)
