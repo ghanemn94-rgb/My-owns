@@ -1,3 +1,4 @@
+import hashlib
 import subprocess
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from padel.profile import MATCH_QUESTIONS, PLAYER_QUESTIONS, MatchContext, Profi
 from padel.storage import MatchFiles
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIVATE = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".wav", ".m4a", ".db", ".sqlite", ".csv", ".jpg", ".jpeg", ".png", ".onnx"}
+PRIVATE = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".wav", ".m4a", ".aac", ".mp3", ".ogg", ".opus", ".flac", ".npy", ".npz", ".safetensors", ".pt", ".db", ".sqlite", ".csv", ".jpg", ".jpeg", ".png", ".onnx"}
 
 
 def _git(*a):
@@ -19,11 +20,18 @@ def _git(*a):
 def test_no_private_files_tracked():
     tracked = _git("ls-files").split()
     ours = {f"web/static/brand/icon-{k}.png" for k in ("180", "192", "512", "512-mask")}       # أيقونات التطبيق نفسه، مو ملفات لاعبين
+    ours |= {"padel/studio/voices.npz", "padel/studio/motion.npz"}      # أصوات مصنوعة وحركة وجه مصنوع
     assert not [f for f in tracked if (Path(f).suffix.lower() in PRIVATE and f not in ours) or f.startswith("data/")]
+
+
+def test_shipped_voices_are_the_made_up_ones():
+    """الأصوات المرفوعة هي المصنوعة بس. صوت شخص حقيقي مكانه مجلد البيانات على جهازه."""
+    assert hashlib.sha256((ROOT / "padel/studio/voices.npz").read_bytes()).hexdigest() == "905a58ac35c70553e7270256df4d983f0f6b0f3d41768f971f579736264fc2dd"
 
 
 def test_private_files_are_ignored():
     names = ["data/padel.db", "match.mp4", "x/IMG_1.MOV".lower(), "watch.csv", ".env"]
+    names += [f"voice.{k}" for k in ("wav", "m4a", "aac", "mp3", "ogg", "opus", "flac", "npy", "npz", "safetensors", "pt")]      # صوت الكوتش وأي شيء مأخوذ منه
     assert _git("check-ignore", *names).split() == names
 
 
