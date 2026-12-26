@@ -5,15 +5,17 @@
   const BUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.6/dist/bundles/mediabunny.min.mjs';
   const DRIVE = /^https:\/\/(drive|docs)\.google\.com\/(file\/d\/|open\?id=|uc\?(.*&)?id=)[\w-]{20,}/;
   const STATE = { sent: 'وصل. ننتظر نبدأ فيه', working: 'نحلله الحين', done: 'تقريرك جاهز', problem: 'ما ضبط' };
-  const rep = $('#rep'), send = $('#send'), go = $('#go'), pick = $('#pick'), msg = $('#msg'), ok = $('#ok');
+  const VOICE = { sent: 'وصل. ننتظر نبدأ فيه', working: 'نجهز صوتك الحين', done: 'الكوتش يتكلم بصوتك', problem: 'ما ضبط' };
+  const rep = $('#rep'), send = $('#send'), voice = $('#voice'), go = $('#go'), pick = $('#pick'), msg = $('#msg'), ok = $('#ok');
   let reports = [], db = null, store = null, files = [], from = 'phone', busy = false, ready = false;
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 
   // التقارير
   const current = () => reports.find(r => location.hash === '#r-' + r.id) || reports[0];
   const show = () => {
-    const on = location.hash === '#send', r = current();
-    send.hidden = !on; rep.hidden = on || !r;
+    const page = { '#send': send, '#voice': voice }[location.hash], on = !!page, r = current();
+    for (const x of [send, voice]) x.hidden = x !== page;
+    rep.hidden = on || !r;
     go.textContent = on ? 'ارجع للتقرير' : 'أرسل مقطعك';
     go.href = on ? '#r-' + (r ? r.id : '') : '#send';
     go.hidden = on && !r; go.classList.toggle('back', on);
@@ -57,7 +59,7 @@
   // الموقع يقبل mp4 لين 32 ميقا. فيديو الآيفون (mov) نحوله على جوالك، والكبير نصغره
   class Say extends Error {}
   const TO_DRIVE = 'ارفعه على Google Drive، وأرسل رابطه من هنا.';
-  const fit = async (f, tick) => {
+  const fit = async (f, tick, tip = TO_DRIVE) => {
     if (['video/mp4', 'video/webm'].includes(f.type) && f.size <= MAX) return f;
     let out;
     try {
@@ -65,7 +67,7 @@
       for (let i = 0, rate = 0; i < 3 && !(out && out.size <= MAX); i++) {       // لو طلع أكبر من المتوقع نعيده بجودة أقل
         const input = new M.Input({ source: new M.BlobSource(f), formats: M.ALL_FORMATS }), track = await input.getPrimaryVideoTrack();
         rate = out ? rate * 0.9 * ROOM / out.size : Math.min(8e6, ROOM * 8 / await input.computeDuration() - 2e5);
-        if (!small && rate < LOW) throw new Say(`"${f.name}" طويل على الإرسال من هنا. ${TO_DRIVE}`);
+        if (!small && rate < LOW) throw new Say(`"${f.name}" طويل على الإرسال من هنا. ${tip}`);
         const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
         const w = track?.displayWidth, h = track?.displayHeight, tall = rate < 3.2e6 ? 720 : 1080;
         const video = small && !out ? {} : { codec: 'avc', bitrate: Math.round(rate), frameRate: 30, keyFrameInterval: 2, forceTranscode: true, ...(Math.min(w, h) > tall ? (w > h ? { height: tall } : { width: tall }) : {}) };
@@ -78,13 +80,13 @@
     } catch (e) {
       if (e instanceof Say) throw e;
       console.warn(e);
-      throw new Say(`ما قدرنا نجهز "${f.name}" على هذا الجهاز. ${TO_DRIVE}`);
+      throw new Say(`ما قدرنا نجهز "${f.name}" على هذا الجهاز. ${tip}`);
     }
-    if (out.size > MAX) throw new Say(`"${f.name}" كبير على الإرسال من هنا. ${TO_DRIVE}`);
+    if (out.size > MAX) throw new Say(`"${f.name}" كبير على الإرسال من هنا. ${tip}`);
     return out;
   };
-  const why = e => e instanceof Say ? e.message : ({
-    too_large: `المقطع أكبر من المسموح. ${TO_DRIVE}`, unsupported_type: e?.message, quota_or_state: 'مساحة الرابط امتلت. احذف مقطع قديم وجرب.', quota_exceeded: 'مساحة الرابط امتلت. احذف مقطع قديم وجرب.',
+  const why = (e, tip = TO_DRIVE) => e instanceof Say ? e.message : ({
+    too_large: `المقطع أكبر من المسموح. ${tip}`, unsupported_type: e?.message, quota_or_state: 'مساحة الرابط امتلت. احذف مقطع قديم وجرب.', quota_exceeded: 'مساحة الرابط امتلت. احذف مقطع قديم وجرب.',
     rate_limited: 'أرسلت كثير بوقت قصير. انتظر دقيقة وجرب.', upstream_auth: 'سجل دخولك في Claude من جديد، وافتح الرابط.' })[e?.code] || 'ما وصل. تأكد من النت وجرب مرة ثانية.';
 
   $('#f').onsubmit = async e => {
@@ -117,28 +119,60 @@
     keep(); busy = ok.disabled = false;
   };
 
-  // مقاطعك وحالتها
-  const paint = docs => {
-    $('#mine').hidden = !docs.length;
-    $('#list').replaceChildren(...docs.map(s => ({ id: s.id, ...s.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at))).map(c => {
-      const li = el('li'), t = el('span'), when = new Date(c.at), x = el('button', 'احذف', 'x');
-      t.append(el('b', c.name), el('small', [STATE[c.status] || STATE.sent, c.note, isNaN(when) ? '' : when.toLocaleDateString('ar', { calendar: 'gregory', numberingSystem: 'latn', day: 'numeric', month: 'long' })].filter(Boolean).join(' · ')));
+  // صوت الكوتش: تسجيل واحد، والجديد يجي فوق القديم
+  const AGAIN = 'صور من جديد، 40 ثانية تكفي.', NEED = 12;
+  const vfile = $('#vfile'), vok = $('#vok'), vmsg = $('#vmsg');
+  const long = f => new Promise(r => { const v = el('video'), u = URL.createObjectURL(f), end = d => { clearTimeout(t); URL.revokeObjectURL(u); r(d); }, t = setTimeout(end, 5000, NaN); v.preload = 'metadata'; v.onloadedmetadata = () => end(v.duration); v.onerror = () => end(NaN); v.src = u; });
+  vfile.onchange = () => { const f = vfile.files[0]; vmsg.textContent = ''; $('#vname').textContent = f ? `${f.name} · ${size(f.size)}` : ''; };
+  $('#vf').onsubmit = async e => {
+    e.preventDefault();
+    const f = vfile.files[0], stop = t => { vmsg.textContent = t; };
+    if (busy) return;
+    if (!f) return stop('صور نفسك أو اختر فيديو أول.');
+    busy = vok.disabled = true;
+    stop('لحظة، نتصل بالرابط.');
+    await linked;
+    try {
+      if (!db || !store) throw new Say('الإرسال لصاحب الرابط بس. سجل دخولك في Claude وافتح الرابط مرة ثانية.');
+      if (await long(f) < NEED) throw new Say('التسجيل قصير. نحتاج 20 ثانية على الأقل.');
+      stop('نجهز التسجيل…');
+      const b = await fit(f, p => stop(`نجهز التسجيل ${Math.round(100 * p)}%… خل الصفحة مفتوحة`), AGAIN);
+      stop(`نرفع التسجيل (${size(b.size)})… خل الصفحة مفتوحة`);
+      const a = await store.upload(b);
+      try { await db.collection('voice').add({ name: 'تسجيل صوتك', asset: a.id, size: a.sizeBytes, status: 'sent', note: '', at: new Date().toISOString() }); }
+      catch (x) { store.delete(a.id).catch(() => {}); throw x; }
+      vfile.value = ''; $('#vname').textContent = '';
+      stop('وصل. ارجع لمحادثتنا واكتب: أرسلت');
+    } catch (x) { stop(why(x, AGAIN)); }
+    busy = vok.disabled = false;
+  };
+
+  // اللي أرسلته وحالته
+  const paint = (docs, o) => {
+    o.box.hidden = !docs.length;
+    o.list.replaceChildren(...docs.map(s => ({ id: s.id, ...s.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at))).map(c => {
+      const li = el('li'), t = el('span'), when = new Date(c.at), x = el('button', o.del, 'x');
+      t.append(el('b', c.name), el('small', [o.state[c.status] || o.state.sent, c.note, isNaN(when) ? '' : when.toLocaleDateString('ar', { calendar: 'gregory', numberingSystem: 'latn', day: 'numeric', month: 'long' })].filter(Boolean).join(' · ')));
       li.append(t);
       if (c.status === 'done' && reports.some(r => r.id === c.report)) { const a = el('a', 'شوفه', 'go'); a.href = '#r-' + c.report; li.append(a); }
       x.onclick = async () => {
-        if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = 'متأكد؟'; setTimeout(() => { x.dataset.sure = ''; x.textContent = 'احذف'; }, 4000); return; }
+        if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = 'متأكد؟'; setTimeout(() => { x.dataset.sure = ''; x.textContent = o.del; }, 4000); return; }
         x.disabled = true;
-        try { if (c.asset && store) await store.delete(c.asset); await db.doc('clips/' + c.id).delete(); } catch (e) { x.disabled = false; msg.textContent = why(e); }
+        try { if (c.asset && store) await store.delete(c.asset); await db.doc(`${o.name}/${c.id}`).delete(); if (o.gone) o.msg.textContent = o.gone; } catch (e) { x.disabled = false; o.msg.textContent = why(e); }
       };
       li.append(x);
       return li;
     }));
   };
-  (async () => {
+  const SENT = [
+    { name: 'clips', box: $('#mine'), list: $('#list'), msg, state: STATE, del: 'احذف' },
+    { name: 'voice', box: $('#vmine'), list: $('#vlist'), msg: vmsg, state: VOICE, del: 'احذف صوتي', gone: 'انحذف من الرابط. اكتب لنا في المحادثة: احذف صوتي، ونحذف النسخة الثانية.' },
+  ];
+  const linked = (async () => {
     const use = n => Promise.resolve(self.claude?.use?.(n)).catch(() => null);
     [db, store] = await Promise.all([use('db'), use('assets')]);
     db = db || null; store = store || null; ready = true;
     if (msg.textContent.startsWith('لحظة')) msg.textContent = db ? '' : 'الإرسال لصاحب الرابط بس. سجل دخولك في Claude وافتح الرابط مرة ثانية.';
-    if (db) db.collection('clips').onSnapshot(s => paint(s.docs), () => {});
+    if (db) for (const o of SENT) db.collection(o.name).onSnapshot(s => paint(s.docs, o), () => {});
   })();
 }

@@ -16,6 +16,7 @@
 
 <main id="send" hidden>
 <h1>أرسل مقطعك</h1>
+<a class="row" href="#voice"><span><b>صوت الكوتش</b><small>خله يتكلم بصوتك</small></span></a>
 <form id="f" novalidate>
 <div class="seg" role="group" aria-label="من وين المقطع"><button type="button" data-from="phone" aria-pressed="true">من جوالك</button><button type="button" data-from="drive" aria-pressed="false">رابط Drive</button></div>
 <div data-of="phone"><label class="pickfile" id="pf"><input type="file" id="file" accept="video/*" multiple><span>اختر المقطع</span></label>
@@ -30,9 +31,24 @@
 <p id="msg" role="status"></p>
 </form>
 
-<section id="mine" hidden><h2>مقاطعك</h2><ul id="list"></ul></section>
+<section id="mine" hidden><h2>مقاطعك</h2><ul id="list" class="list"></ul></section>
 
 <section><h2>عشان يطلع التحليل أدق</h2><ul class="tips"><li>حط الجوال خلف الزجاج بالنص، ثابت وبالعرض.</li><li>خل الملعب كامل بالصورة، والصوت شغال.</li><li>خذ موافقة اللي معك.</li></ul></section>
+</main>
+
+<main id="voice" hidden>
+<h1>صوت الكوتش</h1>
+<p>صور نفسك وأنت تتكلم 30 إلى 40 ثانية. ناخذ صوتك بس، وصورتك ما نستخدمها.</p>
+<section><h2>وش تقول؟</h2><p>سولف كأنك تكلم خويك بعد المباراة. هذي الفكرة، وقلها بطريقتك:</p>
+<blockquote>هلا! شفت مباراتك، وشغلك عند الشبكة حلو. بس فيه شيء واحد أبيك تركز عليه: تتأخر في تجهيز المضرب، والكرة تجيك لاصقة في جسمك. أول ما تعرف وين رايحة الكرة، لف كتفك على طول. وهالأسبوع ابدأ بتمرين التجهيز، ويلا، بالتوفيق!</blockquote></section>
+<form id="vf" novalidate>
+<div><label class="pickfile"><input type="file" id="vfile" accept="video/*"><span>صور نفسك أو اختر فيديو</span></label><p id="vname" class="mut"></p></div>
+<button class="main" id="vok">أرسل صوتك</button>
+<p id="vmsg" role="status"></p>
+<p class="mut">بإرسالك توافق إن الكوتش يتكلم بصوتك. سجل صوتك أنت بس.</p>
+</form>
+<section id="vmine" hidden><h2>تسجيلك</h2><ul id="vlist" class="list"></ul></section>
+<section><h2>عشان يطلع صوتك صافي</h2><ul class="tips"><li>غرفة هادية، بدون مكيف ولا صدى.</li><li>الجوال قريب منك، على طول ذراعك أو أقل.</li><li>لا تقرأ قراءة. لو غلطت، كمّل عادي.</li></ul></section>
 </main>
 <script src="link.js"></script>
 </body></html>

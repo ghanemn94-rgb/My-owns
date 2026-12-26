@@ -1,9 +1,11 @@
 """التقرير بدون سيرفر، والرابط الخاص، والمراجعة اليدوية."""
 
+import base64
 import importlib.util
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -104,6 +106,42 @@ def test_link_lists_newest_report_first(done, tmp_path, monkeypatch):
         assert all((d / u.split("?")[0]).is_file() for u in local_files(d))
     h = (out / "index.html").read_text(encoding="utf-8")
     assert "Grow padel" in h and all((out / u.split("?")[0]).is_file() for u in local_files(out))
+
+
+FAKE = """window.LOG=[];window.ROWS={};window.CB={};window.claude={use:async n=>n==='assets'?{upload:async b=>(LOG.push(['upload',b.type]),{id:'a1',sizeBytes:b.size}),delete:async i=>LOG.push(['delete',i])}:n==='db'?{
+collection:c=>({add:async d=>{(ROWS[c]??=[]).push(d);CB[c]?.()},onSnapshot:f=>{CB[c]=()=>f({docs:(ROWS[c]||[]).map((d,i)=>({id:'d'+i,data:()=>d}))});CB[c]()}}),
+doc:p=>({delete:async()=>{const[c]=p.split('/');ROWS[c]=[];CB[c]()}})}:null}"""
+
+
+@pytest.mark.skipif(not chromium(), reason="يحتاج متصفح")
+def test_coach_voice_is_sent_apart_from_clips_and_can_be_deleted(tmp_path):
+    tool("tools/link/build.py").build(tmp_path / "site")
+    for n, sec in (("long", 14), ("short", 4)):
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=red:s=64x64:r=5:d={sec}", "-c:v", "libx264", "-movflags", "+faststart", str(tmp_path / f"{n}.mp4")], check=True)
+    (tmp_path / "go.html").write_text("<script>ready=Promise.resolve()</script>")
+    tab = Tab(chromium(), (tmp_path / "go.html").as_uri(), tmp_path / "home")
+    wait = lambda c: tab.js(f"new Promise((r,x)=>{{let n=0;const t=setInterval(()=>{{if({c}){{clearInterval(t);r(1)}}else if(++n>200){{clearInterval(t);x(Error(document.body.innerText))}}}},50)}})", wait=True)
+
+    def send(name):
+        b = base64.b64encode((tmp_path / f"{name}.mp4").read_bytes()).decode()
+        tab.js(f"(()=>{{const d=new DataTransfer();d.items.add(new File([Uint8Array.from(atob('{b}'),c=>c.charCodeAt(0))],'me.mp4',{{type:'video/mp4'}}));vfile.files=d.files;vfile.onchange();vok.click();return 1}})()", wait=True)
+        wait("!vok.disabled")
+        return tab.js("vmsg.textContent", wait=True)
+
+    try:
+        tab.call("Page.enable")
+        tab.call("Page.addScriptToEvaluateOnNewDocument", source=FAKE)
+        tab.call("Page.navigate", url=(tmp_path / "site" / "index.html").as_uri() + "#voice")
+        wait("window.CB?.voice&&!voice.hidden")
+        assert "قصير" in send("short") and tab.js("LOG.length", wait=True) == 0
+        assert "أرسلت" in send("long") and tab.js("[LOG,ROWS.clips||0,ROWS.voice[0].asset,vmine.hidden,mine.hidden]", wait=True) == [[["upload", "video/mp4"]], 0, "a1", False, True]
+        tab.js("(vlist.querySelector('.x').click(),1)", wait=True)          # ضغطة وحدة ما تحذف
+        assert tab.js("ROWS.voice.length", wait=True) == 1
+        tab.js("(vlist.querySelector('.x').click(),1)", wait=True)
+        wait("vmine.hidden")
+        assert tab.js("LOG[1]", wait=True) == ["delete", "a1"]
+    finally:
+        tab.close()
 
 
 def test_review_by_hand_refuses_to_guess(done, monkeypatch):
