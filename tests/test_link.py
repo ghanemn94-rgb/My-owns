@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import re
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,8 @@ from test_web import ctx, done  # noqa: F401
 from padel.coach.schema import RallyReview
 from padel.ingest import frame_at, probe
 from padel.report.export import _film, export
+from padel.report.render import chromium
+from padel.talkvideo import Tab
 
 ROOT = Path(__file__).parents[1]
 
@@ -38,6 +41,25 @@ def test_exported_report_needs_no_server(done, tmp_path):
     assert "نموذج ببيانات تجريبية" in page and "clips/c01.mp4" in page
     for gone in ("/share", "/report.pdf", "<form", 'action="', f.dir.name):      # أزرار تحتاج السيرفر، ورقم المباراة
         assert gone not in page, gone
+
+
+@pytest.mark.skipif(not chromium(), reason="يحتاج متصفح")
+def test_report_never_slides_sideways(done, tmp_path):
+    """صورة الكوتش أعرض من الجوال، ولازم الصفحة تبقى على مقاس الشاشة."""
+    *_, f, _ = done
+    shutil.copyfile(f.path("video.mp4"), f.path("coach.mp4"))
+    page = export(f, tmp_path / "out")
+    assert "coach-cut.webp" in page.read_text(encoding="utf-8")
+    (tmp_path / "go.html").write_text("<script>ready=Promise.resolve()</script>")
+    tab = Tab(chromium(), (tmp_path / "go.html").as_uri(), tmp_path / "home")
+    try:
+        for w, h, phone in ((390, 844, True), (320, 568, True), (768, 1024, True), (1280, 800, False)):
+            tab.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=phone)
+            tab.call("Page.navigate", url=page.as_uri())
+            tab.js("new Promise(r=>{const t=setInterval(()=>{if(document.readyState=='complete'&&document.querySelector('.face')?.naturalWidth){clearInterval(t);r(1)}},50)})", wait=True)
+            assert tab.js("[innerWidth,document.documentElement.scrollWidth]", wait=True) == [w, w]
+    finally:
+        tab.close()
 
 
 def test_big_video_keeps_only_the_moments_with_buttons(done, tmp_path):
