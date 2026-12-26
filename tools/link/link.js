@@ -1,0 +1,144 @@
+// الرابط الخاص: يعرض التقرير، ويستقبل المقاطع. التحليل نفسه يصير برا الصفحة
+{
+  const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+  const MB = 1024 * 1024, MAX = 31 * MB, ROOM = 29 * MB, LOW = 1.8e6;
+  const BUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.6/dist/bundles/mediabunny.min.mjs';
+  const DRIVE = /^https:\/\/(drive|docs)\.google\.com\/(file\/d\/|open\?id=|uc\?(.*&)?id=)[\w-]{20,}/;
+  const STATE = { sent: 'وصل. ننتظر نبدأ فيه', working: 'نحلله الحين', done: 'تقريرك جاهز', problem: 'ما ضبط' };
+  const rep = $('#rep'), send = $('#send'), go = $('#go'), pick = $('#pick'), msg = $('#msg'), ok = $('#ok');
+  let reports = [], db = null, store = null, files = [], from = 'phone', busy = false, ready = false;
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+
+  // التقارير
+  const current = () => reports.find(r => location.hash === '#r-' + r.id) || reports[0];
+  const show = () => {
+    const on = location.hash === '#send', r = current();
+    send.hidden = !on; rep.hidden = on || !r;
+    go.textContent = on ? 'ارجع للتقرير' : 'أرسل مقطعك';
+    go.href = on ? '#r-' + (r ? r.id : '') : '#send';
+    go.hidden = on && !r; go.classList.toggle('back', on);
+    pick.hidden = on || reports.length < 2;
+    if (on) { rep.contentWindow?.postMessage('pause', '*'); scrollTo(0, 0); }
+    else if (r) { pick.value = r.id; const u = `r/${r.id}/index.html`; if (rep.getAttribute('src') !== u) rep.src = u; }
+  };
+  addEventListener('hashchange', show);
+  pick.onchange = () => location.hash = '#r-' + pick.value;
+  addEventListener('message', e => {        // روابط المصادر داخل التقرير تنفتح برا
+    if (e.source !== rep.contentWindow || typeof e.data?.open !== 'string' || !e.data.open.startsWith('https://')) return;
+    const a = el('a'); a.href = e.data.open; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
+  });
+  fetch('reports.json').then(r => r.json()).then(x => { reports = x; pick.replaceChildren(...x.map(r => { const o = el('option', r.title); o.value = r.id; return o; })); }).catch(() => {}).finally(show);
+
+  // الأسئلة تنحفظ في متصفحك، فما تعيدها كل مرة
+  const val = n => $(`input[name=${n}]:checked`)?.value || '';
+  const draft = () => ({ side: val('side'), hand: val('hand'), look: $('#look').value, url: $('#url').value, injury: $$('input[name=injury]:checked').map(i => i.value) });
+  const keep = () => { try { localStorage.setItem('grow-send', JSON.stringify(draft())); } catch { /* التخزين مقفل */ } };
+  try {
+    const d = JSON.parse(localStorage.getItem('grow-send')) || {};
+    for (const n of ['side', 'hand']) $$(`input[name=${n}]`).forEach(i => i.checked = i.value === d[n]);
+    $('#look').value = d.look || ''; $('#url').value = d.url || '';
+    $$('input[name=injury]').forEach(i => i.checked = (d.injury || []).includes(i.value));
+    if (d.injury?.length) $('#inj').open = true;
+  } catch { /* أول مرة */ }
+  $('#f').addEventListener('input', keep);
+
+  const source = k => { from = k; $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.from === k)); $$('[data-of]').forEach(x => x.hidden = x.dataset.of !== k); };
+  $$('.seg button').forEach(b => b.onclick = () => source(b.dataset.from));
+  if ($('#url').value) source('drive');
+  const size = n => n >= MB ? `${Math.round(n / MB)} ميقا` : `${Math.max(1, Math.round(n / 1024))} كيلو`;
+  const draw = () => $('#files').replaceChildren(...files.map((f, i) => {
+    const li = el('li'), x = el('button', 'شيله', 'x');
+    x.type = 'button'; x.onclick = () => { if (!busy) { files.splice(i, 1); draw(); } };
+    li.append(el('span', `${f.name} · ${size(f.size)}`), x);
+    return li;
+  }));
+  $('#file').onchange = e => { files.push(...[...e.target.files].filter(f => !files.some(g => g.name === f.name && g.size === f.size && g.lastModified === f.lastModified))); e.target.value = ''; msg.textContent = ''; draw(); };
+
+  // الموقع يقبل mp4 لين 32 ميقا. فيديو الآيفون (mov) نحوله على جوالك، والكبير نصغره
+  class Say extends Error {}
+  const TO_DRIVE = 'ارفعه على Google Drive، وأرسل رابطه من هنا.';
+  const fit = async (f, tick) => {
+    if (['video/mp4', 'video/webm'].includes(f.type) && f.size <= MAX) return f;
+    let out;
+    try {
+      const M = await import(BUNNY), small = f.size <= ROOM;
+      for (let i = 0, rate = 0; i < 3 && !(out && out.size <= MAX); i++) {       // لو طلع أكبر من المتوقع نعيده بجودة أقل
+        const input = new M.Input({ source: new M.BlobSource(f), formats: M.ALL_FORMATS }), track = await input.getPrimaryVideoTrack();
+        rate = out ? rate * 0.9 * ROOM / out.size : Math.min(8e6, ROOM * 8 / await input.computeDuration() - 2e5);
+        if (!small && rate < LOW) throw new Say(`"${f.name}" طويل على الإرسال من هنا. ${TO_DRIVE}`);
+        const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+        const w = track?.displayWidth, h = track?.displayHeight, tall = rate < 3.2e6 ? 720 : 1080;
+        const video = small && !out ? {} : { codec: 'avc', bitrate: Math.round(rate), frameRate: 30, keyFrameInterval: 2, forceTranscode: true, ...(Math.min(w, h) > tall ? (w > h ? { height: tall } : { width: tall }) : {}) };
+        const c = await M.Conversion.init({ input, output, tracks: 'primary', video, audio: {} });
+        if (!c.isValid || !c.utilizedTracks.some(t => t.type === 'video')) throw new Error('codec');
+        c.onProgress = tick;
+        await c.execute();
+        out = new Blob([output.target.buffer], { type: 'video/mp4' });
+      }
+    } catch (e) {
+      if (e instanceof Say) throw e;
+      console.warn(e);
+      throw new Say(`ما قدرنا نجهز "${f.name}" على هذا الجهاز. ${TO_DRIVE}`);
+    }
+    if (out.size > MAX) throw new Say(`"${f.name}" كبير على الإرسال من هنا. ${TO_DRIVE}`);
+    return out;
+  };
+  const why = e => e instanceof Say ? e.message : ({
+    too_large: `المقطع أكبر من المسموح. ${TO_DRIVE}`, unsupported_type: e?.message, quota_or_state: 'مساحة الرابط امتلت. احذف مقطع قديم وجرب.', quota_exceeded: 'مساحة الرابط امتلت. احذف مقطع قديم وجرب.',
+    rate_limited: 'أرسلت كثير بوقت قصير. انتظر دقيقة وجرب.', upstream_auth: 'سجل دخولك في Claude من جديد، وافتح الرابط.' })[e?.code] || 'ما وصل. تأكد من النت وجرب مرة ثانية.';
+
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    if (busy) return;
+    const d = draft(), url = d.url.trim(), stop = t => { msg.textContent = t; };
+    if (!ready) return stop('لحظة، نتصل بالرابط.');
+    if (from === 'phone' && !files.length) return stop('اختر المقطع أول.');
+    if (from === 'drive' && !DRIVE.test(url)) return stop('الصق رابط ملف من Google Drive.');
+    if (!d.side || !d.hand) return stop('حدد وين تلعب وبأي يد.');
+    if (d.look.trim().length < 3) return stop('اكتب وش لابس ووين واقف، عشان نعرف أي واحد أنت.');
+    if (!db || (from === 'phone' && !store)) return stop('الإرسال لصاحب الرابط بس. سجل دخولك في Claude وافتح الرابط مرة ثانية.');
+    busy = ok.disabled = true;
+    const base = { side: d.side, hand: d.hand, look: d.look.trim(), injury: d.injury, status: 'sent', note: '', report: '' };
+    let n = 0;
+    try {
+      if (from === 'drive') { msg.textContent = 'نرسل الرابط…'; await db.collection('clips').add({ ...base, name: 'رابط Drive', drive: url, at: new Date().toISOString() }); $('#url').value = ''; n++; }
+      else while (files.length) {
+        const f = files[0], all = files.length > 1 ? ` (باقي ${files.length})` : '';
+        msg.textContent = `نجهز المقطع…${all}`;
+        const b = await fit(f, p => msg.textContent = `نجهز المقطع ${Math.round(100 * p)}%…${all} خل الصفحة مفتوحة`);
+        msg.textContent = `نرفع المقطع (${size(b.size)})…${all} خل الصفحة مفتوحة`;
+        const a = await store.upload(b);
+        try { await db.collection('clips').add({ ...base, name: f.name.slice(0, 120), asset: a.id, size: a.sizeBytes, at: new Date().toISOString() }); }
+        catch (x) { store.delete(a.id).catch(() => {}); throw x; }
+        files.shift(); draw(); n++;
+      }
+      msg.textContent = n > 1 ? `وصلت ${n} مقاطع. ارجع لمحادثتنا واكتب: أرسلت` : 'وصل. ارجع لمحادثتنا واكتب: أرسلت';
+    } catch (x) { msg.textContent = (n ? `وصل ${n}، والباقي لا. ` : '') + why(x); }
+    keep(); busy = ok.disabled = false;
+  };
+
+  // مقاطعك وحالتها
+  const paint = docs => {
+    $('#mine').hidden = !docs.length;
+    $('#list').replaceChildren(...docs.map(s => ({ id: s.id, ...s.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at))).map(c => {
+      const li = el('li'), t = el('span'), when = new Date(c.at), x = el('button', 'احذف', 'x');
+      t.append(el('b', c.name), el('small', [STATE[c.status] || STATE.sent, c.note, isNaN(when) ? '' : when.toLocaleDateString('ar', { calendar: 'gregory', numberingSystem: 'latn', day: 'numeric', month: 'long' })].filter(Boolean).join(' · ')));
+      li.append(t);
+      if (c.status === 'done' && reports.some(r => r.id === c.report)) { const a = el('a', 'شوفه', 'go'); a.href = '#r-' + c.report; li.append(a); }
+      x.onclick = async () => {
+        if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = 'متأكد؟'; setTimeout(() => { x.dataset.sure = ''; x.textContent = 'احذف'; }, 4000); return; }
+        x.disabled = true;
+        try { if (c.asset && store) await store.delete(c.asset); await db.doc('clips/' + c.id).delete(); } catch (e) { x.disabled = false; msg.textContent = why(e); }
+      };
+      li.append(x);
+      return li;
+    }));
+  };
+  (async () => {
+    const use = n => Promise.resolve(self.claude?.use?.(n)).catch(() => null);
+    [db, store] = await Promise.all([use('db'), use('assets')]);
+    db = db || null; store = store || null; ready = true;
+    if (msg.textContent.startsWith('لحظة')) msg.textContent = db ? '' : 'الإرسال لصاحب الرابط بس. سجل دخولك في Claude وافتح الرابط مرة ثانية.';
+    if (db) db.collection('clips').onSnapshot(s => paint(s.docs), () => {});
+  })();
+}

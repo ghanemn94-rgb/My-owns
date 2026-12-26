@@ -1,4 +1,4 @@
-"""أوامر التشغيل: padel serve و padel evaluate"""
+"""أوامر التشغيل: padel serve و padel export و padel evaluate"""
 
 from __future__ import annotations
 
@@ -40,6 +40,17 @@ def evaluate(x: argparse.Namespace) -> None:
     print(E.table(cols))
 
 
+def export(x: argparse.Namespace) -> None:
+    from . import config
+    from .report.export import export as write
+    from .storage import MatchFiles
+
+    try:
+        print(f"التقرير في {write(MatchFiles(config.DEFAULT_OWNER, x.match), x.folder, note=x.note)}")
+    except ValueError as e:
+        raise SystemExit(str(e))
+
+
 def main() -> None:
     a = argparse.ArgumentParser(prog="padel", description="محلل مباريات البادل")
     s = a.add_subparsers(dest="cmd", required=True)
@@ -51,6 +62,11 @@ def main() -> None:
     e.add_argument("match")
     e.add_argument("labels", type=Path)
     e.set_defaults(fn=evaluate)
+    o = s.add_parser("export", help="يطلع التقرير كمجلد ينفتح بدون سيرفر")
+    o.add_argument("match")
+    o.add_argument("folder", type=Path)
+    o.add_argument("--note", default="", help="سطر يطلع فوق التقرير")
+    o.set_defaults(fn=export)
     x = a.parse_args()
     warnings.filterwarnings("ignore", "Mean of empty slice|All-NaN|Degrees of freedom")   # لاعب مو ظاهر في لقطات، والكود يتعامل معها
     x.fn(x)

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grow padel: تقريرك</title>
+<meta name="claude:search" content="صفحة تحليل بادل بالعربي: تقرير تفاعلي عن اللعب ومعه فيديو مدرب مرسوم يشرح أهم خطأ، وشاشة يرسل منها اللاعب مقطعه أو رابطه ويجاوب على ثلاث أسئلة ويتابع حالته. خلفية خزامى وأصفر كرة البادل. Padel match report, coach video and clip upload.">
+<meta name="theme-color" content="{{ brand.THEME }}">
+<link rel="stylesheet" href="static/fonts.css"><link rel="stylesheet" href="static/theme.css"><link rel="stylesheet" href="link.css">
+</head>
+<body>
+<header class="bar"><span class="brand" role="img" aria-label="{{ brand.NAME }}">{{ brand.MARK }}</span>
+<select id="pick" aria-label="اختر التقرير" hidden></select>
+<a class="go" id="go" href="#send">أرسل مقطعك</a></header>
+
+<iframe id="rep" name="grow" title="التقرير" allow="fullscreen"></iframe>
+
+<main id="send" hidden>
+<h1>أرسل مقطعك</h1>
+<form id="f" novalidate>
+<div class="seg" role="group" aria-label="من وين المقطع"><button type="button" data-from="phone" aria-pressed="true">من جوالك</button><button type="button" data-from="drive" aria-pressed="false">رابط Drive</button></div>
+<div data-of="phone"><label class="pickfile" id="pf"><input type="file" id="file" accept="video/*" multiple><span>اختر المقطع</span></label>
+<ul id="files" class="files"></ul><p class="mut">لين دقيقتين تقريبًا للمقطع. الأطول والمباراة الكاملة أرسلها رابط.</p></div>
+<div data-of="drive" hidden><label for="url">رابط الملف</label><input id="url" type="url" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/…"><p class="mut">خل المشاركة على (أي شخص معه الرابط)، واقفلها بعد ما نقول لك وصل.</p></div>
+
+<fieldset><legend>وين تلعب؟</legend><div class="opts"><label><input type="radio" name="side" value="right"><span>يمين</span></label><label><input type="radio" name="side" value="left"><span>يسار</span></label></div></fieldset>
+<fieldset><legend>بأي يد؟</legend><div class="opts"><label><input type="radio" name="hand" value="right"><span>اليمين</span></label><label><input type="radio" name="hand" value="left"><span>اليسار</span></label></div></fieldset>
+<div><label for="look">وش لابس، ووين واقف أول المقطع؟</label><input id="look" type="text" maxlength="200" autocomplete="off" placeholder="مثال: قميص أبيض، قريب من الكاميرا"></div>
+<details id="inj"><summary>عندك إصابة؟ <small>اختياري، عشان ما نعطيك تمرين يضرك</small></summary><div class="opts">{% for k, t in injuries.items() if k != 'none' %}<label><input type="checkbox" name="injury" value="{{ k }}"><span>{{ t }}</span></label>{% endfor %}</div></details>
+<button class="main" id="ok">أرسل</button>
+<p id="msg" role="status"></p>
+</form>
+
+<section id="mine" hidden><h2>مقاطعك</h2><ul id="list"></ul></section>
+
+<section><h2>عشان يطلع التحليل أدق</h2><ul class="tips"><li>حط الجوال خلف الزجاج بالنص، ثابت وبالعرض.</li><li>خل الملعب كامل بالصورة، والصوت شغال.</li><li>خذ موافقة اللي معك.</li></ul></section>
+</main>
+<script src="link.js"></script>
+</body></html>

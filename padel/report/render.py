@@ -109,6 +109,7 @@ def env(extra: list[Path] = ()) -> Environment:
 
 def html(report: dict, pdf: bool = False, base: str = "", media: str = "", e: Environment | None = None, **ctx) -> str:
     top = max([max(map(max, h)) for h in (report["heatmap"], report["pro_heatmap"]) if h] or [1])
+    ctx = dict(at=lambda t: t, clip_url=lambda c: f"{media}/clip/{c}") | ctx
     return (e or env()).get_template("report.html").render(r=report, pdf=pdf, base=base, media=media, heat_top=top, **ctx)
 
 

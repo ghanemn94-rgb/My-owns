@@ -1,4 +1,16 @@
 document.documentElement.classList.add('js');
+// داخل الرابط الخاص (tools/link): الشريط اللي فوق منه، وروابط برا تنفتح منه
+if (window.name === 'grow') {
+  document.documentElement.classList.add('in');
+  document.addEventListener('click', e => { const l = e.target.closest('a[href^="https:"]'); if (l) { e.preventDefault(); parent.postMessage({ open: l.href }, '*'); } });
+  addEventListener('error', async e => {      // جوال ما قبل الفيديو من الرابط مباشرة: نجيبه كامل ونشغله
+    const v = e.target, u = v.currentSrc || v.src;
+    if (v.tagName !== 'VIDEO' || v.dataset.whole || !u || u.startsWith('blob:')) return;
+    v.dataset.whole = 1;
+    try { const r = await fetch(u); if (r.ok) { v.src = URL.createObjectURL(await r.blob()); if (v.closest('dialog[open]')) v.play().catch(() => {}); } } catch { /* النت مقطوع */ }
+  }, true);
+  addEventListener('message', e => { if (e.source === parent && e.data === 'pause') document.querySelectorAll('video').forEach(v => v.pause()); });
+}
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
@@ -34,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const loop = now => { if (seen && !document.hidden && !cd.open && now - last > 40) { last = now; paint((now - t0) / 1000); } requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
-    $('.play', co).onclick = e => { e.preventDefault(); if (!cv.src) cv.src = e.currentTarget.href; cd.showModal(); cv.currentTime = 0; cv.play().catch(() => {}); };
+    $('.play', co).onclick = e => { e.preventDefault(); if (!cv.src) cv.src = e.currentTarget.dataset.v || e.currentTarget.href; cd.showModal(); cv.currentTime = 0; cv.play().catch(() => {}); };
     $('button', cd).onclick = () => cd.close();
     cd.addEventListener('close', () => cv.pause());
     cv.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); $('.play b', co).textContent = 'اسمعه مرة ثانية'; });
@@ -49,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     if (co.dataset.state === 'working') poll();
     const a = $('.cshare', cd);
-    a.onclick = async e => {
+    if (a) a.onclick = async e => {
       const probe = new File([''], 'padel-coach.mp4', { type: 'video/mp4' });
       if (!navigator.canShare?.({ files: [probe] })) return;     // المتصفح ما يشارك ملفات: ينزل عادي
       e.preventDefault();
@@ -68,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
       P.i = bars.indexOf(b);
       $('b', P).textContent = `نقطة ${x.n}${x.res ? ': ' + x.res : ''}`;
       $('p', P).textContent = `${x.s}، من الدقيقة ${x.at}. ${x.note}`;
-      go.dataset.t0 = x.t0; go.dataset.t1 = x.t1;
+      go.dataset.t0 = x.t0; go.dataset.t1 = x.t1; go.hidden = !x.t0;
       $$('[data-step]', P).forEach(s => s.disabled = !bars[P.i + +s.dataset.step]);
       if (focus) b.focus();
     };

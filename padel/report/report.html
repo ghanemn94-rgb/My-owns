@@ -1,6 +1,6 @@
 {% macro ev(ids) %}
 {% set ids = ids | select('in', r.spans) | list %}{% if ids %}<span class="evs">{% for i in ids %}{% set s = r.spans[i] %}{% if s %}
-{% if pdf %}<span class="t">{{ clock(s[0]) }}</span>{% else %}<button type="button" class="t" data-t0="{{ s[0] }}" data-t1="{{ s[1] }}">شوفها {{ clock(s[0]) }}</button>{% endif %}
+{% if pdf %}<span class="t">{{ clock(s[0]) }}</span>{% else %}<button type="button" class="t" data-t0="{{ at(s[0]) }}" data-t1="{{ at(s[1]) }}">شوفها {{ clock(s[0]) }}</button>{% endif %}
 {% endif %}{% endfor %}</span>{% endif %}
 {% endmacro %}
 {% macro drill(d, seen, k) %}
@@ -11,8 +11,8 @@
 {% endmacro %}
 {% macro row(t, sub, val='', word=False) %}<summary><span class="nm"><h2>{{ t }}</h2>{% if sub %}<small>{{ sub }}</small>{% endif %}</span>{% if val != '' %}<strong{{ ' class="wd"'|safe if word else ' dir="ltr"'|safe }}>{{ val }}</strong>{% endif %}</summary>{% endmacro %}
 {% macro path(ps, live) %}{% set rows = flight(ps, 10 if live else 30) %}<div class="fly{{ ' live' if live }}{{ ' tiny' if rows[0]|length > 18 }}"{% if live %} role="group" aria-label="نقاط المباراة بالترتيب"{% else %} aria-hidden="true"{% endif %} style="--rows:{{ rows|length }}">{% for q in rows %}<div class="hop">{% for p in q %}{% set res = {'won': 'كسبتوها', 'lost': 'خسرتوها'}.get(p.cls, 'ما تأكدنا من نتيجتها' if r.ai else '') %}{% set s = many(p.n, 'ضربة', 'ضربتين', 'ضربات') %}
-<{{ 'button type="button"'|safe if live else 'span' }} class="b {{ p.cls }}" style="--h:{{ p.h }}%"{% if live %} data-t0="{{ p.t0 }}" data-t1="{{ p.t1 }}" data-n="{{ p.i }}" data-res="{{ res }}" data-s="{{ s }}" data-at="{{ clock(p.t0) }}" data-note="{{ p.note }}" aria-label="نقطة {{ p.i }}، {{ res + '، ' if res }}{{ s }}"{% endif %}><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 100C92 -33 8 -33 0 100"/></svg><i></i>{% if live or pdf %}<b>{{ p.i }}</b>{% endif %}</{{ 'button' if live else 'span' }}>{% endfor %}</div>{% endfor %}</div>{% endmacro %}
-{% macro clipbox(c) %}<video controls preload="metadata" playsinline src="{{ media }}/clip/{{ c.id }}#t=0.1" aria-label="{{ c.title }}"></video>{% endmacro %}
+<{{ 'button type="button"'|safe if live else 'span' }} class="b {{ p.cls }}" style="--h:{{ p.h }}%"{% if live %} data-t0="{{ at(p.t0) }}" data-t1="{{ at(p.t1) }}" data-n="{{ p.i }}" data-res="{{ res }}" data-s="{{ s }}" data-at="{{ clock(p.t0) }}" data-note="{{ p.note }}" aria-label="نقطة {{ p.i }}، {{ res + '، ' if res }}{{ s }}"{% endif %}><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 100C92 -33 8 -33 0 100"/></svg><i></i>{% if live or pdf %}<b>{{ p.i }}</b>{% endif %}</{{ 'button' if live else 'span' }}>{% endfor %}</div>{% endfor %}</div>{% endmacro %}
+{% macro clipbox(c) %}<video controls preload="metadata" playsinline src="{{ clip_url(c.id) }}#t=0.1" aria-label="{{ c.title }}"></video>{% endmacro %}
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -23,7 +23,8 @@
 </head>
 {% set T = r.text %}{% set first = T.priorities[0] if T.priorities %}{% set O = ' open' if pdf else '' %}
 <body{{ ' class="print"'|safe if pdf }}{% if m %} data-mid="{{ m.id }}"{% endif %}>
-<nav class="top"><a class="brand" href="/" aria-label="{{ brand.NAME }}، الرئيسية">{{ brand.MARK }}</a>{% if not pdf %}<span><a href="/">مبارياتي</a><a href="{{ media }}/pdf">PDF</a></span>{% endif %}</nav>
+<nav class="top">{% if static %}<span class="brand" role="img" aria-label="{{ brand.NAME }}">{{ brand.MARK }}</span>{% else %}<a class="brand" href="/" aria-label="{{ brand.NAME }}، الرئيسية">{{ brand.MARK }}</a>{% endif %}{% if not pdf and not static %}<span><a href="/">مبارياتي</a><a href="{{ media }}/pdf">PDF</a></span>{% endif %}</nav>
+{% if note %}<p class="demo">{{ note }}</p>{% endif %}
 <main>
 <header class="hero{{ ' solo' if not talk }}">
 <div class="lead"><p class="who">{{ r.name }} · جهة {{ r.side_name }} · {{ r.made }}</p>
@@ -34,12 +35,12 @@
 <p class="legend">{% if r.tally %}<span><i class="m won"></i>كسبتوا {{ r.tally.won }}</span><span><i class="m lost"></i>خسرتوا {{ r.tally.lost }}</span>{% endif %}<span>كل نطة نقطة</span></p></div>{% endif %}
 {% if talk %}<section class="coach" id="coach" data-url="{{ media }}/coach" data-state="{{ talk.state }}" aria-label="كوتشك الآلي">
 <svg class="face" viewBox="-40 104 720 740" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
-<a class="say play" data-on="ready"{{ ' hidden' if talk.state != 'ready' }} href="{{ media }}/coach{{ '?v=%s'|format(talk.v) if talk.state == 'ready' }}"><svg width="26" height="28" viewBox="0 0 24 26" aria-hidden="true"><path d="M3 1v24l20-12z" fill="currentColor"/></svg><span><b>اسمع كوتشك</b>شخصية مرسومة وصوت آلي</span></a>
-<div class="say" data-on="working"{{ ' hidden' if talk.state != 'working' }}><i class="spin" aria-hidden="true"></i><p aria-live="polite"><b>الكوتش يجهز كلامه</b><span class="pc">كمل تقريرك، وبنقول لك لما يجهز</span></p></div>
-<form class="say" data-on="none"{{ ' hidden' if talk.state not in ('none', 'failed') }} method="post" action="{{ media }}/coach"><p><b>{{ 'الفيديو ما كمل' if talk.state == 'failed' else 'خل الكوتش يشرح لك' }}</b>شخصية مرسومة وصوت آلي</p><button class="btn">{{ 'جرب مرة ثانية' if talk.state == 'failed' else 'جهّزه' }}</button></form>
+{% set say %}<svg width="26" height="28" viewBox="0 0 24 26" aria-hidden="true"><path d="M3 1v24l20-12z" fill="currentColor"/></svg><span><b>اسمع كوتشك</b>شخصية مرسومة وصوت آلي</span>{% endset %}{% if static %}<button type="button" class="say play" data-on="ready" data-v="coach.mp4">{{ say }}</button>{% else %}<a class="say play" data-on="ready"{{ ' hidden' if talk.state != 'ready' }} href="{{ media }}/coach{{ '?v=%s'|format(talk.v) if talk.state == 'ready' }}">{{ say }}</a>{% endif %}
+{% if not static %}<div class="say" data-on="working"{{ ' hidden' if talk.state != 'working' }}><i class="spin" aria-hidden="true"></i><p aria-live="polite"><b>الكوتش يجهز كلامه</b><span class="pc">كمل تقريرك، وبنقول لك لما يجهز</span></p></div>
+<form class="say" data-on="none"{{ ' hidden' if talk.state not in ('none', 'failed') }} method="post" action="{{ media }}/coach"><p><b>{{ 'الفيديو ما كمل' if talk.state == 'failed' else 'خل الكوتش يشرح لك' }}</b>شخصية مرسومة وصوت آلي</p><button class="btn">{{ 'جرب مرة ثانية' if talk.state == 'failed' else 'جهّزه' }}</button></form>{% endif %}
 </section>{% endif %}</header>
 
-{% if r.ask and not pdf %}<section class="ask"><p><b>نحتاج تأكيدك.</b> ما كنا متأكدين أي واحد أنت في {{ many(r.ask|length, 'نقطة', 'نقطتين', 'نقاط') }}.</p><a class="btn" href="{{ media }}/setup?t={{ r.ask[0].t }}">حدد نفسك فيها</a></section>{% endif %}
+{% if r.ask and not pdf and not static %}<section class="ask"><p><b>نحتاج تأكيدك.</b> ما كنا متأكدين أي واحد أنت في {{ many(r.ask|length, 'نقطة', 'نقطتين', 'نقاط') }}.</p><a class="btn" href="{{ media }}/setup?t={{ r.ask[0].t }}">حدد نفسك فيها</a></section>{% endif %}
 
 {% if first %}{% set clip = (r.clips|selectattr('kind', 'equalto', 'mistake')|selectattr('title', 'equalto', first.title)|list or [none])[0] %}<section class="one dark"><div class="w">
 <div class="txt"><p class="mut">{{ 'شغلك الجاي، وقلها لنفسك وقت اللعب' if first.cue and first.cue.split()|length <= 4 else 'شغلك الجاي' }}</p>
@@ -97,9 +98,9 @@
 {% for t in T.tactics %}<article><h3>{{ t.title }}</h3><p>{{ t.text }}</p>{{ ev(t.evidence) }}</article>{% endfor %}
 {% if T.partner %}<article><h3>التفاهم مع شريكك</h3><p>{{ T.partner }}</p></article>{% endif %}</div></details>{% endif %}
 
-{% if r.clips and not pdf %}<details id="clips">{{ row('مقاطعك', 'جاهزة للمشاركة', r.clips|length) }}<div class="in"><div class="clips">
-{% for c in r.clips %}<article>{{ clipbox(c) }}<h3>{{ c.title }}</h3><p><b>{{ {'best':'نقطة قوة','mistake':'صلحها','decision':'قرار أفضل','long':'نقطة طويلة'}[c.kind] }}.</b> {{ c.note }}</p>
-<p><a href="{{ media }}/clip/{{ c.id }}?share=1" download>نسخة للمشاركة (طولية)</a></p></article>{% endfor %}</div></div></details>{% endif %}
+{% if r.clips and not pdf %}<details id="clips">{{ row('مقاطعك', 'لقطات من لعبك' if static else 'جاهزة للمشاركة', r.clips|length) }}<div class="in"><div class="clips">
+{% for c in r.clips %}<article>{{ clipbox(c) }}<h3>{{ c.title }}</h3><p><b>{{ {'best':'نقطة قوة','mistake':'صلحها','decision':'قرار أفضل','long':'نقطة طويلة'}[c.kind] }}.</b> {{ c.note }}</p>{% if not static %}
+<p><a href="{{ media }}/clip/{{ c.id }}?share=1" download>نسخة للمشاركة (طولية)</a></p>{% endif %}</article>{% endfor %}</div></div></details>{% endif %}
 
 {% if T.fitness or r.fatigue or r.sensor %}<details id="fit"{{ O }}>{{ row('اللياقة', 'نبضك وقت اللعب', r.sensor.hr_play) if r.sensor and r.sensor.hr_play else row('اللياقة', 'من أول المباراة لآخرها') }}<div class="in">{% if T.fitness %}<p>{{ T.fitness }}</p>{% endif %}
 {% if r.sensor %}<dl class="score">{% if r.sensor.hr_play %}<div><dd>{{ r.sensor.hr_play }}</dd><dt>نبضك وقت اللعب</dt></div>{% endif %}{% if r.sensor.hr_max %}<div><dd>{{ r.sensor.hr_max }}</dd><dt>أعلى نبض</dt></div>{% endif %}<div><dd>{{ r.sensor.strokes }}</dd><dt>ضربات حستها الساعة</dt></div>{% if r.sensor.rot_p90 %}<div><dd>{{ r.sensor.rot_p90 }}</dd><dt>أسرع دوران لمعصمك (راد/ث)</dt></div>{% endif %}</dl>{% endif %}
@@ -120,7 +121,7 @@
 <section class="end"><h2>وش ما قدرنا نقيسه</h2><ul><li>تصويرك فئة {{ r.grade }}.</li>{% for x in r.missing + r.notes %}<li>{{ x }}</li>{% endfor %}</ul>
 {% if not pdf and m %}<p><b>فيه شيء غلط؟</b></p><div class="actions">{% if can_fix %}<a class="btn full" href="{{ media }}/fix">صحح الضربات والنقاط</a>{% endif %}<a class="btn" href="{{ media }}/setup">عدّل الملعب أو مكانك</a></div>{% endif %}</section>
 </main>
-{% if not pdf %}<dialog id="vd" aria-label="مقطعك"><video controls playsinline preload="none" data-src="{{ media }}/video"></video><button type="button" class="btn">إغلاق</button></dialog><div id="tip" hidden></div>
-{% if talk %}<dialog id="cd" aria-label="فيديو الكوتش"><video controls playsinline preload="none"></video><p class="actions"><a class="btn cshare" href="{{ media }}/coach?dl=1" download>شارك الفيديو</a><button type="button" class="btn">إغلاق</button></p></dialog>{% endif %}
-<script src="{{ base }}/ui.js"></script>{% if talk %}<script src="{{ base }}/coach.js"></script>{% endif %}{% endif %}
+{% if not pdf %}<dialog id="vd" aria-label="مقطعك"><video controls playsinline preload="none" data-src="{{ 'play.mp4' if static else media ~ '/video' }}"></video><button type="button" class="btn">إغلاق</button></dialog><div id="tip" hidden></div>
+{% if talk %}<dialog id="cd" aria-label="فيديو الكوتش"><video controls playsinline preload="none"></video><p class="actions">{% if not static %}<a class="btn cshare" href="{{ media }}/coach?dl=1" download>شارك الفيديو</a>{% endif %}<button type="button" class="btn">إغلاق</button></p></dialog>{% endif %}
+{% if not static %}<script src="{{ base }}/ui.js"></script>{% endif %}{% if talk %}<script src="{{ base }}/coach.js"></script>{% endif %}{% endif %}
 </body></html>
