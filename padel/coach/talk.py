@@ -1,10 +1,20 @@
-"""كلام الكوتش: جمل قصيرة تنبني من التقرير نفسه. ما فيها أي رقم إلا وهو مكتوب في التقرير."""
+"""كلام الكوتش: سوالف متصلة تنبني من التقرير نفسه. ما فيها أي رقم إلا وهو مكتوب في التقرير."""
 
 from __future__ import annotations
 
 import re
+from zlib import crc32
 
-MAX_WORDS = 92      # تقريبًا 45 ثانية كلام
+MAX_WORDS = 92      # تقريبًا 35 ثانية كلام
+SAY = dict(         # أكثر من صيغة عشان ما يتكرر نفس الكلام كل تقرير
+    good=("وأكثر شيء عجبني: {}.", "وفيها شيء حلو: {}.", "وأحلى ما فيها: {}."),
+    problem=("بس فيه شيء واحد أبيك تركز عليه: {}.", "بس فيه شغلة وحدة بتفرق معك: {}.", "بس أبيك تنتبه لشيء واحد: {}."),
+    fix=("الحل سهل: {}.", "وحلها بسيط: {}.", "المفروض تسوي كذا: {}."),
+    cue=("قل لنفسك وأنت تلعب: {}!", "وأنت تلعب ذكّر نفسك: {}!", "خلها في بالك وأنت تلعب: {}!"),
+    drill=("وهالأسبوع ابدأ بتمرين {}.", "وأول تمرين لك هالأسبوع: {}.", "وابدأ هالأسبوع بتمرين {}."),
+    level=("مستواك الحين تقريبًا {}.", "وأشوف مستواك الحين تقريبًا {}.", "ومستواك تقريبًا {}."),
+    bye=("يلا، بالتوفيق!", "يلا، أنتظر مباراتك الجاية!", "كمّل كذا، وبالتوفيق!"),
+)
 ONES = ["صفر", "واحد", "اثنين", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر",
         "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"]
 SHORT = {3: "ثلاث", 4: "أربع", 5: "خمس", 6: "ست", 7: "سبع", 8: "ثمان", 9: "تسع", 10: "عشر"}
@@ -86,38 +96,37 @@ def _big(t: str) -> str:
 
 
 def script(r: dict, demo: bool = False) -> list[dict]:
-    """demo: عندنا حركة محترف نعرضها مع الحل، ونسكت بعدها لحظة (hold) عشان تنشاف.
-    كل مقطع: kind، text (ينكتب)، say (ينقال)، parts (نفس النص مقسوم لو بينه سكتة)، big (رقم أو كلمة كبيرة)، clip (رقم مقطعك إذا فيه)."""
+    """demo: عندنا حركة محترف نعرضها مع الحل.
+    كل مقطع: kind، text (ينكتب)، say (ينقال)، join (يكمل نفس نفَس اللي قبله)، big (رقم أو كلمة كبيرة)، clip (رقم مقطعك إذا فيه)."""
     x, name = r["text"], r["name"].strip()
+    T, seed = x.get("talk") or {}, crc32(repr((name, x["headline"], [p["title"] for p in x["priorities"]])).encode())
+    ready = lambda k, t="": SAY[k][seed // 3 ** list(SAY).index(k) % 3].format(t.strip(" ."))
     arabic = bool(re.fullmatch(r"[\u0621-\u064a ]{2,20}", name)) and len(name.split()) <= 2
-    S = [dict(kind="hello", text=f"هلا {name}! أنا كوتشك الآلي." if arabic else "هلا! أنا كوتشك الآلي.")]
-    if x["headline"]:
-        S.append(dict(kind="headline", text=_end(x["headline"])))
-    if r["level"].get("ok"):
-        lo, hi = (f"{r['level'][k]:g}" for k in ("low", "high"))
-        S.append(dict(kind="level", text=f"مستواك تقريبًا {lo}." if lo == hi else f"مستواك تقريبًا بين {lo} و{hi}.", big=f"{r['level']['low']:.1f} – {r['level']['high']:.1f}", sub="من 7، تقدير أولي"))
-    if x["strengths"]:
-        s = x["strengths"][0]
-        S.append(dict(kind="good", text=f"أقوى شيء عندك: {_end(s['title'])}", more=_first(s["text"], 9), sub=s["title"], clip=_clip(r, "best")))
-    if x["priorities"]:
-        p = x["priorities"][0]
-        S.append(dict(kind="problem", text=f"وأهم شيء تشتغل عليه: {_end(p['title'])}" + (" شوف وش سويت." if _clip(r, "mistake", p["title"]) else ""), more=_first(p["why"], 9), sub=p["title"], clip=_clip(r, "mistake", p["title"])))
-        head = "والمفروض:" if demo else "الحل:"
-        S.append(dict(kind="fix", text=f"{head} {_end(p['fix'])}", sub=head.strip("و:"), parts=[head, _end(p["fix"])], hold=1.3 if demo else 0))
+    good, p = next(iter(x["strengths"]), None), next(iter(x["priorities"]), None)
+    S = [dict(kind="hello", text=(f"هلا {name}!" if arabic else "هلا!") + " شفت مباراتك" + ("،" if good else "."))]
+    if good:
+        S.append(dict(kind="good", join=True, text=_end(T.get("good") or ready("good", good["title"])), more="" if T.get("good") else _first(good["text"]), sub=good["title"], clip=_clip(r, "best")))
+    if p:
+        clip, why = _clip(r, "mistake", p["title"]), T.get("why", "")
+        text = _end(T.get("problem") or ready("problem", p["title"])) + ((" شف هنا، " if why else " شف هنا.") if clip else " " if why else "") + (why and _end(why))
+        S.append(dict(kind="problem", text=text if good else text.removeprefix("بس "), more="" if why else _first(p["why"], 3), sub=p["title"], clip=clip))
+        S.append(dict(kind="fix", text=_end(T.get("fix") or ready("fix", p["fix"])), sub="المفروض" if demo else "الحل", note=p["fix"].strip(" .")))
         cue = p["cue"].strip(" .!؟«»")
         if cue:
             short = len(cue.split()) <= 4
-            S.append(dict(kind="cue", text=f"وقت اللعب، قل لنفسك: {cue}!" if short else f"وعلامة إنك ضبطتها: {cue}.", big=cue + "!" if short else "", sub="قلها لنفسك" if short else "",
-                          parts=["وقت اللعب، قل لنفسك:", cue + "!"] if short else None))      # بينها سكتة، والجملة تطلع واضحة
+            S.append(dict(kind="cue", join=True, text=ready("cue", cue) if short else f"وعلامة إنك ضبطتها: {cue}.", big=cue + "!" if short else "", sub="قلها لنفسك" if short else ""))
     d = next((d for w in r["plan"]["weeks"] for s in w["sessions"] for d in s["drills"]), None)
     if d:
-        S.append(dict(kind="drill", text=f"ابدأ هذا الأسبوع بتمرين: {d['name'].strip(' .؟!')}.", big=f"{d['minutes']} د", sub=d["name"]))
-    S.append(dict(kind="bye", text="باقي المقاطع والخطة في تقريرك. بالتوفيق!"))
+        S.append(dict(kind="drill", text=ready("drill", d["name"].strip(" .؟!")), big=f"{d['minutes']} د", sub=d["name"]))
+    if r["level"].get("ok"):
+        lo, hi = (f"{r['level'][k]:g}" for k in ("low", "high"))
+        S.append(dict(kind="level", join=bool(d), text=ready("level", lo if lo == hi else f"بين {lo} و{hi}"), big=f"{r['level']['low']:.1f} – {r['level']['high']:.1f}", sub="من 7، تقدير أولي"))
+    S.append(dict(kind="bye", join=S[-1]["kind"] in ("drill", "level"), text=ready("bye")))
     _fit(S)
     for s in S:
-        s["say"], s["parts"] = spoken(s["text"]), s.get("parts") or [s["text"]]
-        s["big"] = s.get("big") or (_big(s["text"]) if s["kind"] in ("good", "problem", "headline") else "")
-        s["sub"], s["clip"] = s.get("sub", ""), s.get("clip")
+        s["say"] = spoken(s["text"])
+        s["big"] = s.get("big") or (_big(s["text"]) if s["kind"] in ("good", "problem") else "")
+        s["sub"], s["clip"], s["join"] = s.get("sub", ""), s.get("clip"), s.get("join", False)
     return S
 
 

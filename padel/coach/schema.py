@@ -70,6 +70,14 @@ class Stroke(S):
     evidence: list[str]
 
 
+class Talk(S):
+    """كلام الكوتش في الفيديو. ينقال بصوت، فلازم يكون سوالف متصلة مو عناوين."""
+    good: str = Field(description="أحلى شيء سواه. يكمل بعد «شفت مباراتك،». مثال: وشغلك عند الشبكة حلو. تتقدم بعد اللوب وتثبت مكانك، كمّل عليه.")
+    problem: str = Field(description="أول أولوية، جملة وحدة. مثال: بس فيه شيء واحد أبيك تركز عليه: تتأخر في تجهيز المضرب.")
+    why: str = Field(description="كم تكررت ووش تسوي فيه. مثال: صارت معك {{cause.late_preparation}} مرات، والكرة تجيك لاصقة في جسمك.")
+    fix: str = Field(description="وش المفروض يسوي. مثال: المفروض أول ما تعرف وين رايحة الكرة، لف كتفك على طول.")
+
+
 class ReportText(S):
     headline: str
     summary: str
@@ -80,3 +88,4 @@ class ReportText(S):
     partner: str
     fitness: str
     level_reason: str
+    talk: Talk | None = None

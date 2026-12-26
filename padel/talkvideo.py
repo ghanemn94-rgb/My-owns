@@ -22,7 +22,7 @@ from .report import render
 from .storage import MatchFiles
 
 FPS, W, H = 25, 1080, 1920
-GAP = 0.32                          # سكتة بين الجمل
+GAP, REST, TAIL = 0.32, 0.26, 1.2    # سكتة بين الفقرات، وأطول سكتة داخل الفقرة، ووقت الشعار في الأخير
 FILM = (40, 366, 1000, 562)         # مكان مقطعك في الصورة: x, y, w, h (نفس إطار talk.html)
 CAP = 34                            # حروف سطر الترجمة تقريبًا
 
@@ -80,30 +80,67 @@ def lines(text: str, a: float, b: float, rest: float = GAP, starts: list[float] 
     return [dict(text=p.rstrip("،.:"), t0=round(t[i], 3), t1=round(t[i + 1] if i + 1 < len(parts) else b + rest, 3)) for i, p in enumerate(parts)]
 
 
+def tight(x: np.ndarray, rate: int, most: float = REST) -> np.ndarray:
+    """نقصر أي سكتة طويلة داخل الكلام. نقص من نص السكتة، فأطراف الكلام ما تنلمس."""
+    h = rate // 100
+    e = np.sqrt((x[: len(x) // h * h].reshape(-1, h) ** 2).mean(1)) if len(x) >= h else np.zeros(0)
+    if not e.any():
+        return x
+    loud = np.flatnonzero(e > 0.05 * np.percentile(e, 95))
+    side = int(most * rate / 2)
+    cut = [(int(i * h) + side, int(j * h) - side) for i, j in zip(loud, loud[1:]) if (j - i) / 100 > most]
+    f, a, keep = np.linspace(0, 1, h // 2, dtype=np.float32), max(0, loud[0] - 4) * h, []
+    for i, j in [*cut, ((loud[-1] + 8) * h, 0)]:
+        q = x[a:i].copy()
+        if len(q) > 2 * len(f):
+            q[: len(f)] *= f
+            q[-len(f):] *= f[::-1]
+        keep.append(q)
+        a = j
+    return np.concatenate(keep)
+
+
+def breaths(segs: list[dict]) -> list[list[dict]]:
+    """المقاطع اللي تنقال بنفس واحد مع بعض."""
+    out: list[list[dict]] = []
+    for s in segs:
+        if s["join"] and out:
+            out[-1].append(s)
+        else:
+            out.append([s])
+    return out
+
+
+def said(g: list[dict]) -> str:
+    return " ".join(s["say"] for s in g)
+
+
 def compose(segs: list[dict], say=None) -> tuple[list[dict], np.ndarray, list[tuple]]:
-    """يسجل كل جملة ويحط وقتها. يرجع المقاطع بأوقاتها، والصوت كامل، ووقت كل حرف فيه."""
+    """يسجل كل فقرة بنفس واحد ويوزع وقتها على مقاطعها. يرجع المقاطع بأوقاتها، والصوت كامل، ووقت كل حرف فيه."""
     say = say or voice.speak
     t, X = 0.35, [np.zeros(int(0.35 * voice.RATE), np.float32)]
     out, letters = [], []
-    for s in segs:
-        s = dict(s, t0=round(t - (0.15 if out else 0.35), 3), lines=[])
-        for i, part in enumerate(s["parts"]):
-            text = talk.spoken(part)
-            x = say(text)
-            d, rest = len(x) / voice.RATE, GAP + s.get("hold", 0) if i + 1 == len(s["parts"]) else 0.22
-            al = [(u, t + a, t + b, w) for u, a, b, w in mouth.align(text, x, voice.RATE)]
-            letters += al
-            first = {}
-            for u, a, _, w in al:
-                if w >= 0 and u != "_":
-                    first.setdefault(w, a)
-            s["lines"] += lines(part, t, t + d, rest, [first[w] for w in sorted(first)])
-            X += [x, np.zeros(int(rest * voice.RATE), np.float32)]
-            t += (len(x) + int(rest * voice.RATE)) / voice.RATE
-        if s["big"] and s["kind"] in ("good", "problem"):       # الرقم ينط لما يقوله
-            s["at"] = round(next((q["t0"] for q in s["lines"] if s["big"].split()[0] in q["text"]), s["t0"]) - s["t0"], 3)
-        out.append(s)
-    X.append(np.zeros(int(0.7 * voice.RATE), np.float32))
+    for g in breaths(segs):
+        x = tight(say(said(g)), voice.RATE)
+        d = len(x) / voice.RATE
+        al = [(u, t + a, t + b, w) for u, a, b, w in mouth.align(said(g), x, voice.RATE)]
+        letters += al
+        first: dict[int, float] = {}
+        for u, a, _, w in al:
+            if w >= 0 and u != "_":
+                first.setdefault(w, a)
+        n = np.cumsum([0] + [len(mouth.words(s["say"])) for s in g])
+        L = np.cumsum([0] + [len(s["say"]) + 3 for s in g]) / sum(len(s["say"]) + 3 for s in g)
+        starts = [first[w] for w in sorted(first)] if len(first) == n[-1] else None
+        at = [t, *(starts[i] if starts else t + d * q for i, q in zip(n[1:-1], L[1:-1])), t + d]
+        for i, s in enumerate(g):
+            s = dict(s, t0=round(at[i] - 0.15, 3) if out else 0.0, lines=lines(s["text"], at[i], at[i + 1], GAP if i + 1 == len(g) else 0, starts and starts[n[i]:n[i + 1]]))
+            if s["big"] and s["kind"] in ("good", "problem"):       # الرقم ينط لما يقوله
+                s["at"] = round(next((q["t0"] for q in s["lines"] if s["big"].split()[0] in q["text"]), s["t0"]) - s["t0"], 3)
+            out.append(s)
+        X += [x, np.zeros(int(GAP * voice.RATE), np.float32)]
+        t += (len(x) + int(GAP * voice.RATE)) / voice.RATE
+    X.append(np.zeros(int((TAIL - GAP) * voice.RATE), np.float32))
     x = np.concatenate(X)
     for a, b in zip(out, out[1:] + [None]):
         a["t1"] = b["t0"] if b else round(len(x) / voice.RATE, 3)
@@ -195,9 +232,7 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
         show = demo.pick(top, ref, A, files.read_json("reviews_final.json"))
     script, a = talk.script(report, bool(show)), 0.25 if cast else 0.15        # a: نسبة الصوت من الشغل
     if cast:
-        for s in script:        # النموذج السعودي يسكت عند النقطتين لحاله، والجملة الكاملة نطقها أوضح من كلمتين
-            s["parts"] = [s["text"]]
-        texts = list(dict.fromkeys(talk.spoken(p) for s in script for p in s["parts"]))
+        texts = list(dict.fromkeys(said(g) for g in breaths(script)))
         try:
             sound, rate = cast.say(texts, lambda p: tick(a * p))
         except studio.StudioError as e:

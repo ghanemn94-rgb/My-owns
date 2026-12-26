@@ -8,7 +8,7 @@ from padel import benchmark, clips
 from padel.coach import facts as F
 from padel.coach import level, plan, progress, review, write
 from padel.coach.claude import Budget, Claude, CoachError, OverBudget
-from padel.coach.schema import Item, Priority, RallyReview, ReportText, Stroke
+from padel.coach.schema import Item, Priority, RallyReview, ReportText, Stroke, Talk
 from padel.metrics import METRICS
 from padel.storage import MatchFiles
 
@@ -60,6 +60,20 @@ def test_no_observation_without_real_evidence():
     assert [s.title for s in write.clean(rt, facts, ids, ok).strengths] == ["هـ"]
     # ضربة لاعب ثاني ما تصلح دليل
     assert "s01" not in ids and "s00" in ids
+
+
+def test_what_the_coach_says_follows_the_same_rules():
+    A, R, T, facts, _ = ctx()
+    ids, ok = write.evidence_ids(A, R), set(plan.allowed(PROFILE))
+    good = dict(good="وشغلك عند الشبكة حلو.", problem="بس تتأخر في التجهيز.", why="صارت معك {{cause.late_preparation}} مرات.", fix="لف كتفك على طول.")
+    assert write._errors(report(talk=Talk(**good)), facts, ids, ok) == []
+    bad = report(talk=Talk(**good | dict(why="صارت معك 12 مرة.", fix="لف كتفك " * 20)))
+    assert [e.split(":")[0] for e in write._errors(bad, facts, ids, ok)] == ["talk.why", "talk.fix"]
+    assert write.clean(bad, facts, ids, ok).talk.model_dump() == good | dict(why="", fix="")
+    lost = report(talk=Talk(**good), priorities=[Priority(title="أ", why="ب", fix="ج", cue="د", drills=["shadow_prep"], evidence=[]), *report().priorities])
+    assert write.clean(lost, facts, ids, ok).talk.model_dump() == dict(good=good["good"], problem="", why="", fix="")
+    assert write.clean(report(talk=Talk(**good), strengths=[Item(title="أ", text="ب", evidence=["s999"])]), facts, ids, ok).talk.model_dump() == good | dict(good="")
+    assert write.clean(report(), facts, ids, ok).talk is None
 
 
 class FakeAsk:

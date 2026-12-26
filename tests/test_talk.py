@@ -34,23 +34,48 @@ def test_numbers_are_said_in_words(a, b):
     assert talk.spoken(a) == b
 
 
+KINDS = ["hello", "good", "problem", "fix", "cue", "drill", "level", "bye"]
+
+
 def test_script_says_only_what_the_report_says():
     r = report()
     S = talk.script(r)
     known = set(re.findall(r"\d+(?:\.\d+)?", str(r)))
-    assert [s["kind"] for s in S] == ["hello", "headline", "level", "good", "problem", "fix", "cue", "drill", "bye"]
+    assert [s["kind"] for s in S] == KINDS
     assert all(n in known or f"{float(n):.1f}" in known for s in S for n in re.findall(r"\d+(?:\.\d+)?", s["text"] + s["big"]))
     assert not re.search(r"\d", " ".join(s["say"] for s in S))
     assert sum(len(s["say"].split()) for s in S) <= talk.MAX_WORDS
     k = {s["kind"]: s for s in S}
-    assert "آلي" in k["hello"]["text"] and k["problem"]["big"] == "8 مرات" and k["problem"]["clip"] == "c03" and k["good"]["clip"] == "c01" and k["cue"]["big"] == "لف بدري!"
+    assert k["hello"]["text"] == "هلا سالم! شفت مباراتك،" and k["problem"]["big"] == "8 مرات" and k["problem"]["clip"] == "c03" and k["good"]["clip"] == "c01" and k["cue"]["big"] == "لف بدري!"
+    assert "كوتش آلي" in (render.HERE / "talk.html").read_text(encoding="utf-8")      # ما يقولها بصوته، فلازم تبقى مكتوبة فوق طول الفيديو
+
+
+def test_coach_says_what_the_analyst_wrote_for_him():
+    T = dict(good="وشغلك عند الشبكة حلو. كمّل عليه.", problem="بس فيه شيء واحد أبيك تركز عليه: تتأخر في تجهيز المضرب.", why="صارت معك 8 مرات.", fix="المفروض لف كتفك على طول.")
+    r = report()
+    r["text"]["talk"] = T
+    k = {s["kind"]: s for s in talk.script(r)}
+    assert k["good"]["text"] == T["good"] and k["problem"]["text"] == f"{T['problem']} شف هنا، {T['why']}" and k["fix"]["text"] == T["fix"] and k["problem"]["big"] == "8 مرات"
+    r["clips"] = []
+    assert "شف هنا" not in talk.script(r)[2]["text"]        # ما يقول "شف" وما فيه شيء ينشاف
+    r["text"]["talk"] = T | dict(fix="")                    # جزء ناقص: جملة جاهزة مكانه
+    assert "لف كتفك أول ما تعرف جهة الكرة" in talk.script(r)[3]["text"]
+    r["text"]["strengths"] = []
+    assert talk.script(r)[1]["text"].startswith("فيه شيء واحد")
+
+
+def test_reports_do_not_all_sound_the_same():
+    say = {talk.script(report(name=n))[-1]["text"] for n in ("سالم", "فهد", "تركي", "ماجد", "راكان", "نواف", "بدر", "سعود")}
+    assert len(say) == 3 and talk.script(report()) == talk.script(report())
 
 
 def test_script_survives_thin_reports():
     r = report(level=dict(ok=False, why="ما فيه محلل"), clips=[], name="Sam <b>")
     r["text"] |= dict(headline="", strengths=[], priorities=[])
     S = talk.script(r)
-    assert [s["kind"] for s in S] == ["hello", "drill", "bye"] and "Sam" not in S[0]["text"]
+    assert [s["kind"] for s in S] == ["hello", "drill", "bye"] and "Sam" not in S[0]["text"] and not S[0]["join"]
+    r["plan"]["weeks"] = []
+    assert [s["join"] for s in talk.script(r)] == [False, False]
     long = report()
     long["text"]["priorities"][0]["why"] = "جملة طويلة تشرح المشكلة بالتفصيل الممل. " * 40
     assert sum(len(s["say"].split()) for s in talk.script(long)) <= talk.MAX_WORDS
@@ -78,8 +103,27 @@ def test_captions_cover_the_speech_in_order():
     end = len(x) / voice.RATE
     assert segs[0]["t0"] == 0 and segs[-1]["t1"] == pytest.approx(end, abs=0.01)
     assert all(a["t1"] == b["t0"] for a, b in zip(segs, segs[1:]))
+    assert [s["kind"] for s in segs] == KINDS
     L = [q for s in segs for q in s["lines"]]
     assert all(a["t0"] < a["t1"] <= b["t0"] + 0.01 for a, b in zip(L, L[1:])) and max(len(q["text"]) for q in L) <= 46
+
+
+def test_long_pauses_get_short_and_speech_stays():
+    sr = voice.RATE
+    s = lambda t: np.zeros(int(sr * t), np.float32)
+    v = 0.4 * np.sin(2 * np.pi * 180 * np.arange(sr) / sr).astype(np.float32)
+    y = talkvideo.tight(np.concatenate([s(0.5), v, s(0.9), v, s(0.15), v, s(0.6)]), sr)
+    loud = (y[: len(y) // 441 * 441].reshape(-1, 441) ** 2).mean(1) > 0.001
+    assert 3 * 0.98 < loud.sum() / 100 <= 3.02                                              # الكلام نفسه ما نقص
+    assert len(y) / sr == pytest.approx(3 + talkvideo.REST + 0.15 + 0.12, abs=0.05)         # وبس السكتات الطويلة قصرت
+    assert np.abs(np.diff(y)).max() < 0.05 and not talkvideo.tight(s(1), sr).any() and len(talkvideo.tight(s(0), sr)) == 0
+
+
+def test_one_breath_is_one_recording():
+    segs = talk.script(report())
+    texts = []
+    out, _, _ = talkvideo.compose(segs, lambda t: (texts.append(t), tone(t))[1])
+    assert len(texts) == 4 and " ".join(texts) == " ".join(s["say"] for s in segs) and all(s["t1"] > s["t0"] for s in out)
 
 
 @pytest.mark.skipif(not render.chromium(), reason="يحتاج متصفح")
