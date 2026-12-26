@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grow padel: تقريرك</title>
-<meta name="claude:search" content="صفحة تحليل بادل بالعربي: تقرير تفاعلي عن اللعب ومعه فيديو مدرب مرسوم يشرح أهم خطأ، وشاشة يرسل منها اللاعب مقطعه أو رابطه ويجاوب على ثلاث أسئلة ويتابع حالته. خلفية خزامى وأصفر كرة البادل. Padel match report, coach video and clip upload.">
+<meta name="claude:search" content="صفحة تحليل بادل بالعربي: تقرير تفاعلي عن اللعب ومعه فيديو كوتش آلي يشرح أهم خطأ، وشاشة يرسل منها اللاعب مقطعه أو رابطه ويجاوب على ثلاث أسئلة ويتابع حالته، وشاشة يسجل فيها صوته للكوتش. خلفية خزامى وأصفر كرة البادل. Padel match report, coach video and clip upload.">
 <meta name="theme-color" content="{{ brand.THEME }}">
 <link rel="stylesheet" href="static/fonts.css"><link rel="stylesheet" href="static/theme.css"><link rel="stylesheet" href="link.css">
 </head>
@@ -16,7 +16,6 @@
 
 <main id="send" hidden>
 <h1>أرسل مقطعك</h1>
-<a class="row" href="#voice"><span><b>صوت الكوتش</b><small>خله يتكلم بصوتك</small></span></a>
 <form id="f" novalidate>
 <div class="seg" role="group" aria-label="من وين المقطع"><button type="button" data-from="phone" aria-pressed="true">من جوالك</button><button type="button" data-from="drive" aria-pressed="false">رابط Drive</button></div>
 <div data-of="phone"><label class="pickfile" id="pf"><input type="file" id="file" accept="video/*" multiple><span>اختر المقطع</span></label>
@@ -33,17 +32,21 @@
 
 <section id="mine" hidden><h2>مقاطعك</h2><ul id="list" class="list"></ul></section>
 
+<a class="row" href="#voice"><span><b>صوت الكوتش</b><small>خله يتكلم بصوتك</small></span></a>
+
 <section><h2>عشان يطلع التحليل أدق</h2><ul class="tips"><li>حط الجوال خلف الزجاج بالنص، ثابت وبالعرض.</li><li>خل الملعب كامل بالصورة، والصوت شغال.</li><li>خذ موافقة اللي معك.</li></ul></section>
 </main>
 
 <main id="voice" hidden>
 <h1>صوت الكوتش</h1>
-<p>صور نفسك وأنت تتكلم 30 إلى 40 ثانية. ناخذ صوتك بس، وصورتك ما نستخدمها.</p>
+<p>سجل 30 ثانية وأنت تتكلم، مو وأنت تلعب. ناخذ صوتك بس، ووجهك ما نستخدمه.</p>
 <section><h2>وش تقول؟</h2><p>سولف كأنك تكلم خويك بعد المباراة. هذي الفكرة، وقلها بطريقتك:</p>
 <blockquote>هلا! شفت مباراتك، وشغلك عند الشبكة حلو. بس فيه شيء واحد أبيك تركز عليه: تتأخر في تجهيز المضرب، والكرة تجيك لاصقة في جسمك. أول ما تعرف وين رايحة الكرة، لف كتفك على طول. وهالأسبوع ابدأ بتمرين التجهيز، ويلا، بالتوفيق!</blockquote></section>
 <form id="vf" novalidate>
-<div><label class="pickfile"><input type="file" id="vfile" accept="video/*"><span>صور نفسك أو اختر فيديو</span></label><p id="vname" class="mut"></p></div>
-<button class="main" id="vok">أرسل صوتك</button>
+<div id="vsee" hidden><video id="vplay" controls playsinline></video><p><b>اسمعه قبل ما ترسله.</b> لازم تكون تتكلم فيه.</p></div>
+<button class="main" id="vok" hidden>أرسل صوتك</button>
+<label class="pickfile main" id="vcl"><input type="file" id="vcam" accept="video/*" capture="user"><span>افتح كاميرا السيلفي وتكلم</span></label>
+<label class="own"><input type="file" id="vfile" accept="video/*"><span>عندي فيديو جاهز</span></label>
 <p id="vmsg" role="status"></p>
 <p class="mut">بإرسالك توافق إن الكوتش يتكلم بصوتك. سجل صوتك أنت بس.</p>
 </form>

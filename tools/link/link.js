@@ -5,7 +5,7 @@
   const BUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.6/dist/bundles/mediabunny.min.mjs';
   const DRIVE = /^https:\/\/(drive|docs)\.google\.com\/(file\/d\/|open\?id=|uc\?(.*&)?id=)[\w-]{20,}/;
   const STATE = { sent: 'وصل. ننتظر نبدأ فيه', working: 'نحلله الحين', done: 'تقريرك جاهز', problem: 'ما ضبط' };
-  const VOICE = { sent: 'وصل. ننتظر نبدأ فيه', working: 'نجهز صوتك الحين', done: 'الكوتش يتكلم بصوتك', problem: 'ما ضبط' };
+  const VOICE = { sent: 'وصل', working: 'نجهز صوتك الحين', done: 'الكوتش يتكلم بصوتك', problem: 'ما ضبط' };
   const rep = $('#rep'), send = $('#send'), voice = $('#voice'), go = $('#go'), pick = $('#pick'), msg = $('#msg'), ok = $('#ok');
   let reports = [], db = null, store = null, files = [], from = 'phone', busy = false, ready = false;
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -120,16 +120,22 @@
   };
 
   // صوت الكوتش: تسجيل واحد، والجديد يجي فوق القديم
-  const AGAIN = 'صور من جديد، 40 ثانية تكفي.', NEED = 12;
-  const vfile = $('#vfile'), vok = $('#vok'), vmsg = $('#vmsg');
+  const AGAIN = 'سجل من جديد، 30 ثانية تكفي.', NEED = 12;
+  const vok = $('#vok'), vmsg = $('#vmsg'), vplay = $('#vplay');
+  let mine = null;
   const long = f => new Promise(r => { const v = el('video'), u = URL.createObjectURL(f), end = d => { clearTimeout(t); URL.revokeObjectURL(u); r(d); }, t = setTimeout(end, 5000, NaN); v.preload = 'metadata'; v.onloadedmetadata = () => end(v.duration); v.onerror = () => end(NaN); v.src = u; });
-  vfile.onchange = () => { const f = vfile.files[0]; vmsg.textContent = ''; $('#vname').textContent = f ? `${f.name} · ${size(f.size)}` : ''; };
+  const take = f => {        // نعرض التسجيل عليه قبل الإرسال، عشان ما ينرسل مقطع ثاني بالغلط
+    if (vplay.src) { URL.revokeObjectURL(vplay.src); vplay.removeAttribute('src'); vplay.load(); }
+    mine = f; $('#vsee').hidden = vok.hidden = !f; $('#vcl').classList.toggle('again', !!f);
+    $('#vcl span').textContent = f ? 'سجل من جديد' : 'افتح كاميرا السيلفي وتكلم';
+    if (f) vplay.src = URL.createObjectURL(f);
+  };
+  for (const i of [$('#vcam'), $('#vfile')]) i.onchange = () => { const f = i.files[0]; if (f && !busy) { vmsg.textContent = ''; take(f); } i.value = ''; };
   $('#vf').onsubmit = async e => {
     e.preventDefault();
-    const f = vfile.files[0], stop = t => { vmsg.textContent = t; };
-    if (busy) return;
-    if (!f) return stop('صور نفسك أو اختر فيديو أول.');
-    busy = vok.disabled = true;
+    const f = mine, stop = t => { vmsg.textContent = t; };
+    if (busy || !f) return;
+    busy = vok.disabled = true; vplay.pause();
     stop('لحظة، نتصل بالرابط.');
     await linked;
     try {
@@ -141,7 +147,7 @@
       const a = await store.upload(b);
       try { await db.collection('voice').add({ name: 'تسجيل صوتك', asset: a.id, size: a.sizeBytes, status: 'sent', note: '', at: new Date().toISOString() }); }
       catch (x) { store.delete(a.id).catch(() => {}); throw x; }
-      vfile.value = ''; $('#vname').textContent = '';
+      take(null);
       stop('وصل. ارجع لمحادثتنا واكتب: أرسلت');
     } catch (x) { stop(why(x, AGAIN)); }
     busy = vok.disabled = false;

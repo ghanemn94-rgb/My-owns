@@ -124,7 +124,7 @@ def test_coach_voice_is_sent_apart_from_clips_and_can_be_deleted(tmp_path):
 
     def send(name):
         b = base64.b64encode((tmp_path / f"{name}.mp4").read_bytes()).decode()
-        tab.js(f"(()=>{{const d=new DataTransfer();d.items.add(new File([Uint8Array.from(atob('{b}'),c=>c.charCodeAt(0))],'me.mp4',{{type:'video/mp4'}}));vfile.files=d.files;vfile.onchange();vok.click();return 1}})()", wait=True)
+        tab.js(f"(()=>{{const d=new DataTransfer();d.items.add(new File([Uint8Array.from(atob('{b}'),c=>c.charCodeAt(0))],'me.mp4',{{type:'video/mp4'}}));const i=document.querySelector('#vcam');i.files=d.files;i.onchange();if(vsee.hidden||vok.hidden)throw Error('no preview');vok.click();return 1}})()", wait=True)
         wait("!vok.disabled")
         return tab.js("vmsg.textContent", wait=True)
 
@@ -133,8 +133,9 @@ def test_coach_voice_is_sent_apart_from_clips_and_can_be_deleted(tmp_path):
         tab.call("Page.addScriptToEvaluateOnNewDocument", source=FAKE)
         tab.call("Page.navigate", url=(tmp_path / "site" / "index.html").as_uri() + "#voice")
         wait("window.CB?.voice&&!voice.hidden")
+        assert tab.js("[vok.hidden,document.querySelector('#vcam').getAttribute('capture')]", wait=True) == [True, "user"]
         assert "قصير" in send("short") and tab.js("LOG.length", wait=True) == 0
-        assert "أرسلت" in send("long") and tab.js("[LOG,ROWS.clips||0,ROWS.voice[0].asset,vmine.hidden,mine.hidden]", wait=True) == [[["upload", "video/mp4"]], 0, "a1", False, True]
+        assert "أرسلت" in send("long") and tab.js("[LOG,ROWS.clips||0,ROWS.voice[0].asset,vmine.hidden,document.querySelector('#mine').hidden,vsee.hidden]", wait=True) == [[["upload", "video/mp4"]], 0, "a1", False, True, True]
         tab.js("(vlist.querySelector('.x').click(),1)", wait=True)          # ضغطة وحدة ما تحذف
         assert tab.js("ROWS.voice.length", wait=True) == 1
         tab.js("(vlist.querySelector('.x').click(),1)", wait=True)
