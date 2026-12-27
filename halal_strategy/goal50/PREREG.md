@@ -49,3 +49,9 @@ Round 5, second note, written before any opening (2026-12-27, about 19:35 UTC):
 - MIX stays one third stack, ranker, adaptive. All four tracks and the mix are opened in one go, once, with open5.py (it refuses to run twice or after a file change). That makes 5 openings in this round, about 25 crypto rules in all on 2021-2026.
 - What I expect: 10-25%/yr, about 5% chance for the primary to be MET.
 - "learned" was audited (clean, no change). Frozen files and their md5 are in round5/frozen5.json; the commit that carries this line was pushed before the opening.
+
+# Round 5c (2026-12-27, about 20:50 UTC), written before any price of these coins was downloaded
+- Lead: module t2 of the frozen stack (calm leaders under a two-horizon breadth gate), seen AFTER the round 5 opening. On Binance it gave 60.5%/yr from 2021 (neighbour median 53.2) and 5.8% from 2022, so it cannot pass on Binance whatever happens here.
+- New data: coins on KuCoin spot (delisted ones included, from its public archive) that never had a USDT or BTC pair on Binance spot. Same code, same parameters, same 40 neighbours (draws 1-40), same costs 0.15% a side (0.30% also shown), same eligibility (90 days, 30-day median volume >= $3m, on KuCoin alone). BTC is not allowed as a pick. Token screen by project type, done by name and category before any return is computed.
+- Confirmed = neighbour median >= 60%/yr from 2021 AND from 2022. Selection skill = central setting above the 95th percentile of 200 random books under the same gate, in both windows. Otherwise the lead is dropped as a route to 60%.
+- One run. Expectation: not confirmed (these coins are smaller than Binance's).
