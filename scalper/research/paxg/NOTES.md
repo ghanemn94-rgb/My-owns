@@ -40,6 +40,9 @@ Design to 2026-06, rules hashed, one look at 2026-07..11 (months already used fo
 
 What this does and does not show: no rule tested here, and nothing found in the published record, gives .3 %/day on PAXG after costs. It is not a proof that nobody can.
 
+## Forward test
+`scalper/paxg/forward.py`, rules and verdict in `../freeze/FREEZE10.md`, counted from 2026-12-28, judged on the first 182 days. It repairs the fill defect of core.py.
+
 ## Data notes
 * No clean data are left for PAXG. Any new idea can only be proven forward on paper.
 * The London fix series 1970-2009 is an unofficial public copy of a series FRED withdrew. It is not stored here. One researcher first pulled about 10,700 daily values from the World Gold Council chart service, then read that this history needs a licence, deleted them and used them for nothing.
