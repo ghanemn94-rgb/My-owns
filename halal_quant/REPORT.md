@@ -1,6 +1,6 @@
 # Halal US equities at 0.30% a day: test result
 
-**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E. A third and deeper search found a method that made 0.336% a day in the years it was built on, then lost 78% on 2021–2026: see section F. A fourth search demanded that rules work in two separate periods. Its best rule made 0.12% a day on 2021–2026, still well short: see section G.
+**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E. A third and deeper search found a method that made 0.336% a day in the years it was built on, then lost 78% on 2021–2026: see section F. A fourth search demanded that rules work in two separate periods. Its best rule made 0.12% a day on 2021–2026, still well short: see section G. A fifth search put scalping, day trading, swing, overnight, momentum and long-term rules in one cash account, against a target of 10% a month. It averaged 1.8% a month on years it was not tuned on: see section H.
 
 ![Growth of $50,000 out of sample, and the 48 parameter variants before and after 2021](results/oos_overview.png)
 
@@ -414,6 +414,97 @@ Making $150 a day at SPUS's pace of 0.053% takes about $283,000 of capital. With
 - **April to December 2026 has daily prices only.** The night rule needs intraday prices, so it could not be tested there.
 
 **Reproduce.** `deep/old_panel.py` builds 2003–2013, `deep/two_*.py` hold the families, `deep/stack.py` the shared account, `deep/lock4.py run` the locked test and `deep/lock4_after.py` the checks on it. The frozen rules are in `FROZEN_FOURTH.json`.
+
+---
+
+## H. Fifth search: one account that mixes every style, against 10% a month
+
+**The 10% a month target was missed by a wide margin.** The hybrid averaged 1.8% a month after costs over 132 months its rules were not tuned on. SPY averaged 0.6% over the same months. Doubling the assumed trading costs cuts the hybrid to 0.3% a month, and removing its five best stocks in each period cuts it to 0.2%. I would not trade it with the $50,000.
+
+![Average month of the hybrid and of SPY in the two periods it was built on and the three it was not, against the 10% target. Labels are in Arabic](results/hybrid/hybrid_ar.png)
+
+### What was built
+
+One plain cash account: long only, no borrowing, no options, no interest on idle money. Money from a sale cannot fund another same-day round trip until it settles the next day. No order is larger than 1% of a stock's daily dollar volume, and no purchase takes a stock above half the account. In 2021–2026 one stock was about half the account on at least a quarter of all nights.
+
+| Style | Rule |
+|---|---|
+| Scalping | After a weak open, five hard-hit large names from 09:35 to 10:30. After a strong open, five active names from 15:30 to the close |
+| Day trading | Results-day gaps near the 52-week high, plus two model picks, from 09:35 to 15:50 |
+| Swing | Large results gaps near the high, held up to 40 sessions with a trailing stop |
+| Results burst | The morning's largest results gap, 09:35 to 15:30 the next day |
+| Overnight | One model pick bought at the close and sold at the next open |
+| Momentum | Five leading stocks in leading groups. Buys only while SPY is above its 200-day average |
+| Long-term | Twelve of the most traded halal companies that beat SPY over the past year, reviewed twice a year |
+
+**How money moves between them.** Each month the account compares 210 ways of splitting the money and leans towards those that have grown most so far. Money idle in the evening goes to the overnight style. I also tried moving money by market conditions such as trend and volatility. That raised the average month in the design years only by putting most of the money in one stock. With the half-account limit it did worse than the simple method, so it was dropped. Market conditions still decide some trades: momentum waits for SPY to be above its 200-day average, the careful overnight version waits until most stocks are rising, and scalping needs an unusually weak or strong open.
+
+### The locked test
+
+The rules were chosen on 2005–2013 and 2015–2020 and pushed in commit `831f4cd`. Each other period was then run once. $50,000 start in each.
+
+| Average month, net of costs | Built on: 2005–13 / 2015–20 | 1998–2002 | 2021–Mar 2026 | Apr–Dec 2026 | All months not tuned on |
+|---|---|---|---|---|---|
+| **Hybrid** (primary) | 3.6% / 4.1% | 1.3% | 2.2% | 2.4% | **1.8%** |
+| Hybrid, careful overnight | 3.0% / 3.5% | 1.0% | 1.9% | 1.8% | 1.5% |
+| Four styles, fixed quarters | 3.0% / 2.8% | 1.0% | 0.0% | 0.1% | 0.5% |
+| Equal split of all styles | 3.3% / 3.2% | 0.6% | 0.9% | 1.4% | 0.8% |
+| SPUS, buy and hold | launched Dec 2019 | not launched yet | 1.2% | 1.7% | |
+| SPY, buy and hold | 0.4% / 1.1% | 0.0% | 1.1% | 1.6% | 0.6% |
+
+| Primary hybrid | 1998–2002 | 2021–Mar 2026 | Apr–Dec 2026 |
+|---|---|---|---|
+| $50k becomes | $97,599 | $155,937 | $60,595 |
+| The index fund | $45,507 (SPY) | $100,580 (SPUS) | $57,642 (SPUS) |
+| Max drawdown | −45% | −53% | −24% |
+| Average month at double cost | 0.4% | 0.1% | 1.3% |
+| Average month, trading one step later | 0.9% | 0.9% | not comparable |
+| Average month without its best five stocks | 0.5% | 0.1% | −1.5% |
+
+SPY is shown without dividends in 2005–2013 and 1998–2002, which understates it by roughly 0.1–0.2% a month there. In April to December 2026 the delay test moved only the 09:35 purchases, not the overnight trades that made most of the profit.
+
+- **Range.** Resampling the 132 months gives a 95% range of 0.3% to 3.3% a month. None of 10,000 resamples averaged 10%.
+- **It can look like it works.** 13% of the months made 10% or more, and 42% lost money. The twelve months to August 2026 averaged 10.3%. No calendar year averaged more than 4.6% a month.
+- **Before the test I expected about 1.5% a month, between 0 and 3%.** That estimate is in the frozen file.
+- **The 1998–2002 figure is not a history anyone could have traded.** Its models learned from 2003–2020, so it tests whether the patterns carry over to another era. I named it the main version before the test.
+- **A version that learned only from earlier years did better.** It averaged 4.7% a month in 1999–2002, still under half the target, and 0.5% at double cost. All of the gain came in 1999 and 2000. It then lost 28% in 2001 and 39% in 2002. Using it instead would lift the overall average to 3.2% a month.
+
+### Which styles held up
+
+| Average month alone, net | Built on: 2005–13 / 2015–20 | 1998–2002 | 2021–Mar 2026 | Apr–Dec 2026 |
+|---|---|---|---|---|
+| Results burst | 2.1% / 3.2% | could not trade | 3.7% | could not trade |
+| Long-term | 1.0% / 1.9% | 0.9% | 1.9% | 4.9% |
+| Overnight | 3.3% / 2.6% | 3.1% | 1.5% | 3.1% |
+| Swing | 3.1% / 3.2% | could not trade | 0.8% | 3.6% |
+| Momentum | 3.1% / 3.0% | 0.3% | 0.1% | −2.5% |
+| Scalping | 0.3% / 0.7% | 1.6% | 0.1% | −0.1% |
+| Day trading | 2.6% / 3.0% | 1.1% | −0.5% | −1.2% |
+
+- **In practice it was not a mix in 2021–2026.** Results bursts and overnight trades made all of the profit up to March 2026. The hybrid never placed a scalping or long-term trade, because their shares of about 1% and 3% fell under the $500 minimum order.
+- **Scalping has made almost nothing since 2005.** It earned 1.6% a month in 1998–2002, when daily swings were large.
+- **Day trading lost money after 2020.** Momentum averaged 0.1% a month in 2021–March 2026 but ended with less than it started, after an 80% drawdown.
+- **Results bursts did best in 2021–2026,** with a 46% drawdown. One trade in AAOI gained 44% and made two fifths of the profit this style added.
+- **The long-term style is a basket of large technology names.** It rose and fell with them, and was down 78% at the worst in 1998–2002.
+
+### Why 10% a month is out of reach here
+
+10% a month compounds to 214% a year. The hybrid's return was 0.8 times its risk (Sharpe ratio). At that ratio, even unlimited borrowing at the ideal size could compound at only about 38% a year, near 2.7% a month. Reaching 10% needs a ratio of at least 1.5, kept up in years nobody has seen.
+
+The search logged 3,228 variants on the design years. With the most generous cost assumption, the best averaged 5.3% a month in its weaker period.
+
+### Checks and limits
+
+- **Look-ahead.** A separate reviewer re-derived most styles on the design years and re-ran them on data cut off at chosen dates. The timing faults it found in the account were fixed before the freeze. The final scalping rule and the 09:35 results gaps were covered only by my own cut-off tests. The reviewer's account simulator, run on the locked trades, ends within 4% of mine in every period.
+- **Halal status is my screen, not a ruling.** Every 2021–2026 purchase passed it at the previous close. Abyan's current ratings disagree on 9 of the 24 stocks that made the most money: PL, CRWV, AXTI, FROG, ACMR, GWRE, ITRI and REAL are rated not halal, and LASR doubtful. Leaving those out, with SMCI and VST, cuts 2021–2026 from 2.2% to 1.0% a month, below SPUS at 1.3%. This check is harsh, because I looked up mostly winners.
+- **1998–2002 is a partial test.** There is no results calendar that far back. The swing and burst styles could not trade, and day trading ran only on its model picks. Debt ratios do not exist either, so only the business screen applies.
+- **April to December 2026 is short and partial.** The account still set aside about 60% of its money for the burst style, which could not trade. That money went to the overnight style at night, which made 80% of the profit. Without that allocation the average is 2.8% a month. Before October, 09:35 prices are estimated from the opening price.
+- **2021–2026 is not fully fresh.** Earlier tests used these years, and close versions of the overnight, swing and day-trading styles had already been scored on 2021–March 2026. I knew roughly how they did when I built the hybrid. The frozen file calls April–December 2026 "never touched", which is wrong: sections A to D and part of G had used it. Only 1998–2002 had never been opened.
+- **Survivorship.** Prices include companies that later disappeared. From April 2026 they are closed at their last price, and 30% below it if they had already collapsed. Many of them lack intraday prices in those months, so the overnight style could rarely pick them. Companies listed after March 2026 are missing.
+- **Settlement is today's.** I assume next-day settlement in every year. Until May 2024 it took two or three days, so a cash account could not have reused money this fast.
+- **Dividends on individual stocks are ignored,** and purification is not modelled.
+
+**Reproduce.** `hybrid/panel.py` loads the data, `hybrid/s_*.py` hold the styles and the allocator, `hybrid/account.py` the cash account, `hybrid/lock_hybrid.py ERA` the locked test and `hybrid/lock_after.py` the checks on it. The frozen rules are in `FROZEN_HYBRID.json`; every logged variant is in `results/hybrid/`.
 
 ---
 
