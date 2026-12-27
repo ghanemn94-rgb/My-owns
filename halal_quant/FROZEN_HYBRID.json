@@ -1,0 +1,267 @@
+{
+ "frozen_on": "2026-12-27",
+ "statement": "Hybrid cash-only halal strategy, goal 10% average month. Written and pushed before any hybrid rule was scored on a locked era. One run per era: python3 hybrid/lock_hybrid.py oos | nineties | ninetiesown | fresh. Nothing below may change afterwards, whatever comes out.",
+ "account": "hybrid/account.py: one plain cash account, $50,000 compounded, long only, no leverage, no shorting, no options, idle cash 0%. T+1: sale money may buy something held overnight, never a same-day round trip; proceeds of a clock slot are usable from the next slot, 15:50 sales never pay for the closing auction. Costs: half-spread by liquidity x 2 near the open, x 1 near the close, impact 0.5 x volatility x sqrt(order/dollar volume), $0.015 a share, minimum $1.89, + 15% VAT. Orders at most 1% of the 20-day dollar volume, at most 50% of the account in one name.",
+ "sleeves": {
+  "scalp": "s_scalp.scalp(D,'BC'): market opens 2% or more down -> five weakest large names 09:35-10:30; market opens 1.5% or more up -> five most traded names 15:30-close",
+  "day": "s_day.day(D): results gap-ups near the 52-week high at 09:35 (at most half of the budget each), then the two best names of a walk-forward model at 09:35; all sold at 15:50. Without pre-market volume: vol=False. Without results calendar: model part only",
+  "swing": "s_swing.swing(D): results gap-ups >= 8-9% near the high, 09:35, at most 4 names, up to 40 sessions, trailing stop of 8 daily standard deviations",
+  "burst": "s_swing.burst(D): the largest results gap of the morning, 09:35 to 15:30 of the next day; needs pre-market volume",
+  "night": "s_swing.night(D): walk-forward model, bought in the closing print, sold in the next opening print. universal: best name every evening; calm and simple: two names, only when more than half of the screened stocks were above their 50-day average",
+  "momentum": "s_trend.momentum(D): five leading names of leading groups, one checked each weekday, buys only when SPY is above its 200-day average, 30% trailing stop",
+  "long": "s_trend.longterm(D): twelve of the most traded halal companies, reviewed twice a year"
+ },
+ "architectures": {
+  "universal": "PRIMARY. s_alloc.hybrid(D,'universal'): seven sleeves; monthly weights = average of all 210 splits in steps of 25%, each weighted by (its past wealth)^2; idle evening money goes to the night sleeve",
+  "calm": "s_alloc.hybrid(D,'calm'): the same with the careful night sleeve",
+  "simple": "s_alloc.hybrid(D,'simple'): fixed quarters of day, swing, momentum and careful night"
+ },
+ "eras": {
+  "oos": "2021-01-01..2026-03-31. Walk-forward models (year y learned from 2003..y-1). NOT virgin: used four times before for other rules by the same author; the kinds of sleeves (night, results gaps, momentum) and their rough results there were known when this search began, the parameters and weights were chosen on 2005-2020 only",
+  "nineties": "1998-01-01..2002-12-31. Never touched before. No results calendar (swing, burst and part of day cannot trade), business screen only (no debt ratios exist), models of 2003-2020 (transfer, not a causal history); ninetiesown: models fitted inside the era only, scored 1999-2002. Price in sixteenths / thirty-seconds: half-spread at least half a tick",
+  "fresh": "2026-04-01..2026-12-24. Never touched before. No pre-market volume (burst cannot trade); 09:35 price before October = opening print x (1 + mean move open to 09:35 of the same sleeve in the design eras); 15:50 = closing print"
+ },
+ "repaired_before_freeze": "panel.repair (bad prints, invented splits) on all eras; excluded in 2021-2026: E (Eni under a wrong company), ECO (same), SAFE (prices of another company), TASK from 2026-03-20 (dividend adjusted twice). Found by data checks only, no rule result was looked at.",
+ "fixes_after_the_independent_check": [
+  "15:50 sales no longer pay for the closing auction",
+  "reserve for the morning uses the weight known that day",
+  "night models refitted on the repaired panels",
+  "nothing is bought in the opening auction any more (day at 09:35, scalp = parts B and C)",
+  "market-state allocator dropped, fixed simple version added"
+ ],
+ "trials": {
+  "scalp": 171,
+  "day": 887,
+  "swing_burst_night": 850,
+  "momentum_long": 271,
+  "allocator": 552,
+  "check": 497,
+  "note": "logged rows in results/hybrid; about 100 more were scored without being logged"
+ },
+ "in_sample": {
+  "universal": {
+   "base": {
+    "old": {
+     "avg_month": 3.59,
+     "geo_month": 3.43,
+     "months_ge_10": 11.4,
+     "CAGR": 49.8,
+     "DD": -18.1,
+     "sharpe": 2.0
+    },
+    "design": {
+     "avg_month": 4.11,
+     "geo_month": 3.85,
+     "months_ge_10": 19.4,
+     "CAGR": 57.3,
+     "DD": -30.9,
+     "sharpe": 2.0
+    }
+   },
+   "costs x 2": {
+    "old": {
+     "avg_month": 1.54,
+     "geo_month": 1.38,
+     "months_ge_10": 8.6,
+     "CAGR": 17.9,
+     "DD": -27.4,
+     "sharpe": 0.88
+    },
+    "design": {
+     "avg_month": 2.47,
+     "geo_month": 2.21,
+     "months_ge_10": 16.7,
+     "CAGR": 29.9,
+     "DD": -32.3,
+     "sharpe": 1.21
+    }
+   },
+   "one step later": {
+    "old": {
+     "avg_month": 2.5,
+     "geo_month": 2.32,
+     "months_ge_10": 9.5,
+     "CAGR": 31.7,
+     "DD": -36.7,
+     "sharpe": 1.39
+    },
+    "design": {
+     "avg_month": 2.39,
+     "geo_month": 2.12,
+     "months_ge_10": 12.5,
+     "CAGR": 28.6,
+     "DD": -33.5,
+     "sharpe": 1.18
+    }
+   },
+   "without its best 5 names": {
+    "old": {
+     "avg_month": 2.72,
+     "geo_month": 2.6,
+     "months_ge_10": 7.6,
+     "CAGR": 36.1,
+     "DD": -24.0,
+     "sharpe": 1.71
+    },
+    "design": {
+     "avg_month": 2.69,
+     "geo_month": 2.5,
+     "months_ge_10": 12.5,
+     "CAGR": 34.5,
+     "DD": -19.4,
+     "sharpe": 1.55
+    }
+   }
+  },
+  "calm": {
+   "base": {
+    "old": {
+     "avg_month": 3.02,
+     "geo_month": 2.89,
+     "months_ge_10": 11.4,
+     "CAGR": 40.7,
+     "DD": -11.6,
+     "sharpe": 2.17
+    },
+    "design": {
+     "avg_month": 3.49,
+     "geo_month": 3.28,
+     "months_ge_10": 12.5,
+     "CAGR": 47.3,
+     "DD": -19.3,
+     "sharpe": 2.01
+    }
+   },
+   "costs x 2": {
+    "old": {
+     "avg_month": 1.65,
+     "geo_month": 1.53,
+     "months_ge_10": 5.7,
+     "CAGR": 20.0,
+     "DD": -20.3,
+     "sharpe": 1.2
+    },
+    "design": {
+     "avg_month": 2.22,
+     "geo_month": 2.03,
+     "months_ge_10": 11.1,
+     "CAGR": 27.3,
+     "DD": -20.7,
+     "sharpe": 1.3
+    }
+   },
+   "one step later": {
+    "old": {
+     "avg_month": 2.14,
+     "geo_month": 2.04,
+     "months_ge_10": 5.7,
+     "CAGR": 27.4,
+     "DD": -21.1,
+     "sharpe": 1.62
+    },
+    "design": {
+     "avg_month": 1.94,
+     "geo_month": 1.75,
+     "months_ge_10": 9.7,
+     "CAGR": 23.1,
+     "DD": -24.3,
+     "sharpe": 1.18
+    }
+   },
+   "without its best 5 names": {
+    "old": {
+     "avg_month": 2.31,
+     "geo_month": 2.22,
+     "months_ge_10": 7.6,
+     "CAGR": 30.1,
+     "DD": -11.7,
+     "sharpe": 1.84
+    },
+    "design": {
+     "avg_month": 2.33,
+     "geo_month": 2.18,
+     "months_ge_10": 8.3,
+     "CAGR": 29.5,
+     "DD": -27.4,
+     "sharpe": 1.5
+    }
+   }
+  },
+  "simple": {
+   "base": {
+    "old": {
+     "avg_month": 2.98,
+     "geo_month": 2.86,
+     "months_ge_10": 8.6,
+     "CAGR": 40.3,
+     "DD": -14.1,
+     "sharpe": 2.12
+    },
+    "design": {
+     "avg_month": 2.77,
+     "geo_month": 2.63,
+     "months_ge_10": 8.3,
+     "CAGR": 36.5,
+     "DD": -18.1,
+     "sharpe": 1.87
+    }
+   },
+   "costs x 2": {
+    "old": {
+     "avg_month": 1.7,
+     "geo_month": 1.59,
+     "months_ge_10": 4.8,
+     "CAGR": 20.9,
+     "DD": -23.4,
+     "sharpe": 1.22
+    },
+    "design": {
+     "avg_month": 1.83,
+     "geo_month": 1.69,
+     "months_ge_10": 6.9,
+     "CAGR": 22.3,
+     "DD": -18.9,
+     "sharpe": 1.25
+    }
+   },
+   "one step later": {
+    "old": {
+     "avg_month": 2.08,
+     "geo_month": 1.98,
+     "months_ge_10": 4.8,
+     "CAGR": 26.5,
+     "DD": -21.7,
+     "sharpe": 1.52
+    },
+    "design": {
+     "avg_month": 1.73,
+     "geo_month": 1.57,
+     "months_ge_10": 5.6,
+     "CAGR": 20.6,
+     "DD": -20.4,
+     "sharpe": 1.17
+    }
+   },
+   "without its best 5 names": {
+    "old": {
+     "avg_month": 2.39,
+     "geo_month": 2.3,
+     "months_ge_10": 4.8,
+     "CAGR": 31.4,
+     "DD": -13.8,
+     "sharpe": 1.81
+    },
+    "design": {
+     "avg_month": 2.08,
+     "geo_month": 1.96,
+     "months_ge_10": 5.6,
+     "CAGR": 26.3,
+     "DD": -17.9,
+     "sharpe": 1.51
+    }
+   }
+  }
+ },
+ "expected_honestly": "independent re-check: about +1.5% average month on an unseen era, plausible 0 to +3%; chance that an unseen multi-year era averages 10% a month: below 1%",
+ "reported_whatever_happens": "the three architectures and equal weights: base, costs x 2, optimistic costs, one step later, without the best 5 names; every sleeve alone; SPUS, SPY, QQQ held; per year"
+}

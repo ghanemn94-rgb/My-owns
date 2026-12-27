@@ -26,7 +26,7 @@ def port(D, tr, K_=5, recycle=False, start=None, end=None, **k):
     finally: K._port = o
 def costs(D, t, j, kind, notional=1e4, level='base'):
     if '_vol' not in D: D['_vol'] = pd.DataFrame(np.log(np.asarray(D['c']) / np.asarray(D['pc']))).rolling(20, min_periods=10).std().values
-    b = level == 'base'; px, adv, mc = [np.asarray(D[k])[t, j].astype(float) for k in ('raw_c', 'adv', 'mc')]; adv = np.maximum(np.nan_to_num(adv, nan=1e5), 5e4); h = np.where(adv < 1e6, np.maximum(K.hs(px, adv, mc, level), .0075 if b else .004), K.hs(px, adv, mc, level)); c = K.I.commission(px, notional, level); im = (.5 if b else .25) * np.nan_to_num(D['_vol'][t, j], nan=.03) * np.sqrt(notional / adv)
+    b = level == 'base'; px, adv, mc = [np.asarray(D[k])[t, j].astype(float) for k in ('raw_c', 'adv', 'mc')]; adv = np.maximum(np.nan_to_num(adv, nan=1e5), 5e4); h = np.where(adv < 1e6, np.maximum(K.hs(px, adv, mc, level), .0075 if b else .004), K.hs(px, adv, mc, level)); h = np.maximum(h, np.asarray(D['tick_floor'])[t] / px) if 'tick_floor' in D else h; c = K.I.commission(px, notional, level); im = (.5 if b else .25) * np.nan_to_num(D['_vol'][t, j], nan=.03) * np.sqrt(notional / adv)
     return np.nan_to_num({'open': h * (2 if b else 1.5) + im + c, 'close': h * (1. if b else .7) + im + c, 'stop': h * (3 if b else 1.5) + im + c, 'ah': h * (4 if b else 2) + im + c, 'limit': c}[kind], nan=.01)
 def geo(r): return 100 * np.expm1(np.log1p(r).mean())
 def run(name, rule, K_=5, recycle=False, mult=1., level='base', log=True, wide=False, eras=('old', 'design'), par=None, quiet=False, **k):
