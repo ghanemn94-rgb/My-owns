@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from padel.coach import demo
 from padel.db import DB
 from padel.profile import MATCH_QUESTIONS, PLAYER_QUESTIONS, MatchContext, Profile
 from padel.storage import MatchFiles
@@ -21,6 +22,7 @@ def test_no_private_files_tracked():
     tracked = _git("ls-files").split()
     ours = {f"web/static/brand/icon-{k}.png" for k in ("180", "192", "512", "512-mask")}       # أيقونات التطبيق نفسه، مو ملفات لاعبين
     ours |= {"padel/studio/voices.npz", "padel/studio/motion.npz"}      # أصوات مصنوعة وحركة وجه مصنوع
+    ours |= {f"web/static/moves/{m}.mp4" for m in [*demo.COURT.values(), *demo.READY, *(f"{k}-l" for k in demo.READY)]}      # لقطات "المفروض": مرسومة، وبأسمائها بس
     assert not [f for f in tracked if (Path(f).suffix.lower() in PRIVATE and f not in ours) or f.startswith("data/")]
 
 
@@ -30,7 +32,7 @@ def test_shipped_voices_are_the_made_up_ones():
 
 
 def test_private_files_are_ignored():
-    names = ["data/padel.db", "data/voice.npz", "match.mp4", "x/IMG_1.MOV".lower(), "watch.csv", ".env"]
+    names = ["data/padel.db", "data/voice.npz", "match.mp4", "web/static/moves/me.mp4", "x/IMG_1.MOV".lower(), "watch.csv", ".env"]
     names += [f"voice.{k}" for k in ("wav", "m4a", "aac", "mp3", "ogg", "opus", "flac", "npy", "npz", "safetensors", "pt")]      # صوت الكوتش وأي شيء مأخوذ منه
     assert _git("check-ignore", *names).split() == names
 
