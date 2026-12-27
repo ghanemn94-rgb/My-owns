@@ -1,0 +1,499 @@
+{
+ "snow": {
+  "findings": [
+   {
+    "topic": "Crypto 'rolling positions' (gun-cang) and what is left of it in spot with a 100% cap",
+    "what_the_evidence_says": "The method re-invests open profit at a leverage multiple. The published worked example uses 3x: three +10% moves give 219.7 with rolling versus 199.3 without, from 100. The same article warns that 'a single stop-loss can wipe out all previous compound gains'. Chinese guides require cross margin and about 3x leverage. Its advantage comes only from leverage. My arithmetic at 1x: 100 x 1.1^3 = 133.1 in both cases, so the rolling bonus is exactly zero. A fully invested spot position already compounds its own profit, and there is nothing left to add. What survives in spot is only (a) staged entry from a part position up to 100%, (b) re-using banked profit in the NEXT trade, and (c) raising the stop so that added units are covered by open profit. I found no verifiable backtest of rolling positions, only community and marketing pages.",
+    "strength": "vendor or blog claim",
+    "url": "https://dev.to/quant001/rolling-position-strategy-code-implementation-and-application-for-risk-takers-2f2a"
+   },
+   {
+    "topic": "Snowball structured product (autocallable): excluded",
+    "what_the_evidence_says": "Reuters describes snowballs as 'auto-callables' with knock-in levels. A buyer who expected at least 8% got no coupon and faced loss of principal once the index knocked in, and issuers hedge with stock futures. In plain terms the buyer sells a barrier put for a coupon: capped gain, large loss. It is excluded because it is an option-type OTC contract with a coupon, hedged with futures, not ownership of spot Bitcoin. A 2024 conference paper (search extract only, full text refused) says investors 'sell put options with triggering conditions to brokers'. The word shares nothing with the trading snowball except the name.",
+    "strength": "vendor or blog claim",
+    "url": "https://uk.finance.yahoo.com/news/snowball-derivatives-feed-chinas-stock-103134750.html"
+   },
+   {
+    "topic": "Original Turtle add scheme (exact rules)",
+    "what_the_evidence_says": "Entry on a 20-day breakout (System 1) or 55-day breakout (System 2). Add one unit every 1/2 N (N = 20-day exponential average of true range) from the last actual fill, to a maximum of 4 units. After each add, all stops move to 2N below the newest unit. System 1 exit is the 10-day low. The document states that taking a profit too early is 'one of the most common mistakes', and that in one shock 20% to 40% of account equity was lost in a single day by loaded traders. The alternative 'Whipsaw' stop (1/2 N per unit, re-enter at the original price) was said to be more profitable but with many more losses. At a 0.40% round trip that variant looks unsuitable for us (my inference). These are futures rules with margin, so 4 full units there usually mean more than 100% exposure.",
+    "strength": "practitioner test",
+    "url": "https://oxfordstrat.com/coasdfASD32/uploads/2016/01/turtle-rules.pdf"
+   },
+   {
+    "topic": "Adding to winners versus not adding: best head-to-head test found",
+    "what_the_evidence_says": "Concretum, 40 futures since 1980, proprietary entries. Volatility parity with no adds: 12.83% a year, max drawdown similar to about 25.65%, hit rate 42.4%. The same with an extra full layer at every 2x initial risk: 20% a year, max drawdown 48.69%, hit rate 39.3%, volatility 'more than doubles' and 'the Sharpe ratio is lower'. So adding raised return mainly by raising exposure (leverage), not by a better edge. With a 100% cap that source of gain is not available. Costs are not stated in the article.",
+    "strength": "practitioner test",
+    "url": "https://concretumgroup.com/position-sizing-in-trend-following-comparing-volatility-targeting-volatility-parity-and-pyramiding/"
+   },
+   {
+    "topic": "Adding to winners on Bitcoin (vendor test)",
+    "what_the_evidence_says": "QuantStrategy.io, 20-day Donchian on BTC/USD over an undated two years. Single entry at 2% risk: +145%, drawdown 18%, Sharpe 1.2, win rate 38%. Pyramid 1% + 0.5% + 0.5%: +212%, drawdown 24%, Sharpe 1.45, win rate 32%. No dates, costs or code are given. The same page says that in sideways markets pyramiding 'often underperforms a simple single-entry strategy' and that intraday costs often make it worse than one entry. Treat as a claim, not evidence.",
+    "strength": "vendor or blog claim",
+    "url": "https://quantstrategy.io/blog/backtesting-pyramiding-strategies-does-scaling-in-actually/"
+   },
+   {
+    "topic": "Contrary practitioner evidence in favour of pyramiding and profit targets",
+    "what_the_evidence_says": "A personal project (293 backtests, 21 US securities) reports single-position versions at -21.8% on SPY against +20% to +33% for fractional pyramids and staged targets at 3N/6N/9N. It is weak evidence: many variants on one window, near-zero costs (0.005%), and the author admits an 'exit bug' that turned some strategies into accidental buy and hold. I report it because it disagrees with the other tests.",
+    "strength": "vendor or blog claim",
+    "url": "https://github.com/trustdan/trend-following-backtesting-strategies"
+   },
+   {
+    "topic": "Pyramid versus all-in under a 100% cap: arithmetic (my own calculation, not a source)",
+    "what_the_evidence_says": "Four 25% units at 0, +0.5, +1.0, +1.5 ATR with a stop 2 ATR below the last fill. If ATR is 5% of price, the average buy price is 3.7% worse than all-in (2.2% worse at ATR 3%). If the breakout fails after unit 1, the pyramid loses 2.6% of equity against 10.4% for all-in at the same stop. If it fails after all four units are filled, the pyramid loses 6.4% against 2.9%. So in spot a pyramid is insurance against failed breakouts, paid for in long trends. It beats all-in only if the return AFTER a +0.5 ATR follow-through is better than the return straight after the breakout, which must be measured. Fee cost is the same in both: every unit pays 0.20% in and 0.20% out once. The unit and stop rules it uses are from the linked Turtle document.",
+    "strength": "practitioner test",
+    "url": "https://oxfordstrat.com/coasdfASD32/uploads/2016/01/turtle-rules.pdf"
+   },
+   {
+    "topic": "Grid trading, arXiv 2506.11921: the theorem",
+    "what_the_evidence_says": "The paper proves that with equal up and down probability and NO fees, a finite grid that stops at its borders has expected value zero: E(grid) = 0. It states that 'without any insight into market trends, the expected value of grid trading is effectively zero' and that investors 'face a high risk of losing money after taking transaction fees into consideration'. In a straight-line move the grid's expected result is negative. This is the strongest reason to expect a loss at our 0.20% per side unless real mean reversion is present.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/html/2506.11921v1"
+   },
+   {
+    "topic": "Grid trading, arXiv 2506.11921: the backtest claim",
+    "what_the_evidence_says": "POST-2020 SAMPLE: do not use for decisions. The dynamic version resets the grid at each border, keeps the coins after a break below, and restarts with the arbitrage profit. It claims IRR up to 60-70% (across BTC and ETH and the parameter grid) on January 2021 to July 2024 minute data. Weak points: fee 0.08% per trade (ours is 0.20%), results shown as a parameter heat map with no out-of-sample split, the authors attribute much of the return to rising prices, and IRR is measured on 'input money', a metric Hayley shows can be biased for dynamic strategies (applying that to this paper is my inference). They also say small grid sizes lose to fees.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/abs/2506.11921"
+   },
+   {
+    "topic": "Grid bots: how grid profit and total result differ",
+    "what_the_evidence_says": "VENDOR (Bitsgap), recent sample, used here only for mechanism. In its replays 'grid profit was positive in all three months' while 'the total result followed the market'. In an invented example (10 levels, 2.5% apart, 0.1% fee) the grid makes +54.58 on 1,000 sideways, +51.47 in a +20% rally against +198.80 for holding, and -156.04 in a -20% fall against -200.80 for holding and -100.40 for an untouched 50/50 mix. So the grid beats its own starting mix only when the market goes sideways.",
+    "strength": "vendor or blog claim",
+    "url": "https://bitsgap.com/academy/bots/grid-bot-vs-hold.md"
+   },
+   {
+    "topic": "Grid step versus our 0.40% round trip (my own calculation, not a source)",
+    "what_the_evidence_says": "In a driftless random walk with 75% annual volatility (3.9% a day) and one tenth of capital per level, a grid that always stays in range pays fees of about 112% of capital a year at 1% steps, 28% at 2%, 12.5% at 3%, 4.5% at 5% and 1.8% at 8%, against a gross expectation of zero. The fee share of one gross step is 40% at 1%, 20% at 2%, 13% at 3% and 8% at 5%. Any grid tighter than about 2.5% to 3% therefore needs strong mean reversion just to break even. The linked paper supplies the zero-expectation result this rests on.",
+    "strength": "practitioner test",
+    "url": "https://arxiv.org/html/2506.11921v1"
+   },
+   {
+    "topic": "Rebalancing / Shannon's demon: academic verdict",
+    "what_the_evidence_says": "Cuthbertson, Hayley, Motson and Nitzsche (2016): the growth advantage of rebalanced portfolios of IID assets is 'entirely explained by portfolio diversification (volatility drag), with no evidence of any additional rebalancing returns'. 'Rebalancing will be profitable in markets which tend to mean-revert, and loss-making in markets which tend to show momentum.' They advise rebalancing 'no more than is necessary'. So the so-called harvest is a bet on mean reversion plus lower exposure.",
+    "strength": "peer-reviewed",
+    "url": "https://openaccess.city.ac.uk/id/eprint/13733/1/What%20Does%20Rebalancing%20Really%20Achieve%204-Feb-2016.pdf"
+   },
+   {
+    "topic": "Shannon's demon on real Bitcoin data",
+    "what_the_evidence_says": "Weekly 50/50 rebalancing, cash earns 0, NO costs. Round trip 16 Dec 2017 to 30 Nov 2020: holding +0.7% with an 83% drawdown, rebalanced +25.1% with a 55% drawdown. Over the author's full sample from 2014 (which runs past 2020) the rebalanced version ended far below both holding and a 50/50 split never touched. His verdict: 'it pays when a market swings a lot and goes nowhere, and it costs you when a market trends.' +25% over about three years is under 8% a year, before costs, in a window chosen with hindsight.",
+    "strength": "practitioner test",
+    "url": "https://tradermarkus.com/shannons-demon-rebalancing-and-live-trading-shenanigans/"
+   },
+   {
+    "topic": "Why trend and rebalancing rules are opposites",
+    "what_the_evidence_says": "Perold and Sharpe: constant-mix (buy falls, sell rises) 'do best in relatively trendless but volatile markets' and have 'less downside protection than, and not as much upside as, buy-and-hold'. Portfolio-insurance rules (buy rises, sell falls) have 'better downside protection and better upside potential' but 'do worse in relatively trendless, volatile markets'. This is the theoretical basis for using a different rule per phase. It also means the whole benefit depends on naming the phase correctly in advance.",
+    "strength": "peer-reviewed",
+    "url": "https://rpc.cfainstitute.org/research/financial-analysts-journal/1995/dynamic-strategies-for-asset-allocation"
+   },
+   {
+    "topic": "DCA versus lump sum",
+    "what_the_evidence_says": "Vanguard: investing at once beat a three-part cost-averaging split 68% of the time over one year (MSCI World, 1976-2022). Cost averaging beat cash 69% of the time. DCA is less exposure for longer, not an edge. It helps only if the asset falls during the averaging window. This is stock data, not Bitcoin. I found no peer-reviewed Bitcoin study limited to 2013-2020.",
+    "strength": "practitioner test",
+    "url": "https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf"
+   },
+   {
+    "topic": "Value averaging",
+    "what_the_evidence_says": "Hayley shows value averaging is 'an inefficient strategy for any plausible investor risk preferences'. Its higher IRR comes from a mathematical bias, not from higher expected profit, and it needs a large side fund, which here would earn 0. Do not rank any staged-buying rule by IRR. Use the growth of the whole account including idle cash.",
+    "strength": "peer-reviewed",
+    "url": "https://openaccess.city.ac.uk/id/eprint/6298/1/VALUE%20AVERAGING%207%20October%202014.pdf"
+   },
+   {
+    "topic": "Averaging down / martingale",
+    "what_the_evidence_says": "Zarattini and Aziz (Quantpedia summary) show doubling after losses makes RANDOM signals look like about 20% a year with nearly 80% probability. In their simulation martingale lifted profitable accounts from 47% to 84%, but losing accounts lost more and only about 1% reached the 20% target. The method 'presumes an infinite amount of capital'. With a 100% cap martingale simply runs out of cash at the low. A high win rate or smooth curve in our own grid or DCA tests must not be read as an edge.",
+    "strength": "practitioner test",
+    "url": "https://quantpedia.com/the-art-of-financial-illusion-how-to-use-martingale-betting-systems-to-fool-people/"
+   },
+   {
+    "topic": "Buying dips versus following trends",
+    "what_the_evidence_says": "AQR tested 196 buy-the-dip variants on the S&P 500, 1965-2025: average Sharpe 0.04 below holding (about 16% worse), over 60% of variants underperformed, and 0.27 worse in 1989-2025, before costs. Strategies that 'double down' were described as in line with a mix of the tested ones. The trend index had average alpha of 4.7% against 0.3% for dip buying. AQR runs trend products and says so. US stocks, not Bitcoin.",
+    "strength": "practitioner test",
+    "url": "https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking---Hold-the-Dip.pdf?sc_lang=en"
+   },
+   {
+    "topic": "Scalping Bitcoin: how big is intraday mean reversion?",
+    "what_the_evidence_says": "De Nicola (Ledger 2021), Bitcoin March 2015 to June 2018, fully inside our allowed data. First-order autocorrelation is -0.056 at 1 hour, -0.086 at 2 hours, -0.056 at 4 hours and about zero at 1 day. Gross profit per trade of betting against the last bar and closing one bar later: 5-minute bars 0.02% to 0.30%. 2-hour bars: 0.05% (all bars), 0.30% (moves over 2 sd), 0.49% (3 sd), 0.74% (4 sd), 1.18% (5 sd). These are BEFORE fees and pool long and short. Against 0.40% round trip, nothing at 30 minutes or faster survives. At 2 hours only moves beyond about 3 sd do, and those are rare. The author expects the effect to disappear as the market matures.",
+    "strength": "peer-reviewed",
+    "url": "https://ledger.pitt.edu/ojs/ledger/article/download/213/212/1232"
+   },
+   {
+    "topic": "Intraday trend rules and cost",
+    "what_the_evidence_says": "EMA crossover on Bitcoin, walk-forward, training window February 2018 to September 2019 (allowed period). 60-minute bars, long and short. Sharpe 1.25 at 0.10% per transaction, 0.82 at 0.20%, 0.39 at 0.30%, -0.04 at 0.40%. With 0.10% cost 'only intervals over 30 minutes appeared profitable'. We may not short, so our version loses half of those trades. The later 'unseen' part of the paper runs past 2020 and is not reported here.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/html/2602.10785v1"
+   },
+   {
+    "topic": "Intraday rules decay",
+    "what_the_evidence_says": "Erasmus master's thesis, 3,312 rules on 5-minute BTC/USD, January 2013 to July 2017, 13 bp one-way cost. Many rules looked significant even after data-snooping tests, but profitability is 'highly unstable and declines over time'. The best rule of one sub-period did much worse in the next, and lost money in the last. Our cost is 20 bp, so the bar is higher. Not peer-reviewed.",
+    "strength": "practitioner test",
+    "url": "https://thesis.eur.nl/pub/41546/Bakker.pdf"
+   },
+   {
+    "topic": "Daily breakout and moving-average rules on Bitcoin (within the allowed period)",
+    "what_the_evidence_says": "Gerritsen et al. (2020), daily, July 2010 to January 2019, seven trend indicators: 'mainly trading range breakout' has significant forecasting power and beats holding on Sharpe, with the gain coming 'in strongly trending markets'. Detzel et al. (2021): price to moving-average ratios forecast daily Bitcoin returns in and out of sample. I read abstracts only for both. A secondary note says the first study leaves out costs.",
+    "strength": "peer-reviewed",
+    "url": "https://ideas.repec.org/a/eee/finlet/v34y2020ics1544612319303770.html"
+   },
+   {
+    "topic": "Honest counter-evidence on Bitcoin technical rules",
+    "what_the_evidence_says": "Hudson and Urquhart tested almost 15,000 rules with multiple-testing corrections. They found high break-even costs and protection against long drawdowns in sample, but the abstract ends: 'there is no predictability for Bitcoin in the out-of-sample period'. Any rule we pick from a large search on 2012-2020 should be expected to shrink.",
+    "strength": "peer-reviewed",
+    "url": "https://ideas.repec.org/a/spr/annopr/v297y2021i1d10.1007_s10479-019-03357-1.html"
+   },
+   {
+    "topic": "Donchian ensemble and trailing stop on Bitcoin",
+    "what_the_evidence_says": "MIXED SAMPLE 2015 to March 2025: use only for structure, not to pick a lookback. Entry when the close is the highest of n days. Exit on the first close below a stop that only rises: max(previous stop, midpoint of the n-day channel). Average return per trade before costs, one-unit basis: 5-day 2.8% (292 trades), 10-day 4.7% (156), 20-day 10% (78), 60-day 27% (28). Win rate 40% to 60% for lookbacks up to 90 days. At 0.50% cost the 5-day model's CAGR fell from 34% to 18%, and longer ones were less affected. Resizing only when the target differs by more than 20% recovered about 1 percentage point a year. The nine-model combo made 30% a year at a 25% volatility target before costs.",
+    "strength": "preprint",
+    "url": "https://concretumgroup.com/wp-content/uploads/2026/02/Catching-Crypto-Trends.pdf"
+   },
+   {
+    "topic": "10-day high and 10-day low rule on Bitcoin",
+    "what_the_evidence_says": "Padysak and Vojtko / Quantpedia (November 2015 to February 2022, so partly locked): being long only when price is at its 10-day maximum OR 10-day minimum gave 98.43% a year, volatility 47.75%, drawdown -37.67%, against a -83.65% drawdown for holding. No costs are mentioned, and the rule trades very often. The minimum-side versions had drawdowns 'over 80%', and 'a black swan event can be truly costly'. A later update exists with post-2020 results. I leave them out on purpose because of the data lock.",
+    "strength": "practitioner test",
+    "url": "https://quantpedia.com/trend-following-and-mean-reversion-in-bitcoin/"
+   },
+   {
+    "topic": "When stops help",
+    "what_the_evidence_says": "Kaminski and Lo (working-paper abstract; published 2014): under a random walk 'simple 0/1 stop-loss rules always decrease a strategy's expected return, but in the presence of momentum, stop-loss rules can add value'. So a stop belongs with trend entries. With mean-reversion entries (grid, shock buying) a price stop is protection against ruin, not a source of return.",
+    "strength": "peer-reviewed",
+    "url": "https://ideas.repec.org/p/hhs/sifrwp/0063.html"
+   },
+   {
+    "topic": "Tight stops on top of a trend rule",
+    "what_the_evidence_says": "Clare, Seaton, Smith and Thomas (2013), S&P 500, 0.2% cost. A 200-day breakout with a 3% stop: Sharpe -0.11. 5%: 0.08. 7%: 0.31. 10%: 0.52. 12%: 0.54. Breakout pairs with a fast exit were also worst (100/10: -0.27, 250/200: 0.52). Conclusion: 'a change of trend is the best stop loss', and daily trading had no advantage over monthly. Bitcoin moves several times more, so equivalent stop distances must be much wider or set in ATR.",
+    "strength": "peer-reviewed",
+    "url": "https://openaccess.city.ac.uk/id/eprint/17842/8/BLACKBOX%20%20%20SSRN-id2126476.pdf"
+   },
+   {
+    "topic": "Which trailing exit (large stock test)",
+    "what_the_evidence_says": "SetupAlpha, 105,708 Russell 1000 trades entered on a cross above the 200-day average, all with a 200-day backstop, after costs. Giving back a set share of profit: -0.02% per trade at the middle setting, despite the highest win rate. Lowest-close channel exit: +0.17%. Donchian low: +0.24%. A blind 126-day time exit: +0.52%, and 12 months: +1.03%. 'Shorter lookback, more exits, less money.' The four best exits, including both trailing-stop families, are behind a paywall, so I cannot say how the chandelier ranked.",
+    "strength": "practitioner test",
+    "url": "https://setup4alpha.substack.com/p/trailing-stop-vs-fixed-stop-tested"
+   },
+   {
+    "topic": "Partial profit taking",
+    "what_the_evidence_says": "Enlightened Stock Trading, breakout trend system, 1,432 trades, base 21.6% a year, drawdown 41.7%, MAR 0.52. Selling 25% to 100% at targets of +25% to +150%: 'every instance of partial profit taking reduced the overall rate of return', every one reduced drawdown, and all but one outlier had an equal or worse MAR. So scaling out buys comfort, not efficiency. A seller of trading courses ran the test.",
+    "strength": "practitioner test",
+    "url": "https://enlightenedstocktrading.com/trend-following-profit-targets-do-they-work"
+   },
+   {
+    "topic": "Time stops",
+    "what_the_evidence_says": "56,724 gold trades with no-skill entries: a time stop raised the win rate by up to 7 points, but the average result went from -0.030R to between -0.033R and -0.038R. 'A time stop cannot create an edge.' It frees capital, which has value only if another rule can use it. The author sells trading software. No academic test of time stops on Bitcoin breakouts was found.",
+    "strength": "vendor or blog claim",
+    "url": "https://www.mql5.com/en/blogs/post/784305"
+   },
+   {
+    "topic": "ADX as a trend filter",
+    "what_the_evidence_says": "Oxford Strat, Donchian 50/25 on 42 futures, 34 years, ADX look-back 10-60 and threshold 0-35, with and without costs: 'The Average Directional Index (ADX) does not add value to the base case trend-following model.' I found no controlled test of Kaufman's efficiency ratio as a gate, and only marketing scripts for volatility-compression (squeeze) entries on Bitcoin.",
+    "strength": "practitioner test",
+    "url": "https://oxfordstrat.com/trading-strategies/average-directional-index/"
+   },
+   {
+    "topic": "Evidence FOR regime-dependent sizing",
+    "what_the_evidence_says": "Zakamulin's summary: 18 US equity datasets, trained 1963-1997, tested 1998-2025, before costs. Setting the best exposure per regime raised average Sharpe from 0.208 to 0.506 (bull/bear) and from 0.496 to 0.628 (bull, bear, correction, rebound). The best bear exposure was 'close to zero'. Much of the gain comes from not being short in bear markets. We cannot short anyway, so our expected benefit from switching is smaller than these numbers suggest.",
+    "strength": "preprint",
+    "url": "https://alphaarchitect.com/rethinking-trend-following-optimal-regime-dependent-allocation/"
+   },
+   {
+    "topic": "Evidence AGAINST regime switching",
+    "what_the_evidence_says": "A Markov-switching system on Korean stocks with all parameters frozen before the test period had an out-of-sample Sharpe of -1.65 and -48% drawdown, although the regimes looked clean in sample. The authors say it 'fails decisively out-of-sample'. Regime models describe history well and forecast poorly. Together with the ADX result, the evidence supports a few slow, pre-set phases, not a complex classifier.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/html/2601.05716"
+   },
+   {
+    "topic": "200-day average as the main phase switch",
+    "what_the_evidence_says": "CoinPaprika, Bitcoin since 2014 (sample runs past 2020, only the earlier part is used here): before 2019 the typical month after a day above the line gained 7.2%, and after a day below it lost 3.1%. The upward cross itself is a poor entry: about two out of three crosses failed within 30 days. So the line works as a state, not as a trigger, and needs a buffer against re-crossing.",
+    "strength": "vendor or blog claim",
+    "url": "https://coinpaprika.com/education/bitcoin-200-day-moving-average-backtest"
+   },
+   {
+    "topic": "On-chain valuation (MVRV, Mayer Multiple, Puell)",
+    "what_the_evidence_says": "Quantpedia post on a preprint by Molnar: MVRV above 3.7 and Mayer Multiple above 2.4 flagged every major top from 2013 to early 2021 within a month, and MVRV below 1.0 with Puell below 0.5 marked the 2015 and 2018 bottoms within four weeks. But peaks shrink each cycle (5.88, 4.72, 3.96 ...), so fixed thresholds go quiet, 'three tops are a very small sample', and 31-43% of random paths reproduce the bottom-timing pattern. The '2.4' level comes from Trace Mayer's own unpublished simulations (community claim). Only about two bottoms exist in our data.",
+    "strength": "preprint",
+    "url": "https://quantpedia.com/bitcoin-runs-on-a-clock-why-every-price-indicator-dies-and-the-halving-clock-doesnt/"
+   },
+   {
+    "topic": "Costs and short-memory signals in theory",
+    "what_the_evidence_says": "'The Science and Practice of Trend-Following Systems': for a signal based on day-to-day autocorrelation of 0.05, the break-even cost is only about 37 to 41 bp per unit of volatility-normalised turnover, whatever the speed. 'Costs determine the viability of a short-memory alpha to first order', while slow, long-memory trend stays positive at one to three month spans. This argues for few, slow trades in the snowball leg.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/html/2607.19497"
+   }
+  ],
+  "warnings": "1. TARGET. Nothing in this literature supports 0.30% net per day (about +198% a year compounded) for unlevered, long-only spot Bitcoin. The best-documented Bitcoin trend ensemble reports about 30% a year at 25% volatility before costs, in a sample that includes very strong years. A stored project memory note gives a different target, 60% a year for crypto. None of the cited sources shows that on a clean out-of-sample basis either.\n\n2. THE SNOWBALL WITHOUT LEVERAGE. With a 100% cap, a fully invested position already compounds. Pyramiding then means entering later at a worse price in exchange for smaller losses on failed breakouts. Published gains from pyramiding come largely from extra exposure, which is forbidden here. Expect lower drawdown at best. Always run all-in and no-add controls with the same exits.\n\n3. SCALPING AT 0.40% ROUND TRIP. The peer-reviewed gross edges on 1 to 30 minute Bitcoin bars (0.02% to 0.30% per trade, 2015-2018) are below the fee. Only rare 2-hour shocks showed more. Frequent scalping should be expected to lose.\n\n4. DATA-LOCK CONTAMINATION. These sources include post-2020 data: arXiv 2506.11921 (all of it), Catching Crypto Trends (to 2025), Quantpedia high/low rule (to 2022), Molnar on-chain (to 2026), CoinPaprika, the tradermarkus full history and the Bitsgap replays. I used them for mechanism and structure, cited pre-2021 parts where they could be separated, and left out later results I came across, including a 2024 update of the 10-day high/low rule and a December 2026 re-run of 21 crypto papers (dev.to). I did read these pages, so my rule list is not perfectly blind. R4's lookbacks and R13's 2.4 level are the most exposed. No repository result file, report, locked file or price file was opened.\n\n5. NUMBERS THAT ARE MINE. No source gives these: the 2% band, ER20 of 0.25 and 0.20, the 20% compression percentile, the 3% grid step and its stop, R3's 1% risk limit and 5-day pause, R2's sizes, R7's lot sizes, R10's 50%, R12's 0.60, 5% and 30%. Treat them as fixed priors. The pyramid and grid-fee figures are my own arithmetic, not published results.\n\n6. MULTIPLE TESTING. Fourteen ideas with even three settings each is over 40 trials on one asset with about two full cycles. Hudson and Urquhart found no Bitcoin predictability out of sample after a large search. Suggested order: R5, R4, R1 against its controls, R6, then R7. Add a rule only if it improves the whole system net of cost in most sub-periods. Drop R9, R12 and R13 first.\n\n7. JUDGING GRID, DCA AND AVERAGING RULES. Never use win rate, grid profit or IRR. They look good for random signals. Use the growth of the whole account including idle cash.\n\n8. LIMITS OF THIS REVIEW. Abstract or summary only: Gerritsen, Detzel, Hudson-Urquhart, Kaminski-Lo, Perold-Sharpe, Zarattini-Aziz martingale, Zakamulin, Molnar, and the turning-point papers. Not retrievable: the Jia 2022 grid paper, the EAI snowball paper, and the working paper behind a '21% a year modified Turtle' article, which has no published add versus no-add split. That article reports median gross exposure of about 3.7 times equity, so its return is not reachable in spot. No peer-reviewed test was found for chandelier exits, time stops, efficiency-ratio gates or squeeze entries on Bitcoin, nor a head-to-head of staged versus all-in entry under a no-leverage cap. That last question has to be answered with our own 2012-2020 data. Several automatic search summaries were wrong (one swapped the rebalanced and held returns, another reversed the constant-mix finding). I corrected those from the source pages.",
+  "sources": [
+   "https://arxiv.org/html/2506.11921v1",
+   "https://dev.to/quant001/rolling-position-strategy-code-implementation-and-application-for-risk-takers-2f2a",
+   "https://lilys.ai/zh/notes/bitcoin-20260202/rolling-positions-crypto-wealth-secret",
+   "https://uk.finance.yahoo.com/news/snowball-derivatives-feed-chinas-stock-103134750.html",
+   "https://eudl.eu/pdf/10.4108/eai.6-9-2024.2353661",
+   "https://www.risk.net/derivatives/7955963/chinese-snowball-revenues-melt-away",
+   "https://oxfordstrat.com/coasdfASD32/uploads/2016/01/turtle-rules.pdf",
+   "https://concretumgroup.com/position-sizing-in-trend-following-comparing-volatility-targeting-volatility-parity-and-pyramiding/",
+   "https://quantstrategy.io/blog/backtesting-pyramiding-strategies-does-scaling-in-actually/",
+   "https://quantifiedstrategies.substack.com/p/can-simple-changes-improve-the-turtle",
+   "https://github.com/trustdan/trend-following-backtesting-strategies",
+   "https://optimusfutures.com/tradeblog/archives/does-pyramiding-positions-work-you-rarely-hear-this-money-management-perspective",
+   "https://bitsgap.com/academy/bots/is-grid-trading-profitable.md",
+   "https://bitsgap.com/academy/bots/grid-bot-vs-hold.md",
+   "https://openaccess.city.ac.uk/id/eprint/13733/1/What%20Does%20Rebalancing%20Really%20Achieve%204-Feb-2016.pdf",
+   "https://tradermarkus.com/shannons-demon-rebalancing-and-live-trading-shenanigans/",
+   "https://rpc.cfainstitute.org/research/financial-analysts-journal/1995/dynamic-strategies-for-asset-allocation",
+   "https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf",
+   "https://openaccess.city.ac.uk/id/eprint/6298/1/VALUE%20AVERAGING%207%20October%202014.pdf",
+   "https://openaccess.city.ac.uk/id/eprint/6227/1/Dollar%20Cost%20Averaging%2028012015.pdf",
+   "https://quantpedia.com/the-art-of-financial-illusion-how-to-use-martingale-betting-systems-to-fool-people/",
+   "https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking---Hold-the-Dip.pdf?sc_lang=en",
+   "https://ledger.pitt.edu/ojs/ledger/article/download/213/212/1232",
+   "https://arxiv.org/html/2602.10785v1",
+   "https://thesis.eur.nl/pub/41546/Bakker.pdf",
+   "https://ideas.repec.org/a/eee/finlet/v34y2020ics1544612319303770.html",
+   "https://ideas.repec.org/a/bla/finmgt/v50y2021i1p107-137.html",
+   "https://ideas.repec.org/a/spr/annopr/v297y2021i1d10.1007_s10479-019-03357-1.html",
+   "https://econpapers.repec.org/RePEc:eee:reveco:v:93:y:2024:i:pb:p:858-874",
+   "https://concretumgroup.com/wp-content/uploads/2026/02/Catching-Crypto-Trends.pdf",
+   "https://quantpedia.com/trend-following-and-mean-reversion-in-bitcoin/",
+   "https://quantpedia.com/revisiting-trend-following-and-mean-reversion-strategies-in-bitcoin/",
+   "https://dev.to/oluomotoso/we-re-ran-21-published-crypto-trading-results-slow-trend-cut-drawdown-not-return-3h69",
+   "https://ideas.repec.org/p/hhs/sifrwp/0063.html",
+   "https://openaccess.city.ac.uk/id/eprint/17842/8/BLACKBOX%20%20%20SSRN-id2126476.pdf",
+   "https://setup4alpha.substack.com/p/trailing-stop-vs-fixed-stop-tested",
+   "https://enlightenedstocktrading.com/trend-following-profit-targets-do-they-work",
+   "https://www.mql5.com/en/blogs/post/784305",
+   "https://oxfordstrat.com/trading-strategies/average-directional-index/",
+   "https://alphaarchitect.com/rethinking-trend-following-optimal-regime-dependent-allocation/",
+   "https://people.duke.edu/~charvey/Research/Published_Papers/P167_Breaking_bad_trends.pdf",
+   "https://arxiv.org/html/2601.05716",
+   "https://arxiv.org/html/2607.19497",
+   "https://coinpaprika.com/education/bitcoin-200-day-moving-average-backtest",
+   "https://quantpedia.com/bitcoin-runs-on-a-clock-why-every-price-indicator-dies-and-the-halving-clock-doesnt/"
+  ]
+ },
+ "scalp": {
+  "findings": [
+   {
+    "topic": "1a. Intraday momentum: first half-hour predicts last half-hour",
+    "what_the_evidence_says": "Shen, Urquhart & Wang (Financial Review 2022; five exchanges, data to 31 Dec 2020; 3,375 trading days) find the effect statistically real but tiny. Their Table 8 gives break-even cost per trade WITHOUT leverage: 3 bps (first half-hour signal), 7 bps (second-to-last half-hour), 10 bps (both agree, 1,465 days). By year for 'both agree': 2013 29 bps, 2017 8, 2018 7, 2019 8, 2020 3. The authors themselves say it is not profitable at Bitstamp's 25 bps fee. Profit 'survives' only with 5-10x margin, which is forbidden here. VERDICT at 40 bps round trip: dead, by a factor of 4 to 13.",
+    "strength": "peer-reviewed",
+    "url": "https://centaur.reading.ac.uk/100181/"
+   },
+   {
+    "topic": "1b. Time of day: hold 21:00-23:00 UTC",
+    "what_the_evidence_says": "Quantpedia (Gemini hourly data, 2015-10-09 to 2022-02-03): buy 21:00, sell 23:00 UTC every day = 33%/yr gross, volatility 20.9%; trading costs 'Not Reported'. My arithmetic: ln(1.33)/365 = 7.8 bps gross per round trip, so break-even is about 0.04% per side. At 0.20% per side the daily cost bill is about 146%/yr against about 29%/yr of gross edge. OWN CHECK on this project's 2012-2020 data: +7.1 bps per trade (t 2.9, n 3,286); by phase calm_up +17, hot_up +18, wild_range +13, down -2, recovery +2. VERDICT: never trade it alone; use it only to choose WHEN to do a buy that will happen anyway.",
+    "strength": "practitioner test",
+    "url": "https://quantpedia.com/are-there-seasonal-intraday-or-overnight-anomalies-in-bitcoin/"
+   },
+   {
+    "topic": "1c. Time-of-day follow-up: trend and volatility filters",
+    "what_the_evidence_says": "Quantpedia extended the sample to 2023-06-30: 40.6%/yr gross (about 9 bps per trade), stronger on uptrend days and on high-volatility days (37.3%/yr trading about half the days, about 17 bps per trade by my arithmetic), with a drawdown in 2022-23. Still well under 40 bps. NOTE: this sample runs past 2020, so it must not be used to choose a rule here.",
+    "strength": "practitioner test",
+    "url": "https://quantpedia.com/the-seasonality-of-bitcoin/"
+   },
+   {
+    "topic": "1d. Calendar effects are not stable",
+    "what_the_evidence_says": "Baur, Cahill, Godfrey & Liu (Finance Research Letters 2019; more than 15 million observations, 7 exchanges) find time-specific return anomalies 'but no persistent effects across time'. Only trading ACTIVITY has stable patterns (lower in local evenings and at weekends).",
+    "strength": "peer-reviewed",
+    "url": "https://ideas.repec.org/a/eee/finlet/v31y2019icp78-92.html"
+   },
+   {
+    "topic": "1e. Day of week: Monday",
+    "what_the_evidence_says": "Peer-reviewed work on 2010-2017 finds a day-of-week effect in Bitcoin returns and volatility; another study by Caporale & Plastun (seen only as a search summary) names Monday. OWN CHECK 2012-2020: Sunday 23:00 to Monday 23:00 UTC = +73 bps gross (t 3.6, n 470), positive in 7 of 9 years but -107 bps per week in 2018. By phase: hot_up +239, wild_range +94, calm_up +80, down +32, recovery +18, calm_range -2. It is the only calendar effect found that clears 40 bps on average. Break-even about 0.36% per side. Part of it is simply Bitcoin's own upward drift (about 27 bps per day on average in this sample).",
+    "strength": "peer-reviewed",
+    "url": "https://ideas.repec.org/a/eee/finlet/v31y2019ics1544612317307894.html"
+   },
+   {
+    "topic": "1f. Reversal after sharp 1h/2h/4h moves (overreaction and liquidation rebound)",
+    "what_the_evidence_says": "De Nicola (Ledger 2021; analysis on 2015-2018) finds significant negative autocorrelation at 1, 2 and 4 hours, stronger after bigger moves (2h correlation -0.09 for all moves, -0.23 after 4-sigma moves). Gross profit per trade, longs AND shorts mixed, held one bar: 1h bar 3 sigma 21 bps, 4 sigma 34, 5 sigma 49; 2h bar 2 sigma 30, 3 sigma 49, 4 sigma 74, 5 sigma 118; 4h bar 2 sigma 32, 3 sigma 33. On 1 to 15-minute bars it is only 2-14 bps up to 4 sigma. So only 2-hour moves of 3 sigma or more beat 40 bps. The paper points to overreaction and cascading liquidations as causes.",
+    "strength": "peer-reviewed",
+    "url": "https://ledger.pitt.edu/ojs/ledger/article/view/213"
+   },
+   {
+    "topic": "1f OWN CHECK. The same reversal, long only, entry at the next bar's open, 2012-2020",
+    "what_the_evidence_says": "Buy after a 2h bar falls more than 3 sigma (90-day sigma), hold 2h: +77 bps gross, t 3.7, 440 trades. But it fades: 2012 138, 2013 146, 2014 54, 2015 113, 2016 28, 2017 124, 2018 45, 2019 10, 2020 19. For 2018-2020 by phase: up phases +44 (45 trades), ranges +93 (19), down +52 (21), crash -10 (41), recovery -50 (17). In down phases, holding longer turns it negative (24h: -234 bps in 2018-20). At 0.40% round trip the recent up-phase edge is close to zero; only the range cells stay positive, and they are small samples.",
+    "strength": "practitioner test",
+    "url": "https://ledger.pitt.edu/ojs/ledger/article/view/213"
+   },
+   {
+    "topic": "1g. Counter-trend trading after daily overreactions",
+    "what_the_evidence_says": "Caporale & Plastun (2018 working paper, later in Journal of Economic Studies) ran a trading robot with spread and fees: the counter-move strategy loses, the 'inertia' (follow the move) strategy earns, but not statistically different from random. They conclude there is no exploitable profit.",
+    "strength": "peer-reviewed",
+    "url": "https://cesifo.org/DocDL/cesifo1_wp6861.pdf"
+   },
+   {
+    "topic": "1h. 'Abnormal day' momentum: a published result with a look-ahead flaw",
+    "what_the_evidence_says": "Caporale & Plastun (2020, Financial Markets and Portfolio Management; Jan 2017-Sep 2019) report +2.92% per Bitcoin trade and 86% winners for following a day whose return exceeds its mean + 2 sd. They ignore costs, and days are labelled abnormal from their CLOSE. OWN CHECK: repeating it with that look-ahead (enter 18:00, day must END abnormal) gives +233 bps (t 5.6); the honest version (buy at the first 5-minute close above the threshold, sell 00:00) gives +0.3 bps (t 0.0, 244 trades). VERDICT: the published edge is an artefact; do not build on it. The paper also finds Bitcoin tends to give back on the day after an abnormal up day, and to keep falling after an abnormal down day (neither significant).",
+    "strength": "peer-reviewed",
+    "url": "https://bura.brunel.ac.uk/handle/2438/20686"
+   },
+   {
+    "topic": "1i. Volatility breakout (Larry Williams: today's open + 0.5 x yesterday's range)",
+    "what_the_evidence_says": "No peer-reviewed Bitcoin test was found; published support is TradingView scripts and Korean trader blogs that call k = 0.5 stable, without stated costs (weak). OWN CHECK 2012-2020, first 5-minute close above the level, sell at next 00:00 UTC: +69 bps gross, t 6.9, 1,130 trades (125 a year), about 13 hours held; 2018 27, 2019 67, 2020 91. Positive in all seven phases: hot_up 148, recovery 93, wild_range 69, calm_up 55, down 55, crash 50, calm_range 27. For k 0.5-1.0 and six different day-start hours the average stays 47-70 bps, but 2018-20 falls to 20-37 bps with a 12:00 or 16:00 day start. Through this project's own cost engine 2014-2020: 0.220%/day at zero fee, 0.186 at 0.05% per side, 0.152 at 0.10%, 0.084 at 0.20% (max drawdown -40%, 19% average exposure; 2018 negative). Plain holding made 0.145%/day (drawdown -83%) and SMA50 0.171%/day (-64%). It is the best intraday effect found, and it is still far below 0.30%/day.",
+    "strength": "practitioner test",
+    "url": "https://sangmandu.gitbook.io/til/2021/may/3"
+   },
+   {
+    "topic": "1j. Opening-range breakout",
+    "what_the_evidence_says": "No peer-reviewed Bitcoin study found. A vendor guide (Bitsgap) estimates that 0.1% taker fees alone eat 0.16-0.31 of the risk unit per trade. OWN CHECK 2012-2020: 60-minute range from 00:00 UTC, buy the break, sell 24:00: +36 bps gross (t 4.8, n 2,655), below cost, except hot_up +134. Range from 13:30 UTC (US open): +11 bps, dead. It is a weaker relative of 1i.",
+    "strength": "vendor or blog claim",
+    "url": "https://bitsgap.com/academy/strategies/opening-range-breakout"
+   },
+   {
+    "topic": "1k. VWAP reversion",
+    "what_the_evidence_says": "No Bitcoin study net of fees was found, only TradingView scripts. OWN CHECK 2012-2020: price crosses more than 2 sd below its 24h VWAP: +10 bps over 4h (t 0.6), nothing over 24h, and -118 bps over 24h in 'down'. More than 3 sd below, hold 24h: +154 bps (t 2.6, n 308): hot_up +361, wild_range +252, recovery +148, calm_up +115, down +56, calm_range -65; 2018 +183, 2019 +87, 2020 -37. Mild VWAP scalping is dead; only rare extremes inside healthy phases pay, and the evidence is thin.",
+    "strength": "vendor or blog claim",
+    "url": "https://in.tradingview.com/script/oZcWZsvU-RVWAP-Mean-Reversion-Strategy/"
+   },
+   {
+    "topic": "1l. Order flow and volume shocks",
+    "what_the_evidence_says": "Kim & Hansen (July 2026 preprint, six Binance perpetuals): returns at quarter-hour openings are predictable out of sample, but the gross profit is about 0.5 bps per trade, 'one tenth of a single taker fee', and needs co-location. Opening order imbalance also predicts the next 4-12 hours, with size growing to about 10 bps at 8h and 17 bps at 12h. All below 40 bps. Needs trade-level data this project does not have; sample is mostly after 2020.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/abs/2607.09426"
+   },
+   {
+    "topic": "1m. Low-volume reversal",
+    "what_the_evidence_says": "Bianchi, Babiak & Dickerson (Riksbank WP 413, 2022): short-term reversal returns come from small, illiquid, low-volume coins; in large, liquid coins and at high volume the reversal strategy earns nothing significant. Bitcoin is the most liquid coin, so this effect should not be assumed for it.",
+    "strength": "preprint",
+    "url": "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2022/no.-413-trading-volume-and-liquidity-provision-in-cryptocurreny-markets.pdf"
+   },
+   {
+    "topic": "1n. Weekend effect and CME gap",
+    "what_the_evidence_says": "CME gap: only trader posts, with inconsistent counts ('93.9%', '96 filled, 14 open', '98%'), no time limit and no comparison with ordinary price wandering. The gap is also largely gone: CME announced 24/7 crypto trading from 29 May 2026 and a 1 June 2026 release says it launched. Do not build a gap rule. Weekend: OWN CHECK holding Sat 00:00 to Mon 00:00 = +5 bps (t 0.2). After a weekend fall of more than 3% (Fri 21:00-Sun 23:00), Monday gave +158 bps gross (t 2.2, only 63 cases).",
+    "strength": "vendor or blog claim",
+    "url": "https://www.theblock.co/news/markets/2026-02-19-cme-group-launch-24-7-crypto-futures-options-trading-may-29-390491"
+   },
+   {
+    "topic": "1o. Hourly machine learning after costs",
+    "what_the_evidence_says": "Bysik & Slepaczuk (May 2026 preprint, 70,000 hourly bars 2018-2026): every model that trades on the sign of the forecast collapses once 10 bps per unit of turnover is charged. Trading only when the forecast exceeds a cost-based threshold sharply cuts turnover and restores profit in selected cases, but nothing beats buy-and-hold in Sharpe terms with statistical significance. Transferable lesson: a cost gate matters more than a cleverer signal. Sample is mostly post-2020.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/abs/2606.00060"
+   },
+   {
+    "topic": "1p. Daily technical rules: break-even fees",
+    "what_the_evidence_says": "Hudson & Urquhart (Annals of Operations Research 2021), thousands of rules on Bitcoin. Average break-even cost on Bitstamp: filter rules 58 bps, channel breakout 54, moving average 50, oscillator 39, support-resistance 12. For the best rules, Bitcoin showed NO positive return in their out-of-sample period (the 2018 downturn). Breakout and trend families have room for a 20 bps fee; support/resistance scalping does not.",
+    "strength": "peer-reviewed",
+    "url": "https://link.springer.com/article/10.1007/s10479-019-03357-1"
+   },
+   {
+    "topic": "2a. Who makes money: retail day traders",
+    "what_the_evidence_says": "No study of day-trader profit from crypto-exchange accounts was found. Closest evidence: (i) BIS WP 1049: an estimated 73-81% of retail crypto-app users have likely lost money (a simulation from download dates, not account data). (ii) Brazil index-futures day traders: 1.1% earned more than the minimum wage, 0.5% more than a bank teller, and no sign of learning (peer-reviewed status not verified; working paper).",
+    "strength": "preprint",
+    "url": "https://www.bis.org/publ/work1049.htm"
+   },
+   {
+    "topic": "2b. Who makes money: professionals",
+    "what_the_evidence_says": "Soska et al. (WWW 2021) on BitMEX: small accounts are disproportionately liquidated and sophisticated automated traders hold a clear edge. In the leaked Mt.Gox data, arbitrage was profitable on average and done by few expert users. Forced liquidations of leveraged longs exceeded shorts by 1.67 to 1 on the Bitcoin perpetual, which is the flow a spot dip-buyer is trading against.",
+    "strength": "peer-reviewed",
+    "url": "https://www.cylab.cmu.edu/_files/documents/towards-understanding-cryptocurrency.pdf"
+   },
+   {
+    "topic": "2c. Market making is not free money",
+    "what_the_evidence_says": "Albers et al. (2025 preprint): 232,897 live minimum-size maker orders on the Binance Bitcoin perpetual. One second after a fill the price has moved AGAINST the maker on average in every queue position (-0.06 to -1.16 bps), and common strategies are 'highly unprofitable'. This was with the best fee tier (maker rebate 0.5 bp, taker 1.5 bps). Orders fill mainly when the price is about to go against you, so a backtest that assumes limit orders fill at the touch is too optimistic.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/abs/2502.18625"
+   },
+   {
+    "topic": "2d. Spot fee levels today (checked December 2026)",
+    "what_the_evidence_says": "Binance.com standard: 0.100% maker / 0.100% taker; VIP 3: 0.040% / 0.060%. So the project's 0.20% per side is twice Binance's list price and includes a margin for spread and slippage. BTC/FDUSD on Binance: 0% maker for regular users; standard taker fee for everyone from 2026-01-29; no confirmation found that 0% maker still holds in late 2026. MEXC: 0% maker / 0.05% taker (press comparison, Sept 2026; conflicting claims). Binance.US (US residents): 0% / 0.02% until 2027-01-15, then 0.015% / 0.025% on BTC pairs. Coinbase base taker up to 0.60%.",
+    "strength": "vendor or blog claim",
+    "url": "https://www.binance.com/en/fee/trading"
+   },
+   {
+    "topic": "2e. Fee needed for each effect (break-even per side = gross / 2)",
+    "what_the_evidence_says": "Quarter-hour order flow 0.0025%; half-hour momentum 0.015-0.05%; 21-23 UTC 0.035-0.04%; opening-range 00:00 0.18%; volatility breakout 0.34% on average (2018: 0.13%); Monday 0.36%; 2h flush 3 sigma, up phases, 2018-20 0.22%. At 0.05% per side the breakout earns 0.186%/day instead of 0.084% at 0.20%. The fee level changes the result more than any signal refinement found here. First five and later figures from my check of the project's 2012-2020 data unless a paper is named above.",
+    "strength": "practitioner test",
+    "url": "https://centaur.reading.ac.uk/100181/"
+   },
+   {
+    "topic": "3a. Academic dating of Bitcoin's bubbles 2012-2018",
+    "what_the_evidence_says": "Gerlach, Demos & Sornette (Royal Society Open Science 2019), three long bubbles: (1) 2012-05-28 to 2013-04-09, 316 days, +4,416%, then -70% in 7 days; (2) 2013-07-03 to 2013-12-04, 154 days, +1,367%, then -85% until 2015-01-14; (3) 2016-01-15 to 2017-12-18, 703 days, +5,152%, then -27% in the first week. They describe three regimes: growth before 2014, a long 2014-2016 decline and sideways market, and the 2016-17 bubble. Eight valid short bubbles lasted 49-154 days with gains of 28-210% and ended in falls of 7-34%. These dates use hindsight.",
+    "strength": "peer-reviewed",
+    "url": "https://arxiv.org/abs/1804.06261"
+   },
+   {
+    "topic": "3b. Length and depth of bears and corrections",
+    "what_the_evidence_says": "Press summaries citing NYDIG: Nov/Dec 2013 to Jan 2015, about 411 days, -85 to -88%; Dec 2017 to Dec 2018, 363 days, -84%. OWN CHECK, daily closes 2012-2020: 35 corrections of 20% or more, about four a year; median depth -35%, median length 27 days, middle half 10-41 days; six in 2017 alone (median -32%, worst -35%). A long-only system that gives up at -20% would have been shaken out about four times a year.",
+    "strength": "vendor or blog claim",
+    "url": "https://www.fool.com/investing/2026/02/13/will-bitcoin-keep-falling-after-its-50-decline-or"
+   },
+   {
+    "topic": "3c. Halving cycles",
+    "what_the_evidence_says": "Asness (AQR) tested returns 60 days either side of the last two halvings: t-stat +0.35, i.e. nothing. A synthetic-control preprint (arXiv 2511.05512) finds no robust effect for 2020. Three halvings by 2020 (Nov 2012, Jul 2016, May 2020) are three data points. Do not use a halving clock as a rule.",
+    "strength": "practitioner test",
+    "url": "https://www.dlnews.com/articles/markets/wall-street-quant-cliff-asness-analyses-bitcoin-halving/"
+   },
+   {
+    "topic": "3d. Volatility and autocorrelation by phase",
+    "what_the_evidence_says": "Koki et al. (arXiv 2011.03741): four hidden states; the bear state has negative returns and HIGH volatility, bull states have positive returns and low volatility, plus a calm state; states alternate often and do not persist. Suda & Spiteri: both bull and bear are volatile in Bitcoin, bears weakly persistent. OWN CHECK with this project's seven phases (2013-2020), annual volatility / average return per day / 4h autocorrelation: crash 204% / +74 bps / -0.10; hot_up 122% / +132 / -0.01; wild_range 95% / +25 / -0.02; down 75% / -43 / +0.03; calm_up 61% / +61 / -0.07; recovery 55% / +19 / -0.01; calm_range 43% / -27 / -0.01. Meaning: dips rebound in crash and calm_up, falls continue in 'down', and the calmest phase cannot pay 40 bps per round trip.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/abs/2011.03741"
+   },
+   {
+    "topic": "3e. MVRV and realised price as a phase marker",
+    "what_the_evidence_says": "Concept: Mahmudov & Puell, Oct 2018. No peer-reviewed out-of-sample test was found. Vendor thresholds disagree: Glassnode 2.4 'high' and 1.0 'low'; CryptoQuant 3.7 for tops. Galaxy reports that the latest top was far lower than earlier ones, so top thresholds do not transfer. OWN CHECK in 2012-2020: MVRV was 5.3, 4.5 and 4.1 at the April 2013, December 2013 and December 2017 tops, and 0.71 and 0.69 at the 2015 and 2018 lows. After days below 1: median +13% over 90 days and +112% over 365 days (484 days, but really only the 2015 and 2018-19 bears plus fragments). After days above 3.7: median -30% over 90 days (66 days). Buying the first close below 1 still meant a further fall of 46%, 25% and 30%. Useful as slow context, not as timing.",
+    "strength": "vendor or blog claim",
+    "url": "https://research.glassnode.com/mastering-the-mvrv-ratio/"
+   },
+   {
+    "topic": "4a. How late regime detection is: equities evidence",
+    "what_the_evidence_says": "Shu, Yu & Mulvey (2024 preprint, S&P 500 1990-2023, 10 bps one-way cost): a statistical jump model detected the start and end of the 2020 crash about HALF A MONTH late; they cite a 25-calendar-day median delay from another study. Even so, out-of-market signals cut the maximum drawdown from -55% to -27% (Sharpe 0.48 to 0.68), and a hidden Markov model without smoothing flips 8.5 times a year against under 1 to 3 for jump models. Persistence matters more than speed. Not a Bitcoin test.",
+    "strength": "preprint",
+    "url": "https://arxiv.org/abs/2402.05272"
+   },
+   {
+    "topic": "4b. How late simple signals are on Bitcoin, and the price (OWN CHECK, daily closes 2012-2020)",
+    "what_the_evidence_says": "At 18 hindsight turning points (moves of +60% / -40%), median days late and price already lost at PEAKS: 20/10-day breakout 3 days, -16%; SMA20 5 days, -15%; SMA50 9 days, -28%; 55/20-day breakout 11 days, -22%; SMA100 46 days, -26%; SMA200 72 days, -48%. At TROUGHS: SMA20 5 days, +36% already missed; 20/10-day breakout 24 days, +46%; SMA50 24 days, +35%; 55/20 70 days, +46%; SMA200 48 days, +49%. Worst case at a peak was -56% or more for every rule (April 2013, down 70% in 7 days). Changes of mind per year: SMA20 31, SMA50 17, 20/10-day 13, SMA200 4.5. So each cycle costs roughly 15-30% at the top and 35-45% at the bottom, whatever the detector. This is why instant, phase-independent rules (breakout, flush) are worth having.",
+    "strength": "practitioner test",
+    "url": "https://arxiv.org/abs/2402.05272"
+   },
+   {
+    "topic": "4c. Regime models traded on Bitcoin",
+    "what_the_evidence_says": "Suda & Spiteri, expanding window, 2017-01 to 2019-01, NO trading costs: buy-and-hold +246%, hidden Markov +257 to +260% with 60-82 trades, semi-Markov +468 to +636% with 22-36 trades. The gain comes from fewer switches and one bear market; the best threshold was picked after the fact. One episode, not proof.",
+    "strength": "peer-reviewed",
+    "url": "https://www.um.edu.mt/library/oar/bitstream/123456789/102459/1/BSCT5%20%281%29.pdf"
+   }
+  ],
+  "warnings": "HONEST CONCLUSION. At 0.20% per side, classic scalping of Bitcoin is dead: every published effect on a scale of minutes to two hours earns 0.5 to 30 bps gross per trade, except buying after rare 2-hour falls of 3 sigma or more. What clears 40 bps is not scalping but half-day to multi-day holding (volatility breakout, Monday, trend). The best intraday effect found made 0.084%/day net in 2014-2020, less than plain holding (0.145%) or the 50-day average rule (0.171%), though with a smaller drawdown (-40% against -83% and -64%). Nothing in the literature or in my checks supports 0.30% net per day, which compounds to about +198% a year. Its real use would be to add return in phases where the slow rule sits in cash; that has to be tested, not assumed.\n\nABOUT 'OWN CHECK' NUMBERS. These are not literature. I ran read-only replications on the project's own 2012-2020 design data through lib.Data(), never touching _locked, the 2021+ minute files, or any result or report file. Signals at bar close, trade at the next 5-minute open, gross of cost unless stated. I looked at well over 100 cells (effects x phases x years), so several 't of 2' results are luck. All of 2012-2020 was seen at once, so no figure here counts as out-of-sample. The four rule ideas marked 'NOT backtested' (snowball, wild-range scalp, value snowball) and the exact stakes, caps and filters added to the others are proposals. Scripts: /tmp/claude-0/s/746854440310/scratchpad/lit_short/chk/ (rep.py, rep2.py, rob.py, lag.py, mv.py, fin.py), temporary folder.\n\nPOST-2020 CONTAMINATION. Quantpedia (to 2022/2023), Bysik & Slepaczuk (2018-2026), Kim & Hansen, Concretum (2018-2025; no usable edge taken from it), the CME change, and the vendor remarks on MVRV thresholds use later data. I report them for completeness; no rule idea takes a number from them. The 21-23 UTC timing hint is supported by the 2012-2020 check alone.\n\nNOT CONFIRMED. (1) Whether BTC/FDUSD still has 0% maker fee for regular users in December 2026. (2) The CME release could not be opened (blocked); the date comes from The Block and search summaries. (3) No account-level study of crypto day traders' profit was found; the 73-81% BIS figure is a simulation. (4) The often quoted '97% of day traders lose' was not confirmed in the pages I read. (5) No study with real liquidation data that measures the rebound after a cascade was found; the liquidation explanation in De Nicola is the author's interpretation. (6) Several sources were read only as abstracts or summaries (Baur et al., the day-of-week paper, Mt.Gox arbitrage, Brazil, NYDIG drawdowns, MEXC and Coinbase fees). (7) Binance's fee page and its FAQ disagree on the BNB discount (taker 0.095% against 25% off).\n\nDATA CAUTIONS. Before 2014 the Bitstamp book was thin, so 2012-2013 rebounds partly reflect wide spreads that could not have been captured; judge every reversal rule on 2015-2020. The source changes from Bitstamp to Binance on 2017-08-17. Peak, trough and bubble dates use hindsight.\n\nLIMIT ORDERS. Do not assume a maker fee with guaranteed fills: live tests show fills come mostly when the price is about to move against the order.\n\nMEMORY. The stored project note records a crypto target of 60% a year for the user's separate halal_strategy work (about 0.13%/day compounded). Nothing else here comes from memory.",
+  "sources": [
+   "https://centaur.reading.ac.uk/100181/",
+   "https://ledger.pitt.edu/ojs/ledger/article/view/213",
+   "https://cesifo.org/DocDL/cesifo1_wp6861.pdf",
+   "https://bura.brunel.ac.uk/handle/2438/20686",
+   "https://link.springer.com/article/10.1007/s10479-019-03357-1",
+   "https://quantpedia.com/are-there-seasonal-intraday-or-overnight-anomalies-in-bitcoin/",
+   "https://quantpedia.com/the-seasonality-of-bitcoin/",
+   "https://quantpedia.com/strategies/intraday-seasonality-in-bitcoin",
+   "https://ideas.repec.org/a/eee/finlet/v31y2019icp78-92.html",
+   "https://ideas.repec.org/a/eee/finlet/v31y2019ics1544612317307894.html",
+   "https://ideas.repec.org/a/eee/ecofin/v62y2022ics1062940822000833.html",
+   "https://ideas.repec.org/a/eee/reveco/v93y2024ipbp858-874.html",
+   "https://arxiv.org/abs/2606.00060",
+   "https://arxiv.org/abs/2607.09426",
+   "https://arxiv.org/abs/2502.18625",
+   "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2022/no.-413-trading-volume-and-liquidity-provision-in-cryptocurreny-markets.pdf",
+   "https://concretumgroup.com/seasonality-in-bitcoin-intraday-trend-trading/",
+   "https://bitsgap.com/academy/strategies/opening-range-breakout",
+   "https://sangmandu.gitbook.io/til/2021/may/3",
+   "https://in.tradingview.com/script/oZcWZsvU-RVWAP-Mean-Reversion-Strategy/",
+   "https://www.tradingview.com/chart/BTC1!/Zyos408K-Bitcoin-s-CME-gaps-96-filled-14-are-still-open/",
+   "https://www.theblock.co/news/markets/2026-02-19-cme-group-launch-24-7-crypto-futures-options-trading-may-29-390491",
+   "https://www.cmegroup.com/media-room/press-releases/2026/6/01/cme-group-announceslaunchof247cryptocurrencyfuturesandoptionstra",
+   "https://www.bis.org/publ/work1049.htm",
+   "https://ideas.repec.org/p/fgv/eesptd/525.html",
+   "https://www.cylab.cmu.edu/_files/documents/towards-understanding-cryptocurrency.pdf",
+   "https://arxiv.org/abs/2109.10958",
+   "https://www.binance.com/en/fee/trading",
+   "https://www.binance.com/en/support/announcement/detail/3d8514bbc817423eba52fb23483bcbed",
+   "https://en.coin-turk.com/binance-waves-goodbye-to-zero-trading-fees-on-select-pairs/",
+   "https://support.binance.us/en/articles/19013181-updates-to-advanced-spot-trading-fees-effective-january-15-2027",
+   "https://crypto.news/maker-and-taker-fees-compared-across-8-crypto-exchanges/",
+   "https://arxiv.org/abs/1804.06261",
+   "https://www.fool.com/investing/2026/02/13/will-bitcoin-keep-falling-after-its-50-decline-or",
+   "https://www.dlnews.com/articles/markets/wall-street-quant-cliff-asness-analyses-bitcoin-halving/",
+   "https://arxiv.org/abs/2511.05512",
+   "https://arxiv.org/abs/2011.03741",
+   "https://www.um.edu.mt/library/oar/bitstream/123456789/102459/1/BSCT5%20%281%29.pdf",
+   "https://research.glassnode.com/mastering-the-mvrv-ratio/",
+   "https://cryptoquant.com/asset/btc/chart/market/mvrv-ratio",
+   "https://www.galaxy.com/insights/research/bitcoin-four-year-cycle-where-is-the-bottom",
+   "https://arxiv.org/abs/2402.05272"
+  ]
+ }
+}

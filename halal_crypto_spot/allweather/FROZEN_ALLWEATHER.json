@@ -1,0 +1,132 @@
+{
+ "primary": "allweather",
+ "systems": [
+  "allweather",
+  "table",
+  "learner",
+  "free"
+ ],
+ "design": "Bitcoin 5-minute bars 2012-01-01..2020-12-31 (Bitstamp, then Binance from 2017-08-17). Rules chosen on 2013-2019; 2020 opened late and once by each author, but it was not blind for the table (see commanders/table.py).",
+ "design_results": {
+  "allweather": {
+   "net": 0.2629,
+   "dd": -20.9,
+   "sharpe": 2.52,
+   "years": {
+    "2014": 0.045,
+    "2015": 0.205,
+    "2016": 0.193,
+    "2017": 0.718,
+    "2018": 0.168,
+    "2019": 0.239,
+    "2020": 0.272
+   },
+   "net_2018_2020": 0.2264,
+   "net_2x_cost": 0.2407,
+   "exposure": 0.341
+  },
+  "table": {
+   "net": 0.2935,
+   "dd": -18.6,
+   "sharpe": 2.71,
+   "years": {
+    "2014": 0.063,
+    "2015": 0.252,
+    "2016": 0.196,
+    "2017": 0.775,
+    "2018": 0.222,
+    "2019": 0.253,
+    "2020": 0.295
+   },
+   "net_2018_2020": 0.2569,
+   "net_2x_cost": 0.2715,
+   "exposure": 0.345
+  },
+  "learner": {
+   "net": 0.2589,
+   "dd": -35.4,
+   "sharpe": 2.37,
+   "years": {
+    "2014": 0.036,
+    "2015": 0.224,
+    "2016": 0.195,
+    "2017": 0.747,
+    "2018": 0.176,
+    "2019": 0.266,
+    "2020": 0.171
+   },
+   "net_2018_2020": 0.2042,
+   "net_2x_cost": 0.229,
+   "exposure": 0.359
+  },
+  "free": {
+   "net": 0.2695,
+   "dd": -33.5,
+   "sharpe": 2.23,
+   "years": {
+    "2014": 0.245,
+    "2015": 0.161,
+    "2016": 0.186,
+    "2017": 0.772,
+    "2018": 0.104,
+    "2019": 0.192,
+    "2020": 0.228
+   },
+   "net_2018_2020": 0.1748,
+   "net_2x_cost": 0.2256,
+   "exposure": 0.441
+  },
+  "Hold BTC": {
+   "net": 0.145,
+   "dd": -83.2,
+   "sharpe": 1.08,
+   "years": {
+    "2014": -0.226,
+    "2015": 0.081,
+    "2016": 0.221,
+    "2017": 0.737,
+    "2018": -0.358,
+    "2019": 0.182,
+    "2020": 0.381
+   }
+  },
+  "BTC > SMA50": {
+   "net": 0.1712,
+   "dd": -64.3,
+   "sharpe": 1.45,
+   "years": {
+    "2014": -0.017,
+    "2015": 0.132,
+    "2016": 0.18,
+    "2017": 0.511,
+    "2018": -0.156,
+    "2019": 0.162,
+    "2020": 0.387
+   }
+  }
+ },
+ "selection": "30 phase definitions, 2,673 play settings (snowball 793, scalper 720, ranger 559, bear 601) and 366 commander settings (table 240, learner 126), all on design data.",
+ "candidates": "ONE candidate: allweather (the phase table on four clocks). 'table' is the same with one lucky clock, 'learner' is the self-learning version, 'free' is a control without phases. If one of those does better, that is hindsight, not success.",
+ "target": "PRIMARY (the user's older target): at least 0.30% net per day at 0.20% per side in BOTH 2022-2026 and 2024-2026. Anything less is NOT MET.",
+ "secondary": [
+  "Useful at all: positive net in both 2022-2026 and 2024-2026.",
+  "Better than BTC > SMA50 in 2022-2026: more return, or nearly the same return (within 0.01% a day) with a worst fall at least a quarter smaller.",
+  "Do the seven phases earn their place: better Sharpe and smaller worst fall than 'free' in 2022-2026."
+ ],
+ "prior_use": "This is the tenth time 2021-2026 Bitcoin prices are used in this repository. The window is not fresh. No rule here was fitted to it, but the project author knows the earlier results and Bitcoin's general history, and some literature read for ideas includes later years. Only prices after 2026-12-23 are truly new.",
+ "expectation": "0.05% to 0.12% net per day after 2020 with a worst fall of 30% to 45%. 0.30% is not expected.",
+ "rules": "One run of exam.py. No parameter changes afterwards.",
+ "sha256": {
+  "lib.py": "8652f3fe679e2cfa8eec79e140bd163541f339ee237697066f97ac0f7df2dc03",
+  "exam.py": "e1752d0a32f8ebfc4791ed13e126284ccf7e4dcd30fcdb9f63a8485a7f70c073",
+  "phases.py": "348d8d72fc55fe25cd3fb43dd91cc9d683996080259cb6188c0f43e0c7f4bb65",
+  "commanders/allweather.py": "698347852c6b2cc3021a861dba714049bc3121784c00032721ea6b04277828c2",
+  "commanders/free.py": "b08e273864014bcbc98d5bca65baae55dc90fbf764586d2aeda925b375b056a7",
+  "commanders/learner.py": "cbaee8c78f00c5a4b623782ca82b5f9fe17a0c0c0e70b20532c3a93a70cf9d9a",
+  "commanders/table.py": "dbb4fbac2fe031bc9210e22ff9d753ac58616ec7893a8b0f6e60c78e7409fc5f",
+  "plays/bear.py": "897f42f28218ba0a599d249d2a26aadc1a54f7f51217614108f7899595f29461",
+  "plays/ranger.py": "df677f223ad7f8fb0552cc6bd19af5296cdb9f2a9f37e6daf03151855e6e80f2",
+  "plays/scalper.py": "d5cbb2b172146848bec68f1c659eefc636d39c35f61879ea573a975099bf2569",
+  "plays/snowball.py": "81bb60624de52039e340e4db3720fef232179c1cb18aa92869cc1df762767519"
+ }
+}

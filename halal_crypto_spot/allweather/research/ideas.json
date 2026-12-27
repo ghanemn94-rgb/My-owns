@@ -1,0 +1,178 @@
+{
+ "snow": {
+  "rule_ideas": [
+   {
+    "name": "R0 Phase map (used by every rule below)",
+    "market_phase": "All phases: decides which rule may act",
+    "exact_rule": "Daily UTC closes. SMA200 = 200-day simple average. ATR20 = 20-day average true range. ER20 = |close - close 20 days ago| / sum of the last 20 absolute daily changes. BULL = close above SMA200 x 1.02 (stays BULL until close is below SMA200 x 0.98). BEAR = not BULL and SMA200 lower than 20 days ago. REBOUND = not BULL and close is the highest close of 20 days (lasts until close is below the 20-day channel midpoint). RANGE = not in an open trend trade, ER20 at or below 0.25, and close between SMA200 x 0.98 and the 20-day highest close. COMPRESSION = ATR20/close in the lowest 20% of its last 365 values. If two labels apply, priority is: open trend trade, REBOUND, COMPRESSION, RANGE, BULL, BEAR. Changes act at the next daily open. Use these values as fixed priors and do not tune them jointly.",
+    "why_it_could_survive_0_40pct_round_trip": "It trades nothing itself, and the 2% buffer cuts re-crossing of the 200-day line. The optimal-exposure study supports near-zero exposure in bear states.",
+    "danger": "Regime labels look good in hindsight and often fail out of sample (Markov study, ADX test). ER20 and compression have no solid published support as gates. The 2% buffer, 0.25 and 20% are my choices, not from a source."
+   },
+   {
+    "name": "R1 Turtle snowball in spot (4 x 25%)",
+    "market_phase": "BULL, trending up",
+    "exact_rule": "Start: in BULL, daily close is the highest close of the last 20 days: buy 25% of equity at the next open. Fix N = ATR20 at the signal. Add 25% of equity at the next open each time a daily close is at or above last fill + 0.5 x N, at most one add per day, at most 4 units (100%). No borrowing. Stop, only ever raised: max(previous stop, last fill - 2 x N, midpoint of the 20-day high/low channel). Sell everything at the next open after a daily close below the stop. No profit target. Controls that must be run beside it: (a) all-in 100% at the first signal with the same exit, (b) one 50% unit with no adds.",
+    "why_it_could_survive_0_40pct_round_trip": "Fees are not increased by adding: each unit pays 0.20% in and 0.20% out once, so a full trade costs about 0.40% of the peak position. Published gross average for a 20-day Donchian trade was about 10% per unit (mixed sample to 2025, so for order of magnitude only), 25 times the fee.",
+    "danger": "With the cap, the known benefit of pyramiding (more exposure) is gone. Average price is 2-4% worse than all-in, and a reversal right after the fourth unit costs about 6.4% of equity at ATR 5%, against 2.9% for all-in at the same stop. It may well lose to control (a). If it does, say so and drop the snowball."
+   },
+   {
+    "name": "R2 Front-loaded (tapering) snowball",
+    "market_phase": "BULL, strong trend",
+    "exact_rule": "Same start signal and same exit as R1. Sizes 50%, 25%, 15%, 10% of equity at 0, +1.0, +2.0 and +3.0 x N above the FIRST fill. Stop: max(previous stop, first fill - 2.5 x N, midpoint of the 20-day channel). The stop does not jump to the newest add.",
+    "why_it_could_survive_0_40pct_round_trip": "Same fee as R1, but half the money is in from the first bar, so it gives up less of the trend. Average cost stays closer to the start. Practitioner sources call large late adds the most dangerous shape.",
+    "danger": "No controlled test found, only opinion. A failed breakout costs more than in R1 (about half of all-in). Four sizes and four distances are eight numbers: test this one shape only."
+   },
+   {
+    "name": "R3 Profit-covered adds (rolling positions without leverage)",
+    "market_phase": "BULL, continuation after a pause",
+    "exact_rule": "Start with 33% of equity on the R1 start signal, stop = fill - 2 x N. Add 33%, then 34%, only when ALL hold: (1) price has paused, meaning at least 5 daily closes without a new high after the last buy, (2) today's close is above the highest close since entry, (3) with the stop moved to the lowest low of the last 5 days, the loss of the WHOLE position at that stop, including 0.40% fees, is at most 1.0% of equity. Otherwise do not add. Exit all at the next open after a close below the stop. The stop never falls. Between adds it follows the midpoint of the 20-day channel if that is higher.",
+    "why_it_could_survive_0_40pct_round_trip": "Adds happen only when open profit pays for the risk, so a failed add ends near break-even instead of at a loss. Few adds, no extra turnover. This is the honest spot remainder of the community method.",
+    "danger": "It is often under-invested in fast vertical moves with no pause, which is where Bitcoin trends earn most. The 1% limit and 5-day pause are my numbers. The community method itself has no verified record."
+   },
+   {
+    "name": "R4 Snowball by confirmation (ensemble of breakouts)",
+    "market_phase": "All trending phases, up and rebound",
+    "exact_rule": "Five equal sleeves of 20% of equity with lookbacks 10, 20, 30, 60 and 90 days. Sleeve n buys at the next open when the close is the highest close of n days. It sells at the next open after a close below its stop, where stop = max(previous stop, midpoint of the n-day highest and lowest close). No volatility scaling in the first test. Rebalance sleeves only when the total weight differs from target by more than 20% (relative). Exposure climbs 20, 40, ... 100% as longer trends confirm.",
+    "why_it_could_survive_0_40pct_round_trip": "The add trigger is new evidence, not a fixed price step, and no single lookback has to be chosen. Published trade averages of roughly 5% to 35% before costs for these lookbacks are 10 or more times the 0.40% fee. Best-documented Bitcoin structure in this review.",
+    "danger": "The paper's sample runs to 2025, so the design is not fully clean of locked data. Use its lookbacks as given, without selecting. Mostly buys a smaller drawdown, not more return than holding. Long flat periods with many small losses."
+   },
+   {
+    "name": "R5 One simple rule (mandatory benchmark)",
+    "market_phase": "All phases",
+    "exact_rule": "100% in Bitcoin when close is above SMA200 x 1.02, 0% when below SMA200 x 0.98, trade at next daily open. Second benchmark: 20-day highest-close entry with 20-day midpoint exit at 100%. Third: buy and hold. The all-weather system is accepted only if it beats all three net of 0.20% per side on growth of the whole account and on return divided by max drawdown, in at least 3 of 4 equal sub-periods of 2012-2020.",
+    "why_it_could_survive_0_40pct_round_trip": "A handful of round trips a year. Published work (Clare et al.) finds slow rules beat fast ones and that a change of trend is the best stop.",
+    "danger": "If switching cannot beat this, the honest result is the simple rule. Two thirds of upward crosses of the 200-day line fail within a month, hence the buffer."
+   },
+   {
+    "name": "R6 Two-hour shock buy (the only scalp with evidence)",
+    "market_phase": "Crash or liquidation bar, any phase; report BULL and BEAR separately",
+    "exact_rule": "2-hour bars. sd = standard deviation of the last 360 two-hour returns, excluding the current bar. If the last 2-hour return is at or below -4 x sd, buy 25% of equity at the next bar open and sell at the open after one more 2-hour bar. No add, no averaging down. One position at a time, at most 2 trades per 24 hours. Report -3 sd and -5 sd as sensitivity only.",
+    "why_it_could_survive_0_40pct_round_trip": "De Nicola's gross average for 2-hour moves over 4 sd is 0.74% per trade (March 2015 to June 2018), which leaves about 0.34% after fees. At 3 sd (0.49%) only 0.09% is left, and at 2 sd it is negative.",
+    "danger": "His figure pools long and short and has no fees, slippage or spread, which are widest in exactly these bars. The first down bar can be the start of a larger fall. Trades are rare: at an assumed 15 a year and 25% size it adds about 1.3% a year. The author expects the effect to fade."
+   },
+   {
+    "name": "R7 Wide grid with a hand-over to trend",
+    "market_phase": "RANGE inside a bull market only",
+    "exact_rule": "Start when RANGE holds for 5 daily closes. Step g = max(3.0%, 0.75 x ATR20/close), fixed at start. Reference = close at start. On 1-hour closes: buy 20% of equity at the next open at each of reference x (1-g), (1-2g), (1-3g), at most 3 lots (60%). Sell each lot at the next open after an hourly close at or above its fill x (1+g). End: (a) hourly close below reference x (1-4.5g) or daily close below SMA200 x 0.98: sell all, no new grid for 20 days. (b) daily close is the highest of 20 days: stop the grid and hand all lots to R1 as existing units. (c) 60 days pass: sell all.",
+    "why_it_could_survive_0_40pct_round_trip": "At a 3% step the fee is 13% of the gross step, against 40% at 1%. No lots are sold short of the breakout, so rule (b) avoids the usual grid mistake of having sold everything before the rally.",
+    "danger": "Expected value is zero before fees in a random walk (arXiv 2506.11921), so it earns only if the RANGE filter really finds mean reversion. A full stop costs roughly 7% to 8% of equity at a 3% step and wipes out about 14 completed lots. Judge by total result, never by grid profit or win rate."
+   },
+   {
+    "name": "R8 50/50 band (Shannon) for long sideways markets",
+    "market_phase": "Long RANGE: flat 200-day average",
+    "exact_rule": "Active when |SMA200 / SMA200 60 days ago - 1| is below 5% and the 60-day efficiency ratio is below 0.20. Hold 50% Bitcoin, 50% cash. At a daily close, if the Bitcoin weight is above 55% or below 45%, return to 50% at the next open. Leave when the condition fails for 5 closes, then follow R4 or cash.",
+    "why_it_could_survive_0_40pct_round_trip": "Each rebalance trades about 5% of equity, so it costs about 0.01% of equity. Fees are not the problem here.",
+    "danger": "The harvest is tiny: by my arithmetic a full 18% fall and recovery earns about 1.0% on equity. The 2017-2020 result (+25% against +0.7%) is one hindsight-picked round trip before costs. In a trend it sells winners and buys losers. Academic verdict: no separate rebalancing return exists without mean reversion."
+   },
+   {
+    "name": "R9 Compression breakout, all-in, with time stop",
+    "market_phase": "COMPRESSION turning into a trend",
+    "exact_rule": "Armed for 20 days after ATR20/close is in the lowest 20% of its last 365 values. While armed and close is above SMA200, buy 100% at the next open when the close is the highest close of 20 days. Stop = fill - 2 x ATR20. After a close at or above fill + 2 x ATR20, use the 20-day midpoint trail instead, never lower. Time stop: if after 10 daily closes the close is below fill + 1 x ATR20, sell at the next open.",
+    "why_it_could_survive_0_40pct_round_trip": "When ATR is small a 2-ATR stop is a small loss, so full size is affordable and no pyramid is needed. Few trades a year.",
+    "danger": "I found NO independent evidence for squeeze entries on Bitcoin, only scripts and marketing. Time stops did not create an edge in the one large test, and here it exists only to free cash. Must beat the same breakout without the compression condition, otherwise delete it."
+   },
+   {
+    "name": "R10 Rebound probe",
+    "market_phase": "REBOUND: below the 200-day line but turning up",
+    "exact_rule": "Not BULL, and the close is the highest close of 20 days: buy 50% of equity at the next open. Stop = max(previous stop, midpoint of the 20-day channel). Raise to 100% only at the first close above SMA200 x 1.02 while still holding. No other adds.",
+    "why_it_could_survive_0_40pct_round_trip": "Uses the same 20-day breakout with large average moves relative to the fee, and gives a cheap early start to a new bull market that R5 enters late.",
+    "danger": "Bear markets contain many failed 20-day breakouts. The turning-point literature, as summarised, finds rebound states carry no reliable positive or negative surprise. Half size is a compromise, not an optimum."
+   },
+   {
+    "name": "R11 Bear market: cash",
+    "market_phase": "BEAR",
+    "exact_rule": "0% Bitcoin while BEAR holds, except an open R6 trade or an R10 probe. No grid, no DCA, no averaging down.",
+    "why_it_could_survive_0_40pct_round_trip": "No trades, no fees. Regime-optimal work finds bear exposure close to zero is best, and before 2019 the typical month after a day below the 200-day line lost 3.1%.",
+    "danger": "Earns exactly 0, so days in this phase can never contribute to a daily profit target. It misses the first part of sharp recoveries."
+   },
+   {
+    "name": "R12 Capped deep-value ladder",
+    "market_phase": "Late BEAR / capitulation",
+    "exact_rule": "Only when close is below 0.60 x SMA200, or MVRV is below 1.0 if on-chain history is available: buy 5% of equity every 7 days while the condition holds, total cap 30%, equal sizes (never increasing). No price stop. Sell when R10 or BULL takes over (hand the coins to that rule) or after 365 days.",
+    "why_it_could_survive_0_40pct_round_trip": "One round trip per cycle on 30% of equity is about 0.12% of equity in fees. The equal sizes and cap avoid the martingale failure of running out of cash.",
+    "danger": "About two or three independent events exist in 2012-2020, so no statistical test is possible: treat it as a belief, not a result. Bottom timing by these levels appears in 31-43% of random paths. Can sit in a loss for months. DCA is lower exposure, not an edge."
+   },
+   {
+    "name": "R13 Overheat trail (instead of partial profit)",
+    "market_phase": "Late BULL, parabolic",
+    "exact_rule": "For any open trend trade: when close is above 2.4 x SMA200, change the exit from the 20-day midpoint to the lowest close of the last 10 days, never lower than the old stop. Return to the normal trail when close is below 2.0 x SMA200. Never sell part of the position at a profit target. Comparison version: sell one third once at 2.4 x SMA200.",
+    "why_it_could_survive_0_40pct_round_trip": "Adds almost no trades. Keeps the full position while the move continues, in line with the test in which every partial-profit setting lowered return.",
+    "danger": "The 2.4 level is a community number fitted to past tops, and its peaks shrink every cycle, so it may simply never trigger again. Very few events in the data. Tight exits generally earned less in the stock tests."
+   }
+  ]
+ },
+ "scalp": {
+  "rule_ideas": [
+   {
+    "name": "Core intraday engine: volatility breakout",
+    "market_phase": "All phases; full stake in hot_up, recovery, wild_range and calm_up; half stake in down and crash; off in calm_range",
+    "exact_rule": "Day starts 00:00 UTC. Level = today's open + 0.5 x (yesterday's high - yesterday's low). At the first 5-minute close above the level, buy at the next 5-minute open. Sell at the next 00:00 UTC open. At most one entry a day. No target, no re-entry. In calm_range use 1.0 x yesterday's range or stay in cash. If a slower rule already wants Bitcoin at 00:00, keep the position and skip the sell (saves 0.40%).",
+    "why_it_could_survive_0_40pct_round_trip": "Own check 2012-2020: +69 bps gross on 1,130 trades (t 6.9), so about +29 bps net; phase values 148 / 93 / 69 / 55 / 55 / 50 / 27 bps. Net of 0.20% per side it made 0.084%/day in 2014-2020 with 19% exposure and -40% drawdown. The holding time (about 13h) is long enough for the move to exceed the fee.",
+    "danger": "2018 was negative after costs (-0.04%/day), 2012 strongly negative. With the day starting at 12:00 or 16:00 UTC the 2018-20 gross falls to 20-37 bps, below cost, so the midnight start may be partly luck. In calm_range (27 bps) it loses. It is trend-following in disguise and overlaps with the snowball."
+   },
+   {
+    "name": "Snowball: add only to winners",
+    "market_phase": "hot_up and calm_up",
+    "exact_rule": "N = 90-day standard deviation of 4h log returns x sqrt(6). First 25% of capital when a 4h close makes a new 20-day high. Add 25% at each further +1.0 N above the last buy, up to 100%. Never add below the last buy. Sell everything at a 4h close 3.0 N below the highest close since the first buy, or at a 10-day low, whichever comes first. Place adds between 21:00 and 23:00 UTC when the signal came within the previous 6 hours (saves about 7-18 bps, free of cost).",
+    "why_it_could_survive_0_40pct_round_trip": "A whole cycle pays 0.40% once on the average stake while the phases it lives in earned about 61 (calm_up) and 132 (hot_up) bps per day of plain holding in 2013-2020, with median spells of 12 and 22 days.",
+    "danger": "NOT backtested by me. The stake is largest at the top: the peak-to-signal loss of a 20/10-day rule was a median -16% and up to -64%. 2017 had six corrections of 20% or more. Tight stops turn it into a fee machine; wide stops give back the snowball."
+   },
+   {
+    "name": "Flush scalp in a healthy market",
+    "market_phase": "calm_up, hot_up, wild_range, calm_range. Forbidden in recovery and down",
+    "exact_rule": "sigma = standard deviation of 2h log returns over the last 1,080 bars (90 days), excluding the current bar. If a 2h bar's open-to-close return is below -3 sigma, buy 100% of idle cash at the next 5-minute open and sell 2 hours later. Take the trade only if 3 sigma is at least 2.5%. No averaging down, no stop inside the 2 hours.",
+    "why_it_could_survive_0_40pct_round_trip": "De Nicola reports 49 bps (3 sigma) and 74 bps (4 sigma) per trade on 2h bars. Own long-only check: up phases +93 / +111 / +44 bps and ranges +260 / +136 / +93 bps gross in 2012-14 / 2015-17 / 2018-20.",
+    "danger": "It is decaying: all phases together only 45, 10 and 19 bps in 2018, 2019 and 2020, i.e. below cost. About 50 trades a year before the phase filter, so it adds little. Spreads are widest exactly at that moment, so 0.20% per side may be too kind. The 2.5% floor is my suggestion, untested."
+   },
+   {
+    "name": "Crash catcher (panic rebound)",
+    "market_phase": "crash",
+    "exact_rule": "sigma4 = standard deviation of 4h log returns over the last 540 bars. If a 4h bar falls more than 4 sigma4, buy 25% of capital at the next open and sell 4 hours later. At most one position at a time and three per crash phase.",
+    "why_it_could_survive_0_40pct_round_trip": "Own check: +222 bps gross in crash phases (42 cases). 4h autocorrelation in crash is -0.10, the strongest reversal of all phases, and forced selling of leveraged longs supplies the flow.",
+    "danger": "t is only 1.6 on 42 cases and the 2h version earned -10 bps in crashes in 2018-2020. A continuing crash (12-13 March 2020) can take 20-30% in hours. Treat it as a small optional sleeve; if it does not hold up in 2018-2020 on its own, drop it and hold cash."
+   },
+   {
+    "name": "Deep VWAP stretch",
+    "market_phase": "hot_up, recovery, wild_range",
+    "exact_rule": "VWAP24 = 24h volume-weighted average of hourly (high+low+close)/3. Stretch = ln(close/VWAP24) divided by its own 30-day standard deviation (previous bars only). When an hourly close first crosses below -3.0, buy 50% of capital at the next open; sell after 24 hours. Ignore anything milder than -3.0.",
+    "why_it_could_survive_0_40pct_round_trip": "Own check 2012-2020: +361 bps (hot_up, 69 cases), +148 (recovery, 23), +252 (wild_range, 21) gross per trade. The usual -2 version earns nothing, so scarcity is what beats the fee.",
+    "danger": "All phases together 2020 was -37 bps. Fewer than 25 cases in two of the three phases. It fires on the same days as the flush scalp, so it is not a second independent source of profit. Volume changes source on 2017-08-17; the ratio is safe only outside the few days around that date."
+   },
+   {
+    "name": "Monday drive",
+    "market_phase": "hot_up, calm_up, wild_range",
+    "exact_rule": "Buy at Sunday 23:00 UTC, sell at Monday 23:00 UTC, 50% of capital, only if the phase at Sunday 23:00 is one of the three. If another rule already holds Bitcoin, do nothing.",
+    "why_it_could_survive_0_40pct_round_trip": "Own check: +73 bps gross over 470 weeks (t 3.6); by phase +239 / +80 / +94 bps. One round trip a week, so the fee is paid 52 times a year at most.",
+    "danger": "Calendar effects 'do not persist across time' (Baur et al. 2019). 2018 was -107 bps per week. After subtracting average drift (about 27 bps a day) and cost, the all-phase excess is close to zero; only the phase filter makes it pay, and that filter was seen on the same data."
+   },
+   {
+    "name": "Wild-range scalp: buy the low band, sell the middle",
+    "market_phase": "wild_range",
+    "exact_rule": "Range = highest and lowest 4h close of the last 10 days. Trade only if the range is at least 8% wide. When a 4h close is in the lowest 15% of the range and the last 2h bar fell more than 2 sigma, buy 50% of capital. Sell at the middle of the range or after 48 hours. Leave at a 4h close below the 10-day low minus 0.5 N and do not re-enter until the phase changes.",
+    "why_it_could_survive_0_40pct_round_trip": "An 8% range gives about 2.8% from the 15% line to the middle, seven times the round-trip cost, against 0.1-0.4% for classic scalps.",
+    "danger": "NOT backtested by me. Hudson & Urquhart found support/resistance rules to be the worst family (break-even about 12 bps). Every range ends in a breakout, half of them downwards; grid or averaging-down versions have no natural stop and are where 'scalping' accounts die."
+   },
+   {
+    "name": "Value snowball under realised price",
+    "market_phase": "down and calm_range, only when MVRV is below 1.0",
+    "exact_rule": "Use yesterday's published MVRV. On the first daily close with MVRV below 1.00 buy 10% of capital; buy another 10% at each further 10% fall in price from the last buy, up to 50%. Do not sell on weakness. Hand the position over to the snowball when a new 20-day high appears; otherwise sell when MVRV exceeds 1.5.",
+    "why_it_could_survive_0_40pct_round_trip": "Trades a handful of times per cycle, so the fee is irrelevant. Own check: after days with MVRV below 1 the median 90-day return was +13% and 365-day +112%.",
+    "danger": "NOT backtested by me. Only two real episodes in the design data (2015, 2018-19). The price fell another 46%, 25% and 30% after the first signal; at 50% invested that is a 10-20% account loss before any recovery. It averages down, the opposite of a snowball, so the 50% cap is essential."
+   },
+   {
+    "name": "Cash is a position",
+    "market_phase": "down and calm_range",
+    "exact_rule": "Weight 0 by default. In 'down' the only allowed trades are the half-stake volatility breakout and the value snowball. In calm_range nothing trades unless the level is 1.0 x yesterday's range (gross +84 bps in 47 own-check cases). No dip buying, no VWAP trades, no holding overnight dips in 'down'.",
+    "why_it_could_survive_0_40pct_round_trip": "It avoids the cost altogether. Own check: plain holding earned -43 bps per day in 'down' (23% of the time) and -27 in calm_range (13%); buying 2h flushes in 'down' and holding 24h lost 234 bps in 2018-2020.",
+    "danger": "The system looks idle for months, which works against the wish to earn every day. Detection is late: about 25-45% of the first rebound is missed after a trough."
+   },
+   {
+    "name": "Cost gate and stacking rule (applies to every rule above)",
+    "market_phase": "All phases",
+    "exact_rule": "(1) Trade only if the expected gross move, measured on earlier data in the same phase, is at least 80 bps (twice the round trip). (2) Combine rules as one target weight = the largest weight any active rule asks for, never the sum above 100%. (3) Change the account only if the target differs from the current weight by at least 25 percentage points. (4) If one rule sells and another wants to buy within 30 minutes, keep the position. (5) No more than two round trips a day.",
+    "why_it_could_survive_0_40pct_round_trip": "One full round trip a day at 0.40% costs about 146% a year. Bysik & Slepaczuk show that a cost filter, not a better forecast, is what turns hourly signals from loss to profit.",
+    "danger": "The 80 bps bar cuts out most signals, including the average volatility breakout (69 bps) outside hot_up and recovery; the threshold must be chosen on 2013-2017 and checked on 2018-2020, not tuned on both."
+   }
+  ]
+ }
+}
