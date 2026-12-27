@@ -29,6 +29,9 @@ To early 2025 PAXG followed gold with a delay (same-minute correlation .06 in 20
 ## Upper limits (`ceiling.py`, `results/paxg_ceiling.txt`)
 Real PAXG 2020-09..2026-12, 9 bp a side. Perfect foresight: 1 day .30, 4 h .57, 1 h .97 %/day. Hit rate needed for .3 when every block is traded: 4 h 87 %, 1 h 92 % (2026 alone 77 and 83 %; round 3 gives 74 and 78 % because it leaves out weekends and the falling trend). An ideal selective forecaster would need 61-63 % in 2026. So with a daily decision .3 % is out of reach for anybody; within the day it is not impossible by arithmetic, but no tested signal comes near. Borrowing, even free: best growth of a held position .049 %/day at 3x with a fall of 79 %; 10x is ruin.
 
+## Coin against contract (`carry.py`, `results/paxg_carry.txt`)
+Own PAXG, sell the PAXGUSDT perpetual, collect funding: 2025-03-27..2026-11-30 sum 8.43 % on the short, positive in all 21 months (the first is partial); with a quarter of the account as margin 3.8 %/yr = .010 %/day before fees (about .2 % once to enter and leave) and before moving margin. Switching on and off by past funding only adds cost. The most it could give with perfect foresight is .014 %/day. Not modelled: gaps between coin and contract, forced closing of the short in a jump.
+
 ## Data notes
 * No clean data are left for PAXG. Any new idea can only be proven forward on paper.
 * The London fix series 1970-2009 is an unofficial public copy of a series FRED withdrew. It is not stored here. One researcher first pulled about 10,700 daily values from the World Gold Council chart service, then read that this history needs a licence, deleted them and used them for nothing.
