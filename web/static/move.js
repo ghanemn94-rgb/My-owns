@@ -4,8 +4,8 @@
   const n = v => Math.round(v * 10) / 10, C = { ink: '#2A0F33', ink2: '#4B2059', ink3: '#6E3A86', skin: '#D98F66', skin2: '#A2543F', hot: '#DDF23F', hot2: '#A9BF1E', shade: '#D9CDEB', bg: '#BDA6E6', on: '#CDBBEE' };
   const J = { nose: 0, earL: 1, earR: 2, shL: 3, shR: 4, elL: 5, elR: 6, wrL: 7, wrR: 8, hipL: 9, hipR: 10, knL: 11, knR: 12, anL: 13, anR: 14 };
   const S = 345, OX = 500, OY = 322, mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = a => Math.hypot(a[0], a[1]) || 1e-6, ang = a => Math.atan2(a[1], a[0]);
-  const text = (x, y, t, w) => `<g transform="translate(${n(x)} ${n(y)})"><rect x="${n(-w / 2)}" y="-37" width="${n(w)}" height="66" fill="${C.hot}"/><text text-anchor="middle" y="10" font-size="40" font-weight="600" fill="${C.ink}" style="font-family:var(--disp)" direction="rtl">${t}</text></g>`;
-  let ctx; const wide = t => typeof document === 'undefined' ? 50 + t.length * 22 : ((ctx = ctx || document.createElement('canvas').getContext('2d')).font = '600 40px Changa', ctx.measureText(t).width + 52);
+  const text = (x, y, t, w) => `<g transform="translate(${n(x)} ${n(y)})"><rect x="${n(-w / 2)}" y="-37" width="${n(w)}" height="66" rx="33" fill="${C.hot}"/><text text-anchor="middle" y="10" font-size="40" font-weight="600" fill="${C.ink}" style="font-family:var(--disp)" direction="rtl">${t}</text></g>`;
+  let ctx; const wide = t => typeof document === 'undefined' ? 60 + t.length * 22 : ((ctx = ctx || document.createElement('canvas').getContext('2d')).font = '600 40px Alex', ctx.measureText(t).width + 64);
 
   function pose(m, f) {      // مكان كل مفصل في الإطار، بين لقطتين
     const i = Math.max(0, Math.min(m.kps.length - 1, f)), a = Math.floor(i), b = Math.min(a + 1, m.kps.length - 1), A = m.kps[a], B = m.kps[b], u = i - a;

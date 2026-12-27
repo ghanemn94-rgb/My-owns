@@ -5,20 +5,31 @@ from __future__ import annotations
 import logging
 import re
 import shutil
+import subprocess
 import threading
 import urllib.request
 from collections import deque
+from functools import lru_cache
 from pathlib import Path
 
 from padel import pipeline, talkvideo
 from padel.coach import run as coach_run
 from padel.coach.claude import CoachError
 from padel.db import DB
-from padel.ingest import BadVideo
+from padel.ingest import BadVideo, probe
 from padel.storage import MatchFiles
 
 log = logging.getLogger("padel")
 MAX_BYTES = 20 * 1024**3
+
+
+@lru_cache(maxsize=256)
+def _seconds(p: Path, v: int) -> int:
+    """طول فيديو الكوتش. v وقت الملف، عشان ينقاس مرة وحدة لكل نسخة."""
+    try:
+        return round(probe(p).duration)
+    except (BadVideo, OSError, ValueError, subprocess.SubprocessError):
+        return 0
 
 
 class Worker:
@@ -64,7 +75,7 @@ class Worker:
     def talk_state(self, owner: str, mid: str) -> dict:
         p = MatchFiles(owner, mid, self.db.path.parent).path("coach.mp4")
         if p.exists():
-            return dict(state="ready", v=int(p.stat().st_mtime))
+            return dict(state="ready", v=(v := int(p.stat().st_mtime)), s=_seconds(p, v))
         return self._talk.get((owner, mid)) or dict(state="none")
 
     def talk(self, owner: str, mid: str) -> None:

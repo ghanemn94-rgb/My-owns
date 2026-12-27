@@ -4,54 +4,53 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grow padel: تقريرك</title>
 <meta name="claude:search" content="صفحة تحليل بادل بالعربي: تقرير تفاعلي عن اللعب ومعه فيديو كوتش آلي يشرح أهم خطأ، وشاشة يرسل منها اللاعب مقطعه أو رابطه ويجاوب على ثلاث أسئلة ويتابع حالته، وشاشة يسجل فيها صوته للكوتش. خلفية خزامى وأصفر كرة البادل. Padel match report, coach video and clip upload.">
-<meta name="theme-color" content="{{ brand.THEME }}">
-<link rel="stylesheet" href="static/fonts.css"><link rel="stylesheet" href="static/theme.css"><link rel="stylesheet" href="link.css">
+<meta name="theme-color" content="{{ brand.NIGHT }}">
+<link rel="stylesheet" href="static/fonts.css"><link rel="stylesheet" href="static/theme.css"><link rel="stylesheet" href="static/ui.css"><link rel="stylesheet" href="link.css">
 </head>
 <body>
-<header class="bar"><span class="brand" role="img" aria-label="{{ brand.NAME }}">{{ brand.MARK }}</span>
-<select id="pick" aria-label="اختر التقرير" hidden></select>
-<a class="go" id="go" href="#send">أرسل مقطعك</a></header>
+<header class="bar dark top"><span class="brand" role="img" aria-label="{{ brand.NAME }}">{{ brand.MARK }}</span>
+<span><select id="pick" aria-label="اختر التقرير" hidden></select>
+<a id="go" href="#send">أرسل مقطعك</a></span></header>
 
 <iframe id="rep" name="grow" title="التقرير" allow="fullscreen"></iframe>
 
 <main id="send" hidden>
-<h1>أرسل مقطعك</h1>
+<header class="shot dark"><img src="static/brand/film.webp" width="896" height="1152" alt=""><h1>أرسل مقطعك</h1><p>حط الجوال خلف الزجاج بالنص، وبالعرض</p></header>
+<div class="body">
 <form id="f" novalidate>
-<div class="seg" role="group" aria-label="من وين المقطع"><button type="button" data-from="phone" aria-pressed="true">من جوالك</button><button type="button" data-from="drive" aria-pressed="false">رابط Drive</button></div>
-<div data-of="phone"><label class="pickfile" id="pf"><input type="file" id="file" accept="video/*" multiple><span>اختر المقطع</span></label>
-<ul id="files" class="files"></ul><p class="mut">لين دقيقتين تقريبًا للمقطع. الأطول والمباراة الكاملة أرسلها رابط.</p></div>
-<div data-of="drive" hidden><label for="url">رابط الملف</label><input id="url" type="url" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/…"><p class="mut">خل المشاركة على (أي شخص معه الرابط)، واقفلها بعد ما نقول لك وصل.</p></div>
+<div data-of="phone"><label class="btn hot wide file" id="pf"><input class="over" type="file" id="file" accept="video/*" multiple><span>اختر المقطع من جوالك</span></label>
+<ul id="files" class="files"></ul><p class="mut">لين دقيقتين تقريبًا. المباراة الكاملة <button type="button" class="link" data-from="drive">أرسلها رابط Drive</button></p></div>
+<div data-of="drive" hidden><label for="url"><b>رابط الملف من Drive</b></label><input id="url" type="url" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/…"><p class="mut">خل المشاركة على (أي شخص معه الرابط)، واقفلها بعد ما نقول لك وصل. <button type="button" class="link" data-from="phone">أو اختر المقطع من جوالك</button></p></div>
 
-<fieldset><legend>وين تلعب؟</legend><div class="opts"><label><input type="radio" name="side" value="right"><span>يمين</span></label><label><input type="radio" name="side" value="left"><span>يسار</span></label></div></fieldset>
-<fieldset><legend>بأي يد؟</legend><div class="opts"><label><input type="radio" name="hand" value="right"><span>اليمين</span></label><label><input type="radio" name="hand" value="left"><span>اليسار</span></label></div></fieldset>
-<div><label for="look">وش لابس، ووين واقف أول المقطع؟</label><input id="look" type="text" maxlength="200" autocomplete="off" placeholder="مثال: قميص أبيض، قريب من الكاميرا"></div>
-<details id="inj"><summary>عندك إصابة؟ <small>اختياري، عشان ما نعطيك تمرين يضرك</small></summary><div class="opts">{% for k, t in injuries.items() if k != 'none' %}<label><input type="checkbox" name="injury" value="{{ k }}"><span>{{ t }}</span></label>{% endfor %}</div></details>
-<button class="main" id="ok">أرسل</button>
+<div class="ask">
+<fieldset><legend>ألعب جهة</legend><div class="opts two"><label><input type="radio" name="side" value="right"><span>اليمين</span></label><label><input type="radio" name="side" value="left"><span>اليسار</span></label></div></fieldset>
+<fieldset><legend>ويدي</legend><div class="opts two"><label><input type="radio" name="hand" value="right"><span>اليمين</span></label><label><input type="radio" name="hand" value="left"><span>اليسار</span></label></div></fieldset>
+<div class="wear"><label for="look">ولابس</label><input id="look" type="text" maxlength="200" autocomplete="off" aria-describedby="lookmut" placeholder="قميص أبيض، قريب"><p class="mut" id="lookmut">قل وش لابس ووين واقف أول المقطع، عشان نعرف أي واحد أنت.</p></div></div>
+<details id="inj"><summary class="link">عندي إصابة</summary><p class="mut">اختياري، عشان ما نعطيك تمرين يضرك.</p><div class="opts">{% for k, t in injuries.items() if k != 'none' %}<label><input type="checkbox" name="injury" value="{{ k }}"><span>{{ t }}</span></label>{% endfor %}</div></details>
+<button class="btn full wide" id="ok">أرسل</button>
 <p id="msg" role="status"></p>
 </form>
 
 <section id="mine" hidden><h2>مقاطعك</h2><ul id="list" class="list"></ul></section>
-
-<a class="row" href="#voice"><span><b>صوت الكوتش</b><small>خله يتكلم بصوتك</small></span></a>
-
-<section><h2>عشان يطلع التحليل أدق</h2><ul class="tips"><li>حط الجوال خلف الزجاج بالنص، ثابت وبالعرض.</li><li>خل الملعب كامل بالصورة، والصوت شغال.</li><li>خذ موافقة اللي معك.</li></ul></section>
-</main>
+<section><h2>عشان يطلع التحليل أدق</h2><p>ثبّت الجوال، وخل الملعب كامل بالصورة والصوت شغال. وخذ موافقة اللي معك.</p></section>
+<a class="shot dark to" href="#voice"><img src="static/brand/coach-wide.webp" width="1408" height="832" alt=""><b>خل الكوتش يتكلم بصوتك</b><span>سجل 30 ثانية</span></a>
+</div></main>
 
 <main id="voice" hidden>
-<h1>صوت الكوتش</h1>
-<p>سجل 30 ثانية وأنت تتكلم، مو وأنت تلعب. ناخذ صوتك بس، ووجهك ما نستخدمه.</p>
+<header class="shot dark"><img src="static/brand/coach-tall.webp" width="768" height="1392" alt=""><h1>صوت الكوتش</h1><p>سجل 30 ثانية وأنت تتكلم، والكوتش يتكلم بصوتك</p></header>
+<div class="body">
 <section><h2>وش تقول؟</h2><p>سولف كأنك تكلم خويك بعد المباراة. هذي الفكرة، وقلها بطريقتك:</p>
 <blockquote>هلا! شفت مباراتك، وشغلك عند الشبكة حلو. بس فيه شيء واحد أبيك تركز عليه: تتأخر في تجهيز المضرب، والكرة تجيك لاصقة في جسمك. أول ما تعرف وين رايحة الكرة، لف كتفك على طول. وهالأسبوع ابدأ بتمرين التجهيز، ويلا، بالتوفيق!</blockquote></section>
 <form id="vf" novalidate>
 <div id="vsee" hidden><video id="vplay" controls playsinline></video><p><b>اسمعه قبل ما ترسله.</b> لازم تكون تتكلم فيه.</p></div>
-<button class="main" id="vok" hidden>أرسل صوتك</button>
-<label class="pickfile main" id="vcl"><input type="file" id="vcam" accept="video/*" capture="user"><span>افتح كاميرا السيلفي وتكلم</span></label>
-<label class="own"><input type="file" id="vfile" accept="video/*"><span>عندي فيديو جاهز</span></label>
+<button class="btn hot wide" id="vok" hidden>أرسل صوتك</button>
+<label class="btn hot wide file" id="vcl"><input class="over" type="file" id="vcam" accept="video/*" capture="user"><span>افتح كاميرا السيلفي وتكلم</span></label>
+<label class="link own file"><input class="over" type="file" id="vfile" accept="video/*"><span>عندي فيديو جاهز</span></label>
 <p id="vmsg" role="status"></p>
-<p class="mut">بإرسالك توافق إن الكوتش يتكلم بصوتك. سجل صوتك أنت بس.</p>
+<p class="mut">ناخذ صوتك بس، ووجهك ما نستخدمه. بإرسالك توافق إن الكوتش يتكلم بصوتك، وسجل صوتك أنت بس.</p>
 </form>
 <section id="vmine" hidden><h2>تسجيلك</h2><ul id="vlist" class="list"></ul></section>
-<section><h2>عشان يطلع صوتك صافي</h2><ul class="tips"><li>غرفة هادية، بدون مكيف ولا صدى.</li><li>الجوال قريب منك، على طول ذراعك أو أقل.</li><li>لا تقرأ قراءة. لو غلطت، كمّل عادي.</li></ul></section>
-</main>
+<section><h2>عشان يطلع صوتك صافي</h2><p>غرفة هادية، بدون مكيف ولا صدى، والجوال قريب منك. لا تقرأ قراءة، ولو غلطت كمّل عادي.</p></section>
+</div></main>
 <script src="link.js"></script>
 </body></html>

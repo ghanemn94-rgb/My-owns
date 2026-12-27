@@ -5,7 +5,9 @@
 <title>{% block title %}{% endblock %} · {{ brand.NAME }}</title><meta name="theme-color" content="{% block theme %}{{ brand.THEME }}{% endblock %}">
 {% include "head.html" %}<link rel="stylesheet" href="{{ base }}/app.css">
 </head>
+{% macro court() %}<picture><source media="(min-width:760px)" srcset="{{ base }}/brand/court-wide.webp"><img src="{{ base }}/brand/court.webp" width="832" height="1408" alt=""></picture>{% endmacro %}
 <body class="{% block body_cls %}{% endblock %}">
+{% if self.body_cls() %}{{ court() }}{% endif %}
 {% block nav %}{% include "nav.html" %}{% endblock %}
 <main class="{% block cls %}{% endblock %}">{% block body %}{% endblock %}</main>
 {% block js %}{% endblock %}

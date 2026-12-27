@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -16,6 +17,14 @@ from ..coach.facts import GROUPS, fmt
 
 HERE = Path(__file__).parent
 STATIC = HERE.parents[1] / "web" / "static"
+
+MONTHS = "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر".split()
+
+
+def day(x: str | float) -> str:
+    """24 ديسمبر 2026، من وقت أو من تاريخ مكتوب 2026-12-24"""
+    y, m, d = map(int, (x if isinstance(x, str) else time.strftime("%Y-%m-%d", time.localtime(x))).split("-")[:3])
+    return f"{d} {MONTHS[m - 1]} {y}"
 
 
 def clock(t: float) -> str:
@@ -38,7 +47,7 @@ def range_plot(r: dict) -> Markup:
     s = ['<svg class="rp" viewBox="0 0 400 24" aria-hidden="true">', '<path d="M10 12H390" class="ax"/>', f'<rect x="{x(hi):.1f}" y="6" width="{max(4, x(lo) - x(hi)):.1f}" height="12" class="band"/>',
          f'<path d="M{x(r["pro"]):.1f} 3V21" class="pro"/>']
     if g is not None:
-        s.append(f'<circle cx="{x(g):.1f}" cy="12" r="6.5" class="goal"/>')
+        s.append(f'<circle cx="{x(g):.1f}" cy="12" r="7" class="goal"/>')
     s.append(f'<circle cx="{x(v):.1f}" cy="12" r="10" class="me"/></svg>')
     return Markup("".join(s))
 
@@ -54,16 +63,6 @@ def court_map(H: list[list[float]], top: float) -> Markup:
     return Markup("".join(s))
 
 
-def racket(lo: float, hi: float) -> Markup:
-    """مضرب الكوتش بسبع صفوف فتحات: كل صف مستوى. الأبيض مستواك الأكيد، والفاتح الباقي من النطاق."""
-    holes = "".join(f'<circle cx="{150 + (j - (n - 1) / 2) * 31:.0f}" cy="{66 + i * 33}" r="10.5"/>' for i, n in enumerate([4, 6, 7, 7, 7, 6, 4]) for j in range(n))
-    y = lambda v: 66 + 6 * 33 + 16.5 - 33 * v
-    return Markup(f'<svg class="racket" viewBox="0 0 300 430" role="img" aria-label="مستواك بين {lo:.1f} و{hi:.1f} من 7"><defs><clipPath id="hol">{holes}</clipPath></defs>'
-                  '<path class="rf" d="M150 6C66 6 12 68 12 150c0 64 36 116 88 145 13 8 23 19 25 35h50c2-16 12-27 25-35 52-29 88-81 88-145C288 68 234 6 150 6Z"/><path class="rl" d="M150 22C78 22 28 76 28 150c0 60 36 108 84 134h76c48-26 84-74 84-134C272 76 222 22 150 22Z"/>'
-                  f'<rect class="rg" x="129" y="326" width="42" height="98"/><g class="rh">{holes}</g>'
-                  f'<g clip-path="url(#hol)"><rect class="r2" y="{y(hi):.1f}" width="300" height="{33 * (hi - lo):.1f}"/><rect class="r1" y="{y(lo):.1f}" width="300" height="{33 * lo:.1f}"/></g></svg>')
-
-
 ROW = 30     # أكثر من كذا نقطة في سطر واحد ما تنشاف على الجوال
 
 
@@ -74,11 +73,6 @@ def flight(points: list[dict], row: int = ROW) -> list[list[dict]]:
     k = max(1, -(-len(P) // row))
     m = -(-len(P) // k) or 1
     return [P[a:a + m] for a in range(0, len(P), m)]
-
-
-def holes(v: float | None) -> Markup:
-    """قيمة من 7 على شكل سبع فتحات."""
-    return Markup('<span class="holes" aria-hidden="true">' + "".join(f'<i style="--f:{100 * min(1, max(0, (v or 0) - i)):.0f}%"></i>' for i in range(7)) + "</span>")
 
 
 def bar(v: float, top: float) -> Markup:
@@ -103,13 +97,13 @@ def many(n: int, one: str, two: str, few: str) -> str:
 
 def env(extra: list[Path] = ()) -> Environment:
     e = Environment(loader=FileSystemLoader([str(HERE), str(STATIC), *map(str, extra)]), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
-    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, racket=racket, holes=holes, skill=skill, many=many, flight=flight, brand=brand)
+    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, day=day, skill=skill, many=many, flight=flight, brand=brand)
     return e
 
 
 def html(report: dict, pdf: bool = False, base: str = "", media: str = "", e: Environment | None = None, **ctx) -> str:
     top = max([max(map(max, h)) for h in (report["heatmap"], report["pro_heatmap"]) if h] or [1])
-    ctx = dict(at=lambda t: t, clip_url=lambda c: f"{media}/clip/{c}") | ctx
+    ctx = dict(at=lambda t: t, clip_url=lambda c: f"{media}/clip/{c}", poster=lambda c: "") | ctx
     return (e or env()).get_template("report.html").render(r=report, pdf=pdf, base=base, media=media, heat_top=top, **ctx)
 
 

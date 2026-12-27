@@ -1,4 +1,3 @@
-document.documentElement.classList.add('js');
 // داخل الرابط الخاص (tools/link): الشريط اللي فوق منه، وروابط برا تنفتح منه
 if (window.name === 'grow') {
   document.documentElement.classList.add('in');
@@ -9,6 +8,10 @@ if (window.name === 'grow') {
     v.dataset.whole = 1;
     try { const r = await fetch(u); if (r.ok) { v.src = URL.createObjectURL(await r.blob()); if (v.closest('dialog[open]')) v.play().catch(() => {}); } } catch { /* النت مقطوع */ }
   }, true);
+  let y = 0, bar = 'top';      // الشريط فوق صورة الكوتش. يختفي وأنت نازل، ويرجع لما تطلع
+  addEventListener('scroll', () => { const n = scrollY < 24 ? 'top' : Math.abs(scrollY - y) < 8 ? bar : scrollY > y ? 'off' : 'on'; if (Math.abs(scrollY - y) >= 8) y = scrollY; if (n !== bar) parent.postMessage({ bar: bar = n }, '*'); }, { passive: true });
+  new MutationObserver(() => parent.postMessage({ bar: document.querySelector('dialog[open]') ? 'off' : bar }, '*')).observe(document, { subtree: true, attributeFilter: ['open'] });      // وما يغطي على الفيديو
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) parent.postMessage({ go: b.dataset.go }, '*'); });
   addEventListener('message', e => { if (e.source === parent && e.data === 'pause') document.querySelectorAll('video').forEach(v => v.pause()); });
 }
 document.addEventListener('DOMContentLoaded', () => {
@@ -36,13 +39,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // الكوتش
   const co = $('#coach');
   if (co) {
-    const face = $('.face', co), cd = $('#cd'), cv = $('video', cd), pc = $('.pc', co);
+    const cd = $('#cd'), cv = $('video', cd), pc = $('.pc', co);
     const show = s => { co.dataset.state = s; $$('[data-on]', co).forEach(x => x.hidden = x.dataset.on !== (s === 'failed' ? 'none' : s)); };
-    if (!calm) { const v = new Image(); v.onload = () => face.src = v.src; v.src = face.src.replace('coach-cut', 'coach-live'); }      // الصورة تطلع فورًا، والمتحركة لما تنزل
     $('.play', co).onclick = e => { e.preventDefault(); if (!cv.src) cv.src = e.currentTarget.dataset.v || e.currentTarget.href; cd.showModal(); cv.currentTime = 0; cv.play().catch(() => {}); };
     $('button', cd).onclick = () => cd.close();
     cd.addEventListener('close', () => cv.pause());
-    cv.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); $('.play b', co).textContent = 'اسمعه مرة ثانية'; });
+    cv.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); cd.close(); $('.play b', co).textContent = 'اسمعه مرة ثانية'; });
     const poll = async () => {
       try {
         const s = await (await fetch(co.dataset.url + '/status')).json();
@@ -62,6 +64,10 @@ document.addEventListener('DOMContentLoaded', () => {
       catch (x) { if (x.name !== 'AbortError') location.href = a.href; }
     };
   }
+
+  // المقاطع
+  const strip = $('.clips');
+  $$('[data-turn]').forEach(b => b.onclick = () => strip.scrollBy({ left: b.dataset.turn * strip.clientWidth * .6, behavior: calm ? 'auto' : 'smooth' }));
 
   // نقطة بنقطة
   const bars = $$('.fly.live .b'), P = $('#point');
@@ -117,6 +123,12 @@ document.addEventListener('DOMContentLoaded', () => {
   ticks.forEach(x => { x.checked = !!mem[x.dataset.k]; x.onchange = () => { x.checked ? mem[x.dataset.k] = 1 : delete mem[x.dataset.k]; try { localStorage.setItem(key, JSON.stringify(mem)); } catch { /* نفس الشي */ } count(); }; });
   W.forEach(b => b.onclick = () => week(b));
   if (W.length) week(W.find(b => ticks.some(x => x.closest('.week').dataset.week === b.dataset.w && !x.checked)) || W[0]);
+
+  // كل جزء يطلع لما توصله
+  if (!calm && 'IntersectionObserver' in window) {
+    const eye = new IntersectionObserver(list => { let i = 0; for (const e of list) if (e.isIntersecting) { eye.unobserve(e.target); e.target.style.setProperty('--d', Math.min(i++, 6) * .07 + 's'); e.target.classList.add('seen'); e.target.classList.remove('wait'); } }, { rootMargin: '0px 0px -8% 0px' });
+    $$('.lead>*,.sk,.fold,.now,.work h2,.score h2,.won9,.txt>*,.one>.cover,.weekly>*,.fly,.points>:not(.fly),.court>*,#clips h2,.clips article,.end .two>div>*,.last .w>*').forEach(x => { x.classList.add('wait'); eye.observe(x); });
+  }
 
   // رابط لقسم مقفل يفتحه
   const reveal = () => { const s = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (s && s.matches('details')) { s.open = true; s.scrollIntoView(); } };

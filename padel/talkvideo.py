@@ -315,13 +315,15 @@ def _film(files: MatchFiles, A: dict | None, report: dict, s: dict, show: dict |
 def _ffmpeg(wav: Path, films: list[tuple[Path, float, float]], dst: Path) -> list[str]:
     X, Y, w, h = FILM
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-", "-i", str(wav)]
-    g, last = [], "0:v"
+    g, last, r = [], "0:v", 44      # r نفس تدوير .film في talk.html
+    if films:
+        g.append(f"color=black:s={w}x{h}:r={FPS}:d={1 / FPS},format=gray,geq=lum='255*clip({r}+0.5-hypot(max(abs(X+0.5-{w / 2})-{w / 2 - r},0),max(abs(Y+0.5-{h / 2})-{h / 2 - r},0)),0,1)',split={len(films)}" + "".join(f"[m{i}]" for i in range(len(films))))
     for i, (c, a, b) in enumerate(films):
         cmd += ["-i", str(c)]
         dur = b - a
         hold = max(0.0, dur - probe(c).duration + 0.2)      # مقطع أقصر من الكلام؟ نوقف على آخر لقطة
-        g.append(f"[{i + 2}:v]fps={FPS},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,tpad=stop_mode=clone:stop_duration={hold:.2f},trim=0:{dur:.3f},"
-                 f"format=yuva420p,fade=in:st=0:d=0.15:alpha=1,setpts=PTS-STARTPTS+{a:.3f}/TB[f{i}]")
+        g.append(f"[{i + 2}:v]fps={FPS},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,tpad=stop_mode=clone:stop_duration={hold:.2f},trim=0:{dur:.3f},format=yuv420p[c{i}]")
+        g.append(f"[c{i}][m{i}]alphamerge,fade=in:st=0:d=0.15:alpha=1,setpts=PTS-STARTPTS+{a:.3f}/TB[f{i}]")
         g.append(f"[{last}][f{i}]overlay={X}:{Y}:eof_action=pass:enable='between(t,{a:.3f},{b - 0.05:.3f})'[o{i}]")
         last = f"o{i}"
     g.append(f"[{last}]format=yuv420p[v]")

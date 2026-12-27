@@ -29,7 +29,7 @@ def build(dst: Path, add: str = "", title: str = "", note: str = "") -> None:
     (dst / "index.html").write_text(e.get_template("index.html").render(brand=brand, injuries=INJURIES), encoding="utf-8")
     for n in ("link.css", "link.js"):
         shutil.copyfile(HERE / n, dst / n)
-    for n in SHARED:
+    for n in (*SHARED, "brand/film.webp"):
         a, b = STATIC / n, dst / "static" / n
         b.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(a, b, dirs_exist_ok=True) if a.is_dir() else shutil.copyfile(a, b)

@@ -31,7 +31,7 @@ def tool(path: str):
 
 def local_files(folder: Path) -> set[str]:
     h = (folder / "index.html").read_text(encoding="utf-8")
-    return {u for u in re.findall(r'(?:src|href|poster|data-src|data-v|data-video)="([^"#]+)"', h) if not u.startswith(("http", "data:"))}
+    return {u for u in re.findall(r'(?:src|srcset|href|poster|data-src|data-v|data-video)="([^"#]+)"', h) if not u.startswith(("http", "data:"))}
 
 
 def test_exported_report_needs_no_server(done, tmp_path):
@@ -51,14 +51,14 @@ def test_report_never_slides_sideways(done, tmp_path):
     *_, f, _ = done
     shutil.copyfile(f.path("video.mp4"), f.path("coach.mp4"))
     page = export(f, tmp_path / "out")
-    assert "coach-cut.webp" in page.read_text(encoding="utf-8")
+    assert "coach-tall.webp" in page.read_text(encoding="utf-8")
     (tmp_path / "go.html").write_text("<script>ready=Promise.resolve()</script>")
     tab = Tab(chromium(), (tmp_path / "go.html").as_uri(), tmp_path / "home")
     try:
         for w, h, phone in ((390, 844, True), (320, 568, True), (768, 1024, True), (1280, 800, False)):
             tab.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=phone)
             tab.call("Page.navigate", url=page.as_uri())
-            tab.js("new Promise(r=>{const t=setInterval(()=>{if(document.readyState=='complete'&&document.querySelector('.face')?.naturalWidth){clearInterval(t);r(1)}},50)})", wait=True)
+            tab.js("new Promise(r=>{const t=setInterval(()=>{if(document.readyState=='complete'&&document.querySelector('.hero picture img')?.naturalWidth){clearInterval(t);r(1)}},50)})", wait=True)
             assert tab.js("[innerWidth,document.documentElement.scrollWidth]", wait=True) == [w, w]
     finally:
         tab.close()

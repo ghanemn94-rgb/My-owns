@@ -6,7 +6,7 @@
   const DRIVE = /^https:\/\/(drive|docs)\.google\.com\/(file\/d\/|open\?id=|uc\?(.*&)?id=)[\w-]{20,}/;
   const STATE = { sent: 'وصل. ننتظر نبدأ فيه', working: 'نحلله الحين', done: 'تقريرك جاهز', problem: 'ما ضبط' };
   const VOICE = { sent: 'وصل', working: 'نجهز صوتك الحين', done: 'الكوتش يتكلم بصوتك', problem: 'ما ضبط' };
-  const rep = $('#rep'), send = $('#send'), voice = $('#voice'), go = $('#go'), pick = $('#pick'), msg = $('#msg'), ok = $('#ok');
+  const bar = $('.bar'), rep = $('#rep'), send = $('#send'), voice = $('#voice'), go = $('#go'), pick = $('#pick'), msg = $('#msg'), ok = $('#ok');
   let reports = [], db = null, store = null, files = [], from = 'phone', busy = false, ready = false;
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 
@@ -18,15 +18,18 @@
     rep.hidden = on || !r;
     go.textContent = on ? 'ارجع للتقرير' : 'أرسل مقطعك';
     go.href = on ? '#r-' + (r ? r.id : '') : '#send';
-    go.hidden = on && !r; go.classList.toggle('back', on);
+    go.hidden = on && !r; bar.className = 'bar dark top' + (on ? ' form' : '');
     pick.hidden = on || reports.length < 2;
     if (on) { rep.contentWindow?.postMessage('pause', '*'); scrollTo(0, 0); }
     else if (r) { pick.value = r.id; const u = `r/${r.id}/index.html`; if (rep.getAttribute('src') !== u) rep.src = u; }
   };
   addEventListener('hashchange', show);
   pick.onchange = () => location.hash = '#r-' + pick.value;
-  addEventListener('message', e => {        // روابط المصادر داخل التقرير تنفتح برا
-    if (e.source !== rep.contentWindow || typeof e.data?.open !== 'string' || !e.data.open.startsWith('https://')) return;
+  addEventListener('message', e => {        // من التقرير: الشريط يختفي مع النزول، وزر الإرسال، وروابط المصادر تنفتح برا
+    if (e.source !== rep.contentWindow) return;
+    if (['top', 'on', 'off'].includes(e.data?.bar) && !rep.hidden) bar.className = `bar dark top ${e.data.bar}`;
+    if (e.data?.go === 'send') location.hash = '#send';
+    if (typeof e.data?.open !== 'string' || !e.data.open.startsWith('https://')) return;
     const a = el('a'); a.href = e.data.open; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
   });
   fetch('reports.json').then(r => r.json()).then(x => { reports = x; pick.replaceChildren(...x.map(r => { const o = el('option', r.title); o.value = r.id; return o; })); }).catch(() => {}).finally(show);
@@ -44,16 +47,16 @@
   } catch { /* أول مرة */ }
   $('#f').addEventListener('input', keep);
 
-  const source = k => { from = k; $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.from === k)); $$('[data-of]').forEach(x => x.hidden = x.dataset.of !== k); };
-  $$('.seg button').forEach(b => b.onclick = () => source(b.dataset.from));
+  const source = k => { from = k; $$('[data-of]').forEach(x => x.hidden = x.dataset.of !== k); };
+  $$('[data-from]').forEach(b => b.onclick = () => { source(b.dataset.from); $(from === 'drive' ? '#url' : '#file').focus(); });
   if ($('#url').value) source('drive');
   const size = n => n >= MB ? `${Math.round(n / MB)} ميقا` : `${Math.max(1, Math.round(n / 1024))} كيلو`;
-  const draw = () => $('#files').replaceChildren(...files.map((f, i) => {
+  const draw = () => { $('#pf span').textContent = files.length ? 'زيد مقطع ثاني' : 'اختر المقطع من جوالك'; $('#files').replaceChildren(...files.map((f, i) => {
     const li = el('li'), x = el('button', 'شيله', 'x');
     x.type = 'button'; x.onclick = () => { if (!busy) { files.splice(i, 1); draw(); } };
     li.append(el('span', `${f.name} · ${size(f.size)}`), x);
     return li;
-  }));
+  })); };
   $('#file').onchange = e => { files.push(...[...e.target.files].filter(f => !files.some(g => g.name === f.name && g.size === f.size && g.lastModified === f.lastModified))); e.target.value = ''; msg.textContent = ''; draw(); };
 
   // الموقع يقبل mp4 لين 32 ميقا. فيديو الآيفون (mov) نحوله على جوالك، والكبير نصغره
@@ -160,7 +163,7 @@
       const li = el('li'), t = el('span'), when = new Date(c.at), x = el('button', o.del, 'x');
       t.append(el('b', c.name), el('small', [o.state[c.status] || o.state.sent, c.note, isNaN(when) ? '' : when.toLocaleDateString('ar', { calendar: 'gregory', numberingSystem: 'latn', day: 'numeric', month: 'long' })].filter(Boolean).join(' · ')));
       li.append(t);
-      if (c.status === 'done' && reports.some(r => r.id === c.report)) { const a = el('a', 'شوفه', 'go'); a.href = '#r-' + c.report; li.append(a); }
+      if (c.status === 'done' && reports.some(r => r.id === c.report)) { const a = el('a', 'شوفه', 'btn hot'); a.href = '#r-' + c.report; li.append(a); }
       x.onclick = async () => {
         if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = 'متأكد؟'; setTimeout(() => { x.dataset.sure = ''; x.textContent = o.del; }, 4000); return; }
         x.disabled = true;

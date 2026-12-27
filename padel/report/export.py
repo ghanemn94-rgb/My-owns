@@ -15,7 +15,7 @@ from . import render
 MAX_FILE = 30 * 1024**2      # حد الملف الواحد على الرابط الخاص 32 ميقا، ونخلي هامش
 AUDIO_BPS = 64_000
 FULL_BPS = 900_000           # أقل من كذا والصورة ما تنفع
-SHARED = ("fonts.css", "theme.css", "report.css", "report.js", "fonts", "brand/icon.svg", "brand/coach-cut.webp", "brand/coach-live.webp")
+SHARED = ("fonts.css", "theme.css", "ui.css", "report.css", "cover.js", "report.js", "fonts", "brand/icon.svg", *(f"brand/{n}.webp" for n in ("ball-s", "coach-tall", "coach-wide", "court", "court-wide", "racket", "wall")))
 
 
 def _merge(spans: list[tuple[float, float]], end: float) -> list[tuple[float, float]]:
@@ -80,13 +80,15 @@ def export(files: MatchFiles, dst: Path, static: str = "static", note: str = "",
     (dst / "clips").mkdir(exist_ok=True)
     r = dict(r, clips=[c for c in r["clips"] if files.has(f"clips/{c['id']}.mp4")])
     for c in r["clips"]:
-        shutil.copyfile(files.path(f"clips/{c['id']}.mp4"), dst / "clips" / f"{c['id']}.mp4")
+        a = files.path(f"clips/{c['id']}.mp4")
+        shutil.copyfile(a, dst / "clips" / a.name)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{0.4 * probe(a).duration:.2f}", "-i", str(a), "-frames:v", "1", "-vf", "scale='min(960,iw)':-2", "-q:v", "5", str(dst / "clips" / f"{c['id']}.jpg")], check=True)
     talk = None
     if files.has("coach.mp4"):
         shutil.copyfile(files.path("coach.mp4"), dst / "coach.mp4")
-        talk = dict(state="ready", v=1)
+        talk = dict(state="ready", v=1, s=round(probe(dst / "coach.mp4").duration))
     at = _film(files.path("video.mp4"), r, dst / "play.mp4", limit)
     r["spans"] = {k: s if s and at(s[0]) != "" else None for k, s in r["spans"].items()}
-    page = render.html(r, base=static, static=True, note=note, talk=talk, at=at, clip_url=lambda c: f"clips/{c}.mp4")
+    page = render.html(r, base=static, static=True, note=note, talk=talk, at=at, clip_url=lambda c: f"clips/{c}.mp4", poster=lambda c: f"clips/{c}.jpg")
     (dst / "index.html").write_text(re.sub(r"\n\s*\n+", "\n", page), encoding="utf-8")
     return dst / "index.html"
