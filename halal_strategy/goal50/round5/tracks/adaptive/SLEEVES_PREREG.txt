@@ -1,0 +1,49 @@
+WRITTEN BEFORE ANY SLEEVE, MIX OR LEARNER RESULT WAS COMPUTED IN THIS TRACK (only counts of eligible coins had been looked at).
+Known beforehand from earlier rounds, all on 2018-2020: T1 (= wh28), T2 (= calm_breadth), T3 (= flush15), BTC>SMA50 were reported good on this same window; ic_design.csv was printed. So those four sleeves are
+IN-SAMPLE picks. A "clean library" without them is reported next to every headline number.
+Universe U = eligible coins (EL). All sleeves long only, sum<=1, target weights at close t, fill open t+1. BR = share of eligible coins (BTC excluded) above own 20-day mean.
+ BTC only
+ 1 btc20      BTC 100% while close > 20-day mean            2 btc50  same, 50 days     3 btc100 same, 100 days     4 btc200 same, 200 days
+ 5 btcbrk     BTC in when close = highest close of 20 days, out when close = lowest close of 10 days
+ 6 btcdip     BTC while close > 100-day mean and 3-day return < 0
+ 7 btchold    BTC always
+ Baskets
+ 8 big10      10 most liquid coins, equal, always
+ 9 big10own   10 most liquid coins, 10% each, each only while above own 50-day mean, rest cash
+10 allbreadth 20 most liquid coins, equal, while BR > 50%
+11 volman     20 most liquid coins, equal, exposure = min(1, 50% / basket's 30-day annual volatility)
+12 calm5      5 calmest coins (30-day volatility), equal, while BTC > 50-day mean
+ Winners at high (return over k days > 0, close > 0.95 x k-day high, top 4 by return, 25% each, 5 daily tranches, empty slots cash)
+13 wh14  14 wh28  15 wh56
+16 yearhigh   coins within 5% of their 365-day high (at least 120 days of history), 5 most liquid, 20% each, 5 tranches
+ Calm leaders (rank of low 30-day volatility + rank of 21-day mean/sd; top 5; 7 tranches)
+17 calm_breadth while BR > 50%      18 calm_btc while BTC > 50-day mean
+ Bounce
+19 flush15    after median alt day <= -6%: 15 most liquid alts for one day      20 flushbtc  after a BTC day below -2 x its 60-day sd: BTC for one day
+ Relative strength
+21 rs60       60-day return above BTC's and coin/BTC above its 20-day mean: top 5 by 60-day return, 20% each, 5 tranches, only if own 60-day return > 0
+22 dual       BTC or the 10 most liquid alts, whichever returned more over 30 days, cash if that is negative; 5 tranches
+23 mom30      30-day return skipping the last 3 days, top 5, 5 tranches, while BTC > 50-day mean
+ Reversal
+24 revquiet   above 50-day mean, 7-day volume below 30-day volume (no climax), lowest 7-day return, top 5, 3 tranches, only if 7-day return < 0
+25 pullback   above 50-day mean, 3-day return < 0, top 5 by 30-day return, 3 tranches
+ Flow and shape
+26 flow       7-day minus 30-day taker-buy share, top 5, 5 tranches, while BR > 50%
+27 closeloc   7-day mean of close location in the day's range, top 5, 5 tranches, while BTC > 50-day mean
+28 nolottery  20 most liquid without the top 30% by largest one-day jump (30 days) and without the top 30% by 7/30-day trade-count growth, equal, while BR > 50%
+ 0 cash
+LEARNERS (p[t] uses sleeve paper-book returns, net of fee, up to close t; p is averaged over the last 7 days to limit turnover). Discounted sums with half-life H in {30,60,120,240,no forgetting}.
+ EQ      1/28 each. Baseline.
+ switch  1/28 each if the sleeve's discounted mean log return > 0, else that share in cash
+ hedge   exponential weights exp(eta*z), z = t-value of the discounted mean log return, eta = 1; cash has z = 0 and a prior of 28/4 votes
+ share   Bayes / fixed share on log wealth (exponent 1 = Cover's mixture, regret guarantee), forgetting 1/H a day back to the prior, same cash prior
+ kelly   maximise p'm - g/2 p'Sp, g = 2 (half Kelly), m = discounted mean shrunk to the sleeves' grand mean with k = n/(n+365), S discounted covariance + 20% diagonal; sum <= 1, rest cash
+ top5    the 5 sleeves with highest z, 1/5 each if z > 0, else cash
+DECISION: memory = middle of a plateau, or the average of several memories when there is none; never the best cell.
+KILL TESTS (track is killed if K1, K2 or K3 fails)
+ K1 learner's neighbour median beats the EQ mix's neighbour median by >= 5 points/yr over 2018-03..2020-12 and is ahead in at least 2 of 3 years
+ K2 learner's neighbour median beats (a) the sleeve fixed in advance (wh28, the team's T1) and (b) the best sleeve known at each 1 January then held (walk-forward pick)
+ K3 learner beats 95% of placebo learners with the same weight paths given to randomly permuted sleeves, and the same learner fed returns 60-180 days old
+ K4 synthetic: two-year bear from 2018 blocks: loses less than EQ; regimes that reshuffle which sleeve is good: not more than 5 points/yr behind EQ
+ K5 final book beats 95% of random-coin books with the same timing and weights
+Sun Dec 27 18:04:00 UTC 2026

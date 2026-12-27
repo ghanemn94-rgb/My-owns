@@ -1,0 +1,13 @@
+# Round 5: one crypto strategy, target 60% a year (CAGR)
+Hard rules from the person who asked: spot only, long only, no leverage, no derivatives traded, no staking or lending income, no meme / lending / gold tokens (already removed by screen.py). Decision at the daily close (UTC) of t, fill at the open of t+1, 0.15% a side, cash 0%. They want a strategy that may hold many rules, found by unusual means.
+Folder BX = /tmp/claude-0/s/003151423616/scratchpad/bx
+## Seal
+- Work ONLY with COINS_DIR=BX/design (cut at 2020-12-31) and other files cut at that date. NEVER open BX/full, BX/d1.parquet, or download prices after 2020-12-31. Do not open /tmp/claude-0/s/003151423616/scratchpad/hold*, post4*, data/, or results in /home/user/My-owns/halal_strategy/results and goal50/holdout. Announcement and hourly files: cut at 2020-12-31 before use.
+- You know roughly what crypto did after 2020. Never use that: no coin named in a rule, no date in a rule, no parameter justified by it. Say in PLAN.txt if a choice might be coloured by it.
+## Tools
+- BX/lib/coins.py (load, sim, stats, yearly), BX/feats.py (daily signals), BX/evaluate5.py (the judge), BX/ic_design.csv, research notes under BX/research/ (pick/ has h1.pkl = hourly arrays to 2020-12 and intra features). Env OMP_NUM_THREADS=1. 4 cores and 15 GB are shared by three builders: at most 1-2 processes each, no job over 10 minutes in the foreground.
+## Deliver in BX/tracks/<name>/
+- strat.py with build(start, end, fee_mult=1.0, delay=0, draw=0) -> NAV. It must run unchanged on BX/full (more coins, days to 2026-11): no hard-coded dates or shapes. draw>=1 = all parameters jittered together by a seeded rng over the ranges you state. Anything learned is refitted walk-forward inside build, using only rows whose label ended before the refit day. A full neighbour run (20 draws x 6 years) must take under 25 minutes on one core; cache by draw.
+- PLAN.txt: the rule in plain words, why each part exists, each part tested ALONE and the marginal gain of adding it, number of variants tried, neighbour table, yearly results, results without the best 10 days and without the 5 best coins, random-coin placebo with the same timing, 0.30% cost, one-day delay, what it would do in a two-year falling market, your honest forward estimate.
+- What was learned: rank correlation comes mostly from losers a long-only book cannot sell, so judge the bought coins only. The closing price bounces: also check entry at the average price of hours 1-4. Simple baseline to beat: BTC above its 50-day average (about 68%/yr in this window).
+- Prefer a plateau to a peak. Design results of 200-300% fell to 14-40% in earlier rounds; more parameters did not help. State the selection count.

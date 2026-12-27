@@ -1,0 +1,110 @@
+TRACK "stack"   T1 -> T2 -> T3   (strat.py, md5 0b760930c23c99b3f9c8b1dbbec886b4)   design data only, 2018-03-01 .. 2020-12-31
+
+STATUS: ready for the single test, with three warnings that matter more than the headline number:
+  1. 2020 makes the result. To the end of 2019 the neighbour median is 27%/yr, not 130%.
+  2. T3 (flush bounce) is the part most likely to fail. If its hour of the day was luck, it adds about 15 points instead of 42, and it loses before 2020.
+  3. One full day late the stack makes 12%/yr (T3 then buys after the bounce). A few hours late costs nothing.
+
+RULE IN PLAIN WORDS (decide at the daily close UTC, trade at the next open)
+  May be bought: spot coins of screen.py, 90+ days old, 30-day median volume of $3m or more a day.
+  T1 (first claim on the cash). Coins that rose over 28 days and close within 5% of their 28-day high. Best 4 by 28-day return, 25% each, renewed one fifth a day. Unfilled slots stay in cash.
+  T2 (fills what T1 leaves). Score = rank of low 30-day volatility + rank of 21-day mean/deviation of daily returns. Best 5, 20% each, renewed one seventh a day. Held only while more than half of the coins close above their own 20-day average AND more than half above their own 50-day average.
+  T3 (only cash that is still idle). If the median altcoin fell 6% or more today, buy the 15 most liquid altcoins equally at the next open, sell one day later unless a new flush day renews it.
+  Netting: one coin never above 30% of equity over all modules together; total never above 100%. T3 pays 0.40% a side on its own full turnover (no netting credit), the rest 0.15%.
+  No dates, no coin names, nothing learned from data inside build(), 15 parameters, all jittered together in the neighbour draws.
+  Two choices differ from the brief: T2 claims cash before T3 (no selling T2 for one day; neighbour median 133 against 132, so no real difference), and T2's gate needs two horizons (see "T2" below).
+
+JUDGE (evaluate5.py, design folder)
+2018-03..2020-12 primary 145.2%/yr DD -42 Sh 1.76 | neighbours median 130.4 (10th 97.5, 90th 204.2) DD -42, share>=60%: 100% | 2x cost 90.9 | +1 day 11.8 | BTC>SMA50 67.9 DD -51 | years {2018: -23, 2019: 79, 2020: 825}
+2018-03..2019-12 primary 19.1%/yr DD -42 Sh 0.59 | neighbours median 26.6 (10th 3.5, 90th 49.7) DD -42, share>=60%: 10% | 2x cost -8.8 | +1 day -50.3 | BTC>SMA50 3.1 DD -51 | years {2018: -23, 2019: 79}
+2020-01..2020-12 primary 820.6%/yr DD -29 Sh 3.39 | neighbours median 700.6 (10th 404.6, 90th 1347.9) DD -30, share>=60%: 100% | 2x cost 639.9 | +1 day 394.0 | BTC>SMA50 310.2 DD -19 | years {2020: 825}
+
+EACH PART ALONE AND WHAT IT ADDS (60 fresh joint draws; %/yr)
+             central  DD  Sharpe  2018/2019/2020   neighbour median  its DD  2018 median   invested
+  T1            84   -38   1.54   -16/ 19/464            76.5         -33       -11          35%
+  T2            57   -32   1.22    -6/ 77/117            45.5         -37        -9          30%
+  T3            30   -22   0.93     0/ 28/ 65            32.7         -20       +10           9%
+  T1+T2        107   -43   1.64   -18/ 63/489            89.6         -47       -20          44%
+  T1+T3        122   -36   1.69   -20/ 36/782           114.5         -34        -8          42%
+  T1+T2+T3     145   -42   1.76   -23/ 79/825           133.4         -42       -20          50%
+  Paired gain: T3 on T1 +41 points (better in 100% of draws); T2 on T1 +20 (93%); T2 on T1+T3 +22 (90%), T3 on T1+T2 +43 (100%).
+  T2 raises the return but not the Sharpe ratio, and it makes 2018 worse. It is extra risk with some skill, not a hedge.
+  To 2019-12 only, neighbour median: T1 6, T1+T3 17, T1+T2 16, all 27.
+
+KILL TESTS
+  T1: neighbour median 76.5 (needs 40) pass. 1,000 random books, same days and slots: median 7, 95th 28; T1 84, pass. Winners near the high minus far from it, 7 days: +4.1/+2.7/+6.0% in 2018/19/20, pass. Best 10 coins' profit removed: +16%/yr, pass.
+      Note: random picks AMONG the near-high coins make 70 (95th 86). Being near the high is the edge; ranking by return adds little.
+  T2: original one-horizon gate FAILED: 35-38% of neighbours lost over 30% in 2018 (limit a third). With the two-horizon gate 3%, pass.
+      Against random coins under the same gate: 45.5 against 17 over the draws (central 57 against 21, 95th 40), pass.
+      Raises T1's neighbour median by 13 points against the 15 required: FAIL by 2 when added to T1 alone; +19 when T3 is present.
+      The one-horizon gate gave more (T1+T2 99, all 134) with a -56 drawdown. I took the safer one.
+  T3: mean trade over exit hours 18-30 = +1.26% gross, +0.66% at 0.30% a side (needs 0.50) pass; +0.46% at 0.40%, a miss at the cost I charge.
+      Without the 5 best events: 21%/yr at 0.15% pass; 10% at 0.30% FAIL.
+      Positive in all three years: 20/20 neighbours at 0.15-0.30%, 18/20 at 0.40%, 10/20 at 0.50%, pass.
+      BTC on the same days: +0.57% gross, so alts are better, pass. Random days: median -28%/yr, pass.
+  T5 (exchange notices, cut at 2020-12-31): FAIL, left out. Class effects are real on average (airdrop -12.7%, swap -6.4%, contest -4.5% over 20 days against matched coins), but as a ban list it lowers the neighbour median (T1 79.6 to 71.7, T2 61.5 to 51.6) and beats only 31% and 13% of 150 random lists (second list: 9% and 24%).
+
+T3 AND THE CLOCK (hourly file, 93 flush days)
+  Gross trade by exit hour from 00:00: 18h 0.3, 20h 0.9, 22h 1.4, 24h 1.7, 26h 1.9, 28h 1.4, 30h 1.0%.
+  Entry at 01:00 1.8, 02:00 2.2, average of 01-04h 2.1% (24h mark): not a closing-price artefact.
+  Same rule checked once a day at another hour: 00-05h UTC 1.7-2.1%, 09-22h 0.2-1.3%, mean of all 24 hours 1.02%; midnight ranks 6th of 24. A round trip costs 0.80%.
+  So the bounce exists at every hour, but only the 00-05h version clearly beats costs. If that hour effect fades, T3 alone earns about nothing.
+  Whole stack if T3 sold at each hour 18..30: neighbour median 64 to 140, mean 110. With T3 charged 0.75% a side to remove the clock luck: primary 110, neighbours 103 (without T3 at all 107 and 88). To 2019-12 only, the same charge gives neighbours 5, against 16 without T3.
+
+COST AND DELAY (primary / neighbour median of 20 draws)
+  0.15% with T3 0.15%: 174/150.  Base 145/130.  0.30% with T3 0.40%: 128/118.  0.30% with T3 0.80%: 91/89.  0.50% everywhere: 97/92.
+  All fills at 01:00: 163/152.  Average of hours 1-4: 168/154.  06:00: 136/124.  12:00: 105/81.
+  One day late: stack 12, T1 68, T2 71, T1+T2 89, T3 -46. If T3's order cannot be filled by about 06:00 UTC it must be skipped, not sent late.
+
+CONCENTRATION
+  Without the best 5/10/20 days: 88/56/13 %/yr. Neighbour median without the best 10 days: 51.
+  Best 5 coins (ADA BTC LINK VET XRP) never existed: 99, neighbours 105. Their weight in cash: 69, neighbours 62. Best 10 coins in cash: 36, neighbours 23.
+  Random coins in every module, same days and slots (500 books): median 30, 95th 56, max 85.  So timing gives about 30, coin choice the rest.
+  July-December 2020 alone made +316%. To 2020-06-30: 62%/yr, neighbours 58.
+  Volume floor $10m: 121, DD -48. $20m: 60, DD -53.  Larger accounts lose much of it.
+  Turnover about 93x a year; orders on about 280 days a year. Largest weight 30%, median 4 coins held.
+
+FALLING MARKET
+  2018-03 to 2018-12: primary -23% in ten months, neighbours -20%, drawdown -42%. Twelve months to 2019-02: -16%.
+  A two-year fall like that: about -35% to -50%. T1 and T2 mostly go to cash but lose on each failed rally; T3 keeps buying chained flush days and in 2018 only broke even at 0.40%.
+
+NEIGHBOUR TABLE (draw 0 = primary)
+draw  lb  cut k1 h1 floor age  thr nb vw tw k2 h2 bw bth slow | CAGR  DD  2018 2019 2020
+  0   28 0.950 4  5  3.0m  90 0.060 15 30 21 5  7 20 0.50 2.50 |  145  -42   -23   79   825
+  1   57 0.901 6  6  8.0m  71 0.045 16 28 28 6  5 17 0.43 2.18 |   95  -69   -49   73   657
+  2   44 0.925 5  9  3.7m 105 0.060  6 42 24 4 10 18 0.57 2.40 |  121  -42   -21   82   559
+  3   32 0.918 4  3  5.8m  90 0.085 17 49 20 5  8 30 0.59 2.71 |  174  -49   -25   85  1169
+  4   49 0.909 3  2  3.7m  68 0.077 28 54 27 3  9 29 0.45 2.82 |  206  -53   -28   95  1597
+  5   37 0.965 3  6  5.6m  77 0.090  7 60 23 3  9 27 0.54 2.34 |  127  -41    -9   76   539
+  6   41 0.942 5  7  2.9m  78 0.088 11 33 27 5  5 24 0.53 2.49 |  122  -40    -9   74   511
+  7   22 0.957 3  7  2.7m  99 0.075  7 56 38 5  9 20 0.47 2.04 |  116  -62   -43   88   732
+  8   34 0.957 4  6  9.7m  73 0.099 10 54 24 5  8 15 0.45 2.37 |  117  -48   -22  128   407
+  9   49 0.923 3  3  3.1m  63 0.090 20 44 37 6  6 27 0.41 2.15 |  204  -48   -25  107  1417
+ 10   48 0.938 3  1  9.7m 115 0.091 16 50 39 5  7 29 0.42 2.65 |  245  -28    35  142   934
+ 11   31 0.939 4  5  2.3m  72 0.046 16 36 29 5  7 40 0.60 2.52 |  140  -43    -4   47   748
+ 12   50 0.955 4  2  8.0m  74 0.070 26 47 25 6 10 18 0.60 2.70 |  201  -29    13  172   643
+ 13   25 0.906 7 10  4.1m 101 0.083 22 29 16 6  9 29 0.55 2.55 |  112  -49   -38   56   773
+ 14   44 0.941 5 10  9.9m 114 0.071 27 29 18 8  6 31 0.52 2.57 |   95  -33    -7   75   309
+ 15   43 0.942 5  4  2.3m  99 0.042 21 26 18 5  5 33 0.46 2.32 |  173  -44   -18  106   926
+ 16   46 0.931 4  1  5.1m  81 0.065 12 39 31 8  5 30 0.54 2.73 |  198  -36    -5   62  1348
+ 17   60 0.957 8  8  5.2m 119 0.044 23 37 28 6  9 27 0.46 2.15 |   98  -41   -16   65   402
+ 18   56 0.932 6 10  7.4m 113 0.072 23 47 39 4 10 30 0.50 2.65 |  134  -30     1   98   460
+ 19   33 0.928 4  5  7.6m  88 0.053  8 48 33 4  9 17 0.50 2.51 |  118  -49   -25   57   676
+ 20   55 0.920 6  4  6.2m  64 0.045 15 37 29 5  9 29 0.54 2.40 |  149  -42    -4   61   756
+
+WHAT ELSE WAS TRIED (all by neighbour median, 40-60 draws)
+  Averaging three lookbacks per module: no gain (T1 72.7 against 77.2; stack 130 against 133). T2 variants: BTC average added to the gate 121, half size 125, own-trend filter 117, two horizons 130, original 135 (stack, neighbour median).
+  Filling T1's idle cash with BTC above its 50-day average 98 (DD -56), equal weight of all coins 71, random coins 78, calm coins under a BTC gate 61, original T2 99.
+  Count: 26 design variants chosen or rejected here, plus a grid of 7 entries x 13 exits for T3 used only to measure it, on top of about 430 variants of the research team and several hundred of the researchers. The three modules were already picked from that search, so all numbers above are flattered.
+
+POSSIBLE HINDSIGHT
+  I know roughly that a long fall followed 2021. The two-horizon gate protects against exactly that. My reason is the failed 2018 kill test, but the choice may still be coloured. It lowered the design result, it did not raise it.
+
+HONEST FORWARD ESTIMATE
+  Earlier designs here at 200-300% fell to 14-40%. This one is 130% with 2020 and 27% without it. I expect 15-25%/yr after 2020 (plausible range -15% to +50%), drawdown -50% to -65%, and about an 8% chance that the neighbour median reaches 60%.
+
+DATA AND CODE NOTES
+  No look-ahead: weights from files cut at five earlier days equal the full-file weights, for four parameter sets.
+  Speed: full judge run on a synthetic file of 3,393 days x 762 coins took 25 seconds, 1.1 GB.
+  Shared data, small: on the first day of a new USDT pair the printed open/high can be unreal (XRP 2018-05-04 opens at 0.50 after a close of 0.88, high 1.50) because the daily file switches from the BTC pair to the USDT pair that day; 158 switches. Replacing opens that gap more than 5% by the previous close changes the result from 145.2 to 145.5, so it does not matter here.
+  Reproduce: run work/hr.py first (hourly arrays), then work/a4 (T1), a3 and a11 (T3, placebo), a5 and a7 (T2), a8 (T5), a9 (averaging), a10 (main table), a12 and a13 (checks). work/a1, a5, a6 ran on the earlier one-horizon version of strat.py.

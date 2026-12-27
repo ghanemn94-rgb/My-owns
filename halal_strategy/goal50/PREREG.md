@@ -30,3 +30,22 @@ Round 4B, written 2026-12-25 before opening:
 - The price source holds names delisted before 2018 only rarely, so design results for 2012-2017 are flattered. From 2018 on 31-86 liquid names a year stop trading in it.
 - Design on corrected data, neighbour median 2012-07..2020-12: u_event 28.5, u_lead 27.4. (Audited on the old data: 26.3 and 26.4.) PRIMARY = u_event, on the corrected data. Both are opened once; no change afterwards.
 Opened 2026-12-25: u_event 8.2 / neighbours 11.2, from 2022 5.4 / 9.8, DD -49; u_lead 7.7 / 4.4, from 2022 7.1 / 3.7, DD -65: US target of 50% NOT MET on the whole market.
+
+# Round 5 (2026-12-27): crypto only, 60% a year
+Goal typed by the user: one crypto strategy that averages 60% a year, found by unusual means. Written before any result on the new universe.
+- Universe: every coin ever quoted in USDT or BTC on Binance spot (delisted included), minus the types barred in screen.py. Point in time: 90+ days of history and a 30-day median dollar volume >= $3m.
+- Rules of trade unchanged: spot, long only, no leverage, decision at the close of t, fill at the open of t+1, 0.15% a side (0.30% also reported because small coins cost more), cash 0%.
+- Research sees data to 2020-12-31 only. Models may be refitted forward in the test, using only data that was past at each refit; the recipe is frozen.
+- MET = median of 20 jittered neighbours >= 60% a year over 2021-01-01..2026-11-30 at 0.15% a side, on this universe with dead coins, AND >= 60% from 2022-01-01. PARTLY MET = the first but not the second. A primary run above 60% with a neighbour median below it is not a pass.
+- Each frozen track is opened once. The number of openings is reported: about 20 crypto rules were opened on these years before, and the designers know roughly what crypto did in 2021-2026, so even a pass needs forward confirmation.
+- Second check on a pass: coins never listed on Binance (other exchanges), same frozen recipe.
+Round 5, written before any opening and before the ranker's report was in:
+- Data for the freeze and the test is bx/v2 (blind data check of 2026-12-27: wrong opens on first USDT days, one false split, BTC-quoted highs and lows; 27 tokens barred, 25 doubtful ones barred, 9 allowed back). Builders worked on the first version; their parameters are not touched, only the data folder changes.
+- PRIMARY = the track with the highest neighbour median (20 draws) over 2019-01..2020-12 on bx/v2/design after audit. Others are secondary. Also reported, fixed now: MIX = one third of the money in each track, reset every 91 days.
+- "killed" tracks are still opened as secondary, because the reason of the kill (a tie with a simpler rule) is itself worth knowing. Each is opened once. No parameter changes after opening.
+Round 5, second note, written before any opening (2026-12-27, about 19:35 UTC):
+- Selection scores on bx/v2/design, neighbour median 2019-01..2020-12: stack 265.6, ranker (four fixed ranks, no learning) 201.6, adaptive 138.3, learned 82.9. PRIMARY = stack. Everything else is secondary.
+- "learned" was added before opening because the ranker's auditor found that the best learned model (trees with hourly inputs) had passed its four kill tests although the builder reported it as failed. Rebuilt as its own track, refitted each quarter. Its neighbour draws change the model too (label length, trees, 70% of the inputs), so its median is lower than the 157 quoted in development, where only the trading settings moved.
+- MIX stays one third stack, ranker, adaptive. All four tracks and the mix are opened in one go, once, with open5.py (it refuses to run twice or after a file change). That makes 5 openings in this round, about 25 crypto rules in all on 2021-2026.
+- What I expect: 10-25%/yr, about 5% chance for the primary to be MET.
+- "learned" was audited (clean, no change). Frozen files and their md5 are in round5/frozen5.json; the commit that carries this line was pushed before the opening.

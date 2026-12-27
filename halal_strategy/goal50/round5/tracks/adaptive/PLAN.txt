@@ -1,0 +1,74 @@
+TRACK "adaptive": 28 simple sleeves + an online learner.      STATUS: KILLED by its own written rule (test K2a, a tie). Best honest version left in strat.py.
+Window for every number: 2018-03-01..2020-12-31, 0.15% a side, fill at the open of t+1, cash 0%. "Neighbours" = sleeves AND learner jittered together. Sleeves, learners and kill tests were written first in SLEEVES_PREREG.txt.
+
+ANSWER TO THE QUESTION
+- Does adapting beat the equal mix of the same sleeves?  Yes, clearly. 82.5%/yr against 36.8% (neighbour medians 73.9 against 36.4), smaller fall (-37% against -46%), ahead in 2018, 2019 and 2020, in all six half-years and in 100% of 40 neighbours.
+- Does it beat the best fixed sleeve chosen in advance?  Not shown.
+    against a sleeve picked honestly (each 1 January take the best sleeve so far): yes, neighbour median 17.5%/yr.
+    against wh28 (the team's T1, picked on this same window): no, a tie. 100 joint draws: 73.4 against 74.6; ahead in 47% of draws. (20 draws said 73.9 v 85.7, 40 draws 73.9 v 71.0, so 100 draws were fixed beforehand as the decider.)
+    against BTC above its 50-day average: a tie in return (73.4 against 73.0; central 82.5 v 67.9), with a smaller fall (-37% v -51%). Daily correlation 0.84; t-value of the difference 0.5.
+- So the learner is worth having if you do NOT know which rule will work. It adds nothing over a rule that happens to be right.
+
+RULE IN PLAIN WORDS
+1. Run 28 sleeves on paper every day, each net of its own costs (list and settings in SLEEVES_PREREG.txt: BTC trend at 4 speeds + breakout, BTC dip, BTC hold, baskets, winners at their high at 3 speeds, year high, calm leaders x2, flush bounce x2, relative strength, momentum, quiet reversal, pullback, taker flow, close location, no-lottery basket).
+2. Each evening score every sleeve: its average daily log return divided by the uncertainty of that average, recent days counting most (half-life 15, 30 and 60 days).
+3. For each half-life take the best 3, best 5 and best 8 sleeves in equal parts. A chosen sleeve with a negative score is replaced by cash. Average the nine answers, then average over the last 7 days.
+4. Add up the coins of the chosen sleeves (opposite trades cancel) and trade the total at the next open. Changes under 0.5% of the account are skipped.
+Nothing is fitted except the running averages. No date, coin name (other than BTC) or shape in the code. Tested: cutting the file at 2019-12-31 gives the identical NAV to that day.
+
+WHY EACH PART, ALONE AND MARGINAL (central | median of 12 joint draws)
+ equal mix of all sleeves                37 | 36   DD -47
+ + cash rule only, no selection          37 | 36   DD -24    halves the fall, no extra return, misses rebounds
+ + selection only, never cash            80 | 71   DD -40    the selection makes the return
+ + both (delivered)                      83 | 74   DD -38    the cash rule adds 2-3 points
+ Leave one family out (median; delivered 74): BTC trend 57, winners 64, relative strength 68, flush 70, calm 71, flow 73, baskets 74, reversal 75, BTC dip/hold 80
+ One family alone under the learner: BTC trend 62, winners 58, calm 55, relative 29, flush 26, flow 25, baskets 24, BTC dip/hold 24, reversal -6
+ Sleeves alone, central (none tuned): wh28 83, wh56 81, btcbrk 80, calm_breadth 74, btc20 72, btc100 69, btc50 68, wh14 65, calm_btc 53, flush15 51, btc200 49, btchold 44, yearhigh 39, dual 33, flow 29, allbreadth 28, nolottery 26, big10own 26, calm5 24, btcdip 10, flushbtc 10, closeloc 6, mom30 2, volman -15, rs60 -19, big10 -19, revquiet -23, pullback -42. Mean 32.
+ wh28, calm_breadth, flush15 and btc50 were known winners on this window. Without those four (medians, best 5 / half-life 30): learner 79, equal mix 34. Without their five families (17 mostly weak sleeves): learner 49, equal mix 19.
+
+MEMORY AND COST DRAG
+ Best 5, neighbour medians by half-life in days: 5: 72 | 10: 78 | 15: 85 | 20: 91 | 30: 91 | 45: 76 | 60: 68 | 90: 56 | 120: 53 | 240: 48 | never forget: 40 (equal mix 39). Best between 10 and 45 days, then worse with every extra month.
+ The mild learners (fixed share / Cover mixture 33-35, exponential weights with factor 1 36-47, per-sleeve on/off switch 29-38) barely move from the equal mix. Their guarantee is real, but too slow for returns this noisy.
+ Half-Kelly at 30 days: 74 with DD -27, the calmer sibling (72.8 with DD -26 in joint draws; delivered 73.9 with DD -39).
+ Moving money between sleeves costs 2-3 points a year. All trading together costs about 9 points (91.3 without fees); turnover 31 times a year.
+ I chose the average of memories 15/30/60 and widths 3/5/8, not the best cell (half-life 30 with best 5 made 96 central). Longer averages (10-120 days) gave 71.
+
+SYNTHETIC REGIMES (100 paths each, whole days of all sleeves re-ordered; median %/yr: delivered | equal mix | wh28 held | best of year 1 held)
+ blocks of 30-90 days                     52 |  22 |  54 |  41
+ years shuffled                           78 |  37 |  80 |  47
+ leaders reshuffled every 60 days         53 |  28 |  23 |  18
+ leaders reshuffled every 180 / 365 / 730 47 / 57 / 52 | 22 / 24 / 23 | 11 / 16 / 16 | 8 / 13 / 18
+ all edges gone after 2 years             46 |  21 |  17 |  30
+ half of every sleeve's return, blocks    14 |  -3 |   8 |   4
+ no return on average, blocks             -8 | -22 | -24 | -14
+ days shuffled (no persistence)           54 |  52 |  92 |  60      learner gains nothing, loses nothing
+ no return and no persistence             -7 |  -5 |  -6 |  -7      learner behind the mix in 63% of paths
+ TWO-YEAR BEAR from 2018 blocks, after 2020: -24.5%/yr (worst tenth -36), DD -50 | -48, DD -76 | -24, DD -55 | -22.  Half-Kelly -10, DD -29.
+ With one mixed year after the bear (3 years): +9%/yr | -22 | +11 | +8
+ Reading: the gain is momentum among sleeves. Block tests keep the persistence of 2018-2020 inside each block, so they flatter the learner. If that persistence goes, the gain goes, at little extra cost.
+ On real data that persistence is weak evidence: rank correlation of the 30-day score with the next 10 days 0.11 / 0.06 / 0.08 in 2018 / 2019 / 2020 (t 2.4 / 1.0 / 1.3). The learner's lead over the equal mix has t = 2.4 after about 84 learner variants.
+
+evaluate5.py ON THE DESIGN FOLDER
+2018-03..2020-12 primary 82.5%/yr DD -37 Sh 1.57 | neighbours median 73.9 (10th 59.3, 90th 88.6) DD -38, share>=60%: 85% | 2x cost 75.8 | +1 day 56.6 | BTC>SMA50 67.9 DD -51 | years {2018: -19, 2019: 65, 2020: 314}
+2018-03..2019-12 primary 16.9%/yr DD -37 Sh 0.59 | neighbours median 20.0 (10th 8.6, 90th 33.6) DD -38, share>=60%: 0% | 2x cost 12.8 | +1 day -3.5 | BTC>SMA50 3.1 DD -51 | years {2018: -19, 2019: 65}
+2020-01..2020-12 primary 313.2%/yr DD -22 Sh 2.99 | neighbours median 224.2 (10th 189.2, 90th 329.2) DD -26, share>=60%: 100% | 2x cost 296.4 | +1 day 280.8 | BTC>SMA50 310.2 DD -19 | years {2020: 314}
+STRESS (central)
+ cost 0.30% a side 75.8, 0.50% 67.5 | one day late 56.6 | entry at the average price of hours 1-4: 77.6 | trades under 2% of the account skipped: 76.5
+ without the best 5 / 10 / 20 days: 52 / 31 / 3 | without July-December 2020: 36 | 2018-03..2019-12 only: 16.9 (one day late -3.5)
+ without the 5 best coins other than BTC, everything rebuilt: 57 (the 10 best: 52). BTC makes 54% of the profit and is 47% of the money invested. Invested 42% on average; 32% of days almost all in cash; median 16 coins held.
+PLACEBOS
+ same weight paths on randomly permuted sleeves (300): median 38, 95th 53, best 66. Pass.   Learner fed 60-180 days late: -2 to 31. Pass.
+ random coins, same timing, same weights, BTC part kept (300): median 68, 95th 72, best 75; delivered 82.5. Pass, but coin choice is worth only about 14 points: most of the result is timing.
+KILL TESTS   K1 pass.  K2(a) FAIL (tie: 73.4 v 74.6 over 100 draws).  K2(b) pass.  K3 pass.  K4 pass.  K5 pass.
+ For the coordinator: K2(a) compares with a sleeve chosen with sight of this window, a harder bar than "in advance". That is a reason to read the result as a tie, not a reason to undo the rule.
+
+NEIGHBOUR RANGES  look-backs x0.7-1.4, coin counts and holds x0.6-1.6, near-high cut 0.90-0.97, breadth 40-60%, flush -4% to -10%, volatility target 35-65%, volume floor $2-10m, age 60-120 days; learner memory x0.5-2, widths x0.6-1.6, smoothing 4-11 days, each sleeve missing with probability 20%.
+ 100 joint draws: median 73.4, 10th 54.9, 90th 92.4, 84% at or above 60, DD -39; 2018-2019 only: median 16.9.
+SELECTION COUNT  about 84 learner settings on real design data (31 in the first grid, 45 in the second after the first showed the shortest memory best, 4 averages, 2 at half-life 25, 2 decompositions) + 20 sleeve subsets as diagnostics. No sleeve setting was tuned or dropped. The "soft" switch learner and the cut of the warm-up from 20 to 10 effective days were not in the written plan.
+WHAT MAY BE COLOURED
+ - Four sleeves are known winners of this same window (see above).
+ - While printing research scripts I saw a few published yearly returns of crypto funds and a BTC cycle strategy after 2020 (cw.py), and the track notes mention that calm coins trailed BTC in 2024. No rule, setting or choice uses them. bx/full, d1.parquet and later prices were never opened.
+ - The first synthetic run gave idle sleeves a riskless drift in the three changed-drift scenarios; corrected in dev/syn2.py, and only the corrected figures are quoted.
+HONEST FORWARD ESTIMATE
+ About 20%/yr (likely range 5-35) with a fall of 45-60% at some point. Basis: 17-20% in 2018-2019, 14% when every sleeve keeps half its return, -25%/yr in a two-year bear. Chance of a true 60%/yr: under 5%. More likely than a fixed sleeve to avoid a disaster, not more likely to reach 60%.
+FILES  strat.py (build), SLEEVES_PREREG.txt (written first), eval.log, dev/ (all study scripts and logs; run with PYTHONPATH set to the track folder, from inside dev). 20 draws for both test windows: about 3-5 minutes on one core, 1.7 GB, checked on an enlarged copy of the design file.

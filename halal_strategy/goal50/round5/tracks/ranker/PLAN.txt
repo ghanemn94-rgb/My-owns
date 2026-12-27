@@ -1,0 +1,134 @@
+TRACK "ranker" (T4) - VERDICT: THE LEARNED RANKER IS KILLED. strat.py holds the simple rule that did as well or better. Nothing in it is learned.
+md5 of strat.py: 301a7e930988a75bfcacab36d3aa58e3.  All figures use data to 2020-12-31 only, net of 0.15% a side unless stated. "Median" = median of 20 neighbours (all parameters moved together).
+
+RULE IN PLAIN WORDS
+Every day at the close, among coins at least 90 days old that trade at least $3m a day (30-day median):
+1. Winners at their high come first. A coin qualifies if it is up over 28 days and closes above 95% of its 28-day high. The 4 with the largest 28-day gain get a quarter each, spread over the last 5 daily picks. Empty slots stay empty.
+2. The idle money goes to the 5 coins with the best average of four same-day ranks, but only while more than half of all coins close above their own 20-day average:
+   strength (near the 28-day high, 28-day gain, 21-day gain / volatility), calm (low 30-day volatility, no big jump, mild worst day), buying pressure (14-day taker-buy share, close near the day's high over 7 days), moves with BTC (60-day correlation).
+   A coin is kept until it drops out of the top 15. When breadth falls to half or less, this part is sold.
+3. Otherwise cash. Orders fill at the next open.
+Why: part 1 is slow reaction to strength and goes to cash by itself in a bear market. Part 2 uses the money part 1 leaves idle about two thirds of the time. The breadth condition is there because coins fall together.
+Part 1 is track T1 unchanged. Part 2 is close to track T2 (calm leaders). So this file is NOT an independent third strategy: do not count it as a separate source of return next to T1 and T2.
+
+JUDGE (evaluate5.py, design folder)
+2018-03..2020-12 primary 137.1%/yr DD -44 Sh 1.78 | neighbours median 115.1 (10th 71.7, 90th 154.2) DD -51, share>=60%: 100% | 2x cost 116.8 | +1 day 119.1 | BTC>SMA50 67.9 DD -51 | years {2018: -10, 2019: 65, 2020: 683}
+2018-03..2019-12 primary 23.9%/yr DD -44 Sh 0.68 | neighbours median 30.2 (10th -0.2, 90th 49.7) DD -51, share>=60%: 0% | 2x cost 15.1 | +1 day 2.3 | BTC>SMA50 3.1 DD -51 | years {2018: -10, 2019: 65}
+2020-01..2020-12 primary 679.3%/yr DD -27 Sh 3.31 | neighbours median 456.3 (10th 309.5, 90th 772.0) DD -27, share>=60%: 100% | 2x cost 591.7 | +1 day 786.8 | BTC>SMA50 310.2 DD -19 | years {2020: 683}
+The neighbour draws in strat.py are fresh seeds, not the ones used while choosing.
+
+WHY THE LEARNED RANKER WAS KILLED (dev/final2.txt)
+Same dates, same 20 neighbours, %/yr. "Alone" = ranker's coins while breadth is wide. "After" = in the slots that near-high winners leave empty.
+"Year left out" = fitted on the other years, tested on the one left out. It is the only way to see a learned model in the 2018 bear market, but it uses later data.
+                                       walk-forward 2019-20, median   year left out 2018-03..2020-12, median
+                                       alone   after                  alone   after
+near-high winners only (T1)             128     -                      64      -
+four fixed themes (shipped)             105    200                     69     115
+ridge, 46 daily inputs                   94    195                     52     108
+ridge, weights that depend on breadth   112    202                     52     101
+boosted trees, 46 daily, 5 seeds        126    199                     68     105
+ridge, labels moved 60 / 120 / 180 days  38/34/109   179/160/204       4/19/50 76/73/93
+random coins                             44    165                     19      71
+BTC above its 50-day average            172                            68
+Track T4's own kill tests for the best learned model (trees, alone, 2019-20):
+- Excess of bought coins over equal weight at 0.30% a side at least 0.30 log a year: 0.25. FAIL.
+- Beat T1's neighbour median by 10 points: 126 against 128. FAIL.
+- 2019 above cash: +42%. PASS.
+- Shifted labels must do clearly worse: only tested on the ridge. 60 and 120 days are much worse, but 180 days is as good. FAIL for the ridge, untested for the trees.
+The models do have real skill against random coins. They just add nothing over four fixed ranks.
+Inside the near-high set, order does not matter: random order 119, learned order 133, order by 28-day gain 124 (t of learned minus plain = 0.3).
+
+HOURLY INPUTS: DROPPED
+- Ridge: no gain (4 or 14 hourly inputs: 98 / 96 against 94 alone; 196 / 185 against 195 after).
+- Trees, 3-day label: single seeds improved in 4 of 5 (four inputs) and 5 of 5 (fourteen), but the 5-seed average got worse (excess 0.56 to 0.54 and 0.49). 1-day label, four inputs: 2 of 5.
+- Trees with 14 inputs reached 157 alone in 2019-20, but 69 against 68 with a year left out. Not clear enough.
+
+EXPANDING OR ROLLING WINDOW (ridge)
+No measurable difference: expanding 94 / 195, rolling 365 days 99 / 186, 540 days 99 / 189, half-life 1 year 104 / 203, 2 years 101 / 206 (alone / after).
+A model trained on 180 days that ended 540 days earlier ranked coins as well as one trained on the latest 180 days (ridge on 14 inputs, test months 2019-11..2020-12: rank correlation 0.092 against 0.065). The ranking does not age visibly, so any later learned version should use an expanding window with each day weighted equally.
+
+DOES MARKET-STATE CONDITIONING WORK?
+- A fixed breadth condition: yes. Full rule without it 38%/yr and drawdown -84%; with BTC>50-day instead 66%/yr and -68%.
+- Ranking weights that depend on breadth: no clear gain (table above).
+- Letting the model forecast the absolute return and buy whatever beats costs: DANGEROUS. It looked best of all in 2019-20 (median 174%/yr), but with 2018 left out of its training it lost 72% in March-December 2018. Started honestly in July 2018 it lost about 40% in six months, against 9% for T1. A few hundred days teach it that rallies pay. Do not revive it.
+- A learned table of past payoff by score and breadth just repeated the fixed condition, and lost 37-47% from June to December 2018.
+
+EACH PART ALONE AND WHAT IT ADDS (2018-03..2020-12; central / median)
+part 1 alone                              84 / 64    DD -38 / -31
+part 2 alone                              71 / 69    DD -43 / -45
+both                                     137 / 115   DD -44 / -51
+part 1 + random coins in part 2           97 / 78    DD -59 / -58
+part 1 + BTC in part 2                   105 / 99    DD -40 / -43
+drop strength 131 / 107, drop calm 129 / 116, drop buying pressure 138 / 109, drop moves-with-BTC 113 / 117
+only strength 117 / 94, only calm 121 / 96, only buying pressure 113 / 104, only moves-with-BTC 126 / 103
+Reading: part 2 adds about 50 points at the median, but about 15 of those come from being invested at all and about 35 from the ranking. No single theme matters; it is a plateau. The price is a deeper drawdown.
+Against BTC in the same idle slots the ranking adds only 16 points at the median.
+
+ROBUSTNESS (central rule; "nb" = neighbour median)
+- Years: 2018 (from March) -10, 2019 +65, 2020 +683.
+- Without the best 5 / 10 / 20 days: 86 / 55 / 14 %/yr. nb without 10 best days: 41.
+- Without the 5 best coins: 69 (slots left in cash), 79 (next coin bought instead); nb 46. Without the 10 best: 35 / 47.
+- Cash from July 2020 on: 50 %/yr; nb 39. One rally carries the result.
+- Cost per side 0.15 / 0.30 / 0.50 / 0.80%: 137 / 117 / 93 / 62.
+- Delay 0 / 1 / 2 / 3 days: 137 / 119 / 81 / 66.
+- Filled at the average price of hours 1-4: 119; at 0.30% as well: 100. So the closing-price bounce explains only a small part.
+- Random coins on the same days with the same slots, 300 runs: both parts random median 16, 95th percentile 43, best 74. Only part 2 random: median 103, 95th percentile 120, best 140 (2 of 300 beat the rule).
+- BTC not allowed: 118 / nb 96. Average weight in BTC 7% of the account.
+- Only coins priced from a USDT pair: 151 / nb 108.
+- Turnover 59 times the account a year, invested 52% on average. At $25k the largest orders are about 0.06% of a coin's daily volume.
+- No look-ahead: weights computed on data cut at four different days equal those computed on everything (difference 0).
+- Run time: judge with 20 draws on a made-up file of 3,393 days x 508 coins took 53 seconds on one core.
+
+NEIGHBOURS
+Ranges, all moved together: near-high look-back 20-60 days, cut-off 0.90-0.97, slots 3-8, hold 1-10 days, volume floor $2m-$10m, age 60-120 days, part 2 coins 3-10, keep 2-4 times that number, breadth window 15-30 days, breadth threshold 0.40-0.60, each of the 8 signal windows x 0.7-1.4.
+draw   lb  cut  K1 hold vol$m age K2 keep  bn  bth |  %/yr  DD  Sh | 2018 2019 2020 | cost.30 +1day
+   0   28 0.950   4    5   3.0   90  5  3.0   20 0.50 |   137  -44 1.78 |  -10   65  683 |   117   119
+   1   58 0.952   7   10   6.6   97 10  2.7   17 0.43 |   107  -49 1.57 |   14   71  302 |    95    66
+   2   26 0.950   6    8   7.7   68  3  2.8   16 0.51 |    95  -49 1.51 |   -2   84  267 |    81   106
+   3   28 0.911   6    3   2.1   98  3  3.4   30 0.45 |   145  -57 1.77 |  -32   64 1049 |   118    94
+   4   25 0.924   7    3   3.6  116  3  3.9   21 0.47 |   116  -54 1.63 |  -29   60  690 |    95   102
+   5   26 0.962   4    7   7.1   89  8  3.6   20 0.44 |   119  -48 1.68 |    5   56  464 |   104    88
+   6   38 0.949   5    3   8.7   64  6  2.0   17 0.41 |   138  -50 1.76 |    1  111  451 |   115    95
+   7   40 0.957   3    3   8.9   96  3  3.4   19 0.51 |   129  -46 1.71 |  -12   86  537 |   104   106
+   8   59 0.967   8    4   4.9   90  5  2.8   28 0.54 |    69  -54 1.27 |  -30   36  369 |    58    83
+   9   29 0.930   5    4   6.6   83  5  2.1   20 0.54 |   153  -42 1.88 |    9   67  669 |   133   149
+  10   57 0.921   4    6   6.7  104  8  3.6   28 0.42 |   119  -59 1.61 |  -23   42  745 |   105    92
+  11   49 0.936   8    9   5.0   93  4  3.4   30 0.59 |    89  -54 1.49 |  -34   63  466 |    79    71
+  12   58 0.952   6    1   3.3   91  6  3.9   20 0.54 |   163  -46 1.97 |    8  116  569 |   122   133
+  13   26 0.952   6    8   3.9   63  7  3.7   17 0.56 |    72  -55 1.28 |  -24   31  366 |    62   121
+  14   24 0.950   6    6   5.2   85  4  3.3   17 0.60 |   101  -46 1.58 |   -7   72  354 |    86   113
+  15   50 0.955   4    2   2.9   82  5  3.6   25 0.41 |   206  -52 2.13 |   -8  115 1121 |   167   182
+  16   43 0.923   6    3   4.3  108  3  2.2   15 0.50 |   133  -50 1.75 |    9   62  526 |   110    85
+  17   42 0.920   5    9  10.0   82  5  3.6   26 0.46 |    89  -52 1.40 |  -20   37  457 |    78    73
+  18   38 0.942   8   10   9.9   92  7  3.1   20 0.58 |   114  -37 1.71 |   11   89  312 |   102   107
+  19   36 0.941   4    8   7.4   78  5  2.7   17 0.50 |    99  -54 1.48 |  -12   82  341 |    85    97
+  20   27 0.918   7    7   7.9  105  9  2.4   30 0.48 |    60  -63 1.12 |  -47   40  419 |    52    61
+
+A FALLING MARKET (total return)
+                          rule   nb median (worst)   part 1   BTC>50   BTC    alts
+2018-01-10..2018-12-15    -41      -32 (-59)          -18      -46     -78    -92
+2018-05-05..2018-12-15    -43      -48 (-56)          -30      -41     -67    -88
+2019-06-26..2019-12-31    -34      -37 (-47)          -25      -36     -39    -58
+Two years like 2018 would cost about 55-65% of the account (the 11-month loss repeated). Part 2 does most of the damage: breadth turns up in every bear-market bounce and is then sold lower. Part 1 alone would lose about a third.
+
+SELECTION COUNT AND WEAK POINTS
+- About 680 settings with a return were looked at for this track, roughly 250 of them with 20 neighbours each. T1 and T2 come from another several hundred by the research team.
+- The final shape (near-high winners first, a ranker in the idle slots, breadth condition) was chosen after seeing 2018-2020, among about 35 versions of that shape. The four themes were not tuned one by one, but I knew the table of single-signal results for 2018-2020 when I listed them. My hand-picked 14 inputs beat all 60 random sets of 14, which shows how much such knowledge flatters a result.
+- One altcoin rally (July-December 2020) carries the result. 2018-03..2019-12 has a median of only 30%/yr.
+- In 2019-2020 BTC above its 50-day average made 172%/yr, more than the ranker alone at the median in every version.
+- May be coloured by what I know of later years: "moves with BTC" and "calm" favour BTC and large coins, and I know in outline how small coins fared after 2020. Both came from the pre-2021 table, and dropping either changes the median by 2 points or less. Preferring rules that survived 2018 may be coloured too, but 2018 is in the design data.
+- Coins with only a BTC pair (59% of tradeable coin-days in 2018, 7% in 2019, 1% in 2020) have approximate dollar highs and lows, see below.
+
+HONEST FORWARD ESTIMATE
+Earlier rounds fell from 200-300% to 14-40%. Removing the 2020 rally, the 10 best days or the 5 best coins already takes the neighbour median to 39-46%.
+My estimate for 2021-2026: neighbour median 10-25% a year, plausible range -15% to +45%, drawdown -60% to -75%. From 2022: 0-15% a year. Chance of a 60% median in both windows: about 3-5%.
+
+SHARED CODE (nothing edited)
+- panel.py: for coins without a USDT pair, open is converted with BTC's open but high, low and close with BTC's close. 45% of those days have a high below the open or a low above it. Not look-ahead, but "close / 28-day high" is approximate for them, mostly in 2018.
+- feats.py: the 'sameday' line is dead code (always NaN, then removed). No effect.
+- No bug found in coins.py or evaluate5.py.
+Work files: dev/ (final*.txt hold the printed tables).
+
+AUDIT ADDENDUM (independent auditor)
+- strat.py changed in one place: weights below 1e-9 are set to 0. Rounding dust of about 1e-17 made the engine treat a coin as still wanted, so positions under 2% of the account were not sold. Central rule unchanged (137.1), neighbours move by at most 1.1 points, median 115.1. Original kept as strat_before_audit.py. New md5 193181debd5e347165033a76edb8814b (the md5 at the top of this file is the old one).
+- Correction to "best learned model": trees with 14 hourly inputs, alone, walk-forward 2019-20, had excess 0.38 and neighbour median 157 (T1 128), 2019 +44%, and the shifted-label test now run gives medians 42 / 28 / 69 for 60 / 120 / 180 days. It passes all four of T4's kill tests. It still adds nothing measurable in the slots T1 leaves empty (209 against 200) and nothing with a year left out (69 against 68).
