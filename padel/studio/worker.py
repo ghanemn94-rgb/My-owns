@@ -33,10 +33,19 @@ def say(j: dict) -> None:
 
     from speak import Voice
 
-    v = Voice(Path(j["home"]) / "voice", Path(j["home"]) / "ear", j["voice"], os.cpu_count() or 4)
+    v = Voice(Path(j["home"]) / "voice", Path(j["home"]) / "ear", Path(j["file"]), j["voice"], os.cpu_count() or 4)
     for i, x in enumerate(v.say(j["texts"], tick)):
         np.save(f"{j['out']}/{i:03d}.npy", x)
     print("miss", v.miss)
+
+
+def learn(j: dict) -> None:
+    import numpy as np
+
+    from speak import learn as codes
+
+    np.savez(j["out"], **codes(Path(j["home"]) / "voice", np.load(j["x"]), j["text"]))
+    tick(1.0)
 
 
 def face(j: dict) -> None:
@@ -52,4 +61,4 @@ def face(j: dict) -> None:
 
 if __name__ == "__main__":
     j = json.load(sys.stdin)
-    {"get": get, "say": say, "face": face}[j["do"]](j)
+    {"get": get, "say": say, "learn": learn, "face": face}[j["do"]](j)

@@ -65,7 +65,7 @@ def lines(text: str, a: float, b: float, rest: float = GAP, starts: list[float] 
     for sent in re.split(r"(?<=[.!؟:])\s+", text):
         k = int(np.ceil(len(sent) / CAP))       # أسطر متقاربة الطول، بدون كلمة لحالها في الأخير
         cur, left = "", len(sent)
-        for w in sent.split():
+        for w in re.sub(r"(\d) (?=[\u0621-\u064a])", "\\1\u00a0", sent).split(" "):        # "8 مرات" ما تنقسم على سطرين
             if cur and k > 1 and len(cur) + 1 + len(w) / 2 > left / k:
                 parts.append(cur)
                 left, k, cur = left - len(cur) - 1, k - 1, w
@@ -77,7 +77,7 @@ def lines(text: str, a: float, b: float, rest: float = GAP, starts: list[float] 
     W = np.cumsum([0] + [len(mouth.words(talk.spoken(p))) for p in parts])
     if starts and len(starts) == W[-1]:
         t[1:-1] = [starts[i] for i in W[1:-1]]
-    return [dict(text=p.rstrip("،.:"), t0=round(t[i], 3), t1=round(t[i + 1] if i + 1 < len(parts) else b + rest, 3)) for i, p in enumerate(parts)]
+    return [dict(text=p.replace("\u00a0", " ").rstrip("،.:"), t0=round(t[i], 3), t1=round(t[i + 1] if i + 1 < len(parts) else b + rest, 3)) for i, p in enumerate(parts)]
 
 
 def tight(x: np.ndarray, rate: int, most: float = REST) -> np.ndarray:

@@ -1,4 +1,4 @@
-"""الاستوديو: صوت الكوتش السعودي ووجهه الحقيقي.
+"""الاستوديو: صوت الكوتش ووجهه الحقيقي. الصوت صوتك أنت إذا حفظته (padel studio --voice)، وإلا صوت مصنوع.
 
 نماذجه كبيرة وتطلب نسخ مكتبات غير اللي في التطبيق، فتشتغل في بيئة لحالها ونكلمها كبرنامج ثاني. الأمر `padel studio` يجهزها مرة وحدة.
 بدونها يشتغل فيديو الكوتش بالصوت والوجه البسيطين.
@@ -21,6 +21,10 @@ HERE = Path(__file__).parent
 HOME = Path(os.environ.get("PADEL_STUDIO", str(config.MODELS_DIR / "studio")))
 VOICES = ("a", "b", "c")
 VOICE = "a"
+RATE = 48000
+READY = "ready-2"       # يتغير مع تغير النماذج، فاللي مجهز قبل يكمل الناقص بنفس الأمر
+PACE = 1.05             # أسرع شوي من النموذج، بدون ما تتغير النبرة
+SHORT, LONG = 5, 60     # طول تسجيل صوتك، ثواني
 
 
 class StudioError(Exception):
@@ -32,7 +36,12 @@ def python() -> Path:
 
 
 def ready() -> bool:
-    return (HOME / "ready").exists() and python().exists()
+    return (HOME / READY).exists() and python().exists()
+
+
+def mine() -> Path:
+    """صوت صاحب الجهاز. يبقى في مجلد البيانات، وما ينرفع أبدًا."""
+    return config.DATA_DIR / "voice.npz"
 
 
 def setup(say=print) -> None:
@@ -42,10 +51,11 @@ def setup(say=print) -> None:
         say("نجهز البيئة")
         subprocess.run([sys.executable, "-m", "venv", str(HOME / "env")], check=True)
     say("ننزّل المكتبات")
-    subprocess.run([str(python()), "-m", "pip", "install", "-q", "-r", str(HERE / "requirements.txt")], check=True)
-    say("ننزّل النماذج، تقريبًا 6.7 قيقا")
+    subprocess.run([str(python()), "-m", "pip", "install", "-q", "--no-warn-conflicts", "-r", str(HERE / "requirements.txt")], check=True)
+    subprocess.run([str(python()), "-m", "pip", "install", "-q", "--no-deps", "voxcpm==2.0.3"], check=True)
+    say("ننزّل النماذج، تقريبًا 8.4 قيقا")
     work(dict(do="get"))
-    (HOME / "ready").touch()
+    (HOME / READY).touch()
 
 
 def work(job: dict, tick=lambda p: None) -> None:
@@ -68,12 +78,41 @@ def work(job: dict, tick=lambda p: None) -> None:
             p.stdout.close()
 
 
+def _sound(src: Path | None, x: np.ndarray | None = None, *f: str, rate: int = RATE) -> np.ndarray:
+    """صوت أحادي من ملف (صوت أو فيديو)، أو من عينات، بعد فلتر ffmpeg."""
+    way = ["-i", str(src), "-vn"] if src else ["-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-"]
+    p = subprocess.run(["ffmpeg", "-v", "error", *way, "-ac", "1", *f, "-ar", str(rate), "-f", "f32le", "-"], input=None if x is None else x.astype(np.float32).tobytes(), capture_output=True)
+    if p.returncode or not p.stdout:
+        raise StudioError("الملف ما فيه صوت نقدر نقراه.")
+    return np.frombuffer(p.stdout, np.float32)
+
+
+def learn(src: Path, text: str = "") -> None:
+    """يحفظ صوتك من تسجيل. text: الكلام اللي في التسجيل كلمة كلمة، ومعه يطلع الشبه أقوى."""
+    from ..talkvideo import tight
+
+    x = _sound(src, None, "-af", "highpass=f=60")
+    if not SHORT <= len(x) / RATE <= LONG:
+        raise StudioError(f"نبي تسجيل بين {SHORT} و{LONG} ثانية، وهذا {len(x) / RATE:.0f}.")
+    x = tight(x, RATE)
+    e = np.abs(x)
+    if len(x) < SHORT * RATE * 0.6 or e.max() < 0.02:
+        raise StudioError("التسجيل فيه سكوت أكثر من الكلام. سجل في مكان هادي وقرّب الجوال.")
+    x = np.clip(x * (0.09 / np.sqrt((x[e > 0.02 * e.max()] ** 2).mean())), -0.98, 0.98)
+    mine().parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=mine().parent) as d:
+        np.save(f"{d}/x.npy", _sound(None, x, rate=16000))
+        work(dict(do="learn", x=f"{d}/x.npy", text=text, out=f"{d}/voice.npz"))
+        Path(f"{d}/voice.npz").replace(mine())
+
+
 def say(texts: list[str], tick=lambda p: None, voice: str | None = None) -> tuple[list[np.ndarray], int]:
-    """صوت كل نص، والتردد."""
-    who = voice or os.environ.get("PADEL_VOICE") or VOICE
+    """صوت كل نص، والتردد. صوتك المحفوظ أول، إلا إذا انطلب واحد من الأصوات المصنوعة بالاسم."""
+    who = voice or os.environ.get("PADEL_VOICE") or ""
+    own = who not in VOICES and mine().exists()
     with tempfile.TemporaryDirectory() as d:
-        work(dict(do="say", texts=texts, voice=who if who in VOICES else VOICE, out=d), tick)
-        return [np.load(f"{d}/{i:03d}.npy") for i in range(len(texts))], 24000
+        work(dict(do="say", texts=texts, voice="me" if own else who if who in VOICES else VOICE, file=str(mine() if own else HERE / "voices.npz"), out=d), tick)
+        return [_sound(None, np.load(f"{d}/{i:03d}.npy"), "-af", f"atempo={PACE}") for i in range(len(texts))], RATE
 
 
 def face(x16: np.ndarray, quiet: list[bool], press: list[float], upto: int, out: Path, tick=lambda p: None) -> dict:

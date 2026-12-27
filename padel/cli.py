@@ -55,11 +55,20 @@ def export(x: argparse.Namespace) -> None:
 def studio(a: argparse.Namespace) -> None:
     from . import studio as S
 
+    if a.voice and not a.voice.is_file():
+        raise SystemExit(f"ما لقينا الملف: {a.voice}")
     try:
-        S.setup()
+        if not (a.voice and S.ready()):
+            S.setup()
     except (S.StudioError, OSError, subprocess.CalledProcessError) as e:
         raise SystemExit(f"الاستوديو ما تجهز. شغل الأمر مرة ثانية ويكمل من وين وقف.\n{e}")
-    print("جاهز. فيديو الكوتش الجاي بالصوت السعودي والوجه الحقيقي.")
+    if a.voice:
+        try:
+            S.learn(a.voice, a.text)
+        except (S.StudioError, OSError) as e:
+            raise SystemExit(f"صوتك ما انحفظ. {e}")
+        print(f"انحفظ صوتك على جهازك بس: {S.mine()}\nتبي ترجع للصوت المصنوع؟ احذف هالملف.")
+    print("جاهز. فيديو الكوتش الجاي " + ("بصوتك والوجه الحقيقي." if S.mine().exists() else "بالصوت الجديد والوجه الحقيقي."))
 
 
 def main() -> None:
@@ -78,7 +87,10 @@ def main() -> None:
     o.add_argument("folder", type=Path)
     o.add_argument("--note", default="", help="سطر يطلع فوق التقرير")
     o.set_defaults(fn=export)
-    s.add_parser("studio", help="يجهز صوت الكوتش السعودي ووجهه الحقيقي، مرة وحدة").set_defaults(fn=studio)
+    t = s.add_parser("studio", help="يجهز صوت الكوتش ووجهه الحقيقي، مرة وحدة")
+    t.add_argument("--voice", type=Path, help="تسجيل صوتك أنت (أو أحد وافق): صوت أو فيديو، 5 إلى 60 ثانية. ينحفظ على جهازك بس، والكوتش يتكلم به")
+    t.add_argument("--text", default="", help="الكلام اللي في التسجيل كلمة كلمة. معه يطلع الشبه أقوى")
+    t.set_defaults(fn=studio)
     x = a.parse_args()
     warnings.filterwarnings("ignore", "Mean of empty slice|All-NaN|Degrees of freedom")   # لاعب مو ظاهر في لقطات، والكود يتعامل معها
     x.fn(x)

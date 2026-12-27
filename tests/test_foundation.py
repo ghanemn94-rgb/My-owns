@@ -26,11 +26,11 @@ def test_no_private_files_tracked():
 
 def test_shipped_voices_are_the_made_up_ones():
     """الأصوات المرفوعة هي المصنوعة بس. صوت شخص حقيقي مكانه مجلد البيانات على جهازه."""
-    assert hashlib.sha256((ROOT / "padel/studio/voices.npz").read_bytes()).hexdigest() == "905a58ac35c70553e7270256df4d983f0f6b0f3d41768f971f579736264fc2dd"
+    assert hashlib.sha256((ROOT / "padel/studio/voices.npz").read_bytes()).hexdigest() == "fccf4b218906e3cd23b450f18c7dbc93a7e4166aa45674382e51a08e66099add"
 
 
 def test_private_files_are_ignored():
-    names = ["data/padel.db", "match.mp4", "x/IMG_1.MOV".lower(), "watch.csv", ".env"]
+    names = ["data/padel.db", "data/voice.npz", "match.mp4", "x/IMG_1.MOV".lower(), "watch.csv", ".env"]
     names += [f"voice.{k}" for k in ("wav", "m4a", "aac", "mp3", "ogg", "opus", "flac", "npy", "npz", "safetensors", "pt")]      # صوت الكوتش وأي شيء مأخوذ منه
     assert _git("check-ignore", *names).split() == names
 

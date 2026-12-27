@@ -11,8 +11,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import soundfile as sf
 
-from padel import clips, ingest, mouth, studio, talkvideo, voice
+from padel import cli, clips, config, ingest, mouth, studio, talkvideo, voice
 from padel.coach import demo, plan, talk
 from padel.report import render
 from padel.storage import MatchFiles
@@ -67,6 +68,9 @@ def test_coach_says_what_the_analyst_wrote_for_him():
 def test_reports_do_not_all_sound_the_same():
     say = {talk.script(report(name=n))[-1]["text"] for n in ("سالم", "فهد", "تركي", "ماجد", "راكان", "نواف", "بدر", "سعود")}
     assert len(say) == 3 and talk.script(report()) == talk.script(report())
+    r = report()
+    r["text"]["priorities"] = []
+    assert "المشكلة" not in talk.script(r)[-1]["text"] and "تمرينك" not in talk.script(r)[-1]["text"]        # ما فيه مشكلة يرجع لها الكلام
 
 
 def test_script_survives_thin_reports():
@@ -106,6 +110,11 @@ def test_captions_cover_the_speech_in_order():
     assert [s["kind"] for s in segs] == KINDS
     L = [q for s in segs for q in s["lines"]]
     assert all(a["t0"] < a["t1"] <= b["t0"] + 0.01 for a, b in zip(L, L[1:])) and max(len(q["text"]) for q in L) <= 46
+
+
+def test_a_number_stays_with_its_word_in_the_captions():
+    L = [q["text"] for q in talkvideo.lines("شف هنا، تتأخر فيه، صارت معك 8 مرات، والكرة تجيك لاصقة في جسمك.", 0, 6)]
+    assert any("8 مرات" in q for q in L) and " ".join(L).replace("،", "") == "شف هنا تتأخر فيه صارت معك 8 مرات والكرة تجيك لاصقة في جسمك"
 
 
 def test_long_pauses_get_short_and_speech_stays():
@@ -180,7 +189,65 @@ def test_studio_files_fit_together():
     at = json.loads((studio.HERE / "face.json").read_text())
     assert (studio.HERE / at["photo"]).exists() and at["crop"][2] <= at["size"]
     z = np.load(studio.HERE / "voices.npz")
-    assert {k.split(".")[0] for k in z} == set(studio.VOICES) and studio.VOICE in studio.VOICES
+    assert set(z) == {f"{v}.{k}" for v in studio.VOICES for k in ("ref", "say", "text")} and studio.VOICE in studio.VOICES
+
+
+@pytest.fixture
+def desk(tmp_path, monkeypatch):
+    """استوديو وهمي: يسجل الشغلات اللي توصله، ويرد بنغمة. ومجلد بيانات فاضي."""
+    jobs = []
+
+    def work(j, tick=lambda p: None):
+        jobs.append(j)
+        if j["do"] == "learn":
+            np.savez(j["out"], **{"me.ref": np.load(j["x"])[:10]})
+        for i in range(len(j.get("texts", []))):
+            np.save(f"{j['out']}/{i:03d}.npy", _voice(2.1))
+
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(studio, "work", work)
+    monkeypatch.delenv("PADEL_VOICE", raising=False)
+    return jobs
+
+
+def _voice(sec: float, up: float = 0.3) -> np.ndarray:
+    return (up * np.sin(2 * np.pi * 180 * np.arange(int(48000 * sec)) / 48000)).astype(np.float32)
+
+
+def test_coach_uses_your_voice_when_you_saved_one(desk, tmp_path, monkeypatch):
+    x, rate = studio.say(["هلا"])
+    assert (desk[-1]["voice"], Path(desk[-1]["file"])) == ("a", studio.HERE / "voices.npz") and rate == 48000
+    assert len(x[0]) / rate == pytest.approx(2.1 / studio.PACE, abs=0.02)
+    src = tmp_path / "me.wav"
+    sf.write(src, np.concatenate([np.zeros(48000), _voice(4), np.zeros(96000), _voice(4)]), 48000)
+    studio.learn(src, "هلا هلا")
+    assert desk[-1]["text"] == "هلا هلا" and [f.name for f in (tmp_path / "data").iterdir()] == ["voice.npz"]
+    studio.say(["هلا"])
+    assert (desk[-1]["voice"], Path(desk[-1]["file"])) == ("me", tmp_path / "data/voice.npz")
+    monkeypatch.setenv("PADEL_VOICE", "b")          # طلبت صوت مصنوع بالاسم
+    studio.say(["هلا"])
+    assert (desk[-1]["voice"], Path(desk[-1]["file"])) == ("b", studio.HERE / "voices.npz")
+
+
+@pytest.mark.parametrize("sound, why", [(_voice(2), "ثانية"), (_voice(70), "ثانية"), (np.zeros(48000 * 8), "سكوت"), (np.concatenate([_voice(1), np.zeros(48000 * 8)]), "سكوت"), (None, "ما فيه صوت")])
+def test_bad_voice_recordings_are_refused_and_nothing_is_kept(desk, tmp_path, sound, why):
+    src = tmp_path / "me.wav"
+    src.write_bytes(b"not a sound") if sound is None else sf.write(src, sound, 48000)
+    with pytest.raises(studio.StudioError, match=why):
+        studio.learn(src)
+    assert not desk and not studio.mine().exists()
+
+
+def test_studio_command_saves_your_voice(desk, tmp_path, monkeypatch, capsys):
+    src = tmp_path / "me.wav"
+    sf.write(src, _voice(8), 48000)
+    monkeypatch.setattr(studio, "ready", lambda: True)
+    monkeypatch.setattr(sys, "argv", ["padel", "studio", "--voice", str(src), "--text", "هلا"])
+    cli.main()
+    assert desk[-1]["text"] == "هلا" and studio.mine().exists() and "على جهازك بس" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "argv", ["padel", "studio", "--voice", str(tmp_path / "no.wav")])
+    with pytest.raises(SystemExit, match="ما لقينا الملف"):
+        cli.main()
 
 
 @pytest.mark.parametrize("name", ["face", "hear", "speak", "worker"])

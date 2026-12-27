@@ -1,142 +1,192 @@
-"""صوت الكوتش السعودي. يشتغل داخل بيئة الاستوديو.
+"""صوت الكوتش. يشتغل داخل بيئة الاستوديو.
 
-النموذج NAMAA-Saudi-TTS (رخصة MIT)، وهو Chatterbox (MIT) متدرب على اللهجة السعودية. يحط علامة مائية ما تنسمع توضح إن الصوت آلي، ونخليها.
-صوت الكوتش نفسه في voices.npz: صوت مصنوع بالكامل، مو تقليد لشخص.
+النموذج VoxCPM2 (رخصة Apache-2.0). يسمع مقطع قصير من صوت، ويتكلم به كلام جديد. الصوت واحد من اثنين:
+- صوت صاحب الجهاز، محفوظ في مجلد البيانات عنده بس (padel studio --voice).
+- أو صوت مصنوع بالكامل من voices.npz، مو تقليد لشخص.
 
-النموذج أحيانًا يغلط في كلمة. فكل جملة نسجلها كم مرة مع بعض، ونسمعها (hear.py)، وناخذ الأوضح.
+النموذج أحيانًا يغلط في كلمة. فكل فقرة نسجلها كم مرة مع بعض، ونسمعها (hear.py)، وناخذ الأوضح.
+وفي الأخير نحط علامة مائية ما تنسمع (Perth، رخصة MIT) توضح إن الصوت آلي.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import re
+import sys
+import types
 from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn.functional as F
-from chatterbox import mtl_tts as M
-from chatterbox.models.tokenizers import tokenizer
-from safetensors.torch import load_file
+from perth import PerthImplicitWatermarker
+from safetensors import safe_open
 
 from hear import Ear
 
-HERE = Path(__file__).parent
-RATE = 24000
-FILES = ["t3_mtl23ls_v2.safetensors", "s3gen.safetensors", "grapheme_mtl_merged_expanded_v1.json"]
-NAMAA, BASE = ("NAMAA-Space/NAMAA-Saudi-TTS", "d95c1ab6f4a48f1f8762876ef61c5da31bda23a1"), ("ResembleAI/chatterbox", "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18")
-GET = [(*NAMAA, FILES[0]), (*NAMAA, FILES[1]), (*BASE, FILES[2])]
-LIFE, HOLD = 0.75, 0.3      # حماس الصوت، وكم يلتزم بالنص حرفيًا
-TAKES, AGAIN = 4, 1.5       # كم تسجيل لكل جملة، ومتى نعيد الجملة
-HEAT, REPEAT, MIN_P = 0.6, 2.0, 0.05     # حرارة أقل من الافتراضي: كلمات غلط أقل
-GAP = 0.3                   # سكتة بين جملتين، ثواني
+# voxcpm يستورد مكتبات تدريب وواجهات ما نحتاجها. نفتح مجلده مباشرة وناخذ النموذج بس
+if "voxcpm" not in sys.modules:
+    p = types.ModuleType("voxcpm")
+    p.__path__ = list(importlib.util.find_spec("voxcpm").submodule_search_locations)
+    sys.modules["voxcpm"] = p
+from voxcpm.model import voxcpm2 as V                                    # noqa: E402
+from voxcpm.modules.minicpm4.model import apply_rotary_pos_emb           # noqa: E402
 
-tokenizer.ChineseCangjieConverter = lambda *_: None        # للصيني بس، وينزّل ملف من النت كل مرة
+RATE, HEAR = 48000, 16000   # تردد الكلام اللي يطلع، والصوت اللي يسمعه
+REPO = ("openbmb/VoxCPM2", "7936080b41163874f38610f46f438e2c0757f9fd")
+GET = [(*REPO, n) for n in ("config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "audiovae.pth", "model.safetensors")]
+STEPS, HOLD = 10, 2.0       # خطوات تنظيف الصوت، وكم يلتزم بالنص والنبرة
+TAKES, AGAIN = 3, 1.6       # كم تسجيل لكل فقرة، ومتى نعيدها
+MOST, LEAST = 130, 36       # حروف التسجيل الواحد: الطويل يتلخبط، والقصير يغلط فيه
+GAP = 0.3                   # سكتة بين تسجيلين في نفس الفقرة، ثواني
+LOUD = 0.09                 # علو واحد لكل التسجيلات
 
 
 def bits(text: str) -> list[str]:
-    """النص جمل. الجملة القصيرة مرة تلتصق بجارتها، لأن النموذج يغلط في القصير."""
+    """الفقرة تسجيل واحد. الطويلة تنقسم عند نهاية جملة، والجملة القصيرة ما تنقال لحالها."""
     out: list[str] = []
     for s in re.split(r"(?<=[.!؟])\s+", text.strip()):
-        if out and min(len(out[-1]), len(s)) < 14:
+        if out and (len(out[-1]) + len(s) < MOST or min(len(out[-1]), len(s)) < LEAST):
             out[-1] += " " + s
         else:
             out.append(s)
     return out
 
 
+def even(x: np.ndarray) -> np.ndarray:
+    e = np.abs(x)
+    return np.clip(x * (LOUD / np.sqrt((x[e > 0.02 * e.max()] ** 2).mean())), -0.98, 0.98).astype(np.float32)
+
+
+def hearing(models: Path, c=None):
+    """الجزء اللي يحول الصوت لرموز والعكس."""
+    c = c or V.VoxCPMConfig.model_validate_json((models / "config.json").read_text(encoding="utf-8"))
+    v = V.AudioVAEV2(config=c.audio_vae_config) if c.audio_vae_config else V.AudioVAEV2()
+    w = torch.load(models / "audiovae.pth", map_location="cpu", weights_only=True)
+    v.load_state_dict(w.get("state_dict", w))
+    return v.float().eval(), c.patch_size
+
+
+@torch.inference_mode()
+def learn(models: Path, x: np.ndarray, text: str) -> dict:
+    """رموز صوت من تسجيل على 16000. مع نص الكلام يطلع الشبه أقوى، لأن النموذج يكمل على نفس الكلام."""
+    v, P = hearing(models)
+    n = P * v.chunk_size
+    code = lambda pad: v.encode(F.pad(torch.from_numpy(x)[None], pad), HEAR).view(v.latent_dim, -1, P).permute(1, 2, 0).float().numpy()
+    z = {"me.ref": code((0, -len(x) % n))}
+    return z | {"me.say": code((-len(x) % n, 0)), "me.text": np.array(text.strip() + " ")} if text.strip() else z
+
+
+def _layers(net, x, A, past, at):
+    """طبقات النموذج على دفعة أطوالها مختلفة. A: وين الكلام ووين الحشوة."""
+    n, q, _ = x.shape
+    t, turn = A.shape[1], net.rope_emb(at) if net.rope_emb is not None else None
+    M = A[:, None, None, :].expand(n, 1, q, t)
+    if q > 1:
+        M = M & torch.ones(q, t, dtype=torch.bool).tril(t - q)[None, None]
+    M = M | (torch.arange(t)[None] == torch.arange(t - q, t)[:, None])[None, None]      # الحشوة تشوف نفسها بس، عشان ما يطلع nan
+    new = []
+    for i, l in enumerate(net.layers):
+        a, h = l.self_attn, l.input_layernorm(x)
+        Q, K, W = (f(h).view(n, q, k, a.head_dim).transpose(1, 2) for f, k in ((a.q_proj, a.num_heads), (a.k_proj, a.num_key_value_heads), (a.v_proj, a.num_key_value_heads)))
+        if turn is not None:
+            Q, K = apply_rotary_pos_emb(Q, K, *turn)
+        if past:
+            K, W = torch.cat([past[i][0], K], 2), torch.cat([past[i][1], W], 2)
+        new.append((K, W))
+        x = x + a.o_proj(F.scaled_dot_product_attention(Q, K, W, attn_mask=M, enable_gqa=True).transpose(1, 2).reshape(n, q, -1))
+        x = x + l.mlp(l.post_attention_layernorm(x))
+    return net.norm(x), new
+
+
 class Voice:
-    def __init__(self, models: Path, ear: Path, who: str, threads: int = 4):
+    def __init__(self, models: Path, ear: Path, file: Path, who: str, threads: int = 4):
         torch.set_num_threads(threads)
-        amx = torch.cpu._is_amx_tile_supported()        # معالجات فيها AMX أسرع بنص الدقة، والصوت نفسه
-        self.kind = torch.bfloat16 if amx else torch.float32
-        t = M.T3(M.T3Config.multilingual())
-        t.load_state_dict(load_file(models / FILES[0]), assign=True)        # بدون نسخة ثانية في الذاكرة
-        t.eval().tfmr.to(self.kind)
-        t.tfmr.config._attn_implementation = "sdpa"
-        s = M.S3Gen()
-        s.load_state_dict(load_file(models / FILES[1]), strict=False, assign=True)
-        z = np.load(HERE / "voices.npz")
-        g = lambda k: torch.from_numpy(z[f"{who}.{k}"])
-        self.ref = dict(prompt_token=g("token").long(), prompt_token_len=torch.tensor([z[f"{who}.token"].shape[1]]), prompt_feat=g("feat").float(), prompt_feat_len=None, embedding=g("tone").float())
-        self.cond = M.T3Cond(speaker_emb=g("who").float(), cond_prompt_speech_tokens=g("say").long(), emotion_adv=LIFE * torch.ones(1, 1, 1))
-        self.t3, self.s3, self.words, self.ear = t, s.eval(), M.MTLTokenizer(str(models / FILES[2])), Ear(ear)
-        self.mark = M.perth.PerthImplicitWatermarker()
+        self.fast = torch.cpu._is_amx_tile_supported()         # معالجات فيها AMX أسرع بنص الدقة، والصوت نفسه
+        self.kind = torch.bfloat16 if self.fast else torch.float32
+        V.pick_runtime_dtype = lambda *_: "bfloat16" if self.fast else "float32"
+        c = V.VoxCPMConfig.model_validate_json((models / "config.json").read_text(encoding="utf-8"))
+        c.max_length = 64       # يحجز ذاكرة على قده، وإحنا نحسبها بنفسنا
+        m = V.VoxCPM2Model(c, V.LlamaTokenizerFast.from_pretrained(models), hearing(models, c)[0], None, device="cpu")
+        m = m.to(self.kind)
+        m.audio_vae.float()
+        with safe_open(models / "model.safetensors", "pt") as f:
+            lost = set(f.keys()) ^ {k for k in m.state_dict() if not k.startswith("audio_vae.")}
+            if lost:
+                raise SystemExit(f"نموذج الصوت مو كامل: {sorted(lost)[:3]}")
+            have = dict(m.named_parameters()) | dict(m.named_buffers())
+            for k in f.keys():
+                have[k].data.copy_(f.get_tensor(k))
+        self.m, self.ear, self.mark = m.eval(), Ear(ear), PerthImplicitWatermarker()
+        z = np.load(file)
+        self.ref = torch.from_numpy(z[f"{who}.ref"])
+        self.said = torch.from_numpy(z[f"{who}.say"]) if f"{who}.say" in z else self.ref[:0]
+        self.text = str(z[f"{who}.text"]) if f"{who}.text" in z else ""
 
     @torch.inference_mode()
-    def _tokens(self, texts: list[str], seed: int, tick) -> list[torch.Tensor]:
-        """رموز الصوت لكل النصوص مع بعض. نفس توليد Chatterbox، بس دفعة وحدة، واللي يخلص يطلع من الدفعة."""
+    def _codes(self, texts: list[str], seed: int, tick) -> list[torch.Tensor]:
+        """رموز الصوت لكل النصوص مع بعض. نفس توليد VoxCPM2، بس دفعة وحدة، واللي يخلص يطلع من الدفعة."""
         torch.manual_seed(seed)
-        t3, h, E = self.t3, self.t3.hp, []
-        at = t3.speech_pos_emb.get_fixed_embedding
-        first = t3.speech_emb(torch.tensor([[h.start_speech_token]])) + at(0)
-        for s in texts:
-            k = self.words.text_to_tokens(M.punc_norm(s), language_id="ar").long()
-            k = F.pad(F.pad(k, (1, 0), value=h.start_text_token), (0, 1), value=h.stop_text_token).repeat(2, 1)
-            e, _ = t3.prepare_input_embeds(t3_cond=self.cond, text_tokens=k, speech_tokens=torch.full((2, 1), h.start_speech_token), cfg_weight=HOLD)
-            E.append(torch.cat([e, first.expand(2, -1, -1)], 1))
-        n, w = len(E), max(e.shape[1] for e in E)
-        X = torch.cat([F.pad(e, (0, 0, w - e.shape[1], 0)) for e in E]).to(self.kind)
-        A = torch.cat([F.pad(torch.ones(2, e.shape[1], dtype=torch.long), (w - e.shape[1], 0)) for e in E])
-        P, past = (A.cumsum(1) - 1).clamp(min=0), None
-        most = torch.tensor([4 * len(s) + 30 for s in texts])
-        row, ids, out = torch.arange(n), torch.full((n, 1), h.start_speech_token), [None] * n
-        for i in range(int(most.max()) + 1):
-            o = t3.tfmr(inputs_embeds=X, attention_mask=A, position_ids=P, past_key_values=past, use_cache=True)
-            past = o.past_key_values
-            z = t3.speech_head(o.last_hidden_state[:, -1].float()).view(len(row), 2, -1)
-            z = z[:, 0] + HOLD * (z[:, 0] - z[:, 1])
-            s = z.gather(1, ids)
-            z.scatter_(1, ids, torch.where(s < 0, s * REPEAT, s / REPEAT))
-            p = torch.softmax(z / HEAT, -1)
-            p[p < MIN_P * p.max(1, keepdim=True).values] = 0
-            y = torch.multinomial(p, 1)
-            ids = torch.cat([ids, y], 1)
-            end = (y[:, 0] == h.stop_speech_token) | (i >= most[row])
-            for q in end.nonzero()[:, 0].tolist():
-                k = ids[q, 1:]
-                out[row[q]] = k[k < 6561]
-            tick((n - len(row) + int(end.sum())) / n)
+        m, E = self.m, []
+        P, D, r, s = m.patch_size, m.audio_vae.latent_dim, self.ref, self.said
+        for t in texts:
+            k = torch.tensor([m.ref_audio_start_token, *[0] * len(r), m.ref_audio_end_token, *m.text_tokenizer(self.text + t), m.audio_start_token, *[0] * len(s)])
+            f, a = torch.zeros(len(k), P, D), torch.zeros(len(k), dtype=torch.bool)
+            f[1: 1 + len(r)], a[1: 1 + len(r)] = r, True
+            if len(s):
+                f[-len(s):], a[-len(s):] = s, True
+            E.append((k, f, a))
+        n, w = len(E), max(len(k) for k, _, _ in E)
+        left = lambda t: F.pad(t, (0, 0) * (t.dim() - 1) + (w - len(t), 0))
+        K, X, R = torch.stack([left(k) for k, _, _ in E]), torch.stack([left(f) for _, f, _ in E]).to(self.kind), torch.stack([left(a) for _, _, a in E])[..., None]
+        A = torch.stack([left(torch.ones(len(k), dtype=torch.bool)) for k, _, _ in E])
+        e = m.enc_to_lm_proj(m.feat_encoder(X))
+        h, c1 = _layers(m.base_lm, torch.where(R, e, m.base_lm.embed_tokens(K)), A, None, torch.arange(w))
+        h = torch.where(R, m.fsq_layer(h), h)
+        g, c2 = _layers(m.residual_lm, m.fusion_concat_proj(torch.cat([h, e * R], -1)), A, None, torch.arange(w))
+        h, g, last = h[:, -1], g[:, -1], X[:, -1]
+        row, out = torch.arange(n), [[] for _ in E]
+        most = torch.tensor([int(len(t) / 9 * 6.25 + 6) for t in texts])
+        for i in range(int(most.max())):
+            y = m.feat_decoder(mu=torch.cat([m.lm_to_dit_proj(h), m.res_to_dit_proj(g)], -1), patch_size=P, cond=last.transpose(1, 2).contiguous(), n_timesteps=STEPS, cfg_value=HOLD).transpose(1, 2)
+            for j, q in enumerate(row.tolist()):
+                out[q].append(y[j].float())
+            end = (m.stop_head(m.stop_actn(m.stop_proj(h))).argmax(-1) == 1) & (i > 2) | (i >= most[row] - 1)
+            tick(max(i / int(most.max()), (n - len(row) + int(end.sum())) / n) if not end.all() else 1.0)
             if end.all():
                 break
-            X = (t3.speech_emb(y) + at(i + 1)).repeat_interleave(2, 0).to(self.kind)
-            A, P = F.pad(A, (0, 1), value=1), P[:, -1:] + 1
             if end.any():
                 k = (~end).nonzero()[:, 0]
-                k2 = torch.stack([2 * k, 2 * k + 1], 1).flatten()
-                row, ids, X, A, P = row[k], ids[k], X[k2], A[k2], P[k2]
-                past.batch_select_indices(k2)
-        return out
+                row, y, A = row[k], y[k], A[k]
+                c1, c2 = ([(a[k], b[k]) for a, b in c] for c in (c1, c2))
+            A, at, last = F.pad(A, (0, 1), value=True), torch.tensor([w + i]), y
+            e = m.enc_to_lm_proj(m.feat_encoder(y[:, None]))
+            h, c1 = _layers(m.base_lm, e, A, c1, at)
+            h = m.fsq_layer(h)
+            g, c2 = _layers(m.residual_lm, m.fusion_concat_proj(torch.cat([h, e], -1)), A, c2, at)
+            h, g = h[:, 0], g[:, 0]
+        return [torch.stack(o).reshape(-1, D).T[None] for o in out]
 
     @torch.inference_mode()
-    def _sound(self, k: torch.Tensor, steps: int) -> np.ndarray:
-        with torch.autocast("cpu", torch.bfloat16, enabled=self.kind == torch.bfloat16):
-            mel = self.s3.flow_inference(k, ref_dict=self.ref, n_cfm_timesteps=steps, finalize=True)
-        x, _ = self.s3.hift_inference(mel.float())
-        x = x.squeeze(0).numpy().astype(np.float32)
-        x[: len(self.s3.trim_fade)] *= self.s3.trim_fade.numpy()
-        return x
+    def _sound(self, z: torch.Tensor) -> np.ndarray:
+        with self.m.audio_vae.streaming_decode() as v, torch.autocast("cpu", torch.bfloat16, enabled=self.fast):
+            return torch.cat([v.decode_chunk(z[..., i: i + 16]).float() for i in range(0, z.shape[2], 16)], -1)[0, 0].numpy()
 
     def say(self, texts: list[str], tick=lambda p: None) -> list[np.ndarray]:
         parts = [bits(t) for t in texts]
         S = [s for p in parts for s in p]
         best: list = [(99.0, None)] * len(S)
         todo, a = list(range(len(S))), 0.0
-        for turn, b in enumerate((0.7, 0.8)):        # الدور الثاني للجمل اللي ما وضحت
-            K = self._tokens([S[i] for i in todo] * TAKES, turn, lambda p: tick(a + (b - a) * 0.5 * p))
-            for j, k in enumerate(K):
-                i = todo[j % len(todo)]
-                if len(k) > 3:
-                    best[i] = min(best[i], (self.ear.miss(S[i], self._sound(k, 3), RATE), k), key=lambda q: q[0])        # تسجيل سريع يكفي للسمع
-                tick(a + (b - a) * (0.5 + 0.5 * (j + 1) / len(K)))
+        for turn, b in enumerate((0.7, 0.95)):       # الدور الثاني للفقرات اللي ما وضحت
+            K = self._codes([S[i] for i in todo] * TAKES, turn, lambda p: tick(a + (b - a) * 0.8 * p))
+            for j, z in enumerate(K):
+                i, x = todo[j % len(todo)], self._sound(z)
+                best[i] = min(best[i], (self.ear.miss(S[i], x, RATE), x), key=lambda q: q[0])
+                tick(a + (b - a) * (0.8 + 0.2 * (j + 1) / len(K)))
             todo, a = [i for i in todo if best[i][0] > AGAIN], b
             if not todo:
                 break
-        done = []
-        for i, (_, k) in enumerate(best):
-            x = self.mark.apply_watermark(self._sound(k, 10), sample_rate=RATE)
-            loud = np.flatnonzero(np.abs(x) > 0.012)
-            done.append(x[max(0, loud[0] - 900): loud[-1] + 1800].astype(np.float32))
-            tick(0.8 + 0.2 * (i + 1) / len(best))
         self.miss = [round(b[0], 2) for b in best]
-        it, gap = iter(done), np.zeros(int(GAP * RATE), np.float32)
+        it, gap = iter([even(self.mark.apply_watermark(x, sample_rate=RATE)) for _, x in best]), np.zeros(int(GAP * RATE), np.float32)
+        tick(1.0)
         return [np.concatenate([q for n, s in enumerate(p) for q in ([gap] if n else []) + [next(it)]]) for p in parts]
