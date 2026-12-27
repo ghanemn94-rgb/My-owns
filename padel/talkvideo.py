@@ -246,8 +246,7 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
     for s in segs:
         s["film"] = bool(s["clip"])
         if show and s["kind"] == "fix":
-            M = demo.moves()
-            s |= dict(film=True, demo=show | dict(m=M["swings"][show["move"]] if "move" in show else M["court"][show["court"]], hit=M["hit"]))
+            s |= dict(film=True, demo=show | dict(points=demo.clip(show)[1]))
     dst, tmp = files.path("coach.mp4"), files.path(f"coach-{secrets.token_hex(4)}.part.mp4")
     tabs: list[Tab] = []
     ff = None
@@ -261,9 +260,13 @@ def make(files: MatchFiles, report: dict, tick=lambda p: None, say=None, workers
             except studio.StudioError as e:
                 raise NoVideo(str(e)) from e
             a += 0.6
-        data = json.dumps(dict(fps=FPS, total=len(x) / voice.RATE, segs=segs, mouth=lip, push=p, real=real), ensure_ascii=False).replace("<", "\\u003c")
+        if show and any("demo" in s for s in segs):         # لقطات "المفروض" صور، عشان الحركة البطيئة تطلع ناعمة
+            (D / "move").mkdir()
+            subprocess.run(["ffmpeg", "-v", "error", "-i", str(demo.clip(show)[0]), "-q:v", "2", str(D / "move" / "%03d.jpg")], check=True)
+            next(s for s in segs if "demo" in s)["demo"]["dir"] = (D / "move").as_uri()
+        data = json.dumps(dict(points=demo.moves()["marks"], fps=FPS, total=len(x) / voice.RATE, segs=segs, mouth=lip, push=p, real=real), ensure_ascii=False).replace("<", "\\u003c")
         (D / "s.html").write_text(render.env().get_template("talk.html").render(base=render.STATIC.as_uri(), data=Markup(data), mark=mark, film=FILM, real=real), encoding="utf-8")
-        sf.write(D / "v.wav", x, voice.RATE)
+        sf.write(D / "v.wav", studio.tone.room(x, voice.RATE), voice.RATE)
         films = [(_film(files, A, report, s, show, D / f"{s['kind']}.mp4"), s["t0"], s["t1"]) for s in segs if s["clip"]]
         try:
             with ThreadPoolExecutor(workers) as ex:
@@ -306,7 +309,7 @@ def _film(files: MatchFiles, A: dict | None, report: dict, s: dict, show: dict |
     for c in [me] + [c for c in report["clips"] if c is not me and (c["kind"], c["title"]) == (me["kind"], me["title"]) and s["kind"] == "problem"]:
         if A and c.get("ref"):
             try:
-                return clips.focus(files, A, c["ref"], dst, max(1.2, s["t1"] - s["t0"]), FILM[2:], (d["key"] - demo.HIT) / 30 if "key" in d else 0.0, d.get("joint", []), "court" in d)
+                return clips.focus(files, A, c["ref"], dst, max(1.2, s["t1"] - s["t0"]), FILM[2:], (d["key"] - demo.HIT) / demo.FPS if "key" in d else 0.0, d.get("joint", []), "court" in d)
             except (BadVideo, LookupError, StopIteration, OSError, RuntimeError, ValueError):
                 continue
     return files.path(f"clips/{me['id']}.mp4")

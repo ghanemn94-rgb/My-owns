@@ -16,13 +16,14 @@ from pathlib import Path
 import numpy as np
 
 from .. import config
+from . import tone
 
 HERE = Path(__file__).parent
 HOME = Path(os.environ.get("PADEL_STUDIO", str(config.MODELS_DIR / "studio")))
 VOICES = ("a", "b", "c")
 VOICE = "a"
 RATE = 48000
-READY = "ready-2"       # يتغير مع تغير النماذج، فاللي مجهز قبل يكمل الناقص بنفس الأمر
+READY = "ready-3"       # يتغير مع تغير النماذج، فاللي مجهز قبل يكمل الناقص بنفس الأمر
 PACE = 1.05             # أسرع شوي من النموذج، بدون ما تتغير النبرة
 SHORT, LONG = 5, 60     # طول تسجيل صوتك، ثواني
 
@@ -52,8 +53,8 @@ def setup(say=print) -> None:
         subprocess.run([sys.executable, "-m", "venv", str(HOME / "env")], check=True)
     say("ننزّل المكتبات")
     subprocess.run([str(python()), "-m", "pip", "install", "-q", "--no-warn-conflicts", "-r", str(HERE / "requirements.txt")], check=True)
-    subprocess.run([str(python()), "-m", "pip", "install", "-q", "--no-deps", "voxcpm==2.0.3"], check=True)
-    say("ننزّل النماذج، تقريبًا 8.4 قيقا")
+    subprocess.run([str(python()), "-m", "pip", "install", "-q", "--no-deps", "voxcpm==2.0.3", "resemble-enhance==0.0.1"], check=True)
+    say("ننزّل النماذج، تقريبًا 9.1 قيقا")
     work(dict(do="get"))
     (HOME / READY).touch()
 
@@ -88,7 +89,7 @@ def _sound(src: Path | None, x: np.ndarray | None = None, *f: str, rate: int = R
 
 
 def learn(src: Path, text: str = "") -> None:
-    """يحفظ صوتك من تسجيل. text: الكلام اللي في التسجيل كلمة كلمة، ومعه يطلع الشبه أقوى."""
+    """يحفظ صوتك من تسجيل، بعد ما ننظفه من ضجة المكان (clean.py). text: الكلام اللي في التسجيل كلمة كلمة، ومعه يطلع الشبه أقوى."""
     from ..talkvideo import tight
 
     x = _sound(src, None, "-af", "highpass=f=60")
@@ -98,21 +99,21 @@ def learn(src: Path, text: str = "") -> None:
     e = np.abs(x)
     if len(x) < SHORT * RATE * 0.6 or e.max() < 0.02:
         raise StudioError("التسجيل فيه سكوت أكثر من الكلام. سجل في مكان هادي وقرّب الجوال.")
-    x = np.clip(x * (0.09 / np.sqrt((x[e > 0.02 * e.max()] ** 2).mean())), -0.98, 0.98)
     mine().parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=mine().parent) as d:
-        np.save(f"{d}/x.npy", _sound(None, x, rate=16000))
+        np.save(f"{d}/x.npy", tone.even(x))
         work(dict(do="learn", x=f"{d}/x.npy", text=text, out=f"{d}/voice.npz"))
         Path(f"{d}/voice.npz").replace(mine())
 
 
 def say(texts: list[str], tick=lambda p: None, voice: str | None = None) -> tuple[list[np.ndarray], int]:
-    """صوت كل نص، والتردد. صوتك المحفوظ أول، إلا إذا انطلب واحد من الأصوات المصنوعة بالاسم."""
+    """صوت كل نص، والتردد. كلها بنغمة وحدة وعلو واحد. صوتك المحفوظ أول، إلا إذا انطلب واحد من الأصوات المصنوعة بالاسم."""
     who = voice or os.environ.get("PADEL_VOICE") or ""
     own = who not in VOICES and mine().exists()
     with tempfile.TemporaryDirectory() as d:
         work(dict(do="say", texts=texts, voice="me" if own else who if who in VOICES else VOICE, file=str(mine() if own else HERE / "voices.npz"), out=d), tick)
-        return [_sound(None, np.load(f"{d}/{i:03d}.npy"), "-af", f"atempo={PACE}") for i in range(len(texts))], RATE
+        X = [np.load(f"{d}/{i:03d}.npy") for i in range(len(texts))]
+        return tone.match([_sound(None, x, "-af", f"asetrate={RATE * r:.0f},aresample={RATE},atempo={PACE / r:.5f}") for x, r in zip(X, tone.bend(X, RATE))], RATE), RATE
 
 
 def face(x16: np.ndarray, quiet: list[bool], press: list[float], upto: int, out: Path, tick=lambda p: None) -> dict:

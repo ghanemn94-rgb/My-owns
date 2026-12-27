@@ -6,9 +6,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-sys.path[0] = str(HERE)
-say_to, sys.stdout = os.fdopen(os.dup(1), "w"), sys.stderr      # المكتبات تطبع كلام، والمخرج عندنا للنسبة فقط
-os.dup2(2, 1)
+say_to = sys.stdout
 
 
 def tick(p: float) -> None:
@@ -18,11 +16,12 @@ def tick(p: float) -> None:
 def get(j: dict) -> None:
     from huggingface_hub import hf_hub_download
 
+    import clean
     import face
     import hear
     import speak
 
-    todo = [("voice", *x) for x in speak.GET] + [("ear", *x) for x in hear.GET] + [("face", *x) for x in face.GET]
+    todo = [("voice", *x) for x in speak.GET] + [("ear", *x) for x in hear.GET] + [("face", *x) for x in face.GET] + [("clean", *x) for x in clean.GET]
     for i, (d, repo, version, name) in enumerate(todo):
         hf_hub_download(repo, name, revision=version, local_dir=Path(j["home"]) / d)
         tick((i + 1) / len(todo))
@@ -41,10 +40,17 @@ def say(j: dict) -> None:
 
 def learn(j: dict) -> None:
     import numpy as np
+    from scipy.signal import resample_poly
 
+    import tone
+    from clean import clean
+    from speak import HEAR, RATE
     from speak import learn as codes
 
-    np.savez(j["out"], **codes(Path(j["home"]) / "voice", np.load(j["x"]), j["text"]))
+    x, r = clean(Path(j["home"]) / "clean", np.load(j["x"]), RATE, os.cpu_count() or 4)
+    tick(0.9)
+    g = np.gcd(HEAR, r)
+    np.savez(j["out"], **codes(Path(j["home"]) / "voice", tone.even(resample_poly(x, HEAR // g, r // g)), j["text"]))
     tick(1.0)
 
 
@@ -60,5 +66,8 @@ def face(j: dict) -> None:
 
 
 if __name__ == "__main__":
+    sys.path[0] = str(HERE)
+    say_to, sys.stdout = os.fdopen(os.dup(1), "w"), sys.stderr      # المكتبات تطبع كلام، والمخرج عندنا للنسبة فقط
+    os.dup2(2, 1)
     j = json.load(sys.stdin)
     {"get": get, "say": say, "learn": learn, "face": face}[j["do"]](j)

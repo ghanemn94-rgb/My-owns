@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -17,6 +18,8 @@ from padel import cli, clips, config, ingest, mouth, studio, talkvideo, voice
 from padel.coach import demo, plan, talk
 from padel.report import render
 from padel.storage import MatchFiles
+from padel.studio import tone as nabra
+from padel.studio import worker
 
 
 def report(**kw):
@@ -238,6 +241,45 @@ def test_bad_voice_recordings_are_refused_and_nothing_is_kept(desk, tmp_path, so
     assert not desk and not studio.mine().exists()
 
 
+def test_your_recording_is_cleaned_before_it_is_learned(tmp_path, monkeypatch):
+    """النموذج يقلد التسجيل بضجته، فلازم ينظف أول."""
+    np.save(tmp_path / "x.npy", _voice(3))
+    seen = []
+    fake = lambda name, **k: monkeypatch.setitem(sys.modules, name, SimpleNamespace(**k))
+    fake("clean", clean=lambda home, x, rate, n: seen.append(("clean", home.name, len(x) / rate)) or (x[::2] * 0.5, rate // 2))
+    fake("speak", HEAR=16000, RATE=48000, learn=lambda home, x, text: seen.append(("learn", len(x) / 16000, text)) or {"me.ref": x[:5]})
+    fake("tone", even=nabra.even)
+    worker.learn(dict(home=str(tmp_path), x=str(tmp_path / "x.npy"), text="هلا", out=str(tmp_path / "v.npz")))
+    assert seen == [("clean", "clean", 3.0), ("learn", 3.0, "هلا")] and (tmp_path / "v.npz").exists()
+
+
+def _hum(hz: float, sec: float = 2.0) -> np.ndarray:
+    t = np.arange(int(48000 * sec)) / 48000
+    return sum(0.2 / k * np.sin(2 * np.pi * hz * k * t) for k in range(1, 6)).astype(np.float32)
+
+
+def test_paragraphs_keep_one_tone():
+    """كل فقرة تتسجل لحالها: نختار الأقرب لبعض، وبعدها نقرب الباقي."""
+    takes = [[(0.8, 132.0), (0.7, 150.0)], [(0.9, 131.0), (0.5, 112.0)], [(1.0, 133.0), (1.0, 170.0)]]
+    assert nabra.choose(takes)[0] == [0, 0, 0]
+    X = [_hum(130), _hum(134), _hum(131)]
+    now = [nabra.pitch(x) for x in X]
+    assert now == pytest.approx([130, 134, 131], abs=2)
+    rates = nabra.bend(X)
+    after = [p * r for p, r in zip(now, rates)]
+    assert max(after) / min(after) < 1.012 and all(abs(r - 1) <= 0.045 + 1e-6 for r in rates)
+    assert nabra.bend([_hum(100), _hum(160)])[1] >= 0.95                 # ما نمط الصوت أكثر من كذا
+
+
+def test_quiet_between_sentences_is_steady():
+    x = np.concatenate([_hum(130, 1), np.zeros(48000, np.float32), _hum(130, 1)])
+    y = nabra.room(x, 48000)
+    gap = y[50000:94000]
+    level = lambda v: 20 * np.log10(np.sqrt(np.mean(v ** 2)))
+    parts = [level(p) for p in np.split(gap, 4)]
+    assert level(y[:48000]) - level(gap) >= 55 and max(parts) - min(parts) < 1
+
+
 def test_studio_command_saves_your_voice(desk, tmp_path, monkeypatch, capsys):
     src = tmp_path / "me.wav"
     sf.write(src, _voice(8), 48000)
@@ -250,7 +292,7 @@ def test_studio_command_saves_your_voice(desk, tmp_path, monkeypatch, capsys):
         cli.main()
 
 
-@pytest.mark.parametrize("name", ["face", "hear", "speak", "worker"])
+@pytest.mark.parametrize("name", ["clean", "face", "hear", "speak", "tone", "worker"])
 def test_studio_code_has_no_missing_names(name):
     """ملفات الاستوديو تشتغل في بيئة ثانية وما نقدر نستوردها هنا، فنتأكد إن كل اسم فيها معرّف."""
     T = list(ast.walk(ast.parse((studio.HERE / f"{name}.py").read_text(encoding="utf-8"))))
@@ -334,12 +376,36 @@ def test_demo_shows_the_move_that_fixes_this_mistake(title, drills, kind, want):
 
 
 def test_every_demo_exists_and_credits_its_source():
+    """كل حركة لها مقطع ثلاثي الأبعاد يمين ويسار، وعلاماتها جوا الصورة، والمضرب على الكرة وقت الضربة."""
     M = demo.moves()
-    assert "CC BY" in M["source"] and set(demo.COURT.values()) <= set(M["court"]) and {m for m in demo.MOVE.values() if m} <= set(M["swings"])
-    for m in M["swings"].values():
-        assert len(m["kps"]) == len(m["ball"]) == 61 and all(len(k) == 2 * len(M["joints"]) for k in m["kps"]) and m["ball"][M["hit"]]
-    assert all(set(ok) <= set(M["swings"]) for *_, ok in demo.BODY.values() if ok)
+    assert "CC BY" in M["source"] and (M["fps"], M["hit"]) == (demo.FPS, demo.HIT)
+    assert {m for m in demo.MOVE.values() if m} <= set(demo.READY) and all(set(ok) <= set(demo.READY) for *_, ok in demo.BODY.values() if ok)
+    shows = [dict(move=m, left=x) for m in demo.READY for x in (False, True)] + [dict(court=c) for c in demo.COURT.values()]
+    for show in shows:
+        path, rows = demo.clip(show)
+        marks = M["marks"]["court" if "court" in show else "swing"]
+        assert 1000 < path.stat().st_size < 900_000 and all(r is None or len(r) == 2 * len(marks) for r in rows)
+        if "move" in show:
+            (rx, ry), (bx, by) = (rows[demo.HIT][2 * marks.index(j):][:2] for j in ("racket", "ball"))
+            assert np.hypot(rx - bx, ry - by) < 60 and demo.READY[show["move"]] < demo.HIT < len(rows)
     assert demo.pick(dict(title="x", drills=["shadow_prep"], evidence=[]), "s1", analysis(hand="left"), None)["left"]
+
+
+def test_racket_starts_behind_you_like_the_pros():
+    """وقت التجهيز المضرب ورا، ووقت الضربة قدام الجسم. الشبكة يمين الصورة في الفورهاند، ويسارها في الباكهاند."""
+    k = demo.moves()["marks"]["swing"].index("racket")
+    for move, net in dict(forehand=1, glass=1, serve=1, overhead=1, backhand=-1).items():
+        for left in (False, True):
+            rows, side = demo.clip(dict(move=move, left=left))[1], -net if left else net
+            back, hit = (rows[i][2 * k] * side for i in (demo.READY[move], demo.HIT))
+            body = np.mean([rows[demo.READY[move]][j] for j in (0, 2)]) * side
+            assert back < body + 20 and hit - back > 60, (move, left)
+
+
+def test_logo_comes_before_everything_in_the_video():
+    page = (render.HERE / "talk.html").read_text(encoding="utf-8")
+    top = {k: int(re.search(rf"#{k}\{{[^}}]*top:(\d+)px", page)[1]) for k in ("top", "fly")}
+    assert top["top"] + 60 <= top["fly"]
 
 
 def test_your_clip_zooms_on_you_and_marks_the_spot(tmp_path):

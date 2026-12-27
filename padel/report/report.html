@@ -27,7 +27,7 @@
 {% set T = r.text %}{% set first = T.priorities[0] if T.priorities %}{% set O = ' open' if pdf else '' %}{% set lvl = '%.1f–%.1f'|format(r.level.low, r.level.high) if r.level.ok %}{% set head = T.headline or 'تقرير مباراتك' %}
 <body{{ ' class="print"'|safe if pdf }}{% if m %} data-mid="{{ m.id }}"{% endif %}>
 <header class="hero{{ ' dark shot' if not pdf }}{{ ' alone' if not talk }}">
-{{ photo('coach-tall.webp', 'coach-wide.webp', 768, 1392) if talk else photo('court.webp', 'court-wide.webp', 832, 1408) }}
+{{ photo('coach-tall.webp', 'coach-wide.webp', 768, 1392) if talk else photo('court.webp', 'court-wide.webp', 1080, 1828) }}
 <nav class="top">{% if static %}<span class="brand" role="img" aria-label="{{ brand.NAME }}">{{ brand.MARK }}</span>{% else %}<a class="brand" href="/" aria-label="{{ brand.NAME }}، الرئيسية">{{ brand.MARK }}</a>{% endif %}{% if not pdf and not static %}<span><a href="/">مبارياتي</a><a href="{{ media }}/pdf">PDF</a></span>{% endif %}</nav>
 <div class="hb"><h1{{ ' class="long"'|safe if head|length > 48 }}>{% for x in head.split('، ') %}<span>{{ x }}{{ '،' if not loop.last }}</span> {% endfor %}</h1>
 <div class="hr">{% if talk %}<div class="coach" id="coach" data-url="{{ media }}/coach" data-state="{{ talk.state }}" role="group" aria-label="كوتشك الآلي">
@@ -114,7 +114,7 @@
 <h3>ملف الساعة</h3><p>{% if r.sensor %}الساعة مربوطة. تقدر ترفع ملف ثاني لبقية المباراة.{% else %}إذا سجلت بـ SensorLog، ارفع ملف CSV ونحسّن عد ضرباتك.{% endif %}</p>
 <input type="file" id="watch" accept=".csv,text/csv" data-url="{{ media }}/sensor" aria-label="ملف الساعة"><p id="wmsg" aria-live="polite"></p>
 <form method="post" action="{{ media }}/delete" data-confirm="نحذف المباراة والفيديو والتقرير نهائيًا. متأكد؟"><button class="btn bad">احذف المباراة وكل بياناتها</button></form></div></details>{% endif %}</div></div></section>
-{% if not pdf and (static or m) %}<footer class="dark shot last">{{ photo('court.webp', 'court-wide.webp', 832, 1408) }}<div class="w"><p class="next">مباراتك الجاية، نقارنها بهذي</p>{% if static %}<button type="button" class="btn hot only-in" data-go="send">أرسل مقطعك</button>{% else %}<a class="btn hot" href="/new?player={{ m.player_id }}">مباراة جديدة</a>{% endif %}</div></footer>{% endif %}
+{% if not pdf and (static or m) %}<footer class="dark shot last">{{ photo('court.webp', 'court-wide.webp', 1080, 1828) }}<div class="w"><p class="next">مباراتك الجاية، نقارنها بهذي</p>{% if static %}<button type="button" class="btn hot only-in" data-go="send">أرسل مقطعك</button>{% else %}<a class="btn hot" href="/new?player={{ m.player_id }}">مباراة جديدة</a>{% endif %}</div></footer>{% endif %}
 </main>
 {% if not pdf %}<dialog id="vd" aria-label="مقطعك"><video controls playsinline preload="none" data-src="{{ 'play.mp4' if static else media ~ '/video' }}"></video><p class="actions"><button type="button" class="btn">إغلاق</button></p></dialog><div id="tip" hidden></div>
 {% if talk %}<dialog id="cd" aria-label="فيديو الكوتش"><video controls playsinline preload="none"></video><p class="actions">{% if not static %}<a class="btn cshare" href="{{ media }}/coach?dl=1" download>شارك الفيديو</a>{% endif %}<button type="button" class="btn">إغلاق</button></p></dialog>{% endif %}

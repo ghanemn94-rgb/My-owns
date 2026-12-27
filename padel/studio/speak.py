@@ -4,7 +4,8 @@
 - صوت صاحب الجهاز، محفوظ في مجلد البيانات عنده بس (padel studio --voice).
 - أو صوت مصنوع بالكامل من voices.npz، مو تقليد لشخص.
 
-النموذج أحيانًا يغلط في كلمة. فكل فقرة نسجلها كم مرة مع بعض، ونسمعها (hear.py)، وناخذ الأوضح.
+النموذج أحيانًا يغلط في كلمة، أو تطلع فقرة بنغمة غير اللي قبلها. فكل فقرة نسجلها كم مرة مع بعض، ونسمعها (hear.py)،
+وناخذ اللي كلامه واضح ونغمته قريبة من الباقي (tone.py).
 وفي الأخير نحط علامة مائية ما تنسمع (Perth، رخصة MIT) توضح إن الصوت آلي.
 """
 
@@ -22,6 +23,7 @@ import torch.nn.functional as F
 from perth import PerthImplicitWatermarker
 from safetensors import safe_open
 
+import tone
 from hear import Ear
 
 # voxcpm يستورد مكتبات تدريب وواجهات ما نحتاجها. نفتح مجلده مباشرة وناخذ النموذج بس
@@ -39,7 +41,6 @@ STEPS, HOLD = 10, 2.0       # خطوات تنظيف الصوت، وكم يلتز
 TAKES, AGAIN = 3, 1.6       # كم تسجيل لكل فقرة، ومتى نعيدها
 MOST, LEAST = 130, 36       # حروف التسجيل الواحد: الطويل يتلخبط، والقصير يغلط فيه
 GAP = 0.3                   # سكتة بين تسجيلين في نفس الفقرة، ثواني
-LOUD = 0.09                 # علو واحد لكل التسجيلات
 
 
 def bits(text: str) -> list[str]:
@@ -51,11 +52,6 @@ def bits(text: str) -> list[str]:
         else:
             out.append(s)
     return out
-
-
-def even(x: np.ndarray) -> np.ndarray:
-    e = np.abs(x)
-    return np.clip(x * (LOUD / np.sqrt((x[e > 0.02 * e.max()] ** 2).mean())), -0.98, 0.98).astype(np.float32)
 
 
 def hearing(models: Path, c=None):
@@ -175,18 +171,20 @@ class Voice:
     def say(self, texts: list[str], tick=lambda p: None) -> list[np.ndarray]:
         parts = [bits(t) for t in texts]
         S = [s for p in parts for s in p]
-        best: list = [(99.0, None)] * len(S)
+        takes: list[list[tuple]] = [[] for _ in S]      # لكل فقرة: (غلط النطق، نغمته، الصوت)
         todo, a = list(range(len(S))), 0.0
-        for turn, b in enumerate((0.7, 0.95)):       # الدور الثاني للفقرات اللي ما وضحت
+        for turn, b in enumerate((0.7, 0.95)):          # الدور الثاني للفقرات اللي ما وضحت، أو نغمتها بعيدة عن الباقي
             K = self._codes([S[i] for i in todo] * TAKES, turn, lambda p: tick(a + (b - a) * 0.8 * p))
             for j, z in enumerate(K):
                 i, x = todo[j % len(todo)], self._sound(z)
-                best[i] = min(best[i], (self.ear.miss(S[i], x, RATE), x), key=lambda q: q[0])
+                takes[i].append((self.ear.miss(S[i], x, RATE), tone.pitch(x, RATE), x))
                 tick(a + (b - a) * (0.8 + 0.2 * (j + 1) / len(K)))
-            todo, a = [i for i in todo if best[i][0] > AGAIN], b
+            pick, aim = tone.choose([[q[:2] for q in t] for t in takes])
+            best = [t[k] for t, k in zip(takes, pick)]
+            todo, a = [i for i, q in enumerate(best) if q[0] > AGAIN or tone.apart(q[1], aim) > tone.OFF], b
             if not todo:
                 break
         self.miss = [round(b[0], 2) for b in best]
-        it, gap = iter([even(self.mark.apply_watermark(x, sample_rate=RATE)) for _, x in best]), np.zeros(int(GAP * RATE), np.float32)
+        it, gap = iter([tone.even(self.mark.apply_watermark(x, sample_rate=RATE)) for *_, x in best]), np.zeros(int(GAP * RATE), np.float32)
         tick(1.0)
         return [np.concatenate([q for n, s in enumerate(p) for q in ([gap] if n else []) + [next(it)]]) for p in parts]

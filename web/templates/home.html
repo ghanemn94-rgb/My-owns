@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}مبارياتي{% endblock %}{% block theme %}{{ brand.NIGHT }}{% endblock %}{% block body_cls %}{{ '' if players else 'full shot dark' }}{% endblock %}
-{% block nav %}{% if players %}<header class="head shot dark"><picture><source media="(min-width:760px)" srcset="{{ base }}/brand/court-wide.webp"><img src="{{ base }}/brand/court.webp" width="832" height="1408" alt=""></picture>{% include "nav.html" %}
+{% block nav %}{% if players %}<header class="head shot dark"><picture><source media="(min-width:760px)" srcset="{{ base }}/brand/court-wide.webp"><img src="{{ base }}/brand/court.webp" width="1080" height="1828" alt=""></picture>{% include "nav.html" %}
 <div class="in"><h1>مبارياتي</h1>{% if players|length == 1 %}<p class="actions"><a class="btn hot" href="/new?player={{ players[0].id }}">مباراة جديدة</a></p>{% endif %}</div></header>{% else %}{% include "nav.html" %}{% endif %}{% endblock %}
 {% macro state(m) %}{% if m.status == 'done' %}{{ m.summary.headline }}{% elif m.status == 'failed' %}ما اكتمل: {{ m.error }}{% elif m.status == 'setup' %}باقي تحدد الملعب ونفسك{% elif m.status == 'uploading' %}باقي ترفع الفيديو{% else %}جاري العمل {{ (100 * m.progress)|round|int }}%{% endif %}{% endmacro %}
 {% macro lvl(m) %}{% if m.status == 'done' and m.summary.level.ok %}{% set x = '%.1f–%.1f'|format(m.summary.level.low, m.summary.level.high) %}<strong class="n" aria-label="المستوى {{ x }}">{{ x }}</strong>{% endif %}{% endmacro %}
