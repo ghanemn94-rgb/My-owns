@@ -1,0 +1,8 @@
+TRACK "learned": boosted trees that re-teach themselves which coins beat the others (LightGBM, 46 daily + 14 hour-by-hour inputs, refit each quarter on past data only).
+Rule, universe, label and trading are in the docstring of strat.py. Nothing about any single input is written by hand.
+Why it exists: the ranker's builder dropped the learned model as failed; the auditor found that the version with hourly inputs had passed its four kill tests. Rebuilt here before the 2021-2026 opening.
+DESIGN (2019-01..2020-12, first honest model January 2019): central 162%/yr DD -39, 2019 +13, 2020 +507; 20 neighbours (label length, trees, 70% of inputs, number of coins, gate all move) median 83%, 10th 44, 90th 207. BTC above its 50-day average made 172%/yr in the same window.
+0.30% a side 132; one day late 97; filled at hours 1-4 132; without the best 10 days 48.
+PLACEBO: labels moved 60/120/180 days 54/50/87; labels shuffled among coins inside each day mean 48, max 86 (10 runs); random coins with the same timing median 55, 95th percentile 95 (200 runs). Monthly refits 169 against 162 for quarterly.
+AUDIT: clean. Truncated and poisoned files give identical weights up to the cut; every label ends the day before the refit; hourly inputs match candles fetched again; independent dollar ledger gap 2e-15.
+VARIANTS: about 10 learned versions in development plus the ~680 settings of the ranker track. Quarterly refits were chosen for speed after seeing that monthly gave about the same.
