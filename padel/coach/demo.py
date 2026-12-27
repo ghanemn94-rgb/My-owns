@@ -31,7 +31,7 @@ KIND = {"return": "", "glass_defense": "glass", "bajada": "glass", "bandeja": "o
 
 @lru_cache
 def moves() -> dict:
-    """مكان العلامات في كل لقطة. المقاطع نفسها في web/static/moves، واللي يرسمها tools/court3d."""
+    """مكان العلامات في كل لقطة. المقاطع نفسها في web/static/moves."""
     return json.loads((Path(__file__).parents[1] / "benchmark" / "moves.json").read_text(encoding="utf-8"))
 
 

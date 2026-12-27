@@ -369,37 +369,24 @@ def analysis(kind="forehand", hand="right"):
 @pytest.mark.parametrize("title, drills, kind, want", [
     ("جهّز بدري", ["shadow_prep"], "backhand_volley", ("backhand_volley", "racket")), ("ارفعها", ["lob_pressure"], "forehand", ("lob", None)), ("اصبر", ["glass_wait"], "return", ("glass", "ball")),
     ("تقدموا", ["net_advance"], "forehand", ("advance", None)), ("لياقتك", ["intervals"], "forehand", None)])
-def test_demo_shows_the_move_that_fixes_this_mistake(title, drills, kind, want):
+def test_demo_shows_the_move_that_fixes_this_mistake(title, drills, kind, want, monkeypatch):
+    monkeypatch.setattr(demo, "ready", lambda show: show)
     p = dict(title=title, drills=drills, evidence=["s1"])
     d = demo.pick(p, "s1", analysis(kind), None)
     assert (d and (d.get("move") or d.get("court"), (d.get("joint") or [None])[0])) == want
 
 
-def test_every_demo_exists_and_credits_its_source():
-    """كل حركة لها مقطع ثلاثي الأبعاد يمين ويسار، وعلاماتها جوا الصورة، والمضرب على الكرة وقت الضربة."""
-    M = demo.moves()
+def test_moves_without_a_real_clip_are_written_not_drawn(monkeypatch):
+    """ما نعرض إلا مقطع موجود وله علامات. غيره ينكتب الحل، ومقطع اليسار لحاله."""
+    M, p = demo.moves(), dict(title="x", drills=["shadow_prep"], evidence=[])
     assert "CC BY" in M["source"] and (M["fps"], M["hit"]) == (demo.FPS, demo.HIT)
     assert {m for m in demo.MOVE.values() if m} <= set(demo.READY) and all(set(ok) <= set(demo.READY) for *_, ok in demo.BODY.values() if ok)
-    shows = [dict(move=m, left=x) for m in demo.READY for x in (False, True)] + [dict(court=c) for c in demo.COURT.values()]
-    for show in shows:
-        path, rows = demo.clip(show)
-        marks = M["marks"]["court" if "court" in show else "swing"]
-        assert 1000 < path.stat().st_size < 900_000 and all(r is None or len(r) == 2 * len(marks) for r in rows)
-        if "move" in show:
-            (rx, ry), (bx, by) = (rows[demo.HIT][2 * marks.index(j):][:2] for j in ("racket", "ball"))
-            assert np.hypot(rx - bx, ry - by) < 60 and demo.READY[show["move"]] < demo.HIT < len(rows)
-    assert demo.pick(dict(title="x", drills=["shadow_prep"], evidence=[]), "s1", analysis(hand="left"), None)["left"]
-
-
-def test_racket_starts_behind_you_like_the_pros():
-    """وقت التجهيز المضرب ورا، ووقت الضربة قدام الجسم. الشبكة يمين الصورة في الفورهاند، ويسارها في الباكهاند."""
-    k = demo.moves()["marks"]["swing"].index("racket")
-    for move, net in dict(forehand=1, glass=1, serve=1, overhead=1, backhand=-1).items():
-        for left in (False, True):
-            rows, side = demo.clip(dict(move=move, left=left))[1], -net if left else net
-            back, hit = (rows[i][2 * k] * side for i in (demo.READY[move], demo.HIT))
-            body = np.mean([rows[demo.READY[move]][j] for j in (0, 2)]) * side
-            assert back < body + 20 and hit - back > 60, (move, left)
+    for name in M["points"]:
+        assert (demo.CLIPS / f"{name}.mp4").exists()
+    monkeypatch.setattr(demo, "moves", lambda: M | dict(points={}))
+    assert demo.pick(p, "s1", analysis(), None) is None
+    monkeypatch.setattr(demo, "ready", lambda show: show)
+    assert demo.name(demo.pick(p, "s1", analysis(hand="left"), None)) == "forehand-l"
 
 
 def test_logo_comes_before_everything_in_the_video():

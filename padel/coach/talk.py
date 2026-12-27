@@ -110,7 +110,7 @@ def script(r: dict, demo: bool = False) -> list[dict]:
         clip, why = _clip(r, "mistake", p["title"]), T.get("why", "")
         text = _end(T.get("problem") or ready("problem", p["title"])) + ((" شف هنا، " if why else " شف هنا.") if clip else " " if why else "") + (why and _end(why))
         S.append(dict(kind="problem", text=text if good else text.removeprefix("بس "), more="" if why else _first(p["why"], 3), sub=p["title"], clip=clip))
-        S.append(dict(kind="fix", text=_end(T.get("fix") or ready("fix", p["fix"])), sub="المفروض" if demo else "الحل", note=p["fix"].strip(" .")))
+        S.append(dict(kind="fix", text=_end(T.get("fix") or ready("fix", p["fix"])), sub="المفروض" if demo or clip else "الحل", note=p["fix"].strip(" .")))
         cue = p["cue"].strip(" .!؟«»")
         if cue:
             short = len(cue.split()) <= 4
