@@ -1,6 +1,6 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numpy as np, pandas as pd, account as A, pytest; X = A.X; X.WIN['t'] = ('2015-01-02', '2015-02-01')
-def daily(T=8, N=4): c = np.full((T, N), 10.); return dict(era='t', c=c, o=c.copy(), p0935=c.copy(), pc=c, raw_c=c, adv=np.full((T, N), 1e9), mc=np.full((T, N), 1e11), lastidx=np.full(N, T + 5), haircut=np.zeros(N), dates=pd.bdate_range('2015-01-01', periods=T))
+import numpy as np, pandas as pd, account as A, pytest; X = A.X; X.WIN['th'] = ('2015-01-02', '2015-02-01')
+def daily(T=8, N=4): c = np.full((T, N), 10.); return dict(era='th', c=c, o=c.copy(), p0935=c.copy(), pc=c, raw_c=c, adv=np.full((T, N), 1e9), mc=np.full((T, N), 1e11), lastidx=np.full(N, T + 5), haircut=np.zeros(N), dates=pd.bdate_range('2015-01-01', periods=T))
 def T(*r): return pd.DataFrame([dict(zip('t_in s_in j t_out s_out px_in px_out w score'.split(), q)) for q in r])
 @pytest.fixture
 def free(monkeypatch): monkeypatch.setattr(A.Cost, '__call__', lambda s, *a: 0.)
