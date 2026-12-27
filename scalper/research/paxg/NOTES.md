@@ -26,6 +26,9 @@ To early 2025 PAXG followed gold with a delay (same-minute correlation .06 in 20
 * High volatility only: 973 settings, none beats a shuffled null after costs in the check period. For .3 %/day in 2026 volatility a forecast must be right 78 % (every hour), 74 % (4 h) or 86 % (day) of the time; simple signs from past prices reached 50-52 % on hours.
 * Leftover, not proven, no money: one far sell order 200 bp over fair, buy back at fair. +.013 %/day over holding since 2025-07 (t 1.65), 4 episodes, two of which make all of it; orders 5 minutes old +.005. It would take years to prove.
 
+## Upper limits (`ceiling.py`, `results/paxg_ceiling.txt`)
+Real PAXG 2020-09..2026-12, 9 bp a side. Perfect foresight: 1 day .30, 4 h .57, 1 h .97 %/day. Hit rate needed for .3 when every block is traded: 4 h 87 %, 1 h 92 % (2026 alone 77 and 83 %; round 3 gives 74 and 78 % because it leaves out weekends and the falling trend). An ideal selective forecaster would need 61-63 % in 2026. So with a daily decision .3 % is out of reach for anybody; within the day it is not impossible by arithmetic, but no tested signal comes near. Borrowing, even free: best growth of a held position .049 %/day at 3x with a fall of 79 %; 10x is ruin.
+
 ## Data notes
 * No clean data are left for PAXG. Any new idea can only be proven forward on paper.
 * The London fix series 1970-2009 is an unofficial public copy of a series FRED withdrew. It is not stored here. One researcher first pulled about 10,700 daily values from the World Gold Council chart service, then read that this history needs a licence, deleted them and used them for nothing.
