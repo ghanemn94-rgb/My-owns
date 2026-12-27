@@ -1,0 +1,17 @@
+# Round 6 research rules (for every track)
+Aim: 60% a year on average, spot crypto, long only. Judge honestly; a clear "this does not work" is a good result.
+
+HARD RULES OF THE PERSON (never bend): spot only, long only, no leverage, no short, no futures/options held, no staking, no lending coins, no memes, no gold (the coin list is already screened: use only coins in the panel). Decide with what is known at the close of day t, fill at the open of t+1. Cost 0.15% a side. Cash earns 0%. Futures data may be read as information, never traded.
+
+DATA: COINS_DIR=/tmp/claude-0/s/003151423616/scratchpad/r6/design only (everything ends 2023-12-31). `lib/coins.py` (load, sim, stats, yearly), `lib/info.py` (load(D,fam), market(D,fam)), column notes in DATA_<fam>.md. Never open /tmp/claude-0/s/003151423616/scratchpad/r6/sealed or /tmp/claude-0/s/003151423616/scratchpad/r6/raw, never download later data, never read other folders of the scratchpad or the git repo's VERDICT/REPORT. You know from general knowledge what crypto did after 2023: never use it to pick a coin, a sign or a parameter, and never name single coins in a rule (BTC and ETH as market gauges are fine).
+MISSING DATA IS NOT INFORMATION: whether a column exists for a coin partly reveals who survived. A missing value must count as neutral (middle rank), and no rule may require that a value exists. Test it: a book that picks coins by "has the value" alone must not explain your result.
+
+METHOD
+1. Before looking at any return write HYPOTHESES.md: each signal, its expected sign, horizon and reason.
+2. Then test each one: rank correlation with the next 7- and 28-day return (open t+1 to open), by year 2020-07..2023-12, non-overlapping or with block errors; and the return of the top fifth against all eligible coins after costs. Count and report every signal tried. A signal keeps its written sign; if it is significant the other way round, report it but do not flip it unless a reason was written before.
+3. Build one strategy in tracks/<name>/strat.py. It may contain many rules (rising market, falling market, rebound, cash). Prefer few parameters, round numbers, wide plateaus. The whole must also earn in 2022-2023, not only in 2021.
+4. Kill tests, all reported in PLAN.txt: (a) same market gate with 200 random picks: is the pick above the 95th percentile in 2021 and in 2022-2023? (b) market gate against the bitcoin 50-day rule; signals shifted in time by random lags; (c) cost 0.30%; (d) one day later; (e) without the best 5 coins and without the best 10 days; (f) 20 neighbours (draw=1..20 jitter EVERY free parameter by about +-20-30% including the day of the week or the rebalance phase).
+5. If the information adds nothing over price alone, say so in one line at the top of PLAN.txt, and still hand in the best honest version.
+
+INTERFACE (needed by evaluate6.py): build(start, end, fee_mult=1.0, delay=0, draw=0) -> NAV Series from coins.sim starting the day before `start`; weights(draw=0) -> matrix days x coins of target weights (row t decided at the close of t); params(draw). Deterministic, no files outside COINS_DIR, no hard-coded last date, and it must also run on COINS_DIR=/tmp/claude-0/s/003151423616/scratchpad/r6/dry (a fake continuation to 2026-11, meaningless numbers: only check that it runs, never tune on it). At most 3 GB of memory and 90 seconds per build.
+Run: COINS_DIR=/tmp/claude-0/s/003151423616/scratchpad/r6/design python3 /tmp/claude-0/s/003151423616/scratchpad/r6/evaluate6.py /tmp/claude-0/s/003151423616/scratchpad/r6/tracks/<name>
