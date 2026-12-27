@@ -49,7 +49,7 @@ def _film(video: Path, report: dict, dst: Path, limit: int):
     with tempfile.TemporaryDirectory(dir=dst.parent) as d:
         for i, (a, b) in enumerate(S):
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.3f}", "-i", str(video), "-t", f"{b - a:.3f}", "-vf", f"scale='min({size},iw)':-2,fps=30", "-c:v", "libx264", "-preset", "veryfast",
-                            "-b:v", str(v), "-maxrate", str(int(v * 1.2)), "-bufsize", str(v * 2), "-g", "30", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", str(AUDIO_BPS), "-ar", "44100", "-ac", "1",
+                            "-crf", "25", "-maxrate", str(v), "-bufsize", str(v * 2), "-g", "30", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", str(AUDIO_BPS), "-ar", "44100", "-ac", "1",
                             f"{d}/{i:03d}.ts"], check=True)
         Path(d, "l.txt").write_text("".join(f"file '{i:03d}.ts'\n" for i in range(len(S))))
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", f"{d}/l.txt", "-c", "copy", "-movflags", "+faststart", str(dst)], check=True)
