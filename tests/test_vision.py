@@ -120,6 +120,14 @@ def test_same_shirts_after_a_break_are_a_question_not_a_guess():
     assert [x["slot"] for x in r] == truth and all(x["conf"] >= 0.6 for x in r)
 
 
+def test_same_shirts_doubt_a_short_break_that_is_longer_than_usual():
+    W, _ = _match(same=True, pause=15.0)          # بين النقاط 18 ثانية، والتبديل بعد 33
+    r = find_me(W, "right", [dict(window=0, slot=1)])
+    assert [x["block"] for x in r] == [0] * 6 + [1] * 6 and all(x["conf"] < 0.6 for x in r[6:])
+    same_end = find_me(W[:6] + W[:6], "right", [dict(window=0, slot=1), dict(window=11, slot=1)])
+    assert all(x["conf"] >= 0.6 for x in same_end)         # ضغطتين على نفس المكان وبينهم وقت قصير
+
+
 def test_different_shirts_are_followed_without_asking():
     W, truth = _match(same=False)
     r = find_me(W, "right", [dict(window=0, slot=1)])
