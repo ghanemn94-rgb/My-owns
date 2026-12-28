@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% from "parts.html" import tri with context %}
 {% block title %}صحح التحليل{% endblock %}
-{% block body %}<h1>صحح التحليل</h1><p>شوف المقطع، وأكد أو عدّل. تصحيحك يحسّن تقريرك ويقيس دقتنا.</p>
+{% block body %}<h1>صحح التحليل</h1>{% if not R %}<p>التصحيح يحتاج المحلل الذكي. هو اللي يحكم على نوع الضربة ومين كسب النقطة، وما اشتغل في هذا التقرير.</p>
+<p class="actions"><a class="btn hot" href="/m/{{ m.id }}">ارجع لتقريرك</a></p>
+{% else %}<p>شوف المقطع، وأكد أو عدّل. تصحيحك يحسّن تقريرك ويقيس دقتنا.</p>
 {% if checked %}<p class="note">راجعت {{ checked }}، و{{ right }} منها كانت صح.</p>{% endif %}
 <div id="fix" data-id="{{ m.id }}">
 {% for rid, r in R.items() if span.get(rid) %}<article class="rally"><h3><button type="button" class="t" data-t0="{{ span[rid][0] }}" data-t1="{{ span[rid][1] }}" aria-label="شوف النقطة من {{ clock(span[rid][0]) }}">{{ tri() }}{{ clock(span[rid][0]) }}</button></h3>
@@ -12,5 +14,5 @@
 <select id="{{ s.id }}-kind" data-ev="{{ s.id }}" data-f="kind" data-old="{{ s.kind }}">{% for k, t in kinds.items() %}<option value="{{ k }}"{{ ' selected' if k == s.kind }}>{{ t }}</option>{% endfor %}</select>
 <button type="button" class="btn ok">{{ 'مؤكد' if (s.id, 'kind') in done else 'أكد' }}</button></div>{% endfor %}</article>{% endfor %}</div>
 <form method="post" action="/m/{{ m.id }}/rerun"><input type="hidden" name="job" value="coach"><button class="btn full">حدّث التقرير</button></form>
-<dialog id="vd"><video controls playsinline preload="none" data-src="/m/{{ m.id }}/video"></video><p class="actions"><button type="button" class="btn">إغلاق</button></p></dialog><div id="tip" hidden></div>{% endblock %}
-{% block js %}<script src="{{ base }}/report.js"></script><script src="{{ base }}/fix.js"></script>{% endblock %}
+<dialog id="vd"><video controls playsinline preload="none" data-src="/m/{{ m.id }}/video"></video><p class="actions"><button type="button" class="btn">إغلاق</button></p></dialog><div id="tip" hidden></div>{% endif %}{% endblock %}
+{% block js %}{% if R %}<script src="{{ base }}/report.js"></script><script src="{{ base }}/fix.js"></script>{% endif %}{% endblock %}

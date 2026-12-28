@@ -50,6 +50,7 @@ class Tap(BaseModel):
     t: float = Field(ge=0)
     x: float = Field(ge=0, le=1)
     y: float = Field(ge=0, le=1)
+    ask: float | None = None    # السؤال اللي يجاوبه (وقت النقطة)
 
 
 class Setup(BaseModel):
@@ -57,6 +58,7 @@ class Setup(BaseModel):
     no_court: bool = False
     court_ok: bool = False      # اللاعب قارن الخطوط بنفسه
     sure: bool = False          # نبهناه إن الخطوط ما طابقت، واختار يكمل
+    more: bool = False          # بيجاوب باقي الأسئلة قبل ما نعيد التحليل
     tap: Tap
 
 
@@ -302,6 +304,11 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         return RedirectResponse(f"/m/{mid}", 303)
 
     # صفحة المباراة حسب حالتها
+    def open_asks(m: dict, r: dict | None, taps: list[dict] | None = None) -> list[dict]:
+        """الأسئلة اللي ما جاوبها للحين."""
+        taps = (m["setup"].get("taps") or []) if taps is None else taps
+        return [a for a in (r or {}).get("ask") or [] if not any(t.get("ask") == a["t"] or abs(t["t"] - a["t"]) <= 1.0 for t in taps)]
+
     @app.get("/m/{mid}")
     def match_page(mid: str):
         m, f = need(mid)
@@ -311,6 +318,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         if m["status"] == "setup":
             return RedirectResponse(f"/m/{mid}/setup", 303)
         if m["status"] == "done" and (r := f.read_json("report.json")):
+            r["ask"] = open_asks(m, r)
             return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, can_fix=f.has("reviews_final.json"), ai_on=available(), talk=worker.talk_state(owner, mid), chat=chat.pack(r) if available() else None))
         return page("wait.html", m=m, p=p, has_video=f.has("video.mp4"))
 
@@ -351,7 +359,9 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
                     pad=pad, ok=bool(m["setup"].get("court_ok")), fixed=v["fixed"], again=bool(m["setup"]), no_court=bool(m["setup"].get("no_court")) or not v["fixed"])
         known = fit(old, (w, h)) if len(old) >= 4 else auto if state == "sure" else None
         g = grade(v["duration"], v["fixed"], known, (w, h)) if known or not v["fixed"] or v["duration"] < MIN_MATCH_S else None
-        return page("setup.html", m=m, v=v, data=data, state=state, grade=g)
+        left = open_asks(m, f.read_json("report.json")) if t is not None else []
+        data |= dict(ask=t if any(a["t"] == t for a in left) else None)
+        return page("setup.html", m=m, v=v, data=data, state=state, grade=g, left=len(left) if data["ask"] is not None else 0)
 
     @app.post("/m/{mid}/setup")
     def setup_save(mid: str, s: Setup):
@@ -360,7 +370,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             raise HTTPException(409, "الفيديو مو جاهز")
         v = f.read_json("view.json")
         pts, was = {k: list(p) for k, p in s.court_points.items()}, m["setup"]
-        same = was.get("court_points") == pts and bool(was.get("no_court")) == s.no_court
+        same = bool(was) and bool(was.get("no_court")) == s.no_court and (s.no_court or was.get("court_points") == pts)
+        pts = was.get("court_points") or {} if same else pts
         conf = was.get("court_conf") if same else None
         if not s.no_court:
             try:
@@ -379,6 +390,9 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         if not same:
             for q in f.path("tracks").glob("*.npz") if f.path("tracks").exists() else []:
                 q.unlink()
+        left = open_asks(m, f.read_json("report.json"), taps) if s.more and same else []
+        if left:        # نجمع إجاباته كلها، ونحلل مرة وحدة
+            return {"next": f"/m/{mid}/setup?t={left[0]['t']}"}
         db.queue(owner, mid, "analyze")
         worker.wake()
         return {"next": f"/m/{mid}"}
@@ -491,8 +505,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
     def fix_page(mid: str):
         m, f = need(mid)
         R, A = f.read_json("reviews_final.json"), f.read_json("analysis.json")
-        if not R:
-            raise HTTPException(404, "التصحيح يحتاج تقرير من المحلل الذكي")
+        if not R:       # تقرير بدون المحلل الذكي: ما فيه أحكام تتصحح، فنشرح له بدل صفحة خطأ
+            return page("fix.html", m=m, R={}, checked=0)
         span = {r["id"]: (r["t0"], r["t1"]) for r in A["rallies"]}
         times = {s["id"]: s["t"] for r in A["rallies"] for s in r["shots"]}
         C = db.corrections(owner, mid)

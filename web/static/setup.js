@@ -1,7 +1,7 @@
 const D = JSON.parse(document.getElementById('data').textContent), [W, H] = D.size, NS = 'http://www.w3.org/2000/svg';
 const pick = document.getElementById('pick'), court = document.getElementById('court'), time = document.getElementById('time'), clock = document.getElementById('clock');
 const go = document.getElementById('go'), err = document.getElementById('err'), no = document.getElementById('nocourt'), hname = document.getElementById('hname');
-const ok = document.getElementById('courtok'), s2 = document.getElementById('s2'), lens = document.getElementById('lens'), pad = D.pad * W, START = go.textContent;
+const ok = document.getElementById('courtok'), s2 = document.getElementById('s2'), lens = document.getElementById('lens'), pad = D.pad * W, START = go.textContent, enough = document.getElementById('enough');
 let tap = null, sel = null, sure = false;
 const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.append(e); return e; };
 pick.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -23,7 +23,7 @@ pick.addEventListener('click', e => {
   el('circle', { cx: x * W, cy: y * H, r: W * 0.028, fill: 'none', stroke: '#DDF23F', 'stroke-width': W / 300 }, s);
   ready();
 });
-const ready = () => go.disabled = !(tap && (no.checked || ok.checked || s2.hidden));
+const ready = () => { go.disabled = !(tap && (no.checked || ok.checked || s2.hidden)); if (enough) enough.disabled = go.disabled; };
 ok.onchange = ready;
 
 // الملعب: نحل المصفوفة من النقاط الأربع ونرسم الخطوط
@@ -85,10 +85,12 @@ no.onchange = () => { court.style.opacity = no.checked ? .35 : 1; document.getEl
 if (D.again && (D.ok || D.no_court) && location.search.includes('t=')) s2.hidden = true;
 no.onchange(); draw(); showTime(); load();
 
-go.onclick = async () => {
-  go.disabled = true; err.textContent = '';
-  const r = await fetch(`/m/${D.id}/setup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ court_points: P, no_court: no.checked, court_ok: ok.checked, sure, tap }) }).catch(() => null);
+const send = async more => {
+  go.disabled = true; if (enough) enough.disabled = true; err.textContent = '';
+  const r = await fetch(`/m/${D.id}/setup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ court_points: P, no_court: no.checked, court_ok: ok.checked, sure, more, tap: { ...tap, ask: D.ask } }) }).catch(() => null);
   const j = r && await r.json().catch(() => ({}));
   if (r?.ok) location.href = j.next;
-  else { err.textContent = j?.error || 'ما وصل الطلب. جرب مرة ثانية.'; go.disabled = false; if (j?.doubt) { sure = true; go.textContent = 'كمّل بأرقام تقريبية'; } }
+  else { err.textContent = j?.error || 'ما وصل الطلب. جرب مرة ثانية.'; ready(); if (j?.doubt) { sure = true; go.textContent = 'كمّل بأرقام تقريبية'; } }
 };
+go.onclick = () => send(!!enough);
+if (enough) enough.onclick = () => send(false);

@@ -298,6 +298,35 @@ def test_deleting_while_reviewing_stops_paid_calls(done):
     assert db.match("local", mid) is None and not f.dir.exists() and w.client.calls <= 5     # 4 متوازية كحد أقصى تقريبًا من أصل 6
 
 
+def test_all_who_are_you_questions_come_before_one_analysis(done):
+    c, db, w, pid, mid, f, _ = done
+    r = f.read_json("report.json")
+    f.write_json("report.json", r | dict(ask=[dict(rally="r00025", t=26.0), dict(rally="r00045", t=46.0), dict(rally="r00065", t=66.0)]))
+    f.write_json("view.json", dict(size=[640, 360], duration=130.0, fixed=True, court=None, court_conf=0.0, notes=[], pick_time=6))
+    home = c.get(f"/m/{mid}").text
+    assert "3 نقاط" in home and f"/m/{mid}/setup?t=26.0" in home
+    q = c.get(f"/m/{mid}/setup?t=26.0").text
+    assert "أي واحد أنت؟" in q and "باقي 3 أسئلة" in q and "يكفي، حلّل الحين" in q
+    pts = json.loads(re.search(r'id="data">(.*?)</script>', q, re.S).group(1))["points"]
+    say = lambda t, ask, **k: c.post(f"/m/{mid}/setup", json=dict(court_points=pts, no_court=True, more=True, tap=dict(t=t, x=.5, y=.5, ask=ask)) | k)
+    assert say(27.5, 26.0).json()["next"] == f"/m/{mid}/setup?t=46.0" and db.match("local", mid)["status"] == "done"       # حرك الوقت، وللحين جاوب نفس السؤال
+    assert "نقطتين" in c.get(f"/m/{mid}").text         # لو طلع ورجع، يكمل من مكانه
+    assert say(46.0, 46.0).json()["next"] == f"/m/{mid}/setup?t=66.0"
+    assert "هذا آخر سؤال" in c.get(f"/m/{mid}/setup?t=66.0").text
+    assert say(66.0, 66.0).json()["next"] == f"/m/{mid}" and db.match("local", mid)["status"] == "queued"
+    assert len(db.match("local", mid)["setup"]["taps"]) == 4 and db.match("local", mid)["setup"]["court_points"] == {}
+    db.update_match("local", mid, status="done")
+    f.write_json("report.json", r | dict(ask=[dict(rally="r00085", t=86.0), dict(rally="r00105", t=106.0)]))
+    assert say(86.0, 86.0, more=False).status_code == 200 and db.match("local", mid)["status"] == "queued"       # يكفي
+
+
+def test_correcting_without_the_smart_analyst_explains_itself(done):
+    c, _, _, _, mid, f, _ = done
+    f.path("reviews_final.json").unlink()
+    r = c.get(f"/m/{mid}/fix")
+    assert r.status_code == 200 and "التصحيح يحتاج المحلل الذكي" in r.text and "fix.js" not in r.text and "حدّث التقرير" not in r.text
+
+
 @pytest.mark.parametrize("ok_calls", [0, 3])
 def test_bad_key_or_no_credit_still_gives_a_report(done, ok_calls):
     c, db, w, _, mid, f, _ = done
