@@ -5,10 +5,11 @@ import numpy as np, pandas as pd, lab as B, account2 as A2, alloc2 as L, warning
 R = {}
 for e in ('oos', 'fresh'):
     q = pd.read_parquet(f'{B.RES}/lock2_{e}_daily.parquet'); q.columns = [c.split('|', 1)[1] for c in q]; n = pd.read_parquet(f'{B.OUT}/night_only_{e}.parquet'); D = B.load(e); tr = L.trades(D)['night']; f = q['SPUS|held']; H = {}
-    for tag, m, s in (('half|base', 1., None), ('half|costs x 2', 2., None), ('half|settled then', 1., 'then')): H[tag] = .5 * f + A2.run(D, dict(night=tr), pd.DataFrame({'night': .5}, index=D['dates']), cap=.25, mult=m, settle=s)['r']
-    late = L.later(D, {**{k: tr.iloc[:0] for k in L.ORDER}, 'night': tr})['night']; H['half|one step later'] = .5 * f + A2.run(D, dict(night=late), pd.DataFrame({'night': .5}, index=D['dates']), cap=.25)['r']
+    half = lambda x, **k: .5 * f + .5 * A2.run(D, dict(night=x), pd.DataFrame({'night': 1.}, index=D['dates']), cap=.5, cash0=25000., **k)['r']      # an account of its own: the fund half never pays for overnight purchases
+    for tag, m, s in (('half|base', 1., None), ('half|costs x 2', 2., None), ('half|settled then', 1., 'then')): H[tag] = half(tr, mult=m, settle=s)
+    H['half|one step later'] = half(L.later(D, {**{k: tr.iloc[:0] for k in L.ORDER}, 'night': tr})['night']); R[e] = pd.concat([q, n.add_prefix('night|'), pd.DataFrame(H)], axis=1)
     v = pd.read_parquet(f'{B.RES}/lock2_v1_{e}_daily.parquet'); v.columns = [c.split('|', 1)[1] for c in v]; v = v[[c for c in v if 'universal' in c]].reindex(q.index).fillna(0.)      # the first hybrid on the strict screen, old orders and auction orders
-    R[e] = pd.concat([q, n.add_prefix('night|'), pd.DataFrame(H), v], axis=1)
+    R[e] = pd.concat([R[e], v], axis=1)
 C = [c for c in R['oos'] if c in R['fresh'] and not c.startswith('only')]; g = np.random.default_rng(0); out = []
 for c in C:
     r = pd.concat([R['oos'][c], R['fresh'][c]]); m = 100 * ((1 + r).groupby([r.index.year, r.index.month]).prod() - 1).values; ix = (g.integers(0, len(m), (10000, len(m) // 3))[:, :, None] + np.arange(3)) % len(m); b = m[ix].reshape(10000, -1).mean(1); z = A2.stats(r)

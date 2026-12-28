@@ -1,6 +1,6 @@
 # Halal US equities at 0.30% a day: test result
 
-**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E. A third and deeper search found a method that made 0.336% a day in the years it was built on, then lost 78% on 2021–2026: see section F. A fourth search demanded that rules work in two separate periods. Its best rule made 0.12% a day on 2021–2026, still well short: see section G. A fifth search put scalping, day trading, swing, overnight, momentum and long-term rules in one cash account, against a target of 10% a month. It averaged 1.8% a month on years it was not tuned on: see section H. A sixth search tried to improve that mix. It averaged 1.1% a month on 2021–2026, less than the halal fund. Other versions averaged up to 3.0%, but they stood out only after the results were seen: see section I.
+**Verdict: the target was not met, and nothing tested came close.** Three strategies were designed on 2015–2020, frozen, and then run on 2021–2026. Net of costs they made between −0.028% and +0.032% a day. A halal index fund (SPUS) made about 0.056% a day over the same period with less than half the worst drawdown. I would not trade any of the three with the $50,000. A second search, of scalping and swing rules on minute data, gave the same answer: see section E. A third and deeper search found a method that made 0.336% a day in the years it was built on, then lost 78% on 2021–2026: see section F. A fourth search demanded that rules work in two separate periods. Its best rule made 0.12% a day on 2021–2026, still well short: see section G. A fifth search put scalping, day trading, swing, overnight, momentum and long-term rules in one cash account, against a target of 10% a month. It averaged 1.8% a month on years it was not tuned on: see section H. A sixth search tried to improve that mix. It averaged 1.1% a month on 2021–2026, less than the halal fund. Other versions averaged 2% to 3%, but they stood out only after the results were seen: see section I.
 
 ![Growth of $50,000 out of sample, and the 48 parameter variants before and after 2021](results/oos_overview.png)
 
@@ -512,9 +512,9 @@ The search logged 3,228 variants on the design years. With the most generous cos
 
 **The improved mix did not beat a halal index fund, and 10% a month is still far away.** The second hybrid averaged 1.1% a month after costs from January 2021 to December 2026. The halal fund SPUS averaged 1.3%. If costs are doubled, the hybrid turns $50,000 into $43,450.
 
-Three other versions averaged 2.6% to 3.0% a month over the same years: the first hybrid with better orders, the overnight style on its own, and a very simple overnight rule. They stood out only after the results were seen, they lean on a few stocks, and their lead over the fund could be luck. They are candidates for paper trading, not proven results.
+Three other versions averaged 2.3% to 3.0% a month over the same years: the first hybrid with better overnight orders, the overnight style on its own, and a very simple overnight rule. They stood out only after the results were seen, they lean on a few stocks, and their lead over the fund could be luck. They are candidates for paper trading, not proven results.
 
-![Average month from January 2021 to December 2026 of the second hybrid, the first hybrid with opening-auction orders, the overnight style alone, a simple overnight rule without a model, and SPUS, at normal and double cost, against the 10% target. Labels are in Arabic](results/hybrid2/hybrid2_ar.png)
+![Average month from January 2021 to December 2026 of the second hybrid, the first hybrid with the new overnight orders, the overnight style alone, a simple overnight rule without a model, and SPUS, at normal and double cost, against the 10% target. Labels are in Arabic](results/hybrid2/hybrid2_ar.png)
 
 "Average month" is the simple average of the monthly returns. Money grows more slowly than that, because losses weigh more than gains.
 
@@ -522,7 +522,7 @@ Three other versions averaged 2.6% to 3.0% a month over the same years: the firs
 
 | Weak point in section H | What was done |
 |---|---|
-| Names that Abyan rates not halal | A stricter screen: debt and cash each at most 25% of the 36-month average market value, interest at most 4% of income, and wider business exclusions. In a random sample of 60 names, Abyan rejected or doubted 20% of what the old screen passed and 11% of what the new one passes (5 of 45, so the true rate could be anywhere from 4% to 24%) |
+| Names that Abyan rates not halal | A stricter screen: debt and cash each at most 25% of the 36-month average market value, interest at most 4% of income, and wider business exclusions. In a random sample of 60 names, Abyan rejected or doubted 20% of what the old screen passed and 11% of what the new one passed (5 of 45, so the true rate could be anywhere from 4% to 24%). Those five were then excluded as well |
 | Trading costs | Overnight stocks are chosen at 15:30, bought at 15:50 and sold in the official opening auction |
 | Money idle or reserved for styles that rarely trade | Each style has a ceiling, the ceilings overlap, and the overnight style gets whatever is left at 15:50 |
 | Day trading and momentum, weak after 2020 | Both dropped. A slower book of twelve steadily rising stocks replaces momentum and the long-term style |
@@ -540,7 +540,8 @@ The rules were pushed in commit `bcbb502` before the test.
 | Careful version, half the ceilings | 2.8% / 2.4% | 1.4% | 0.5% | 1.3% | $114,998 |
 | Simple version, equal ceilings | 4.2% / 4.0% | 1.6% | −0.8% | 1.3% | $101,634 |
 | First hybrid, stricter screen | 3.5% / 2.8% | 1.7% | 2.4% | 1.8% | $139,231 |
-| First hybrid, stricter screen, opening-auction orders | 4.0% / 3.2% | 2.3% | 5.2% | 2.6% | $249,985 |
+| First hybrid, stricter screen, new overnight orders | 4.0% / 3.2% | 2.3% | 2.5% | 2.3% | $202,034 |
+| The same, careful overnight version | 3.0% / 2.5% | 1.6% | 1.1% | 1.6% | $127,158 |
 | SPUS, buy and hold | launched Dec 2019 | 1.2% | 1.7% | 1.3% | $115,952 |
 | SPY, buy and hold | 0.4% / 1.1% | 1.1% | 1.6% | 1.2% | $107,224 |
 | QQQ, buy and hold | 0.8% / 1.8% | 1.2% | 2.1% | 1.3% | $112,191 |
@@ -555,11 +556,11 @@ For 2005–2013 there are no debt or cash figures, so only the business exclusio
 | Without its best five stocks in each period | −0.1% | −0.5% | $29,925 |
 | Settled money only, settlement times of each year | 1.1% | 0.7% | $70,884 |
 
-- **Only the better orders helped.** The first hybrid with the new opening-auction orders did better than the second hybrid in both periods, though the gap could be luck. The new styles and ceilings looked good on the years they were built on and made things worse afterwards.
+- **Only the better overnight orders helped.** The first hybrid with those orders did better than the second hybrid in both periods, though the gap could be luck. Most of the gain comes from buying at 15:50 instead of at the close, not from the opening auction. The new styles and ceilings looked good on the years they were built on and made things worse afterwards.
 - **Dropping the old long-term style was a mistake on these years.** Alone on the stricter screen it made 2.0% a month in 2021–March 2026, from only 15 trades. The slow book that replaced it made 0.5%.
 - **The new results rule was also worse.** The old one made 1.2% a month on the stricter screen, the new one lost 0.2%.
-- **The better version of the first hybrid is still risky.** It lost 41% at its worst. At double cost it averaged 1.4%, and without its best five stocks 0.2%. One stock was about half the account on 74% of nights up to March 2026 and on 97% after that. Its lead over SPUS is 1.4 points a month, with a 95% range of −0.6 to +3.4. The April–December 2026 figure was run after everything else.
-- **The forecast was too hopeful.** A separate AI reviewer had expected 2.2% a month for 2021–March 2026 with a range of 0.4% to 3.9%, a drawdown near 25% and less than a 0.5% chance of averaging 10%. The average landed inside the range. The drawdown was 48%.
+- **The better version of the first hybrid is still risky.** It lost 41% at its worst. At double cost it averaged 1.0%, below SPUS, and without its best five stocks 0.1%. One stock was about half the account on 74% of nights up to March 2026 and on 97% after that. One trade, AAOI on 27 February 2026, made 23% of the profit up to March 2026. It trailed SPUS in 2021, 2022 and 2025. Its lead over SPUS is 1.0 point a month, with a 95% range of −0.8 to +3.0. The April–December 2026 figure was run after everything else.
+- **The forecast was too hopeful.** A separate AI reviewer had expected 2.2% a month for 2021–March 2026 with an 80% range of 0.4% to 3.9%, a drawdown of 17% to 40% and less than a 0.5% chance of averaging 10%. The average landed inside its range. The drawdown was 48%, outside its range.
 - **1998–2002 is not a test here.** The rules were chosen with those years in view, so its 8.5% a month says nothing about the future.
 
 ### Which styles held up
@@ -585,17 +586,19 @@ The simple rule in the table has no model. On every evening that passes the same
 |---|---|---|---|---|
 | Average month | 2.7% | 3.0% | 2.0% | 1.3% |
 | Average month at double cost | 1.9% | 2.0% | 1.5% | |
-| Average month, one step later | 1.2% | not run | 1.2% | |
-| Average month, settled money only | 1.2% | not run | 1.7% | |
+| Average month, one step later | 1.2% | 3.0% | 1.2% | |
+| Average month, settled money only | 1.2% | 1.5% | 1.2% | |
+| Average month, best five stocks removed in each period | 0.3% | 0.7% | not run | |
+| Average month, at most 25% in one stock | 1.8% | 1.5% | not run | |
 | Lead over SPUS, 95% range | −0.3 to +3.2 points | +0.2 to +3.1 points | | |
-| Max drawdown | −30% | −24% | −21% | −28% |
-| $50k becomes | $289,942 | $336,917 | $186,234 | $115,952 |
+| Max drawdown | −29% | −24% | −21% | −28% |
+| $50k becomes | $289,942 | $336,917 | $189,857 | $115,952 |
 
 - **The lead over the fund is not proven.** It is 1.4 points a month and the range includes zero. The overnight style was also picked as the best of five after the fact.
-- **The model may add nothing.** The simple rule did as well in 2021–2026. In the older years the model was far better (3.6% against 0.3%, and 2.6% against 1.2%), but it was tuned on those years. About twelve simple rules were tried, so the best of them is flattered too.
-- **Its skill at choosing is uncertain.** In 2021–March 2026 its picks beat comparable halal stocks by 0.14% to 0.17% a night, depending on the comparison. Once size, price swings and recent returns are all taken into account, the lead shrinks to 0.07% and could be luck (t = 1.3).
+- **The model may add nothing.** The simple rule did as well in 2021–2026. In the older years the model was far better (3.6% against 0.2%, and 2.6% against 1.2%), but it was tuned on those years. About twelve simple rules were tried, so the best of them is flattered too. It also leans on a few stocks. SMCI, which Abyan rates not halal, was its biggest earner up to March 2026, and MU made most of its profit after that. Without the names Abyan rejects it averages 2.5%.
+- **Its skill at choosing is uncertain.** In 2021–March 2026 its picks beat comparable halal stocks by 0.14% to 0.18% a night, depending on the comparison. Once size, price swings and recent returns are all taken into account, the lead shrinks to 0.07% and could be luck (t = 1.3).
 - **The last four months all lost money.** April to December 2026 went +3.9%, +14.6%, +11.5%, −7.3%, +13.3%, −4.6%, −6.1%, −4.9%, −6.3%. One stock, MU, earned more than the whole profit of those nine months.
-- **It depends on a few stocks.** NVDA, CRDO, TSLA, SMCI and AVGO made 88% of the 2021–March 2026 profit. Without the best five in each period the average is 0.3% a month. Abyan rates SMCI not halal today and the other four halal (looked up on 28 December 2026). Without SMCI and AXTI, also rated not halal, the average is 2.4%.
+- **It depends on a few stocks.** NVDA, CRDO, TSLA, SMCI and AVGO made 88% of the 2021–March 2026 profit. Without the best five in each period the average is 0.3% a month. Abyan rates SMCI not halal today and the other four halal (looked up on 28 December 2026). Without SMCI and AXTI (rated not halal in an earlier lookup), the average is 2.4%.
 - **It depends on selling at the opening price.** In 2021–March 2026 the average falls from 2.9% to 2.1% if the sale happens at 09:35, and in April–December 2026 from 1.6% to −3.1% at 10:30. Sales at Yahoo's official opening prices give the same result as mine.
 - **It depends on using the morning's sale money the same afternoon.** Cash accounts have allowed that only since May 2024. With the rules in force at the time, 2021–March 2026 gives 1.6% a month instead of 2.9%.
 - **What I wrote down beforehand came true, but it proves little.** Commit `6539752` said the style should stay positive at double cost in April–December 2026 and on both sets of non-halal stocks. It made 0.6%, 1.4% and 0.5%. Each of these is small next to its noise or comes mostly from one year, and section H had already shown a similar style making money in April–December 2026.
@@ -603,17 +606,18 @@ The simple rule in the table has no model. On every evening that passes the same
 
 ### What I would do with this
 
-Keep the base of the money in a halal fund such as SPUS. Run the overnight style on paper for three to six months with at most 25% in one stock, and run the simple rule next to it. At that limit the model version averaged 1.8% a month in 2021–2026.
+Keep the base of the money in a halal fund such as SPUS. Run the overnight style on paper for three to six months with at most 25% in one stock, and run the simple rule next to it. At that limit the model version averaged 1.8% a month in 2021–2026 and the simple rule 1.5%.
 
 Paper trading for a few months tests the process: signals on time, halal status, prices close to the backtest. It cannot show whether the style beats the fund. The monthly gap to SPUS swings by about 7 points, so even a real lead of this size would need about eight years to show clearly.
 
-Two things about Abyan are still unknown: whether it fills a sale in the opening auction, and whether it lets you buy with money from that morning's sale. Ask its support before risking money. If either answer is no, the overnight style loses its case.
+Two things about Abyan are still unknown: whether it fills a sale in the opening auction, and whether it lets you buy with money from that morning's sale. Ask its support before risking money. If either answer is no, the overnight style loses its case: with settled money only, half fund and half overnight made 1.2% a month, less than SPUS alone.
 
 ### Checks and limits
 
 - **2021–2026 was not fresh.** Section H had already scored similar styles on those years, and that helped decide which styles to keep. Only results from now on are a clean test.
 - **Look-ahead.** Separate AI reviewers replaced all data after chosen moments with false data, in the older years and again in 2022, 2024 and 2026 for the overnight style. The orders before those moments did not change. The one exception was the price repair, which uses later prints. It affected one trade in 1998–2002 and none in 2005–2020. A rule that used results dates only known afterwards was removed before the freeze.
 - **The account and prices.** Two reviewers built their own account simulators and got the same averages. 168 overnight trades were matched to the raw price files without a difference.
+- **Two mistakes of mine were caught by the last reviewer and are corrected here.** The first hybrid with the new orders had bought at the 15:30 price in April–December 2026, which made that figure 5.3% instead of 2.5%. The settled-money row of the half-and-half mix had used the fund's money for overnight purchases and showed 1.7% instead of 1.2%.
 - **The number of attempts was large:** about 11,100 variants on top of the 3,228 in section H. In 60 random variations of the settings, the frozen one was in the top 3% on the years it was built on, a sign of overfitting that the locked test confirmed.
 - **Halal status is my screen, not a ruling.** Check each name in the app before buying.
 - **April–December 2026.** Prices at 15:50 are replaced by the closing price, and most 09:35 prices are estimated. The delay test there moves morning trades to 10:30.
