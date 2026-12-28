@@ -376,7 +376,8 @@ def blocks(windows: list[Window], alike: bool = False) -> list[int]:
 def told_apart(windows: list[Window], me: list[int | None], block: list[int]) -> float:
     """هل لون ملابسك يفرق عن خصومك؟ 0 نفس اللون، 1 واضح.
 
-    نقارن الفرق بينك وبينهم في نفس اللحظة بفرق اللاعب عن نفسه من نقطة لنقطة. رقم ثابت ما يكفي، لأن الإضاءة تختلف من ملعب لملعب.
+    لازم ينجح شرطين. الفرق بينك وبينهم أكبر من فرق اللاعب عن نفسه من نقطة لنقطة، لأن الإضاءة تختلف من ملعب لملعب.
+    والفرق كبير بحد ذاته: في المقاطع المرسومة نفس القميص 0.23 إلى 0.32، وقميص مختلف 0.62 وفوق. ما قسناه على ملابس حقيقية.
     """
     L = [w.looks for w in windows]
     team = [min(d) for x, m in zip(L, me) if m is not None and (d := [v for o in ((2, 3) if m < 2 else (0, 1)) if np.isfinite(v := float(np.linalg.norm(x[m] - x[o])))])]
@@ -384,7 +385,8 @@ def told_apart(windows: list[Window], me: list[int | None], block: list[int]) ->
     if not team:
         return 0.0
     drift = max(float(np.median(own)) if len(own) >= 4 else 0.35, 0.05)
-    return float(np.clip((float(np.median(team)) / drift - 1.2) / 0.4, 0, 1))
+    d = float(np.median(team))
+    return float(np.clip(min((d / drift - 1.2) / 0.4, (d - 0.4) / 0.15), 0, 1))
 
 
 def find_me(windows: Iterable[Window], side: str, taps: list[dict]) -> list[dict]:

@@ -128,6 +128,18 @@ def test_same_shirts_doubt_a_short_break_that_is_longer_than_usual():
     assert all(x["conf"] >= 0.6 for x in same_end)         # ضغطتين على نفس المكان وبينهم وقت قصير
 
 
+def test_steady_small_differences_are_still_the_same_shirt():
+    """الشورت أو لون البشرة يعطي فرق صغير ثابت. ما يكفي نثق إنه أنت."""
+    from padel.players import told_apart
+
+    rng = np.random.default_rng(1)
+    base = np.abs(rng.normal(0, 1, 640))
+    L = np.array([base + 0.35 * np.abs(rng.normal(0, 1, 640)) for _ in range(4)])
+    L /= np.linalg.norm(L, axis=1, keepdims=True)
+    W = [_win([(3, 15), (7, 15), (3, 5), (7, 5)], np.abs(L + rng.normal(0, 0.002, L.shape))) for _ in range(3)]
+    assert 0.1 < np.linalg.norm(L[1] - L[2]) < 0.35 and told_apart(W, [1, 1, 1], [0, 0, 0]) == 0
+
+
 def test_different_shirts_are_followed_without_asking():
     W, truth = _match(same=False)
     r = find_me(W, "right", [dict(window=0, slot=1)])
