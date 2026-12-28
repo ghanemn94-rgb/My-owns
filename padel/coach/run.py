@@ -83,6 +83,8 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
     rt = write.clean(rt, facts, ids, ok)
     d = rt.model_dump()
     d = _fill(d, facts)
+    for p in d["priorities"]:
+        p["watch"] = plan.lesson(p, A)
     tick("نجهز المقاطع", 0.88)
     C = clips.choose(A, R, T, d["priorities"])
     clips.make(files, C)

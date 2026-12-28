@@ -4,6 +4,7 @@
 {% if pdf %}<span class="t">{{ clock(s[0]) }}</span>{% else %}<button type="button" class="t" data-t0="{{ at(s[0]) }}" data-t1="{{ at(s[1]) }}">{{ tri() }}شوفها {{ clock(s[0]) }}</button>{% endif %}
 {% endif %}{% endfor %}</span>{% endif %}
 {% endmacro %}
+{% macro watch(p) %}{% if p.watch %}<a class="see" href="{{ p.watch.url }}" target="_blank" rel="noopener"><b>{% if not pdf %}{{ tri() }}{% endif %}<span>شوف {{ p.watch.what }}</span></b><small>يوتيوب بالإنجليزي، <bdi>{{ p.watch.by }}</bdi></small></a>{% endif %}{% endmacro %}
 {% macro arrow(d) %}<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ d }}"/></svg>{% endmacro %}
 {% macro drill(d, seen, k) %}
 {% set again = pdf and d.id in seen %}{% set _ = seen.append(d.id) %}
@@ -62,9 +63,9 @@
 <div class="{{ 'shot ' if not pdf }}work">{{ photo('racket.webp', '', 1152, 896) }}<div class="w"><h2>خطتك</h2>
 {% if first %}<div class="now"><strong class="cue{{ ' long' if (first.cue or first.title)|length > 12 }}">{{ first.cue or first.title }}</strong>{% if first.cue and first.cue.split()|length <= 4 %}<p>قلها لنفسك وقت اللعب</p>{% endif %}</div>{% endif %}</div></div>
 {% if first %}{% set clip = (r.clips|selectattr('kind', 'equalto', 'mistake')|selectattr('title', 'equalto', first.title)|list or [none])[0] %}<div class="w one">
-<div class="txt">{% if first.cue %}<h3>{{ first.title }}</h3>{% endif %}<p>{{ first.why }}</p><p><b>الحل:</b> {{ first.fix }}</p>{{ ev(first.evidence) }}</div>
+<div class="txt">{% if first.cue %}<h3>{{ first.title }}</h3>{% endif %}<p>{{ first.why }}</p><p><b>الحل:</b> {{ first.fix }}</p>{{ ev(first.evidence) }}{{ watch(first) }}</div>
 {% if clip and not pdf %}{{ cover(clip, False) }}{% endif %}
-{% if T.priorities|length > 1 %}<details class="fold" id="next"{{ O }}>{{ row('وبعدها', T.priorities[1].title) }}<div class="in cols">{% for p in T.priorities[1:] %}<article>{% if p.cue %}<strong class="cue">{{ p.cue }}</strong>{% endif %}<h3>{{ p.title }}</h3><p>{{ p.why }}</p><p><b>الحل:</b> {{ p.fix }}</p>{{ ev(p.evidence) }}</article>{% endfor %}</div></details>{% endif %}</div>{% endif %}
+{% if T.priorities|length > 1 %}<details class="fold" id="next"{{ O }}>{{ row('وبعدها', T.priorities[1].title) }}<div class="in cols">{% for p in T.priorities[1:] %}<article>{% if p.cue %}<strong class="cue">{{ p.cue }}</strong>{% endif %}<h3>{{ p.title }}</h3><p>{{ p.why }}</p><p><b>الحل:</b> {{ p.fix }}</p>{{ ev(p.evidence) }}{{ watch(p) }}</article>{% endfor %}</div></details>{% endif %}</div>{% endif %}
 {% if r.plan.weeks %}<div class="w weekly"><h3 class="wt">تمارينك 4 أسابيع</h3>
 <div class="seg weeks js-only" role="group" aria-label="الأسابيع">{% for w in r.plan.weeks %}<button type="button" data-w="{{ w.week }}" aria-label="الأسبوع {{ w.week }}: {{ w.focus }}" aria-pressed="false">{{ w.week }}</button>{% endfor %}</div>
 {% set seen = [] %}{% for w in r.plan.weeks %}<div class="week" data-week="{{ w.week }}"><div class="wh"><h3>الأسبوع {{ w.week }}: {{ w.focus }}</h3>

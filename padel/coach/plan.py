@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,6 +16,18 @@ WEEKS = [("نثبت الأساس", 0.8), ("نزيد التكرار", 1.0), ("ن�
 @lru_cache
 def drills() -> dict[str, dict]:
     return {d["id"]: d for d in yaml.safe_load(Path(__file__).with_name("drills.yaml").read_text(encoding="utf-8"))}
+
+
+@lru_cache
+def lessons() -> list[dict]:
+    return yaml.safe_load(Path(__file__).with_name("lessons.yaml").read_text(encoding="utf-8"))
+
+
+def lesson(p: dict, analysis: dict) -> dict | None:
+    """شرح حقيقي لنفس الغلط: من تمارينه، ومن أكثر ضربة تكرر فيها. إذا ما عندنا شرح يناسبه ما نعرض شيء."""
+    seen = Counter(s["kind"] for r in analysis["rallies"] for s in r["shots"] if s["id"] in p["evidence"]).most_common(1)
+    shot = seen[0][0] if seen else ""
+    return next((dict(url=f"https://www.youtube.com/watch?v={x['id']}", what=x["what"], by=x["by"]) for d in p["drills"] for x in lessons() if d in x["drills"] and shot in x.get("shots", [shot])), None)
 
 
 def allowed(profile: dict) -> dict[str, dict]:

@@ -389,6 +389,18 @@ def test_moves_without_a_real_clip_are_written_not_drawn(monkeypatch):
     assert demo.name(demo.pick(p, "s1", analysis(hand="left"), None)) == "forehand-l"
 
 
+def test_each_mistake_opens_a_real_lesson_for_the_same_stroke():
+    """الغلط في الباكهاند يفتح شرح الباكهاند، وكل تمرين مكتوب في الشروحات موجود فعلًا."""
+    L, D = plan.lessons(), plan.drills()
+    assert all(re.fullmatch(r"[\w-]{11}", x["id"]) and x["what"] and x["by"] and set(x["drills"]) <= set(D) for x in L)
+    p = lambda *d, ev=("s1",): dict(title="x", drills=list(d), evidence=list(ev))
+    what = lambda *a, **k: (plan.lesson(*a, **k) or {}).get("what")
+    assert what(p("shadow_prep"), analysis("backhand")) == "الباكهاند الصح" and what(p("shadow_prep"), analysis("forehand_volley")).startswith("فولي الفورهاند")
+    assert what(p("shadow_prep"), analysis("return")) == what(p("shadow_prep", ev=()), analysis()) == "الفورهاند الصح"
+    assert "اللوب" in what(p("lob_pressure"), analysis("backhand")) and what(p("intervals"), analysis()) is None
+    assert plan.lesson(p("glass_wait"), analysis())["url"].startswith("https://www.youtube.com/watch?v=")
+
+
 def test_logo_comes_before_everything_in_the_video():
     page = (render.HERE / "talk.html").read_text(encoding="utf-8")
     top = {k: int(re.search(rf"#{k}\{{[^}}]*top:(\d+)px", page)[1]) for k in ("top", "fly")}
