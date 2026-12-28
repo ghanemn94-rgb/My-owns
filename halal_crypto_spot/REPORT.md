@@ -7,6 +7,8 @@ Scalping on 1-minute bars was tested separately and also misses the target: see 
 
 A later Bitcoin-only study, including 2012–2016 prices, misses it as well: see [btc/REPORT_BTC.md](btc/REPORT_BTC.md) (Arabic). So does a 30-method Bitcoin system with self-learning allocators (0.036% per day in 2022–2026): see [brain/REPORT_BRAIN.md](brain/REPORT_BRAIN.md) (Arabic). The latest attempt, a Bitcoin system with a different play for each of seven market phases (snowball, scalps, crash buying), made about zero in 2022–2026: see [allweather/REPORT_ALLWEATHER.md](allweather/REPORT_ALLWEATHER.md) (Arabic).
 
+Two routes outside price-only crypto rules, exchange-listing news and the Saudi stock market, miss it too: see [../halal_hunt/REPORT.md](../halal_hunt/REPORT.md) (Arabic).
+
 ![Equity](results/oos/equity.png)
 
 ## 1. Reality check
