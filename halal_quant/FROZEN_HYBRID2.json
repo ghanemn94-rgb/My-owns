@@ -1,0 +1,98 @@
+{
+ "frozen_on": "2026-12-28",
+ "statement": "Second hybrid (v2), halal, cash only, goal 10% average month. Written and pushed before v2 was scored on any locked data. One run per mode: python3 hybrid2/lock2.py oos | fresh | mirror. Nothing below may change afterwards, whatever comes out.",
+ "account": "hybrid2/account2.py: one cash account, $50,000 compounded, long only, no leverage, no shorting, no options, idle cash 0%. Ceilings per style may overlap; a purchase is limited by the cash that is really there. Rule of today (T+1): money of a morning sale may buy something held overnight on the same afternoon; a same-day round trip needs settled money. Orders at most 1% of the 20-day dollar volume, minimum $500.",
+ "costs": "half-spread by liquidity (x2 near the open, x1 at 15:50, x1 in the opening auction, x0.5 in the closing auction), impact 0.5 x volatility x sqrt(order / dollar volume), $0.015 a share, minimum $1.89, + 15% VAT",
+ "screen": "hybrid2/screen.py: debt and cash + securities each <= 25% of the 36-month market value, interest <= 4% of income, no forbidden or doubtful business line above 5%, share count known, hand list of names the broker rejects (made in Dec 2026 by status only, never by returns)",
+ "styles": {
+  "scalp": "market opens 2% down: five weakest large names 09:35-10:30; opens 1.5% up: five most traded names 15:30-closing auction",
+  "burst": "the best two results releases of the morning (reaction and closeness to the 252-day high), 09:35 to 15:30 of the next day",
+  "swing": "results gaps of 9% and more near the high, at most four, up to 40 sessions, trailing stop",
+  "core": "twelve steady climbers, weekly review, only while SPY or the halal market is not 3% under its 200-day mean",
+  "night": "up to three names of walk-forward models (3 tree + 3 wave seeds), chosen 15:30, bought 15:50, sold in the next opening auction"
+ },
+ "versions": {
+  "main": "PRIMARY. ceilings scalp .5, burst .25, swing .4, core .2, night the rest; at most 50% per name",
+  "careful": "every ceiling halved, at most 25% per name",
+  "simple": "a quarter each, night the rest"
+ },
+ "primary_number": "average calendar month of 'main', variant 'base', on oos",
+ "must_be_quoted_with_it": [
+  "main: settled money only, settlement of the time (T+2 to 2024-05-27, then T+1): what a rule-abiding cash account could have done then",
+  "main: costs x 2",
+  "main: one step later",
+  "main: without its best 5 names",
+  "careful and simple",
+  "SPUS, SPY, QQQ held",
+  "v1 on the same strict screen"
+ ],
+ "eras": {
+  "oos": "2021-01-01..2026-03-31, walk-forward models. NOT virgin: v1 was scored there per style yesterday, and the choice of styles for v2 (no day trading, no v1 momentum) was made by people who knew it; parameters and shares used 1998-2020 only",
+  "fresh": "2026-04-01..2026-12-24. Opened once by v1. No pre-market volume; 09:35 price before October estimated",
+  "mirror": "liquid stocks that FAIL the halal screen, 2015-2020 and 2021-2026: only asks whether the rules are real; never traded, never offered as a result. Not independent: same months, and many names were halal at other times"
+ },
+ "open_eras_average_month": {
+  "base": {
+   "nineties": 8.46,
+   "old": 4.27,
+   "design": 4.19
+  },
+  "costs_x2": {
+   "nineties": 6.78,
+   "old": 2.71,
+   "design": 3.22
+  },
+  "one_step_later": {
+   "nineties": 5.54,
+   "old": 3.07,
+   "design": 2.5
+  },
+  "without_best5": {
+   "nineties": 7.45,
+   "old": 3.27,
+   "design": 2.44
+  },
+  "settled_then": {
+   "nineties": 4.26,
+   "old": 2.57,
+   "design": 2.6
+  }
+ },
+ "honest_expectation": {
+  "note": "from the independent sceptic, written before the locked run",
+  "oos_main": "2.2% a month, 80% range 0.4 to 3.9; settled money only 1.5%; costs x 2 1.2%; drawdown about -25%",
+  "mirror": "2.6%, 80% range 0.3 to 5.2",
+  "probability_of_10_percent_a_month": "below 0.5%",
+  "neighbours": "median of 60 jittered settings: 3.31 design, 3.84 old, 8.09 nineties (the frozen setting is in their top 2-3% in design and old)",
+  "trials": "about 11,100 variants for v2 after 3,228 for v1"
+ },
+ "changes_after_the_sceptic": [
+  "night style no longer avoids names with results that night (the dates were only known afterwards): 4.02 -> 4.19 design, 4.26 -> 4.27 old",
+  "rows with settled money only added",
+  "fresh: 'one step later' also moves the morning sales to 10:30",
+  "nineties models can be rebuilt"
+ ],
+ "sha256": {
+  "hybrid2/lab.py": "97a062a7dfb7231c2e3122f1088e41922e1df9a9d64c4cc6f5ddd29b1d3b2fe3",
+  "hybrid2/account2.py": "806b8faa79db39ac04ab30b8dda3d9aaed3607e3574c6a08ab23ec37ebf75dfa",
+  "hybrid2/alloc2.py": "465c6c7f9f5f754bf57152ac1ae89b8fa7aa2b56d89c5ba7d1e6fc71d11e13c0",
+  "hybrid2/lock2.py": "e3963a3275bd325f4ee6233b70a5307156071ec131b28442f37659711c07351c",
+  "hybrid2/night2.py": "6f98a40fcdf30087894e1a3d9a88abfcfb70cb897bb87fb4b701f2052d3d2c04",
+  "hybrid2/events2.py": "7d92e6be558691515191e7d0d600f66365200e0e0826623cfc89e3e9119d5b9f",
+  "hybrid2/core2.py": "03e10bcbb981189bd9f2f88e95cb19e59f237806b4563498c3ebb984bcc8f5cd",
+  "hybrid2/execution.py": "7f2da56ac97c44a868da1958b35363782bd9de5bf2d07b5cd7be450a4a1c3254",
+  "hybrid2/screen.py": "a1cd56dd75bff41785c4912f9e9189b8282dcb0539ecbc7584e97b0ce98f857e",
+  "hybrid2/screen_build.py": "ed6eb994882f2736e81fa09f1a541a321c044e8c74aa0762d4867cd59c9bb987",
+  "hybrid2/minutes2.py": "0741d10d74133c7d746fad777d0d0948d28f82da91fea7ad352186bbc57b1446",
+  "hybrid/account.py": "6f42b9ff9737b8dd11e501fd8553effae9d11a59d8e1d52ef8b1e06e273d5385",
+  "hybrid/panel.py": "56e956041f15ec96c21e7d55b6de973aee18bf83709eba4eae8ff52088bf735a",
+  "hybrid/s_swing.py": "f203815e469b4e34039becaa38c93dd9df59383ef0ad09c30508dd1e5ab1c0c2",
+  "hybrid/s_scalp.py": "d213e3f1238510e0a9dd9ce39a0d9ca53cfcbe9e145d51499077b57ffb256c8a",
+  "hybrid/s_trend.py": "d531cb2666497f18d21e4fbdb54991391461db358f65337407aaa4278c799f35",
+  "hybrid/sleeves.py": "6c45123d6c90aed3441912802a0ffc6837ad73e1d57e5ef25ccbc7501a60e1a8",
+  "deep/two.py": "ea692291e26a186b243d70d8dc5a233a06f9f3b73638b1171fe6e828f9b55b1d",
+  "deep/two_events.py": "470e05d693a014a09c918f8650bca8be3520dcf2baababc45ae07e598eafc68a",
+  "deep/two_ml.py": "f01f67f0d8d9c0cbafd9415e0977b59a5440475628d2a880c2627e5d83f1642f",
+  "deep/kit.py": "360315cfa428082e853acb5de85371d1d8346ff33d502d458de8abb23572058b"
+ }
+}
