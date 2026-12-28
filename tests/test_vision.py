@@ -93,6 +93,39 @@ def test_find_me_after_side_switch():
     assert r[1]["conf"] < 0.95
 
 
+def _match(same: bool, pause: float = 90.0, n: int = 12, noise: float = 0.02):
+    """نص المباراة في جهة، ثم وقفة وتبديل جهات. أنت خانة 1 وبعد التبديل خانة 2."""
+    rng, near = np.random.default_rng(0), [(3, 15), (7, 15), (3, 5), (7, 5)]
+    B = np.zeros((4, 640))
+    for i in range(4):
+        c = 0 if same else i * 40
+        B[i, [10 + c, 11 + c, 330 + c, 331 + c]] = [.6, .4, .6, .4]
+    W, truth = [], []
+    for r in range(n):
+        s = r >= n // 2
+        L = np.abs(B[[3, 2, 1, 0] if s else [0, 1, 2, 3]] + rng.normal(0, noise, B.shape))
+        w = _win(near, L / np.linalg.norm(L, axis=1, keepdims=True))
+        w.tracks.t[:] += r * 20.0 + pause * s
+        w.look_t[:] += w.tracks.t[0]
+        W.append(w)
+        truth.append(2 if s else 1)
+    return W, truth
+
+
+def test_same_shirts_after_a_break_are_a_question_not_a_guess():
+    W, truth = _match(same=True)
+    r = find_me(W, "right", [dict(window=0, slot=1)])
+    assert all(x["conf"] >= 0.6 for x in r[:6]) and all(x["conf"] < 0.6 for x in r[6:])        # بعد الوقفة نسأل بدل ما نمشي مع خصمك
+    r = find_me(W, "right", [dict(window=0, slot=1), dict(window=8, slot=2)])                  # جاوب مرة وحدة
+    assert [x["slot"] for x in r] == truth and all(x["conf"] >= 0.6 for x in r)
+
+
+def test_different_shirts_are_followed_without_asking():
+    W, truth = _match(same=False)
+    r = find_me(W, "right", [dict(window=0, slot=1)])
+    assert [x["slot"] for x in r] == truth and min(x["conf"] for x in r) > 0.9
+
+
 def test_active_windows_keep_play_and_drop_empty_court():
     rng = np.random.default_rng(0)
     cz = [(float(t), rng.uniform(0, 10, (4, 2)) if t < 30 or t >= 90 else np.zeros((1, 2))) for t in range(120)]

@@ -349,6 +349,35 @@ def corners(tr: Tracks) -> dict[int, tuple[str, str]]:
     return out
 
 
+CHANGE_S = 35.0       # فاصل أطول من كذا بين نقطتين ممكن يكون تبديل جهات
+FAR_TAP_S = 480.0     # التبديل كل 8 دقايق تقريبًا. أبعد من كذا عن ضغطتك، لازم اللون يثبت إنك أنت
+
+
+def blocks(windows: list[Window]) -> list[int]:
+    """رقم المجموعة لكل نافذة. الجهات ما تتبدل داخل المجموعة، لأن ما فيه وقفة طويلة."""
+    out, end = [], None
+    for w in windows:
+        t = w.tracks.t
+        a, b = (float(t[0]), float(t[-1])) if len(t) else (end or 0.0, end or 0.0)
+        out.append((out[-1] + (a - end > CHANGE_S)) if out else 0)
+        end = b
+    return out
+
+
+def told_apart(windows: list[Window], me: list[int | None], block: list[int]) -> float:
+    """هل لون ملابسك يفرق عن خصومك؟ 0 نفس اللون، 1 واضح.
+
+    نقارن الفرق بينك وبينهم في نفس اللحظة بفرق اللاعب عن نفسه من نقطة لنقطة. رقم ثابت ما يكفي، لأن الإضاءة تختلف من ملعب لملعب.
+    """
+    L = [w.looks for w in windows]
+    team = [min(d) for x, m in zip(L, me) if m is not None and (d := [v for o in ((2, 3) if m < 2 else (0, 1)) if np.isfinite(v := float(np.linalg.norm(x[m] - x[o])))])]
+    own = [v for i in range(1, len(L)) if block[i] == block[i - 1] for v in np.linalg.norm(L[i] - L[i - 1], axis=1) if np.isfinite(v)]
+    if not team:
+        return 0.0
+    drift = max(float(np.median(own)) if len(own) >= 4 else 0.35, 0.05)
+    return float(np.clip((float(np.median(team)) / drift - 1.2) / 0.4, 0, 1))
+
+
 def find_me(windows: Iterable[Window], side: str, taps: list[dict]) -> list[dict]:
     """أي خانة أنت في كل نقطة. نبدأ من ضغطتك، ونكمل بلون الملابس مع أفضلية إنك في نفس المكان.
 
@@ -379,19 +408,29 @@ def find_me(windows: Iterable[Window], side: str, taps: list[dict]) -> list[dict
             E[i] += [0.0 if slots[i][j] == fixed[i] else 50.0 for j in range(4)]
     A = np.array([[0.0 if a == b else (0.9 if a[1] == b[1] else 1.6 if a[0] == b[0] else 2.0) for b in st] for a in st])
 
-    def sweep(e):
+    block = blocks(W)
+    # تبديل الجهة بدون وقفة نادر، فلازم اللون يثبته أكثر من مرة. كذا إجابتك ترجع لين الوقفة، مو لنص المجموعة
+    end = 2.0 * np.array([[a[0] != b[0] for b in st] for a in st])
+    move = [A + end * (block[i] == block[i - 1]) for i in range(1, len(W))]
+
+    def sweep(e, T):
         F = [e[0]]
         for i in range(1, len(e)):
-            F.append((F[-1][:, None] + A).min(0) + e[i])
+            F.append((F[-1][:, None] + T[i - 1]).min(0) + e[i])
         return np.array(F)
 
-    F, B = sweep(E), sweep(E[::-1])[::-1]
+    F, B = sweep(E, move), sweep(E[::-1], move[::-1])[::-1]
     M = F + B - E  # أقل تكلفة لمسار يمر بكل حالة
+    sure = told_apart(W, [slots[i][int(np.argmin(M[i]))] for i in range(len(W))], block)
+    when = [float(w.tracks.t[0]) if len(w.tracks.t) else 0.0 for w in W]
     out = []
     for i in range(len(W)):
         o = np.argsort(M[i])
         margin = M[i][o[1]] - M[i][o[0]]
         conf = 1.0 if i in fixed else float(np.clip(0.5 + margin / 2.4, 0.5, 0.98))
+        if i not in fixed:      # ملابس متشابهة: نصدق ضغطتك لين الوقفة الجاية بس. بعدها ممكن بدلتوا الجهات، فنسألك
+            near_tap = any(block[k] == block[i] and abs(when[k] - when[i]) < FAR_TAP_S for k in fixed)
+            conf = min(conf, 0.5 + 0.48 * max(sure, 0.6 * near_tap))
         out.append(dict(slot=slots[i][o[0]], conf=round(conf, 2), how="tap" if i in fixed else "look"))
     return out
 
@@ -411,5 +450,5 @@ def smooth_me_no_court(windows: list[Window], taps: list[dict]) -> list[dict]:
             out.append(dict(slot=None, conf=0.0, how="none"))
             continue
         o = np.argsort(d)
-        out.append(dict(slot=int(o[0]), conf=round(float(np.clip(0.5 + (d[o[1]] - d[o[0]]) * 1.5, 0.5, 0.95)), 2), how="look"))
+        out.append(dict(slot=int(o[0]), conf=round(float(np.clip(0.5 + (d[o[1]] - d[o[0]] - 0.1) * 1.5, 0.5, 0.95)), 2), how="look"))
     return out
