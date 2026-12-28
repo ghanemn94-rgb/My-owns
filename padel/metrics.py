@@ -6,7 +6,8 @@ from collections import Counter
 
 import numpy as np
 
-from .court import NET
+from .court import NET, L
+from .rallies import SWAP_S
 from .tracks import I, Tracks, smooth, speed
 
 NET_ZONE, BACK_ZONE = 4.0, 7.0
@@ -50,6 +51,18 @@ def _pct(m: np.ndarray, w: np.ndarray) -> float:
     return float(100 * np.average(m, weights=w)) if w.sum() else float("nan")
 
 
+def in_play(shots: list, t: np.ndarray) -> np.ndarray:
+    """وين نضمن إن الكرة شغالة؟ بين ضربة فريق ورد الفريق الثاني، وثانية بعد آخر ضربة.
+
+    ضربتين ورا بعض من نفس الفريق يعني يا فاتتنا ضربة يا وحدة منهم طلعت من الوقت الميت. وقتها ما نقيس مكانك.
+    """
+    on, S = np.zeros(len(t), bool), sorted(shots, key=lambda s: s.t)
+    for i, (a, b) in enumerate(zip(S, S[1:])):
+        if a.team != b.team and b.t - a.t <= SWAP_S:
+            on |= (t >= a.t) & (t <= b.t + (1.0 if i == len(S) - 2 else 0.0))
+    return on
+
+
 def rally_positions(tr: Tracks, p: int, mate: int | None) -> dict[str, np.ndarray]:
     n = max(1, int(round(tr.fps * 0.3)))
     xy = smooth(tr.xy[:, p], n)
@@ -61,25 +74,56 @@ def rally_positions(tr: Tracks, p: int, mate: int | None) -> dict[str, np.ndarra
     return out
 
 
+def _long(m: np.ndarray, n: float) -> np.ndarray:
+    """نخلي بس الفترات المتصلة اللي أطول من n لقطة."""
+    e = np.flatnonzero(np.diff(np.r_[False, m, False].astype(int)))
+    out = np.zeros(len(m), bool)
+    for a, b in zip(e[::2], e[1::2]):
+        out[a:b] = b - a > n
+    return out
+
+
+def _parts(r: dict) -> dict:
+    """كل اللي نحتاجه من نقطة وحدة، عشان نجمعه أكثر من مرة بسرعة."""
+    q = rally_positions(r["tracks"], r["player"], r.get("mate"))
+    on = in_play(r["shots"], r["tracks"].t) if len(r["shots"]) > 1 else np.zeros(len(r["tracks"].t), bool)
+    seen = ~np.isnan(q["net"])
+    if (r.get("blind") or L) < L - 0.4:     # آخر الملعب برا الصورة: إذا اختفيت والكرة شغالة، فأنت هناك
+        q["net"] = np.where(seen, q["net"], np.where(_long(~seen, r["tracks"].fps / 2), L - NET - 1.5, np.nan))
+    out = {k: q[k][on & ~np.isnan(q[k])] if k in q else np.zeros(0) for k in ("net", "v", "gap", "dy")}
+    mine = [s for s in r["shots"] if s.player == r["player"]]
+    return out | dict(mine=mine, team=sum(s.player in (r["player"], r.get("mate")) for s in r["shots"]), dur=r["t1"] - r["t0"], live=int(on.sum()), seen=int((on & seen).sum()), fps=r["tracks"].fps)
+
+
 def compute(rallies: list[dict], use_court: bool = True) -> dict:
-    """rallies: [{tracks, player, mate, shots:[Shot], t0, t1}]. يرجع {المفتاح: {value, n}}."""
-    P: dict[str, list[np.ndarray]] = {k: [] for k in ("net", "v", "gap", "dy")}
-    mine, team, per, dur = [], 0, [], []
-    for r in rallies:
-        q = rally_positions(r["tracks"], r["player"], r.get("mate"))
-        for k in P:
-            if k in q:
-                P[k].append(q[k])
-        sm = [s for s in r["shots"] if s.player == r["player"]]
-        mine += sm
-        team += len([s for s in r["shots"] if s.player in (r["player"], r.get("mate"))])
-        per.append(len(sm))
-        dur.append(r["t1"] - r["t0"])
-    A = {k: np.concatenate(v)[~np.isnan(np.concatenate(v))] if v else np.array([]) for k, v in P.items()}
+    """rallies: [{tracks, player, mate, shots:[Shot], t0, t1, blind?}]. يرجع {المفتاح: {value, n}}.
+
+    blind: y اللي بعدها الملعب برا الصورة، إذا كنت في الجهة القريبة."""
+    return _reduce([_parts(r) for r in rallies], use_court)
+
+
+def spread(rallies: list[dict], use_court: bool = True, rounds: int = 100) -> dict[str, float]:
+    """كم يتغير كل رقم لو لعبت نقاط ثانية؟ نعيد الحساب على نقاط مختارة عشوائيًا. الناتج نص عرض نطاق 95%."""
+    P, g = [_parts(r) for r in rallies], np.random.default_rng(0)
+    if len(P) < 3:
+        return {}
+    runs = [_reduce([P[i] for i in g.integers(0, len(P), len(P))], use_court, floor=0) for _ in range(rounds)]
+    out = {}
+    for k in METRICS:
+        v = [r[k]["value"] for r in runs if k in r]
+        if len(v) > rounds / 2:
+            out[k] = round(2 * float(np.std(v)) * float(np.sqrt(len(P) / (len(P) - 1))), 3)
+    return out
+
+
+def _reduce(P: list[dict], use_court: bool, floor: int = 1) -> dict:
+    mine = [s for p in P for s in p["mine"]]
+    team, per, dur = sum(p["team"] for p in P), [len(p["mine"]) for p in P], [p["dur"] for p in P]
+    A = {k: np.concatenate([p[k] for p in P]) if P else np.zeros(0) for k in ("net", "v", "gap", "dy")}
     out: dict[str, dict] = {}
 
     def put(k: str, v: float, n: int, min_n: int) -> None:
-        if n >= min_n and np.isfinite(v) and (use_court or not METRICS[k][3]):
+        if n >= max(1, min_n * floor) and np.isfinite(v) and (use_court or not METRICS[k][3]):
             out[k] = dict(value=round(float(v), 2), n=int(n))
 
     nn = len(A["net"])
@@ -134,7 +178,7 @@ def heatmap(rallies: list[dict], bins=(10, 10)) -> list[list[float]]:
     """توزيع وقوفك في نص ملعبك، محوّل دايمًا كأنك أنت الأقرب للكاميرا (الشبكة فوق)."""
     H = np.zeros(bins[::-1])
     for r in rallies:
-        xy = r["tracks"].xy[:, r["player"]]
+        xy = r["tracks"].xy[in_play(r["shots"], r["tracks"].t), r["player"]]
         xy = xy[~np.isnan(xy).any(1)]
         far = xy[:, 1] < NET
         x, y = np.where(far, 10 - xy[:, 0], xy[:, 0]), np.where(far, NET - xy[:, 1], xy[:, 1] - NET)
@@ -145,6 +189,8 @@ def heatmap(rallies: list[dict], bins=(10, 10)) -> list[list[float]]:
 def rally_pos(r: dict) -> dict:
     """أرقام تمركز لنقطة وحدة، عشان نختار مقطع يثبت كل ملاحظة."""
     q = rally_positions(r["tracks"], r["player"], r.get("mate"))
+    on = in_play(r["shots"], r["tracks"].t)
+    q = {k: np.where(on, v, np.nan) for k, v in q.items() if k != "xy"}
     n = q["net"][~np.isnan(q["net"])]
     if len(n) < 10:
         return {}

@@ -39,11 +39,13 @@ def before_after(a: dict, ra: dict | None, priorities: list[dict], b: dict, rb: 
             continue
         kind, tag = pr
         if kind == "gap":
-            va, vb = ({r["key"]: r["value"] for r in x["compare"]}.get(tag) for x in (a, b))
-            if vb is None:
+            va, vb = ({r["key"]: r["value"] for r in x["compare"] if not r.get("approx")}.get(tag) for x in (a, b))
+            if va is None or vb is None:      # رقم تقريبي ما نقول تحسنت أو نزلت منه
                 continue
             name, unit = METRICS[tag][:2]
-            better = closer(va, vb, benchmark.pro()["sides"][side]["metrics"][tag]["value"])
+            blur = max((r.get("margin") or 0.0) for x in (a, b) for r in x["compare"] if r["key"] == tag)
+            clear = abs(va - vb) > blur
+            better = clear and closer(va, vb, benchmark.pro()["sides"][side]["metrics"][tag]["value"])
             old = next(e for e in p["evidence"] if e in F.evidence_for(a, tag, worst=True))
             new = next(iter(F.evidence_for(b, tag, worst=not better)), None)
             was, now = f"{name}: {F.fmt(va, unit)}", F.fmt(vb, unit)
@@ -51,12 +53,12 @@ def before_after(a: dict, ra: dict | None, priorities: list[dict], b: dict, rb: 
             if not TB or not TB["sure"]:
                 continue
             ia, ib = TA[kind][tag], TB[kind].get(tag, [])
-            better = len(ib) / TB["sure"] < len(ia) / TA["sure"]
+            better, clear = len(ib) / TB["sure"] < len(ia) / TA["sure"], True
             old = next(e for e in p["evidence"] if e in ia)
             new = (_good_shot(TB, {s["kind"] for s in TA["all_shots"] if s["id"] in ia}) if better else None) or next(iter(ib), None)
             was, now = f"تكررت {len(ia)} من {TA['sure']} ضربة", f"{len(ib)} من {TB['sure']}"
         seen.add(pr)
         s0, s1 = clips.span(a, old), clips.span(b, new) if new else None
         if s0:
-            out.append(dict(title=p["title"], was=was, now=now, better=better, before=s0, after=s1, fixed_shot=bool(kind != "gap" and new and new not in ib)))
+            out.append(dict(title=p["title"], was=was, now=now, better=better, clear=clear, before=s0, after=s1, fixed_shot=bool(kind != "gap" and new and new not in ib)))
     return out

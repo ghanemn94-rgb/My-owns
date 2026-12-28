@@ -6,6 +6,7 @@ import re
 from collections import Counter, defaultdict
 
 from ..metrics import METRICS, PHRASES
+from ..quality import SURE_ME
 from .schema import BETTERS, CAUSES
 
 GROUPS = {
@@ -74,6 +75,8 @@ def tally(analysis: dict, reviews: dict) -> dict:
 def build(analysis: dict, T: dict | None) -> dict[str, str]:
     f: dict[str, str] = {}
     for r in analysis["compare"]:
+        if r.get("approx") or r["better"] != "info" and r["status"] == "info":
+            continue            # رقم تقريبي أو ما نقدر نحكم عليه: ينعرض في الجدول بس، والنص ما يقدر يذكره
         f[f"me.{r['key']}"] = fmt(r["value"], r["unit"])
         f[f"desc.{r['key']}"] = r["desc"]
         if r["pro"] is not None:
@@ -113,7 +116,7 @@ def check_text(text: str, facts: dict[str, str]) -> list[str]:
 
 def evidence_for(analysis: dict, key: str, worst: bool, n: int = 3) -> list[str]:
     """أوضح لقطات تبين الرقم: الأسوأ للأولويات، والأفضل لنقاط القوة."""
-    R = [r for r in analysis["rallies"] if r.get("me") is not None]
+    R = [r for r in analysis["rallies"] if r.get("me") is not None and r["me_conf"] >= SURE_ME]
     ref = next((r["pro"] for r in analysis["compare"] if r["key"] == key), None)
     up = METRICS[key][2] == "up"
     if key in ("net_pct", "mid_pct", "unsync_pct", "partner_gap"):

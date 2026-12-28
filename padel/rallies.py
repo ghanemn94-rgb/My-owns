@@ -8,6 +8,7 @@ from .court import SERVICE
 from .shots import Shot
 
 BREAK_S = 4.5        # أطول فاصل بين ضربتين في نفس النقطة (لوب عالي مع ارتداد)
+SWAP_S = 3.5         # بين ضربة فريق وضربة الفريق الثاني. من 804 فواصل عند المحترفين، أقل من 1% أطول من كذا
 SERVE_BREAK_S = 2.2  # إذا الضربة شكلها إرسال، فاصل أقصر يكفي
 
 
@@ -38,7 +39,8 @@ def group(shots: list[Shot]) -> list[Rally]:
     for s in sorted(shots, key=lambda q: q.t):
         if runs:
             gap = s.t - runs[-1][-1].t
-            if gap <= BREAK_S and not (gap > SERVE_BREAK_S and s.kind == "serve"):
+            # فاصل طويل ونفس الفريق: ممكن فاتتنا ضربة بينهم. فاصل طويل والفريق تغير: النقطة خلصت، والضربة من الوقت الميت
+            if gap <= (BREAK_S if s.team == runs[-1][-1].team else SWAP_S) and not (gap > SERVE_BREAK_S and s.kind == "serve"):
                 runs[-1].append(s)
                 continue
         runs.append([s])

@@ -131,7 +131,8 @@ class Worker:
                                 lambda s, q: tick(s, q, 0.8 if job != "coach" else 0.0, 1))
             files.path("report.pdf").unlink(missing_ok=True)
             up(status="done", stage="", progress=1.0, summary=dict(
-                level=r["level"], grade=r["grade"], headline=r["text"]["headline"], metrics={c["key"]: c["value"] for c in r["compare"]},
+                level=r["level"], grade=r["grade"], headline=r["text"]["headline"], metrics={c["key"]: c["value"] for c in r["compare"] if not c.get("approx")},
+                margins={c["key"]: c["margin"] for c in r["compare"] if c.get("margin")},
                 priorities=[x["title"] for x in r["text"]["priorities"]], gaps=[c["key"] for c in r["compare"] if c["status"] == "gap"], ai=r["ai"], cost=r["cost"]))
             self.ask_talk(owner, mid)
         except Gone:

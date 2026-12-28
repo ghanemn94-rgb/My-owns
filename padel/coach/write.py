@@ -88,8 +88,9 @@ def clean(rt: ReportText, facts: dict, ids: set[str], drills: set[str]) -> Repor
 
 
 def evidence_ids(analysis: dict, reviews: dict | None) -> set[str]:
-    ids = {r["id"] for r in analysis["rallies"] if r.get("me") is not None}
-    return ids | {s["id"] for r in analysis["rallies"] for s in r["shots"] if s["player"] == r.get("me")}
+    """اللي نقدر نستشهد فيه: نقاط متأكدين إن اللاعب فيها هو أنت."""
+    R = [r for r in analysis["rallies"] if r.get("me") is not None and r["me_conf"] >= F.SURE_ME]
+    return {r["id"] for r in R} | {s["id"] for r in R for s in r["shots"] if s["player"] == r["me"]}
 
 
 def compose(claude: Claude, analysis: dict, reviews: dict, tally: dict, facts: dict, cands: list[dict], level: dict, profile: dict, context: dict) -> tuple[ReportText, list[str]]:
@@ -101,7 +102,7 @@ def compose(claude: Claude, analysis: dict, reviews: dict, tally: dict, facts: d
         فئة_التصوير=analysis["grade"], المستوى={k: level.get(k) for k in ("ok", "axes")},
         المرشحات=[dict(tag=c["tag"], title=c["title"], token="{{" + c["fact"] + "}}", evidence=c["evidence"], drills=[k for k, d in ok.items() if c["tag"] in d["targets"]]) for c in cands[:10]],
         جودة_المجموعات={g: dict(name=v["name"], n_token="", good=v["good"][:5], weak=v["weak"][:5]) for g, v in tally["groups"].items()},
-        المقارنة=[dict(key=r["key"], name=r["name"], desc=r["desc"], status=r["status"]) for r in analysis["compare"]],
+        المقارنة=[dict(key=r["key"], name=r["name"], desc=r["desc"], status=r["status"]) for r in analysis["compare"] if not r.get("approx") and (r["better"] == "info" or r["status"] != "info")],
         دراسات=[s["text"] for s in studies() if s.get("side") in (None, analysis["side"])],
     )
     text = ("<data>\n" + json.dumps(data, ensure_ascii=False) + "\n\nالأرقام المسموحة (الرمز: قيمته):\n" + json.dumps(facts, ensure_ascii=False) +
@@ -151,8 +152,16 @@ def offline(analysis: dict, tally: dict | None, facts: dict, cands: list[dict], 
             strokes.append(Stroke(kind=F.GROUPS[g][1][0], good=f"متوسط جودة {v['name']} {{{{quality.{g}}}}}.", improve="", evidence=e))
     return ReportText(
         headline=f"أهم شيء تشتغل عليه: {pr[0].title}" if pr else "أرقام مباراتك",
-        summary="هذا تقرير من القياسات. " + ("راجع الأولويات تحت، وكل وحدة معها مقطع." if pr else "ما طلعت فجوات واضحة عن المرجع."),
+        summary="هذا تقرير من القياسات. " + ("راجع الأولويات تحت، وكل وحدة معها مقطع." if pr else _nothing(rows)),
         strengths=strengths, priorities=pr, strokes=strokes, tactics=[], partner="", fitness="", level_reason="")
+
+
+def _nothing(rows: dict) -> str:
+    """ما فيه أولويات: يا لعبه قريب من المرجع، يا ما نقدر نحكم. ما نخلط بينهم."""
+    judged = [r for r in rows.values() if r["better"] != "info"]
+    if not judged or any(r.get("approx") for r in judged):
+        return "ما عندنا أرقام مؤكدة تكفي نحكم على لعبك. شوف آخر الصفحة وش يحسّنها المباراة الجاية."
+    return "ما طلعت فجوات واضحة عن المرجع."
 
 
 def _strip(t: str) -> str:

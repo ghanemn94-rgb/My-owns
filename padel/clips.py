@@ -55,7 +55,7 @@ def choose(analysis: dict, reviews: dict, tally: dict | None, priorities: list[d
         for b, ids in sorted(tally["better"].items(), key=lambda x: -len(x[1]))[:4]:
             add("decision", ids[0], f"كان الأفضل {BETTERS[b]}", sh[ids[0]]["note"])
     if not best:
-        mine = [r for r in analysis["rallies"] if r.get("me") is not None]
+        mine = [r for r in analysis["rallies"] if r.get("me") is not None and r["me_conf"] >= 0.6]
         for r in sorted(mine, key=lambda r: -len(r["shots"]))[:3]:
             add("long", r["id"], "من أطول نقاطك")
     return out[:16]

@@ -40,6 +40,15 @@ def _shift(a: np.ndarray, b: np.ndarray, orb, bf) -> tuple[float, float]:
     return float(np.median(np.linalg.norm(c @ H.T - c[:, :2], axis=1)) / w), float(inl.mean())
 
 
+def _moves(sh: np.ndarray) -> tuple[np.ndarray, bool]:
+    """sh: (تحرك، تطابق) لكل لقطة مع لقطة النص. يرجع (اللقطات اللي تحركت، هل الكاميرا انزاحت وبقت منزاحة).
+
+    تطابق ضعيف بدون تحرك يعني لاعب غطى الصورة، مو كاميرا تحركت. ولقطة وحدة شاذة ما تكفي نقول انزاحت."""
+    moved = (sh[:, 0] > 0.012) | (sh[:, 1] == 0)
+    sure = (sh[:, 0] > 0.012) & (sh[:, 1] >= 0.2)
+    return moved, bool((sure[1:] & sure[:-1]).any())
+
+
 def inspect(video: Path, info: Info, n: int = 24, bg_to: Path | None = None) -> dict:
     """bg_to: نحفظ فيه الملعب بدون لاعبين، عشان نتأكد من الزوايا بعد ما يحددها اللاعب."""
     ts = np.linspace(info.duration * 0.04, info.duration * 0.96, n).tolist()
@@ -51,7 +60,7 @@ def inspect(video: Path, info: Info, n: int = 24, bg_to: Path | None = None) -> 
     orb, bf = cv2.ORB_create(600), cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
     ref = small[len(small) // 2]
     sh = np.array([_shift(ref, g, orb, bf) for i, g in enumerate(small) if i != len(small) // 2] or [(0.0, 1.0)])
-    moved = (sh[:, 0] > 0.012) | (sh[:, 1] < 0.2)
+    moved, nudged = _moves(sh)
     bright = float(np.mean([g.mean() for g in small]))
     sharp = float(np.median([cv2.Laplacian(g, cv2.CV_64F).var() for g in small]))
     # خلفية بدون لاعبين تسهل قراءة الخطوط
@@ -75,7 +84,7 @@ def inspect(video: Path, info: Info, n: int = 24, bg_to: Path | None = None) -> 
         notes.append("عدد اللقطات قليل. صوّر على 30 أو 60 لقطة بالثانية.")
     if not info.has_audio:
         notes.append("ما فيه صوت، والصوت يساعدنا نحدد وقت كل ضربة.")
-    return dict(fixed=fixed, moved_pct=round(float(100 * moved.mean()), 1), brightness=round(bright, 1), sharpness=round(sharp, 1),
+    return dict(fixed=fixed, moved_pct=round(float(100 * moved.mean()), 1), nudged=nudged, brightness=round(bright, 1), sharpness=round(sharp, 1),
                 court=court.as_dict() if court else None, court_conf=round(conf, 2), court_v=2, notes=notes, size=[fr[0][1].shape[1], fr[0][1].shape[0]])
 
 

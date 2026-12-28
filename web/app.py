@@ -219,7 +219,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
                 x, y = a["summary"]["metrics"].get(k), b["summary"]["metrics"].get(k)
                 if x is not None and y is not None and b is ms[-1]:
                     ref = benchmark.pro()["sides"][p["profile"]["side"]]["metrics"][k]["value"]
-                    checks.append(dict(key=k, a=x, b=y, better=closer(x, y, ref)))
+                    clear = abs(x - y) > max(m["summary"].get("margins", {}).get(k, 0.0) for m in (a, b))
+                    checks.append(dict(key=k, a=x, b=y, clear=clear, better=clear and closer(x, y, ref)))
         return page("progress.html", p=p, ms=ms, series={k: v for k, v in series.items() if len(v) >= 2}, checks=checks, pairs=_pairs(ms, p["profile"]["side"]))
 
     # مباراة جديدة ورفعها

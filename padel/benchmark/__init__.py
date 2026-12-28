@@ -22,8 +22,10 @@ def studies() -> list[dict]:
     return yaml.safe_load((_DIR / "studies.yaml").read_text(encoding="utf-8"))
 
 
-def compare(mine: dict, side: str) -> list[dict]:
+def compare(mine: dict, side: str, approx: dict | None = None, margin: dict | None = None) -> list[dict]:
     """كل رقم مع هدفك الجاي والمحترف في جهتك.
+
+    approx: أرقام مشكوك فيها. تنعرض "تقريبي" بدون حكم ولا هدف. margin: هامش الخطأ. ما نقول زين أو يحتاج شغل إلا إذا الحكم ما يتغير داخل الهامش.
 
     هدفك الجاي = ثلث المسافة بينك وبين المحترف. ما لقينا أرقام منشورة لكل مستوى هواة، فهذا هدف تدريجي مو معيار.
     """
@@ -33,13 +35,13 @@ def compare(mine: dict, side: str) -> list[dict]:
         if k not in mine:
             continue
         v, p = mine[k]["value"], ref.get(k)
-        row = dict(key=k, name=name, unit=unit, better=better, desc=desc, value=v, n=mine[k]["n"], pro=None, lo=None, hi=None, target=None, status="info")
+        row = dict(key=k, name=name, unit=unit, better=better, desc=desc, value=v, n=mine[k]["n"], pro=None, lo=None, hi=None, target=None, status="info", approx=k in (approx or {}), margin=(margin or {}).get(k))
         if p:
             row.update(pro=p["value"], lo=p["lo"], hi=p["hi"])
-            inside = p["lo"] <= v <= p["hi"]
-            ahead = (better == "up" and v >= p["lo"]) or (better == "down" and v <= p["hi"])
-            if better != "info":
-                row["status"] = "good" if inside or ahead else "gap"
+            judge = lambda x: "good" if (better != "down" and p["lo"] <= x <= p["hi"]) or (better == "up" and x >= p["lo"]) or (better == "down" and x <= p["hi"]) else "gap"
+            d = row["margin"] or 0.0
+            if better != "info" and not row["approx"] and len({judge(v + d * i / 4) for i in range(-4, 5)}) == 1:
+                row["status"] = judge(v)
                 if row["status"] == "gap":
                     row["target"] = round(v + (p["value"] - v) / 3, 2)
         out.append(row)

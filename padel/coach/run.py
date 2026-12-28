@@ -27,6 +27,7 @@ def missing(analysis: dict, T: dict | None, lv: dict) -> list[str]:
     out = []
     if analysis["grade_info"]["missing"]:
         out.append(analysis["grade_info"]["missing"])
+    out += (analysis.get("quality") or {}).get("why", [])
     if T is None:
         out.append("المحلل الذكي مو مشغّل: ما حكمنا على جودة الضربات ولا من كسب كل نقطة.")
     else:

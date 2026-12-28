@@ -5,9 +5,9 @@
 {% if ms|length < 2 %}<p>نحتاج مباراتين محللة على الأقل عشان نقارن. عندك الحين {{ ms|length }}.</p>
 <p class="actions"><a class="btn hot" href="/new?player={{ p.id }}">مباراة جديدة</a></p>
 {% else %}
-{% if checks %}<section><h2>هل تحسنت أولوياتك؟</h2><p class="mut">نقارن آخر مباراتين. مباراة وحدة ما تكفي للحكم، والخصم يفرق.</p><ul class="list">{% for c in checks %}<li><b>{{ METRICS[c.key][0] }}</b><span>{{ fmt(c.a, METRICS[c.key][1]) }} ← {{ fmt(c.b, METRICS[c.key][1]) }}</span><span>{{ 'أقرب للهدف' if c.better else 'ما تغير أو أبعد' }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% if checks %}<section><h2>هل تحسنت أولوياتك؟</h2><p class="mut">نقارن آخر مباراتين. مباراة وحدة ما تكفي للحكم، والخصم يفرق.</p><ul class="list">{% for c in checks %}<li><b>{{ METRICS[c.key][0] }}</b><span>{{ fmt(c.a, METRICS[c.key][1]) }} ← {{ fmt(c.b, METRICS[c.key][1]) }}</span><span>{{ 'أقرب للهدف' if c.better else 'ما تغير أو أبعد' if c.clear else 'الفرق بسيط وما ينحكم عليه' }}</span></li>{% endfor %}</ul></section>{% endif %}
 {% if pairs %}<section><h2>قبل وبعد</h2><p class="mut">نفس الأولوية في آخر مباراتين.</p>{% for x in pairs %}<article class="pair"><h3>{{ x.title }}</h3>
-<p>{{ x.was }} ← {{ x.now }} <span class="{{ 'ok' if x.better else 'mut' }}">{{ 'أحسن' if x.better else 'ما تحسنت للحين' }}</span></p>
+<p>{{ x.was }} ← {{ x.now }} <span class="{{ 'ok' if x.better else 'mut' }}">{{ 'أحسن' if x.better else 'ما تحسنت للحين' if x.clear else 'الفرق بسيط وما ينحكم عليه' }}</span></p>
 <div class="clips">{% for name, m, s in [('قبل', ms[-2], x.before), ('بعد', ms[-1], x.after)] %}<div><b>{{ name }}</b> <span class="mut">{{ m.created_at|day }}</span>
 {% if s %}<figure class="cover"><video controls preload="metadata" playsinline src="/m/{{ m.id }}/video#t={{ s[0]|round(1) }},{{ s[1]|round(1) }}" aria-label="{{ name }}: {{ x.title }}"></video><button type="button" class="open" aria-label="شغل {{ name }}: {{ x.title }}">{{ ball() }}</button></figure>{% if name == 'بعد' and x.fixed_shot %}<p class="mut">نفس نوع الضربة وهي سليمة</p>{% endif %}
 {% else %}<p class="mut">ما لقينا مقطع يوضحها في المباراة هذي.</p>{% endif %}</div>{% endfor %}</div></article>{% endfor %}</section>{% endif %}

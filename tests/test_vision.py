@@ -224,3 +224,16 @@ def test_proxy_reports_progress_and_stops_when_cancelled(tmp_path):
     with pytest.raises(ingest.BadVideo) as e:
         ingest.probe(tmp_path / "bad.mp4")
     assert str(tmp_path) not in str(e.value)
+
+
+def test_a_player_blocking_the_picture_is_not_a_moved_camera():
+    from padel.view import _moves
+
+    still = [(0.0, 0.35)] * 20
+    f = lambda rows: _moves(np.array(rows))
+    moved, nudged = f(still + [(0.001, 0.09), (0.0, 0.12)])         # لاعب قدام الكاميرا: تطابق ضعيف بدون تحرك
+    assert not moved.any() and not nudged
+    moved, nudged = f(still + [(0.074, 0.32), (0.0, 0.3)])           # لقطة شاذة وحدة
+    assert moved.sum() == 1 and not nudged
+    assert f(still + [(0.024, 0.29), (0.023, 0.3)])[1]              # انزاحت وبقت كذا
+    assert f([(0.2, 0.3), (0.1, 0.1), (1.0, 0.0), (0.3, 0.25)] * 5)[0].mean() == 1      # تصوير باليد
