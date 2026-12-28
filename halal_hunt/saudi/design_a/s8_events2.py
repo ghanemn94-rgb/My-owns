@@ -1,0 +1,17 @@
+"""Second round of events: raw forward return inside market phases (what an account would earn), both parts."""
+from feats import *
+import warnings; warnings.filterwarnings('ignore')
+P = load_panel(); U = universe(P); S = Study(P, U); X, m = features(P, U); T, C = U.shape; r = cc(P); c = P.close_ff; m = np.nan_to_num(m)
+m20 = roll(m[:, None], 20, 'sum')[:, 0]; m10 = roll(m[:, None], 10, 'sum')[:, 0]; within = lambda b, n: roll(b[:, None].astype(float), n, 'max', 1)[:, 0] > 0
+phs = {'any': np.ones(T, bool), 'up20': m20 > .02, 'down': m20 < -.02}; HH = (1, 2, 3, 5, 10, 20)
+R = {k: rk(x, U) for k, x in X.items()}; hi = lambda k, q=.8: R[k] > q; lo = lambda k, q=.2: R[k] <= q
+lu, ld = P.lu_close, P.ld_close; vr = X['value1_20']; tc = np.exp(np.cumsum(np.log1p(np.where(np.isfinite(r), r, 0)), 0)); mx = lambda n: lag(roll(tc, n, 'max'))
+sec5 = X['sector5']; rel5 = X['mom5'] - sec5
+EV = {'limit-up': lu, 'limit-up after quiet 60d': lu & (lag(R['vol60']) < .5), 'limit-up, cheap': lu & lo('price'), 'day +5%+ and value 3x+': (r > .05) & (vr > 3), 'day drop 5%+': r < -.05, 'day drop 7%+, not limit': (r < -.07) & ~ld, 'day drop 7%+, value 3x+': (r < -.07) & (vr > 3), 'drop 7%+ vs market (excess)': (r - m[:, None] < -.07), 'drop 5%+ vs market, stock in 60d uptrend': (r - m[:, None] < -.05) & hi('mom60'),
+      '3 down days, sum -10%': (X['mom3'] < -.10), '5d sum -15%': X['mom5'] < -.15, '5d -10% but 60d top fifth': (X['mom5'] < -.10) & hi('mom60'), '5d -5% but 60d top fifth': (X['mom5'] < -.05) & hi('mom60'), '20d top fifth, 5%+ below 20d high': hi('mom20') & (X['near_high20'] < .95), '20d top fifth, 8%+ below 20d high': hi('mom20') & (X['near_high20'] < .92),
+      '60d high after quiet 20d range': (tc > mx(60)) & (lag(R['range20']) < .3), '60d high, quiet, value 2x+': (tc > mx(60)) & (lag(R['range20']) < .3) & (vr > 2), '120d high after quiet 60d range': (tc > mx(120)) & (lag(R['range60']) < .3), '250d high': tc > mx(250), '250d high, value 2x+': (tc > mx(250)) & (vr > 2), '250d high first in 60d': (tc > mx(250)) & (lag(roll((tc > mx(250)).astype(float), 60, 'sum')) == 0), '20d range below 5%': X['range20'] < 1.05,
+      'sector 5d top, share lags it 3%+': hi('sector5', .8) & (rel5 < -.03), 'sector 5d top, share leads 5%+': hi('sector5', .8) & (rel5 > .05), 'sector +2% day while market flat': (X['sector1'] > .02) & (np.abs(m) < .005)[:, None], 'sector 20d +10%': X['sector20'] > .10, 'sector 60d +20%': X['sector60'] > .20, 'cheap fifth': lo('price'), 'price < 15 SAR': P.raw_close < 15, 'price < 10 SAR': P.raw_close < 10, 'cheap tenth': lo('price', .1), 'small fifth': lo('medval'), 'cheap, sector 20d top fifth': lo('price') & hi('sector20'),
+      'cheap, 60d losers': lo('price') & lo('mom60'), 'at 250d low': tc < lag(roll(tc, 250, 'min')), 'within 3% of 250d low': X['above_low250'] < 1.03, '40%+ below 250d high': X['near_high250'] < .6, '55%+ below 250d high': X['near_high250'] < .45, 'closed at high after 5 down days': (X['clv'] > .9) & (X['mom5'] < -.05), 'gap down 3%+ closed above open 3%+': (P.open / P.ref < .97) & (P.close / P.open > 1.03), 'traded at limit-down, closed up 5% from low': (P.low <= P.dn * 1.002) & (P.close / P.low > 1.05)}
+for pn, D in phs.items():
+    print('=== phase', pn, [int(D[a:b].sum()) for a, b in S.per]); S.head(HH); S.row(D[:, None] & np.ones((T, C), bool), 'whole universe', hs=HH, abn=False)
+    for k, M in EV.items(): S.row(M & D[:, None], k, hs=HH, abn=False)
