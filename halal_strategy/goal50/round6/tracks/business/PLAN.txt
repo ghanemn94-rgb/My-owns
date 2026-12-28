@@ -1,0 +1,40 @@
+PICKING COINS BY THEIR BUSINESS ADDS NOTHING MEASURABLE OVER PRICE ALONE. One use of the data may add something, not proven: hold only half the size when most projects' use is shrinking.
+Most of the return is "own many altcoins while bitcoin is above its 50-day mean" in 2021 and 2023; random picks earn 134%/yr under the same rules.
+
+RULES (strat.py)
+1 Gate: bitcoin above its 50-day mean (checked daily), else all cash.
+2 Size: 100% if more than half of the coins with data have growing business, else 50%. Growth = last 30 days against the 30 before: fees, revenue, DEX volume, tvl, application fees minus the coin's own price change; tvl without own token, stablecoins, active addresses, transactions as they are.
+3 Picks: every Sunday close the 10 best of all eligible coins by G + V, 10% each. G = mean rank of those growths; V = mean rank of fees, revenue, holders' revenue, tvl, DEX volume, addresses per dollar of market cap (inside applications / chains). Missing = neutral (0); few values are shrunk to 0 by n/(n+2).
+Parameters: N 10, Sunday, growth 30 days, mean 50 days, breadth 0.5, low size 0.5, shrink 2, weight 1. No rebound rule: the planned one (btc_mvrv < 1 and stablecoins growing) never fired in 2021-23.
+
+DESIGN (evaluate6)
+2021-23 168.0%/yr DD -40 Sh 2.25 | 2022-23 62.3%/yr DD -31 Sh 1.51 | 2021 +630 (631.2 per year), 2022 -28, 2023 +267
+20 neighbours: 2021-23 median 204.8 (10th 180.3, 90th 222.3); 2022-23 median 51.4 (10th 32.6, 90th 69.3), only 20% of them reach 60 there. 2x cost 157.2 / 57.0. One day late 143.9 / 40.5. BTC>50d 38.3 / 8.6.
+All seven weekdays 2021-23: 168..196%/yr, mean 180.5; 2022-23: 41..64, mean 55.1 (Sunday is above that mean for 2022-23, below it for 2021).
+
+KILL TESTS (mean of the 7 weekdays unless said)
+a) 200 random picks, same gate and size, same turnover. All eligible coins: median 134%/yr, 2022-23 33%/yr. Percentile of our picks: 2021 79, 2022-23 96, whole 92. Against random picks among coins that HAVE data: 89, 86, 96. (Sunday alone: 48 / 100 and 64 / 94.) Required: above 95 in both. NOT PASSED.
+   Picking by "has data" alone: 139%/yr, 2022-23 42.5: about half of the lead over random picks in 2022-23 comes from having data, i.e. from surviving.
+   Rank correlation of the score with the next 7 days: -0.002 (t -0.2) on all eligible, +0.006 (t 0.7) on coins with data, +0.004 (t 0.4) after price. Walk-forward ridge: price only 0.100, price + business 0.101.
+b) Scores shifted in time: ours at percentile 58 in 2021, 97 in 2022-23, 78 whole. Breadth shifted: 69, 98, 92 (Sharpe 88). Whole gate and size shifted: 99.
+   Breadth is the best of 12 market signals, so a 2% chance result is about 20% after counting. It is not the same as price breadth: half size by price breadth, by bitcoin's 30/60/90-day return or by the median coin's return gives 23-41%/yr in 2022-23 against 55. With growth breadth > 0.5 replaced by address and transaction counts only (no back-filled DefiLlama data): 62.
+   Breadth 0.4-0.6 and windows 15-60 days: 2022-23 22-40%/yr on the equal-weight basket against 22 without it; it costs return in 2021 (830 against 1,520).
+c) Cost 0.30%: 169%/yr, 2022-23 50. d) One day later: 160, 2022-23 37.
+e) (Sunday) Without the best 5 coins (MANA BNB TRX BNT RAY): 139%/yr, 2022-23 47. Without the best 10 days: 91 instead of 168; 2022-23 12 instead of 62.
+f) Neighbours: above.
+
+SIGNALS (rank correlation 7 days / 28 days, 2020-07..2023; t in brackets, median over non-overlapping phases). Full tables: ic.csv, top5.csv, mkt.csv
+Growth: fees .024 (1.0) / .030 (.7); revenue .025 (1.0) / .026 (.3); DEX volume -.019 (-.8) / -.026 (-.7), 2022 significantly wrong; tvl .030 (1.8) / .015 (.4); tvl_exown 2 coins a day, no test; stablecoins .018 (.8) / .030 (.5); addresses .008 (.2) / -.010 (-.3); transactions .010 (.6) / .023 (.6); ecofees .020 (.6) / .017 (.3); composite G .001 (.2) / .004 (.2)
+Value: fees/mcap .049 (2.5) / .059 (1.5), after price .016 (1.1); revenue .026 (1.2) / .065 (1.6); holders' revenue .041 (.9) / .025 (.2); tvl .006 (.3) / .005 (0); DEX volume .008 (.5) / .032 (.6); addresses -.002 (-.1) / -.013 (-.3); -mvrv -.022 (-1.1) / -.017 (-.3); composite V .013 (1.0) / .022 (.8)
+Dilution (supply growth, sign -) .022 (2.2) / .034 (1.6), after price .015 (1.7): mostly 2022; its top fifth does NOT beat all eligible coins after costs (46%/yr against 73).
+Live share: fee growth on live rows since 2022-09-27 .079 (2.0) / .118 (1.7), on back-filled rows .042 (.8) / .047 (.3) then, and -.035 / -.088 in 2022 before. Fees/mcap live .038 (1.2), back-filled -.006. So the back-filled history does not flatter the result, but the live part is 15 months and 12 coins. Whole book with live rows only: 143%/yr, 2022-23 56; with back-filled rows only: 187 and 55.
+Market (added to BTC>50d; percentile of the 2022-23 return against shifted copies): stablecoin growth 41, its speed-up 41, DEX volume 74, fees 41, revenue 1, tvl minus ETH 45, BTC addresses 14, ETH addresses 45, breadth 98, mvrv 39, fear and greed 53, votes 37. The flow of dollars (stablecoins) fits the basket (7 days: t 2.2) but is one long switch: on until spring 2022, off after, which would have missed most of 2023.
+
+TRIED: 34 signals and scores (20 per coin, 12 market, G+V, V+D1), each growth signal also in dollars and after price; 3 ridge models; about 130 book/gate combinations (grid.csv), 24 trend-gate variants, about 25 breadth variants.
+CHANGED AFTER SEEING RESULTS: the planned score B = G + V - dilution became G + V (B: 183%/yr, 2022-23 32; it was weaker in 2022-23); the coins' own 50-day filter was dropped (it lowered the result); breadth as half size instead of on/off. These choices make 2022-23 look better than it should.
+WORRIES: 2022 loses 28%. All profit comes from a few months of 2021 and 2023. The base rule needs broad altcoin rallies while bitcoin rises; if only bitcoin rises, it loses to bitcoin. Value and growth exist for about 50 of 100 coins, mostly survivors. CoinMetrics supply and DefiLlama history were corrected later.
+Checked: weights identical when the data end on 2022-07-15; runs on the dry folder (7 s, 1.4 GB).
+
+AUDIT (later, by a second person; the figures above are from strat_before_audit.py)
+One repair in strat.py: when the gate opened between two Sundays a pick that was no longer eligible could be bought (3 buys): weight now 0 on days without eligibility. Now: 2021-23 165.9%/yr, 2022-23 61.0 DD -31, 2021 +624, 2022 -28, 2023 +262; neighbours' median 201.8 / 49.6.
+The picks fail harder than written above: "take the coins with the most data columns" makes 58%/yr in 2022-23 against 54 for the mean of our 7 weekdays (436 against 820 in 2021). The picks have 5-8 columns filled, the average eligible coin 2-4, and never a coin without data.

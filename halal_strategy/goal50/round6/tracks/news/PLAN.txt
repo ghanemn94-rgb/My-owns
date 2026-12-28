@@ -1,0 +1,85 @@
+TRACK news - PLAN and test report (design data only, ends 2023-12-31)
+ANNOUNCEMENTS ADD ALMOST NOTHING TO RETURN OVER PRICE ALONE. Median of the 20 neighbours 2021-23: 134%/yr without any news, 128%/yr with news (exclusions alone 140, brake alone 124).
+What they add is a little safety (2022-23: 24 -> 31%/yr, drawdown -35 -> -29) and that part rests on one brake that did not help in 2018-2020. The result itself is the market gate, not the news.
+
+RULES (strat.py)
+1 Gate, daily: invested only while bitcoin AND the equal-weight coin market are above their 50-day and their 100-day mean; otherwise all cash. Invested 32% of days in 2021-23.
+2 List, weekly: every eligible coin (90 days old, 3m a day), equal weight, at most 10% each; about 120 names. No pick.
+3 Brake: half size while the exchange's 30-day article count is above 80% of its last 365 days. No value = no brake.
+4 Sell the news: a coin is out for 7 days after an upgrade date, on days 7-34 after an airdrop notice, 28 days after a swap/rename or a removal from margin/futures/loans, 56 days after a risk label,
+  400 days (in practice for good) after a delisting notice. This removes 3.4% of the list. No news = neutral, stays in.
+Trades smaller than 0.2% of equity are skipped. Turnover about 15x equity a year.
+
+EVALUATE6 (design)
+2021-01..2023-12 primary 159.1%/yr DD -21 Sh 2.44 | neighbours median 128.3 (10th 107.6, 90th 153.9) DD -29, share>=60%: 100% | 2x cost 153.3 | +1 day 168.4 | BTC>SMA50 38.3 DD -58 | years {2021: 716, 2022: -4, 2023: 121}
+2022-01..2023-12 primary 45.9%/yr DD -20 Sh 1.41 | neighbours median 30.9 (10th 13.6, 90th 37.9) DD -29, share>=60%: 0% | 2x cost 44.3 | +1 day 40.7 | BTC>SMA50 8.6 DD -51 | years {2022: -4, 2023: 121}
+2021-01..2021-12 primary 717.3%/yr DD -21 Sh 3.80 | neighbours median 634.3 (10th 457.7, 90th 802.1) DD -22, share>=60%: 100% | 2x cost 680.2 | +1 day 875.6 | BTC>SMA50 124.5 DD -25 | years {2021: 716}
+2022-01..2022-12 primary -3.9%/yr DD -13 Sh -0.29 | neighbours median -11.7 (10th -35.9, 90th -5.6) DD -20, share>=60%: 0% | 2x cost -4.3 | +1 day -9.4 | BTC>SMA50 -50.5 DD -51 | years {2022: -4}
+2023-01..2023-12 primary 121.5%/yr DD -20 Sh 2.16 | neighbours median 102.4 (10th 76.5, 90th 120.0) DD -27, share>=60%: 100% | 2x cost 117.8 | +1 day 118.6 | BTC>SMA50 138.2 DD -11 | years {2023: 121}
+Primary (159) sits well above its neighbours' median (128): use the neighbour figures. 2022 loses in both (-4 / -12). 2022-23: 31%/yr in the median, no neighbour reaches 60%.
+
+EVENT STUDIES 2020-07..2023-12 (eligible coins, buy at open t+1, minus equal-weight market; t clustered by month; full tables out/event_studies.txt, out/calendar_books.txt)
+class                      written   n     d3           d7           d28           %/day of a daily book, days 0-6 (t)    verdict
+E01 tag removed              +       0     no case before 2024                                                          cannot be tested
+E02 upgrade date ahead       +      91    +0.0 (0.0)   -3.0(-2.3)   -6.7 (-1.7)   1..30 days ahead -0.03 (-0.1)          no. 2-14 ahead +0.62 (2.3) but 0.2 coins a day, earned nothing as a rule
+E03 upgrade date passed      -     188    -2.4(-5.1)   -1.6(-1.3)   +0.3 (0.1)    0-3 days after -0.66 (-4.0)            holds, all years negative; only an exclusion
+E04 airdrop, first week      +      53    -2.4(-1.9)   -5.4(-2.3)   -             -0.94 (-3.3)                           wrong way round, not flipped
+E05 airdrop, days 7-34       -      53     -            -          -18.9 (-3.1)*  -0.20 (-1.3)                           weak; * from the notice, 2020-21 only (2022 +8.8)
+E06 staked for launchpool    +7     54    +3.3 (1.1)   +2.2 (1.0)   +6.4 (1.1)    +0.32 (1.4)                            noise; practically one coin
+E07 margin/futures added     -     324    +0.2 (0.3)   -0.3(-0.3)   +0.0 (0.0)    -0.05 (-0.2)                           nothing (+18% in the week BEFORE)
+E08 new pair                 +     262    -0.3(-0.6)   -0.5(-0.5)   -1.5 (-0.5)   -0.19 (-1.1)                           nothing
+E09 margin/loan removal      -      37    -3.8(-1.1)   -3.5(-1.2)   +2.9 (0.3)    -0.60 (-0.9)                           too few
+E10 risk/monitoring label    -       4    wide pool n=28: d28 -5.4 (-4.1)                                               right sign, no eligible sample (one batch, 2023-07)
+E11 delisting                -       0    never an eligible coin: volume is gone before the notice                       kept as a safety rule only
+E12 staking/earn             +     334    -0.3(-0.6)   -0.3(-0.3)   -4.0 (-2.3)   +0.02 (0.2)                            wrong way round at best
+E13 promo                    -     220    -0.2(-0.2)   +1.6 (0.7)   +1.5 (0.3)    -0.06 (-0.3)                           nothing
+E14 swap/rename              -      35    -4.8(-4.7)   -8.4(-6.8)   -7.7 (-1.5)   -1.42 (-6.6)                           holds in 2021, 2022, 2023; 10 cases a year, only an exclusion
+E15 network integration      +      20    -2.0(-1.0)   -5.7(-2.1)  -11.9 (-1.5)   -0.76 (-1.7)                           wrong way round
+E16 placebo maintenance      0      69    -1.2(-1.1)   -2.2(-1.8)   +0.6 (0.2)    -0.47 (-0.9)                           size of noise
+E17 placebo side pair gone   0     207    -0.2(-0.3)   -0.8(-1.2)   -0.4 (-0.2)   -0.11 (-0.9)                           size of noise
+Reading: the good news is in the price by the next open (+1 to +5% on the day of the notice). What is left afterwards is selling, and a long-only buyer can only stay away from it.
+
+STATE SIGNALS (rank correlation, 28 days, t with block errors; 2020H2 / 2021 / 2022 / 2023; then top fifth minus all, net, % per 28 days). All in out/signals_ic.txt, also 7 days
+S01 listing age         + | +0.073 (3.4)  +.107(1.3) -.007(-0.2) +.102(4.0) +.109(4.8) | -0.1 (-0.1)  ranks well, earns nothing: old coins lose less, the mean of young ones is saved by a few winners
+S02 ann_30d             + | -0.015(-1.3)  -.031(-0.7) -.031(-1.5) -.010(-0.6) +.006(0.3) | -0.6 (-0.7) no
+S03 silence             - | -0.033(-2.5)  -.044(-1.0) -.054(-2.4) -.015(-0.6) -.023(-1.3) | -0.7 (-0.9) wrong way round: silent coins did BETTER; reported, not flipped
+S04 attention surprise  - | -0.007(-0.7)  -.071(-2.6) +.002(0.1) +.002(0.2) +.011(0.8) | -0.8 (-0.9)  no
+S05 good minus bad news + | +0.000 (0.0)  -.040(-1.1) -.039(-1.5) +.039(1.9) +.023(0.8) | -2.2 (-2.3) no
+S06 news-day return     + | -0.013(-1.2)  +.005(0.2) -.047(-3.9) +.008(0.3) -.010(-0.6) | -1.6 (-1.9) no
+S07 no-news return, 7d  - | 7 days: +0.059 (4.4)  +.023(0.5) +.083(3.9) +.037(2.0) +.075(2.9) | 7 days -0.3 (-1.0)  this is plain 7-day reversal (price alone: 0.051, t 3.8), gone after costs
+S08 last reaction       + | +0.008 (1.0)  +.045(2.3) +.000(0.0) +.006(0.4) -.001(-0.1) | -0.8 (-1.1)  no
+control "has a listing notice" 0 | -0.055(-2.5): young against old coins; as a 20-coin pick at the 94th percentile in 2021, 26th in 2022-23. No rule here uses it.
+
+MARKET SIGNALS (mean within-year rank correlation with the next 28 days, in the written sign; share of 500 time-shifted series that did better)
+T01 many listings - | +0.27  2%   (60 days: +0.36, 0%)  but as a brake on the gate it changed nothing (156 against 160%/yr)
+T02 launchpools   - | +0.10 28%     T04 delistings - | -0.14 92% (wrong way)     T05 few listings + | +0.11 20%
+T03 many articles - | +0.45  0%   (7 days +0.23, 0%; 60 days +0.51, 0%). By year -.47 -.47 -.29 -.59. Survives past 28/90/180-day market return, volatility and volume with year dummies (t -3.4),
+    but only t -1.8 without them, 2018-07..2020-06 shows no rank link (+0.02), and about half of it is the season (within month-of-year -0.15 against -0.32): Januaries are quiet at the exchange and were strong in 2021 and 2023.
+
+KILL TESTS (out/kill.txt, out/kill2.txt); figures = %/yr 2021-23 | 2022-23
+(0) no news 154.4|33.4   exclusions only 160.7|34.3   brake only 154.1|44.9   both 159.1|45.9.  30 paired neighbours against no news: exclusions +5.1|+1.2 (better in 100%|93%), brake -7.7|+6.4 (23%|100%), both -3.1|+7.4, Sharpe +0.13
+(a) Exclusions against 200 time-shifted lists: percentile 100 in 2021-23, 100 in 2021, 91 in 2022-23; against the lists given to random other coins 100 / 100 / 85. The gain is small (5 points of 155), and
+    if ALL classes with a written minus are excluded, without choosing, the percentile falls to 84 | 26. There is no other pick. As picks of 20 coins against 200 random picks (2021 | 2022-23):
+    momentum 86|50, good-bad news 71|53, news-day return 55|24, listing age 50|24, article count 56|3, silence 6|0: NONE passes the 95th percentile in both. 20 random coins: 153|44 (5th-95th 124-185|31-60).
+(b) Brake against 200 random lags: percentile 94 | 100, Sharpe 98, 2021 only 60. Whole gate shifted: median 11|-13. Bitcoin alone above its 50-day mean 38|9; the same coin book with only that gate 174|23, drawdown -54.
+(c) Cost 0.30%: 153|44.   (d) One day later: 168|41.
+(e) Without the best 5 coins 147|44. Without the best 10 days 87%/yr; 2022-23 without its own best 10 days 2%/yr: that period hangs on a few days.
+(f) 20 neighbours: median 128|31, 10th percentile 108|14, all above 60% in 2021-23, none in 2022-23.
+(g) Not used for any choice, 2018-07..2020-12: no news 23%/yr, with news 18%, exclusions alone 24%, brake alone 17%.
+(h) Look-ahead: weights rebuilt from data cut on 2021-03-10, 2022-04-20 and 2023-09-27 are identical (difference 0).
+
+TRIED IN ALL: 28 written signals (E01 has no case, E11 no eligible case), 3 price controls, 3 run-up windows, 11 gates, 9 picks x up to 3 sizes, 18 definitions of the article brake x threshold, 1 earlier book (top 10 momentum, 125|9, worse than holding everything).
+The gate "50 and 100" was the best of 11 in Sharpe; over neighbours all three gate families come out the same (brake off 142-157 | 20-24).
+
+WORRIES
+- 2021 (+716%) carries the average. It was a market in which nearly every coin rose; a weaker rise gives far less. The fair guide is 2022-23, about 30%/yr, below the aim of 60%.
+- About 120 names a week needs a program; 20-30 names chosen at random give the same on average but with a wide spread.
+- The brake depends on how much one exchange publishes. A change of its habits breaks it.
+- Exclusions rest on about 10 swaps, 15 airdrops and 50 upgrades a year.
+FILES: HYPOTHESES.md (written first), strat.py, study.py/study2.py (events), sig.py (rank correlations), mkt.py (market), kill.py/kill2.py/kill3.py (kill tests), out/ (all tables), old/ (first book, gate and brake trials).
+Scripts need: . ./env.sh
+
+
+AUDIT NOTE (added by the auditor; numbers above this line belong to the file before the repair, kept as strat_before_audit.py)
+Repair: a coin that stopped being eligible during the week stayed on the list and could be topped up (14 of 4731 buys in 2021-23, 0.24% of the bought money). It now leaves the list until the next one. Nothing else was changed.
+After the repair: 2021-23 primary 156.8, neighbours' median 126.8; 2022-23 45.5 and 30.7 (audit/evaluate6_after.txt). The auditor's own tests: audit/kill_own.txt.

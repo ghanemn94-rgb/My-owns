@@ -1,0 +1,187 @@
+PLAN - track crowd (positioning)
+In one line: for CHOOSING coins the crowd's positions add nothing that survives (they fail the random-pick test in 2021); for WHEN to be in they add to price, mostly through one rule: enter a falling market once most coins have negative funding.
+
+RULES (strat.py; decided at the close of t, filled at the open of t+1)
+1 bitcoin above its 50-day mean: fully in when small accounts do not believe the rise (median all-account long/short ratio of the coins, 7-day mean, not above its 30-day mean), half in when they do.
+2 bitcoin below it: in only when washed out: 7-day mean share of coins with negative funding, size 0 at 30% to full at 50%, and only while the small accounts are not leaning in. Otherwise cash.
+3 basket: eligible coins, without those in the top third of 7-day premium, of futures/spot volume against its own 90 days, or of 7-day open-interest growth, and without perpetuals younger than 90 days; of the rest the 40 least crowded, equal weight; each day's list is held 7 days. Missing value = middle rank / no veto.
+About 50-60 names are held at a time. Time in market 65% (2021), 35% (2022), 48% (2023). Turnover about 42x a year.
+
+RESULT (evaluate6.py, design folder)
+2021-01..2023-12 primary 277.7%/yr DD -31 Sh 2.64 | neighbours median 268.4 (10th 240.6, 90th 286.5) DD -32, share>=60%: 100% | 2x cost 256.6 | +1 day 242.1 | BTC>SMA50 38.3 DD -58 | years {2021: 1812, 2022: -3, 2023: 191}
+2022-01..2023-12 primary 67.7%/yr DD -28 Sh 1.40 | neighbours median 64.2 (10th 50.6, 90th 78.0) DD -30, share>=60%: 60% | 2x cost 58.0 | +1 day 42.9 | BTC>SMA50 8.6 DD -51 | years {2022: -3, 2023: 191}
+2021-01..2021-12 primary 1815.8%/yr DD -31 Sh 4.32 | neighbours median 1711.8 (10th 1523.0, 90th 1978.8) DD -29, share>=60%: 100% | 2x cost 1716.4 | +1 day 1860.4 | BTC>SMA50 124.5 DD -25 | years {2021: 1812}
+2022-01..2022-12 primary -3.4%/yr DD -28 Sh 0.18 | neighbours median -4.5 (10th -17.0, 90th 20.5) DD -30, share>=60%: 0% | 2x cost -9.2 | +1 day -10.4 | BTC>SMA50 -50.5 DD -51 | years {2022: -3}
+2023-01..2023-12 primary 191.0%/yr DD -13 Sh 3.07 | neighbours median 168.8 (10th 153.0, 90th 190.5) DD -16, share>=60%: 100% | 2x cost 175.0 | +1 day 127.9 | BTC>SMA50 138.2 DD -11 | years {2023: 191}
+
+KILL TESTS (CAGR %, columns = years)
+                                                       2021   2022   2023  22-23  21-23
+STRATEGY                                               1816     -3    191     68    278
+(a) picks, same gate
+  random 40, median of 200                             1647     -7    162     56    249
+  random 40, 95th                                      2206      3    183     66    284
+  percentile of ours                                     72     78     98     98     92
+  all eligible coins, same gate                        1749     -5    166     59    261
+  all coins that have a perpetual, same gate           1513     -7    159     56    239
+  all coins without one, same gate                     1719     -9     89     31    215
+  bitcoin only, same gate                               154    -21    132     35     67
+  bitcoin only, 50-day gate                             124    -51    138      9     38
+(b) gate, same picks
+  bitcoin 50-day gate                                  1290    -46    246     37    196
+  always in                                             810    -83    142    -36     55
+  without the washed-out entry                         1290    -34    183     37    196
+  without the belief flag                              1816    -30    261     59    265
+  shifted in time, both series: median                 1271    -37    147     23    169
+     95th                                              1479    -22    196     47    213
+     percentile of ours                                  98    100     91    100    100
+  shifted in time, funding share only: median          1271    -34    183     37    192
+     95th                                              1479    -21    201     51    220
+     percentile of ours                                  98    100     85    100    100
+  shifted in time, belief only: median                 1816    -27    156     40    234
+     95th                                              1816     12    210     68    279
+     percentile of ours                                   0     87     88     94     94
+(c) cost 0.30%
+                                                       1716     -9    175     58    257
+(d) one day later
+                                                       1860    -10    128     43    242
+  two days later                                       1590    -14    166     51    237
+  three days later                                     1557    -32    133     25    197
+(e)
+  2021-2021 CAGR 1816, without best 5 coins 1472 (they made 13% of the simple sum), without best 10 days 540; worst 10 also out 1997
+  2022-2023 CAGR 68, without best 5 coins 53 (they made 20% of the simple sum), without best 10 days 12; worst 10 also out 78
+  2021-2023 CAGR 278, without best 5 coins 249 (they made 12% of the simple sum), without best 10 days 159; worst 10 also out 299
+time in market {2020: 0.69, 2021: 0.65, 2022: 0.35, 2023: 0.48} names held {2020: 25, 2021: 61, 2022: 64, 2023: 51}
+turnover per year (one side sum) 41.9
+(f) neighbours: every parameter +-25% at once, 20 draws: see RESULT. The lists overlap daily, so there is no rebalance day.
+look-ahead: weights rebuilt from data cut at 2021-07-20, 2022-06-20, 2023-02-22, 2023-08-30 are identical. Dry folder runs (2 s, 0.8 GB).
+
+READING
+- Pick: 72nd percentile of 200 random baskets in 2021 (fails), 98th in 2022-23 (passes), but the avoid-list was chosen after seeing those years; against random lists of the same length without the cap: 66th and 84th. Treat the basket as "broad", not as skill. "Has a perpetual" alone: 1513 / 56, worse than all coins (1749 / 59): the result does not come from data being present.
+- Gate: bitcoin 50-day rule with the same basket 37% a year in 2022-23, with the crowd 68%. Above the 95th percentile of its own random time shifts in 2021 and 2022-23. Bitcoin alone under the crowd gate: 35% against 9%.
+- Fear by price instead of funding (16 versions: 14/28-day fall, distance to the 50-day mean, fall from the 90-day top; 4 thresholds, equal-weight market, no belief flag): 2022-23 at best 39% a year, typically 10-20; with negative funding 41 (57 with the belief flag).
+- Belief flag: 87th-94th percentile of its shifts; it helps 2022 (-30 to -3) and costs 2023 (261 to 191). The same flag from bitcoin's ratio, which exists from 2020-09, did nothing in 2020Q4-2021 (44th-58th percentile). Weak.
+- Hold-out for the washed-out rule, 2020-01..06: 5 days above 40%, one episode (from 2020-03-16), +456 bp a day; 30-40%: +76; below 30%: -68. Right direction, one event, and the March 2020 rebound was known to me.
+- Wrong way round, reported and not used: a rising market with funding in its top fifth went on better than a rising market with cool funding in every year with both (equal-weight coins, next 7 days: 2020H2 6.2 vs 3.3%, 2021 11.2 vs 6.0%, 2023 3.6 vs 0.6%); rising coins with negative funding lagged (7-day IC t -2.9).
+- Slip to report: at the very end I ran `md5sum -c md5_data.txt` to check that nothing had been changed; that command read the bytes of the sealed files to checksum them. No value of them was shown or used, and strat.py was final before that.
+
+washed-out entries: first day, days, mean size, basket return over the stay x size
+2020-03-14 9 0.63 +15%; 2020-03-29 6 0.16 +2%; 2021-05-22 12 0.60 +14%; 2021-06-10 6 0.15 +1%; 2021-06-22 29 0.42 +25%; 2022-01-24 14 0.81 +20%; 2022-02-13 1 0.04 +0%; 2022-02-17 2 0.35 -1%; 2022-02-26 2 1.00 +6%; 2022-03-04 7 0.57 +0%; 2022-05-03 33 0.80 -8%; 2022-06-17 11 0.67 +12%; 2022-07-08 1 0.25 +1%; 2022-07-12 1 0.26 +1%; 2022-07-18 1 0.96 +4%; 2022-08-31 11 0.70 +10%; 2022-09-16 2 0.31 -3%; 2022-10-18 7 0.30 -4%; 2022-11-15 2 0.34 -1%; 2023-01-02 2 0.33 +1%; 2023-03-12 1 0.02 +0%; 2023-06-12 8 0.24 +2%; 2023-08-22 3 0.06 -0%; 2023-08-29 1 0.06 -0%; 2023-09-02 3 0.06 +0%; 
+E1 washed&unbelieved vs rest of downtrend      diff bp/day (block t) all: 93 (2.1) {2020: (None, 0, 28, 54), 2021: (104, 47, -46, 101), 2022: (17, 95, -58, 188), 2023: (90, 18, -46, 98)}
+E2 uptrend: not believed vs believed           diff bp/day (block t) all: 62 (1.6) {2020: (None, 0, None, 0), 2021: (None, 0, None, 0), 2022: (-40, 45, -84, 37), 2023: (102, 96, 14, 153)}
+downtrend: not believed vs believed            diff bp/day (block t) all: 79 (2.1) {2020: (None, 0, None, 0), 2021: (None, 0, None, 0), 2022: (12, 132, -72, 151), 2023: (7, 60, -60, 56)}
+all days: not believed vs believed             diff bp/day (block t) all: 68 (2.5) {2020: (None, 0, None, 0), 2021: (None, 0, None, 0), 2022: (-1, 177, -74, 188), 2023: (66, 156, -6, 209)}
+downtrend: washed vs hopeful (no flag)         diff bp/day (block t) all: 121 (2.4) {2020: (None, 0, 28, 54), 2021: (234, 20, -35, 128), 2022: (48, 122, -93, 161), 2023: (198, 1, -27, 115)}
+
+SIGNALS (45 tried; plus about 25 pick scores and 150 gate variants looked at)
+IC*100 (sign as written applied: positive = hypothesis right), t from 28-day blocks; top fifth = ann. excess % over all eligible after cost, and over eligible coins WITH value (gross)
+                        signal  h       ic20       ic21       ic22       ic23      icall   top20    top21   top22    top23
+               A1 funding7 (-)  7   2.7(1.2)   2.8(0.7) -1.6(-0.5)   0.5(0.4)   0.9(1.1)    7/14    -7/22 -21/-20  -36/-23
+               A1 funding7 (-) 28   3.9(0.7)   2.5(0.8)   1.2(1.1)   4.4(1.8)   2.8(2.0)   30/22    -25/6   -2/-4     8/11
+A2 funding7 resid of trend (-)  7   2.1(0.6)   3.1(0.7) -1.7(-0.8)   0.5(0.4)   0.8(1.0) -26/-19    -7/22 -17/-16  -33/-19
+A2 funding7 resid of trend (-) 28   2.5(0.3)   2.8(0.8)   0.3(0.7)   3.2(1.6)   2.2(1.6)   22/15   -13/18   -8/-9      0/4
+            A3 cheap trend (+)  7   6.3(5.1) -2.1(-1.0) -1.6(-1.1) -1.6(-0.7) -0.6(-0.5)   49/56    29/59 -31/-28   -14/-1
+            A3 cheap trend (+) 28   7.6(2.2)  -0.4(0.4)  0.7(-0.2)   2.0(0.6)   1.8(1.2)   66/59    22/53 -18/-19    12/16
+  A4 funding7 if trend28>0 (-)  7   5.0(1.2)   4.5(1.3)  -1.3(0.3)  -1.4(0.2)   1.5(1.1)   1/-23    -26/3 -11/-24  -67/-47
+  A4 funding7 if trend28>0 (-) 28   5.5(0.7)   3.2(0.9)  -0.9(0.1)   5.1(2.0)   3.2(1.5)   48/16   -50/-3     6/2    -9/-3
+           A5 funding jump (-)  7   5.8(1.3)   4.6(2.4)  -0.3(0.4) -2.6(-1.5)   1.3(1.2)   19/24    25/52 -22/-17  -37/-22
+           A5 funding jump (-) 28  10.4(1.4)   0.7(0.0)   0.7(1.2) -1.4(-0.9)   1.5(1.0)   53/38     4/33   -4/-5  -13/-10
+           A6 oi growth 7d (-)  7          -          -   3.6(2.9)   3.1(3.2)   3.4(5.9)       -      8/3  -14/-6    -10/8
+           A6 oi growth 7d (-) 28          -          -   2.5(0.7)   4.5(3.3)   3.6(3.7)       -  -11/-20   -0/-2      4/9
+        A7 crowded advance (-)  7          -          -  -0.4(0.6)   1.9(1.7)   0.7(1.1)       -  -54/-61  -14/-9    -12/4
+        A7 crowded advance (-) 28          -          -   0.0(0.8)   3.0(1.8)   1.3(0.6)       -  -40/-48    0/-1      1/5
+       A8 spot-led advance (+)  7          -          -   2.6(0.4)   1.6(1.1)   2.2(2.2)       -    66/60 -19/-14     -7/9
+       A8 spot-led advance (+) 28          -          -   3.8(0.3)   2.9(1.2)   3.7(2.0)       -     11/3   -4/-6     8/13
+                  A9 flush (+)  7          -          -   0.6(1.2)   1.1(1.2)   1.0(2.1)       -    70/65    -5/4    -1/18
+                  A9 flush (+) 28          -          - -1.1(-0.3) -0.4(-0.3) -0.7(-0.7)       -     8/-0   -5/-6    -9/-5
+            A10 oi/spotvol (-)  7          -          - -1.8(-1.3)   0.2(0.2) -0.7(-0.4)       -  -17/-20 -15/-16     1/14
+            A10 oi/spotvol (-) 28          -          - -3.6(-1.6)   0.6(0.2) -1.7(-0.8)       -  -18/-22 -16/-18      1/5
+   A11 fut/spot vs own 90d (-)  7 -3.9(-0.6)   1.3(0.8)   3.6(2.1)   5.3(4.0)   2.3(2.3) -33/-30   -15/11     5/6    19/27
+   A11 fut/spot vs own 90d (-) 28 -5.3(-1.2)   1.3(0.8)   2.4(0.5)  11.1(3.8)   3.3(2.0) -25/-34   -35/-5     4/2    25/24
+                A12 ls_all (-)  7          -          -   5.2(0.9) -2.5(-1.1)   1.4(0.7)       -    17/12   22/21     -5/7
+                A12 ls_all (-) 28          -          -   8.1(1.0)   2.9(0.7)   5.7(1.9)       -    20/14     6/4    16/19
+         A13 top pos - all (+)  7          -          -  0.5(-0.8) -1.9(-1.1) -1.3(-0.5)       -   -8/-14   30/19  -30/-17
+         A13 top pos - all (+) 28          -          - -9.8(-1.7)   1.9(0.7)   0.2(0.2)       -     10/4 -71/-62  -18/-15
+A14 spot taker - fut taker (+)  7 -4.3(-1.7) -1.8(-1.1)   1.3(0.8) -1.5(-1.4) -1.2(-1.3)   50/56  -41/-11    -4/1   -25/-9
+A14 spot taker - fut taker (+) 28 -5.4(-1.4) -0.8(-0.5)   1.9(1.1) -2.3(-1.6) -1.1(-0.8)   49/40    -8/24     1/0   -10/-6
+            A15 premium 7d (-)  7   2.5(1.4)   2.0(1.0)  -0.2(0.3)   1.9(0.9)   1.4(1.4)   48/57    19/50  -12/-7   -21/-6
+            A15 premium 7d (-) 28   3.1(0.7)   0.3(0.5)   2.7(1.6)   4.5(2.0)   2.5(1.8)   64/57     2/33    1/-0    18/22
+          A16 squeeze fuel (+)  7   4.7(1.7) -4.3(-2.4) -2.3(-2.2) -4.4(-3.0) -2.4(-2.9) 232/251 -119/-83    -5/4 -117/-97
+          A16 squeeze fuel (+) 28   5.6(2.6) -3.3(-1.6) -1.9(-1.6) -3.2(-1.7) -1.5(-1.8) 134/125    25/56 -13/-13    -6/-3
+      A17 ls_all change 7d (-)  7          -          -   0.7(1.1) -3.3(-2.4) -1.3(-1.6)       -  -23/-35  -12/-4  -48/-30
+      A17 ls_all change 7d (-) 28          -          -   1.3(0.9) -2.7(-1.8) -0.6(-0.7)       -     6/-3   -5/-7  -16/-12
+            A18 young perp (-)  7  12.0(1.9)   2.5(1.2)   3.4(1.2)   6.4(4.0)   5.3(4.0)    4/-0     1/24   -0/-4     4/13
+            A18 young perp (-) 28  11.3(1.1)   3.8(0.8)   5.5(2.7)   7.2(2.3)   6.3(3.3)  -6/-17     1/31    1/-3      3/6
+      AU uncrowded U alone (+)  7 -2.9(-0.6)   1.6(0.4)   3.8(1.0)   1.9(1.2)   1.7(1.8) -24/-20    -1/30    6/10     -9/7
+      AU uncrowded U alone (+) 28 -4.3(-1.0)   2.1(1.0)   4.2(0.9)   6.7(2.4)   3.0(2.1)  -7/-16   -34/-2     7/6    20/24
+         AC trend rank + U (+)  7   4.2(1.4) -7.9(-3.1) -2.2(-1.3) -3.9(-1.8) -3.4(-2.7)   86/93    10/17 -25/-18    35/42
+         AC trend rank + U (+) 28   3.1(0.6) -6.6(-1.5) -2.3(-1.2) -0.0(-0.0) -2.1(-1.1)   41/45    34/38   -8/-5    30/33
+      AC' same, perps only (+)  7   4.7(1.3) -6.8(-3.7) -1.3(-1.1) -4.6(-2.0) -2.9(-2.2) 103/104   -14/15 -14/-12     -8/7
+      AC' same, perps only (+) 28   3.4(0.6) -4.8(-1.1) -0.3(-0.7) -0.8(-0.2) -1.2(-0.5)   63/53   -17/16  -9/-10    16/21
+               ref trend28 (+)  7   5.2(1.5) -8.3(-3.3) -3.5(-1.9) -4.9(-2.4) -4.0(-3.1) 102/109    16/22 -30/-23    27/34
+               ref trend28 (+) 28   4.0(0.8) -6.9(-1.6) -3.8(-1.6) -3.0(-0.9) -3.3(-1.7)   44/47    45/48  -12/-8    17/21
+    ref trend28 perps only (+)  7   5.6(1.3) -7.6(-4.5) -3.0(-1.6) -5.8(-2.7) -3.8(-2.7) 123/123   -18/10 -23/-21   -21/-6
+    ref trend28 perps only (+) 28   4.7(0.7) -5.3(-1.3) -2.2(-1.1) -4.1(-1.2) -2.6(-1.2)   61/51    -8/24 -13/-14      0/5
+                ref trend7 (+)  7   2.4(0.9) -8.8(-5.1) -3.6(-2.0) -6.5(-3.0) -5.0(-4.8)   50/62     -9/3 -37/-24  -36/-24
+                ref trend7 (+) 28   6.8(1.7) -4.2(-2.2) -2.3(-1.5) -3.1(-1.0) -1.7(-1.2)   13/16    12/15 -17/-13      2/5
+              ref has perp (+)  7   6.9(1.6)   2.3(1.2)   5.6(2.3)   1.8(0.9)   3.8(3.0)     4/6  -23/-23     4/5    -9/-7
+              ref has perp (+) 28  13.5(4.1)   1.7(0.7)   8.8(3.5)   3.5(0.5)   6.1(2.9)   12/13  -30/-30     3/4    -2/-1
+
+spearman of signal (written sign applied) with forward EW-market / BTC return; t: from non-overlapping points averaged over phases
+                       signal  h  ew20  ew21  ew22  ew23       EWall   b20   b21   b22   b23      BTCall
+B1 fund7 median pctile365 (-)  7 -0.20 -0.22  0.14  0.00 -0.13(-1.7)  0.15  0.02  0.09  0.14 -0.01(-0.1)
+B1 fund7 median pctile365 (-) 28 -0.02 -0.34  0.26  0.16 -0.13(-0.8)  0.37 -0.03  0.14  0.09 -0.04(-0.2)
+     B1' fund7 median raw (-)  7 -0.16 -0.15  0.23  0.06 -0.17(-2.3)  0.17  0.06  0.18  0.21 -0.04(-0.6)
+     B1' fund7 median raw (-) 28  0.05 -0.24  0.42  0.18 -0.17(-1.2)  0.40  0.06  0.24  0.15 -0.06(-0.4)
+          B2 share neg 7d (+)  7 -0.11  0.02  0.22  0.08 -0.11(-1.5)  0.26  0.13  0.18  0.22   0.03(0.4)
+          B2 share neg 7d (+) 28  0.03 -0.04  0.41  0.17 -0.10(-0.7)  0.43  0.16  0.25  0.14   0.03(0.2)
+     B3 premium median 7d (-)  7 -0.18 -0.05  0.09 -0.01 -0.18(-2.5)  0.20  0.11  0.12  0.08 -0.04(-0.6)
+     B3 premium median 7d (-) 28  0.04 -0.12  0.14 -0.02 -0.23(-1.5)  0.43  0.13  0.11 -0.03 -0.10(-0.7)
+      B4 oi/spotvol chg30 (-)  7     -     -  0.03  0.20   0.11(1.1)     -     -  0.07  0.13   0.10(1.0)
+      B4 oi/spotvol chg30 (-) 28     -     - -0.15  0.27   0.03(0.1)     -     - -0.14  0.19   0.02(0.1)
+        B5 oi chg7 median (-)  7     -     - -0.01 -0.01 -0.03(-0.3)     -     - -0.04  0.13   0.03(0.3)
+        B5 oi chg7 median (-) 28     -     -  0.12  0.03   0.10(0.5)     -     -  0.11  0.12   0.09(0.4)
+       B6 fut/spot vs 90d (-)  7 -0.02  0.05 -0.06  0.21   0.08(1.0) -0.30  0.04 -0.10  0.09 -0.02(-0.2)
+       B6 fut/spot vs 90d (-) 28 -0.13  0.21 -0.07  0.41   0.12(0.8) -0.49  0.18 -0.09  0.36   0.03(0.2)
+         B7 ls_all vs 90d (-)  7     -     -  0.22  0.08   0.13(1.3)     -     -  0.16  0.08   0.09(0.9)
+         B7 ls_all vs 90d (-) 28     -     -  0.22  0.09   0.12(0.6)     -     -  0.10 -0.26 -0.08(-0.4)
+ B10 btc fund - coin fund (+)  7 -0.09 -0.15  0.22  0.14 -0.08(-1.1)  0.36 -0.10  0.16  0.17 -0.02(-0.2)
+ B10 btc fund - coin fund (+) 28  0.28 -0.23  0.35  0.17 -0.09(-0.6)  0.51 -0.12  0.17 -0.03 -0.08(-0.5)
+           ref ew trend28 (+)  7 -0.04  0.34 -0.13  0.13   0.20(2.7) -0.22  0.11 -0.16 -0.04   0.03(0.4)
+           ref ew trend28 (+) 28 -0.12  0.46 -0.13  0.13   0.24(1.6) -0.19  0.16 -0.14  0.06   0.06(0.4)
+            ref btc/sma50 (+)  7  0.19  0.32 -0.15  0.18   0.24(3.3)  0.23  0.08 -0.18 -0.00   0.12(1.7)
+            ref btc/sma50 (+) 28  0.36  0.57 -0.18  0.20   0.38(2.7)  0.18  0.26 -0.24 -0.02   0.22(1.5)
+B8 h 7
+up/cool                      2020: 3.3% n68  2021: 6.0% n169  2022: -2.6% n68  2023: 0.6% n45  all: 3.1% n350
+up/hot                       2020: 6.2% n49  2021: 11.2% n83  2022: nan% n0  2023: 3.6% n120  all: 6.6% n252
+down/washed(share neg>.35)   2020: nan% n0  2021: 7.2% n29  2022: -0.1% n169  2023: 15.2% n7  all: 1.4% n205
+down/hopeful                 2020: 1.1% n67  2021: -2.9% n84  2022: -5.8% n128  2023: 0.3% n185  all: -1.8% n464
+B9 rebound                   2020: -4.7% n7  2021: 3.2% n64  2022: -2.3% n149  2023: 1.4% n147  all: 0.1% n367
+B9 only fund neg>.5          2020: nan% n0  2021: 0.8% n37  2022: -0.3% n100  2023: 7.7% n18  all: 0.9% n155
+c>sma10 no washout           2020: 3.1% n107  2021: 8.1% n180  2022: nan% n0  2023: 4.6% n52  all: 6.0% n339
+B5 flush oi<-15%             2020: nan% n0  2021: -7.0% n7  2022: -1.0% n64  2023: 3.7% n29  all: -0.1% n100
+B8 h 28
+up/cool                      2020: 25.7% n68  2021: 13.2% n169  2022: -18.4% n68  2023: 7.1% n45  all: 8.7% n350
+up/hot                       2020: 10.8% n49  2021: 56.6% n83  2022: nan% n0  2023: 6.7% n99  all: 25.5% n231
+down/washed(share neg>.35)   2020: nan% n0  2021: 9.7% n29  2022: 2.9% n169  2023: 37.8% n7  all: 5.0% n205
+down/hopeful                 2020: 7.2% n67  2021: -1.8% n84  2022: -14.6% n128  2023: 0.5% n185  all: -3.1% n464
+B9 rebound                   2020: -3.3% n7  2021: 18.0% n64  2022: -9.5% n149  2023: 3.8% n147  all: 0.8% n367
+B9 only fund neg>.5          2020: nan% n0  2021: 20.3% n37  2022: -3.8% n100  2023: 22.2% n18  all: 4.9% n155
+c>sma10 no washout           2020: 14.9% n107  2021: 28.7% n180  2022: nan% n0  2023: 17.8% n33  all: 22.9% n320
+B5 flush oi<-15%             2020: nan% n0  2021: -1.2% n7  2022: -5.5% n64  2023: 1.8% n29  all: -3.1% n100
+                               2020-09-30  2020-12-31  2021-03-31  2021-06-30  2021-09-30  2021-12-31  2022-03-31  2022-06-30  2022-09-30  2022-12-31  2023-03-31  2023-06-30  2023-09-30  2023-12-31
+B1 fund7 median pctile365 (-)      0.6464      0.4909      0.8405      0.4006      0.3622      0.4298      0.1905      0.2307      0.3192      0.4801      0.8191      0.6927      0.4457      0.7731
+B1' fund7 median raw (-)           0.0071      0.0038      0.0179      0.0088      0.0034      0.0042      0.0007     -0.0000      0.0004      0.0008      0.0018      0.0017      0.0013      0.0030
+B2 share neg 7d (+)                0.0848      0.1565      0.0445      0.1798      0.1403      0.0789      0.3174      0.4032      0.3591      0.2958      0.1312      0.1423      0.2000      0.0791
+B3 premium median 7d (-)           0.0003      0.0001      0.0007      0.0003      0.0002      0.0003     -0.0003     -0.0003     -0.0003     -0.0003     -0.0000     -0.0002     -0.0002      0.0002
+B4 oi/spotvol chg30 (-)               NaN         NaN         NaN         NaN         NaN     -0.0164      0.2067     -0.1383      0.0209      0.0833     -0.1505      0.4348      0.0905     -0.1491
+B5 oi chg7 median (-)                 NaN         NaN         NaN         NaN         NaN     -0.0730     -0.0036     -0.0655     -0.0071     -0.0280      0.0005     -0.0182     -0.0249      0.0228
+B6 fut/spot vs 90d (-)            -0.1876      0.1672     -0.1257      0.1618      0.0619     -0.0464      0.1523      0.0571     -0.0640     -0.0665     -0.0134      0.3673      0.0100     -0.1756
+B7 ls_all vs 90d (-)                  NaN         NaN         NaN         NaN         NaN         NaN     -0.4875     -0.2354      0.0747     -0.0345      0.0523      0.0341     -0.1009      0.1402
+B10 btc fund - coin fund (+)      -0.0032     -0.0005     -0.0051     -0.0031     -0.0019     -0.0004      0.0002      0.0008      0.0004     -0.0002     -0.0002     -0.0005     -0.0004     -0.0009
+ref ew trend28 (+)                 0.1346      0.0676      0.7973      0.0340      0.2033      0.0485     -0.0979     -0.1930      0.0024     -0.1063      0.1590     -0.0817     -0.0451      0.2094
+ref btc/sma50 (+)                  0.0388      0.2042      0.2682     -0.1036      0.0692      0.0300     -0.0453     -0.1377     -0.0501     -0.0431      0.1166      0.0276     -0.0141      0.1283
+
+AUDIT (later, by a second person; the figures above are from strat_before_audit.py)
+Two repairs in strat.py. (1) Coins on a list of the past 7 days were still bought after they had stopped being eligible (116 buys, 1.4% of turnover): weight now 0 on days without eligibility. (2) The ratio of small accounts exists only since 2021-12, and "unknown" counted as the best case (full size), so the late start of the data itself gave full size in the bull year: unknown now gives the size halfway. 2022-23 does not depend on (2).
+Now: 2021-23 186.6%/yr DD -26, 2022-23 67.7 DD -26, 2021 +736, 2022 -1, 2023 +185; neighbours' median 180.1 / 63.9; +1 day 164.6 / 41.7.
+The picks fail: random values put where data exist, same vetoes and gate, make 65%/yr in 2022-23 (ours at the 69th percentile; 74th in 2021). The gate passes.

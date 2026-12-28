@@ -1,0 +1,53 @@
+TRACK dollar - PLAN
+Does the information add something over price alone?  Coin choice: yes, modest but steady (also in 2018-2020, which was looked at only once, after the rules were frozen). Market timing: yes in 2021-2023, NOT confirmed in 2018-2020.
+Honest expectation: the neighbours' median, not the primary run. The strategy needs a rising altcoin market; it lost 36% in total from 2018-03 to 2020-06.
+
+THE RULES (strat.py)
+ Exposure, decided every close: three votes. (1) BTC above its 50-day mean; (2) buyers: taker-buy share of the median eligible coin, 30-day mean above its 180-day mean; (3) USDT price in dollars on Coinbase, 7-day mean above its 90-day mean (before 2021-05: the median coin's Coinbase premium).
+   1 and 2 yes: 100%. Only one of them yes, and 3 yes: 50%. Otherwise cash.
+ Coins: two half books, each renewed every 7 days, half a week apart, best 10 coins each, equal weights (about 13 different coins at a time). Score = sum of four ranks: Coinbase share of volume 7d minus 30d (+), Coinbase premium against BTC's, 30 days (+), taker-buy share 30 days (+), number of trades 7d / 90d (-).
+   Listed and unlisted coins are ranked in two separate groups and enter by percentile inside the group. Missing value = middle rank. Not bought in the first 30 days after a Coinbase listing.
+
+DESIGN (evaluate6, 20 neighbours; file evaluate_design.txt)
+ 2021-23  primary 279.9%/yr DD -25 Sharpe 2.83 | neighbours median 250.7 (10th 218.8) | 2x cost 259.1 | +1 day 285.4 | BTC>50d 38.3 DD -58
+ 2022-23  primary  78.8%/yr DD -25 Sharpe 1.83 | neighbours median  59.8 (10th 40.6, 90th 70.5), half of them >= 60% | 2x cost 71.0 | +1 day 61.9 | BTC>50d 8.6 DD -51
+ years: 2021 +1611%, 2022 -6% (neighbours -15%), 2023 +240% (neighbours +185%)
+ 2021 is mostly the market itself (all eligible coins, equal weights, same gate: +1219%).
+
+SIGNALS: 17 coin signals + 12 market gauges, each at 7 and 28 days = 58 tests, plus 6 controls. Written signs were never flipped. Full tables: ic_coin.txt, ic_coin_resid.txt, ic_fm.txt (with price controls), ic_market.txt.
+ Kept (sign as written; |t|>=2 both alone and beside price controls, at one horizon at least): C1 share_chg, C6 premium 30d, C7 new listing (-), C10 taker share 30d (C11 is the same thing), C14 trades surge (-). C17 is C1 again.
+ Weak or nothing: C2, C3 (the main idea "share rises while price is calm" FAILED), C4, C5, C8, C9, M1, M2 (BTC/ETH dollar premium says nothing about the next weeks), M4, M5, M6, M9-M12. M7 is the fast version of M8 (t 2.3 at 28 days), not used.
+ Significant the other way, not used: C15 and C16 (rising volume, also at a calm price, is followed by weaker returns), C12 (larger trades) at 7 days.
+ Gauges kept: M8 (buyers) t 2.7 at 7 days alone, 1.9 beside eight price gauges; M3 (USDT) only t 1.3 alone, taken as a helper vote.
+
+HOW MUCH WAS TRIED: about 80 window pairs for the buyers gauge, 72 for the gate, 42 for the USDT vote, about 20 forms of the gate, 13 price-only second gates, about 50 coin-choice variants (K, period, parts, groups, half books). All results are in l1..l5.txt, m8.txt, nb.txt, nb2.txt. The primary 78.8% for 2022-23 is on the lucky side of its neighbours (59.8%).
+
+KILL TESTS (kill.txt)
+ (a) same gate, 200 random books. 2021: ours 1614, random median 1046, 95th 1564 -> percentile 96.0 (mean of the 7 weekdays 99.5). 2022-23: ours 79, median 58, 95th 77 -> 96.5 (99.5). 2022 alone 61: no pick skill visible in that year. PASS, narrowly on the primary weekday.
+     random among coins that merely have Coinbase data: 2021 median 555, 2022-23 median 62, 95th 82 -> "has the value" does not explain it: ours is at 100 in 2021 but only 92.0 in 2022-23 (95.5 mean of weekdays).
+     The first version (listed and unlisted in one ranking) was at 68.5 and 95.5 and tilted to listed coins; the two-group ranking fixed that.
+ (b) our pick with BTC>50d only: 2022-23 39%/yr, DD -46; with the price-only gate BTC>50d and >200d 60%/yr, DD -34; full gate 79%/yr, DD -25.
+     buyers and USDT votes shifted together by random lags: percentile of ours 2021 92.5, 2022-23 100, 2021-23 100. Buyers alone: 88.5 / 98.5 / 100. USDT alone: 88.5 / 97.5 / 98.5. Pick scores shifted: 83 / 95 / 92.
+ (c) cost 0.30%: 2021 1483, 2022-23 71, 2021-23 259. Turnover 37x a year.
+ (d) one day later: 2021 2085, 2022-23 62, 2021-23 285. Two days later: 2022-23 59.
+ (e) without the best 5 coins: 2021 1366, 2022-23 63, 2021-23 260. Without the best 10 days: 2021 505, 2022-23 23, 2021-23 168 (all coins with the same gate: 351, 11, 120).
+ (f) 20 neighbours, every number +-30%, random weekday: above; no neighbour of 2021-23 is below 60%.
+ look-ahead: weights rebuilt with all data after 2022-08-10 deleted are identical (lookahead.py).
+
+ONE LOOK AT 2018-03..2020-06 (early.txt; no earlier test used it, rules frozen before)
+ Strategy -36% in total, DD -61; neighbours -62..+10. All coins with the same gate -46, all coins always -75; BTC>50d with BTC only +57.
+ The pick works there: rank correlation 6.6% (t 4.3) at 7 days, 7.3% (t 2.8) at 28; 98th percentile of random books. Taker share and trades surge confirmed, share change right sign only (t 1.6), the premium was WRONG-signed (t -2.7).
+ The gate does not: next-7-day basket return with buyers yes -0.7%, no -0.4%; USDT yes 0.3%, no -1.3%; price yes -0.6%, no -0.4%.
+ Nothing was changed after this look.
+
+WORRIES
+ 1. The gain comes from few periods: 135 days to 2021-05 (+753%), 2023-01/02 (+42%), 2023-09..12 (+120%); 13 periods of five or more days in three years. In 2022-23 the last 109 days are most of the profit.
+ 2. Pick skill (rank correlation beside price controls) fell to nothing in 2023 (0.9, t 0.6; -0.8 at 28 days); the 2023 lead over random books comes from the top names only.
+ 3. The buyers gauge had one good stretch of history and failed on 2018-2020.
+ 4. Small coins at the open price with 0.15%: the limit is 3m dollars median daily volume, so it does not scale to large sums.
+ 5. A long altcoin bear market with BTC rising (as in 2019) gives no return here: the book never holds BTC in place of altcoins.
+
+
+AUDIT NOTE (added by the auditor; numbers above this line belong to the file before the repair, kept as strat_before_audit.py)
+Repair: when the gate opened between two lists, the old list was bought although some coins were no longer eligible (24 of 1347 buys in 2021-23, 1.3% of the bought money). Such a coin now leaves the list until the next one. Nothing else was changed.
+After the repair: 2021-23 primary 276.4, neighbours' median 247.2; 2022-23 76.1 and 58.6 (audit/evaluate6_after.txt). The auditor's own tests: audit/kill_own.txt and audit/more.txt.

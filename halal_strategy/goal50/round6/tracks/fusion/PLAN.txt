@@ -1,0 +1,67 @@
+TRACK fusion - PLAN
+Does the information add something over price alone?  For CHOOSING coins: no. For WHEN to be in: yes on the design window, but those votes were chosen by people who had already seen it.
+Honest expectation: the neighbours' median (2022-23: 89%/yr), cut again for selection; without the washed-out rule the same book makes 55%/yr in 2022-23.
+
+AUDIT CORRECTION (strat.py was repaired; the version before is strat_before_audit.py). The kill tests, gate forms and family tables further down were made with the version before; 2022-23 hardly moves, all 2021 and 2021-23 figures there are too high.
+ 1. Coins that had lost their eligibility (30-day volume below 3m dollars) were bought when the gate opened (98 new positions, 161 increases). Now such a coin is sold and never bought.
+ 2. Small-accounts ratio unknown (354 days, nearly all of 2021) counted as a good answer. Now unknown = half a vote. 2021 falls from 3113 to 2059%.
+ 3. The 20 neighbours did not move the refit month and the clip of the label. Now they do.  4. The first refit is "after 1000 days of history" instead of a written date (same day, 2020-07-01).
+ AFTER REPAIR, 2021 | 2022-23 | 2021-23: ours 2063 | 93 | 332; 95th percentile of 1000 random books 1858 | 93 | 300, ours at 98.1 | 94.8 | 99.9 (2022: 98.7, 2023: 62), so for 2022-23 the pick is ON the line, not above it. Price model under the same gate 1931 | 82 | 307. Bitcoin above its 50-day mean only: 1890 | 29 | 221.
+DESIGN after repair (evaluate6)
+2021-01..2023-12 primary 331.7%/yr DD -26 Sh 2.91 | neighbours median 283.0 (10th 257.9, 90th 318.0) DD -31, share>=60%: 100% | 2x cost 301.0 | +1 day 307.5 | BTC>SMA50 38.3 DD -58 | years {2021: 2059, 2022: 14, 2023: 226}
+2022-01..2023-12 primary 92.8%/yr DD -26 Sh 1.59 | neighbours median 86.6 (10th 65.7, 90th 112.8) DD -31, share>=60%: 100% | 2x cost 79.0 | +1 day 68.0 | BTC>SMA50 8.6 DD -51 | years {2022: 14, 2023: 226}
+2021-01..2021-12 primary 2063.4%/yr DD -23 Sh 4.96 | neighbours median 1495.3 (10th 1149.1, 90th 2060.3) DD -25, share>=60%: 100% | 2x cost 1912.1 | +1 day 2296.9 | BTC>SMA50 124.5 DD -25 | years {2021: 2059}
+2022-01..2022-12 primary 13.9%/yr DD -26 Sh 0.51 | neighbours median 13.8 (10th -0.5, 90th 39.4) DD -30, share>=60%: 5% | 2x cost 5.7 | +1 day -1.0 | BTC>SMA50 -50.5 DD -51 | years {2022: 14}
+2023-01..2023-12 primary 226.6%/yr DD -18 Sh 2.90 | neighbours median 207.5 (10th 164.1, 90th 248.7) DD -19, share>=60%: 100% | 2x cost 203.2 | +1 day 185.1 | BTC>SMA50 138.2 DD -11 | years {2023: 226}
+
+THE RULES (strat.py, inputs in feats.py, market gauges in gauges.py)
+ COINS. Two learned models forecast each coin's 7-day return minus the day's average (clipped -30..+60%); refit on the first day of every quarter from 2020-07-01, only on days whose label has ended.
+   PRICE model: 33 daily price/volume inputs, 14 hour-by-hour inputs, 3 inputs multiplied by the state of the market (small coins when coins lead bitcoin, beta and 30-day return with the trend).
+   INFORMATION model: 13 futures positioning, 17 network use and value, 12 exchange news, 7 Coinbase, 4 crosses.
+   Each model = mean of the daily ranks of a ridge and a small LightGBM (8 leaves, 150 trees, 3 seeds). Inputs are ranks inside the day; unknown = middle. For inputs that not all coins have the trees may only use the written direction, so "unknown" cannot be learned as a class.
+   Score = average of the two ranks. Every day the best 20; each day's list is held 7 days (7 overlapping lists, about 39 coins at once). Coins with a delisting notice, or no longer eligible, are sold.
+ MARKET. Bitcoin above its 50-day mean: three doubts: buyers do not dominate (taker-buy share 30d <= 180d); small futures accounts lean in (long/short 7d > 30d; unknown = half a vote); the exchange publishes a lot (30-day article count above 80% of the last year). 0-1 doubts 100%, 2 doubts 50%, 3 doubts 0.
+   Below it: cash, unless washed out (share of coins with negative funding, 7-day mean: 0 at 30%, full at 50%) and small accounts do not lean in.
+ Time in market 72 / 47 / 68% of days, mean exposure 61 / 37 / 57% in 2021 / 2022 / 2023; turnover 52x equity a year.
+
+DESIGN BEFORE THE AUDIT (evaluate6, 20 neighbours: each moves the model settings, label horizon 4-10 days, a random 70% of the inputs and every trading number by +-30%)
+2021-01..2023-12 primary 397.9%/yr DD -27 Sh 2.96 | neighbours median 337.8 (10th 309.4, 90th 422.2) DD -31, share>=60%: 100% | 2x cost 360.8 | +1 day 363.5 | BTC>SMA50 38.3 DD -58 | years {2021: 3145, 2022: 14, 2023: 233}
+2022-01..2023-12 primary 94.8%/yr DD -26 Sh 1.60 | neighbours median 89.4 (10th 68.3, 90th 118.2) DD -31, share>=60%: 100% | 2x cost 80.7 | +1 day 70.2 | BTC>SMA50 8.6 DD -51 | years {2022: 14, 2023: 233}
+2021-01..2021-12 primary 3152.8%/yr DD -27 Sh 4.93 | neighbours median 2374.1 (10th 1909.7, 90th 2987.3) DD -27, share>=60%: 100% | 2x cost 2896.9 | +1 day 3339.7 | BTC>SMA50 124.5 DD -25 | years {2021: 3145}
+2022-01..2022-12 primary 14.0%/yr DD -26 Sh 0.51 | neighbours median 19.0 (10th 2.5, 90th 42.9) DD -30, share>=60%: 5% | 2x cost 5.8 | +1 day -0.2 | BTC>SMA50 -50.5 DD -51 | years {2022: 14}
+2023-01..2023-12 primary 232.8%/yr DD -18 Sh 2.91 | neighbours median 205.4 (10th 164.1, 90th 252.2) DD -19, share>=60%: 100% | 2x cost 208.6 | +1 day 190.0 | BTC>SMA50 138.2 DD -11 | years {2023: 233}
+
+WALK-FORWARD COMPARISON (same dates 2020-07..2023-12, same coins; IC x100 with the next 7 days, t from 28-day blocks; best fifth minus all eligible, % a week before costs, by year 2020H2/21/22/23)
+ Rank label (what the task asked): price only IC 13.7 (9.3), information only 5.5 (4.3), both 13.8 (9.6). Best fifth only +0.2% a week (t 0.6): the rank label learns "calm coins fall less", which earns nothing for a long-only book.
+ Mean label (used):  price only 10.5 (8.8), best fifth 0.88 (3.5): 2.7/1.1/0.7/-0.1
+                     information only 1.5 (2.2), best fifth -0.05 (-0.1): -0.9/-0.5/0.2/0.6
+                     one joint model 9.9 (9.2), best fifth 0.86 (3.5): 2.3/1.3/0.6/0.0
+                     two models averaged (used) 8.2 (9.1), best fifth 0.66 (3.4): 1.1/1.0/0.6/0.1.  Against price alone: IC -2.3 (t -3.3), i.e. WORSE as a ranking.
+ Same gate, top 20, %/yr 2021 | 2022-23: price 2931 | 84, information 1596 | 102, joint 3375 | 86, two models 3153 | 95, all eligible coins 1403 | 80. The average was preferred for smoothness AFTER these were seen; the gain over price alone (11 points) is inside the noise.
+ Families left out of the information model (2021 | 2022-23, change of IC): positioning 2985 | 101, +1.0 (t 2.9, better without it); use/value 3306 | 91, -0.3 (1.2); news 2829 | 88, -0.3 (0.8); Coinbase 3065 | 83, -0.8 (2.9): the only family that helps; crosses 3428 | 93, +0.1; hours 3504 | 96, -0.3 (1.5); state inputs 2689 | 84, -0.5 (1.2).
+ Placebo, labels of another time (60/120/250 days off): 1140|38, 1283|36, 1396|71, best fifth -0.5/-0.4/-0.2% a week. So the models do learn something real, mostly from price.
+ Strongest inputs in the ridge: price: trades surge (-), range (+), size (-), volume surge (-), smooth 30-day rise (+), momentum with the trend (+), small coins when coins lead (+). Information: many articles (-), Coinbase share rising (+).
+MARKET MODEL (ridge on 14 gauges, 18 versions): FAILS. Forecast and outcome are negatively correlated in 2021 and 2022; as a gate on all coins it makes -36..45%/yr in 2021-23 (-4..67 when bitcoin must also be above its 50-day mean) against 167 for BTC>50d alone. Hence fixed votes.
+CROSSES written before looking: use grows + low funding + calm: IC 2.1 (2.0) but all of it is "calm" (2.5 alone); the coins that meet all three (2 a day) LOSE 0.7% a week against the rest (t -1.7), every year: the idea fails. Coinbase share up + open interest flat + calm: IC 4.0 (3.7), best fifth no money. See sigtab.txt, cell.txt.
+
+GATE FORMS (c2.txt, c3.txt; median of 30 neighbours, top 20 of the joint model, %/yr 2021-23 | 2022-23): no doubts 303 | 57; share of the three 293 | 82; clip (used) 349 | 88; two of three 372 | 90; without buyers 279 | 78; without small accounts 259 | 78; without news 322 | 78. All of these WITHOUT the washed-out entry: 184..265 | 25..51. The four families' own gates averaged: 248 | 54 with DD -23.
+ The washed-out entry is what makes 2022 positive (+0.61 of log-like gain against -0.40 in the uptrend part).
+
+KILL TESTS (kill.txt), %/yr 2021 | 2022-23 | 2021-23; ours 3153 | 95 | 398
+ (a) 200 random books, same gate: median 1919 | 76 | 300, 95th 2721 | 94 | 357, percentile of ours 98.5 | 95.5 | 100: PASS, the second narrowly (2022: 99, 2023 only 60). Random among coins with 3+ known values: 100 | 93.3 | 100. Picking by the number of known values: 923 | 71 | 211. Correlation of the score with it: price model 0.16, information model 0.02.
+ (b) our picks with BTC>50d 1897 | 30 | 222; always in 1324 | -31; bitcoin with our gate 168 | 40 (BTC>50d 124 | 9). Votes shifted in time by random lags: 100 | 100 | 100; only the doubts 100 | 100; only the washed-out rule 99.5 | 100 | 100; whole gate 100 | 100; coin scores shifted 97 | 97 | 97.
+ (c) cost 0.30%: 2897 | 81 | 361.   (d) one day later 3340 | 70 | 364, two days 2103 | 72 | 302, three days 1985 | 40 | 244.
+ (e) without the best 5 coins 2122 | 73 | 305; without the best 10 days 929 | 25 | 235.   (f) neighbours above: all 20 at or above 60% in 2022-23.
+ Look-ahead: weights rebuilt from files cut at 2022-08-10 and 2023-05-20 are identical (look.txt).
+ONE LOOK AT 2018-07..2020-06 (hold.txt; gate only, on all eligible coins, frozen before; coin models start in 2020-07): voted gate 5.9%/yr DD -58 (neighbours -4.6..11.8), BTC>50d -10.6, always -39.8. Better than the plain rule, but the coins themselves earned little; bitcoin alone with BTC>50d made 39.7. By part: 2018H2 -53, 2019 +20, 2020H1 +99. Nothing was changed afterwards.
+
+HOW MUCH WAS TRIED: 107 inputs inside the models (none was selected or dropped for its result) and 14 market gauges; 11 new crosses and 10 market votes tested alone; 4 labels; about 60 walk-forward fits; 18 market models; 16 + 16 gate forms; 3 list lengths x 2 holding rules x 5 scores.
+
+WORRIES
+ 1. The gate is in-sample: its votes come from the four reports on the same years. The buyers' and the news vote did nothing in 2018-2020 according to their own authors.
+ 2. 2022 is saved by about five washed-out stays (2022-01-24 +24%, 06-17 +13%, 08-31 +8%, 02-26 +6%); the 32-day stay from 2022-05-04 lost 4%. In 2023 the rule hardly acted.
+ 3. Picking faded: best fifth 1.1 / 1.0 / 0.6 / 0.1% a week; in 2023 the picks are at the 60th percentile of random ones.
+ 4. It lives from altcoins rising with bitcoin; it never holds bitcoin instead. In 2018-07..2020-06 that cost most of bitcoin's gain.
+ 5. 2022-23 without its best 10 days is 25%/yr; three days of delay cut it to 40%.
+ 6. About 39 coins, daily trades, 52x turnover, coins from 3m dollars a day: needs a program and suits small sums.
+ 7. The models need about 100 inputs from four sources every day; a source that stops becomes "middle rank" silently.

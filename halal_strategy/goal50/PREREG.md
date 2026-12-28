@@ -69,3 +69,10 @@ Round 5, second note, written before any opening (2026-12-27, about 19:35 UTC):
 - Signs and lags are written down from reasoning before a signal is compared with returns; every signal tried is counted and reported, also the failed ones. A value on row t must have been public by the close of day t (sources published a day later are shifted one more day).
 - About 25 crypto rules were opened on 2021-2026 before; this round adds at most 6. Even a pass needs the forward test.
 - What I expect: MET about 3%. USEFUL about 25%.
+Round 6, freeze (2026-12-28, about 02:10 UTC), written before 2024-2026 was opened for any of these signals:
+- Five tracks after audit (all five needed small repairs; every repair that changed a result lowered it). Neighbour median 2022-01..2023-12, %/yr: fusion 86.6, crowd 63.9, dollar 58.6, business 49.6, news 30.7. PRIMARY = fusion. The others and MIX are secondary.
+- 257 signals or signal sets were tried in all (45, 34, 28, 29, 121), plus some hundreds of gate and book variants, all on 2020-07..2023-12. These design figures are therefore inflated.
+- What the auditors found: no track picks coins clearly better than price or chance; what is new is timing, above all one rule (buy a falling market once most coins have negative funding), and it rests on about ten episodes.
+- "Random picks" for the USEFUL test = 200 books of the same number of names, renewed every 7 days among eligible coins, with the track's own daily exposure. D1 with dead coins from 2024-01 is 5.8%/yr (already known).
+- What I expect for 2024-01..2026-11: fusion 0-30%/yr, chance of MET about 4%. Known weakness, named by the builders and left unrepaired because it could not be repaired blind: every track holds altcoins, never bitcoin alone, so it suffers when bitcoin rises without them.
+- Files and md5: round6/frozen6.json. Opened once with open6.py, 20 draws.
