@@ -29,9 +29,28 @@
     if (e.source !== rep.contentWindow) return;
     if (['top', 'on', 'off'].includes(e.data?.bar) && !rep.hidden) bar.className = `bar dark top ${e.data.bar}`;
     if (e.data?.go === 'send') location.hash = '#send';
+    if (e.data?.chat) chat(e.data.chat);
     if (typeof e.data?.open !== 'string' || !e.data.open.startsWith('https://')) return;
     const a = el('a'); a.href = e.data.open; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
   });
+  // محادثة الكوتش: السؤال يجي من التقرير، والجواب من Claude على حساب اللي فاتح الرابط
+  const NO = { not_granted: 'ما أخذنا إذنك نستخدم Claude. افتح الصفحة من جديد ووافق.', rate_limited: 'سألت كثير بوقت قصير. انتظر شوي وجرب.', session_expired: 'سجل دخولك في Claude من جديد، وافتح الرابط.', refused: 'ما أقدر أجاوب على هذا. اسألني عن مباراتك.' };
+  const ask = Promise.resolve(self.claude?.use?.('sample')).catch(() => null);
+  let asking = null;
+  const chat = async c => {
+    const tell = m => rep.contentWindow?.postMessage({ chat: m }, '*'), sample = await ask;
+    if (!sample) return;
+    if (c.hello) return tell({ ready: true });
+    if (c.stop) { if (asking?.id === c.stop) asking.ac.abort(); return; }
+    asking?.ac.abort();
+    const me = asking = { id: c.id, ac: new AbortController() }, on = () => asking === me && !me.ac.signal.aborted;
+    try {
+      const r = await sample(c.turns, { cache: false, signal: me.ac.signal, onText: ({ text }) => { if (on()) tell({ id: c.id, text }); } });
+      if (on()) tell({ id: c.id, text: r.text, done: true });
+    } catch (e) {
+      if (on()) tell({ id: c.id, error: NO[e?.code] || 'ما قدرت أجاوب الحين. جرب بعد شوي.', off: /^(not_|sampling_|capability_)/.test(e?.code || '') });
+    }
+  };
   fetch('reports.json').then(r => r.json()).then(x => { reports = x; pick.replaceChildren(...x.map(r => { const o = el('option', r.title); o.value = r.id; return o; })); }).catch(() => {}).finally(show);
 
   // الأسئلة تنحفظ في متصفحك، فما تعيدها كل مرة

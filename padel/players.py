@@ -183,8 +183,14 @@ class Window:
 
     def save(self, path) -> None:
         tr = self.tracks
-        np.savez_compressed(path, t=tr.t, kps=tr.kps.astype(np.float32), xy=tr.xy.astype(np.float32), height_px=tr.height_px.astype(np.float32),
-                            look_t=self.look_t, look=self.look.astype(np.float16))
+        path = Path(path)
+        tmp = path.with_name(path.stem + ".part.npz")       # لو امتلأ الجهاز بالنص، ما يبقى ملف ناقص نحسبه خالص
+        try:
+            np.savez_compressed(tmp, t=tr.t, kps=tr.kps.astype(np.float32), xy=tr.xy.astype(np.float32), height_px=tr.height_px.astype(np.float32),
+                                look_t=self.look_t, look=self.look.astype(np.float16))
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
     @classmethod
     def load(cls, path) -> "Window":

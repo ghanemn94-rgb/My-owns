@@ -161,7 +161,21 @@ def test_plan_respects_injuries_days_and_pain(inj):
         assert len(pl["weeks"]) == 4 and all(len(w["sessions"]) == 4 for w in pl["weeks"])
         D = [d for w in pl["weeks"] for s in w["sessions"] for d in s["drills"]]
         assert D and all(inj not in d["avoid"] for d in D) and max(d["load"] for d in D) <= (1 if pain else 2)
+        ids = {d["id"] for d in D}
+        if inj in plan.CARE:        # تقوية المكان المصاب بدون ألم بس. ومع الألم هذا شغل المختص
+            assert (plan.CARE[inj] in ids) == (not pain)
+        if pain and inj in plan.ARM:
+            assert not any(d.get("hit") for d in D)
         assert all(s["drills"] for w in pl["weeks"] for s in w["sessions"]) and any("مختص" in n for n in pl["notes"])
+
+
+def test_running_and_hitting_drills_respect_the_joint_they_load():
+    D = plan.drills()
+    for k in ("net_advance", "side_shuffle", "ladder_feet", "intervals", "no_mans_land"):
+        assert {"knee", "ankle", "calf_achilles"} <= set(D[k]["avoid"]), k
+    for k in ("rally_20", "half_power", "return_low", "serve_target", "bandeja_slow", "smash_choice", "volley_deep"):
+        assert {"elbow", "wrist"} <= set(D[k]["avoid"]) and D[k]["hit"], k
+    assert METRICS["overhead_contact_h"][2] == "info"      # ما نقول لأحد كتفه تعبان ارفع أعلى
 
 
 def test_plan_keeps_the_priority_but_varies_the_rest():
@@ -185,7 +199,11 @@ def _api(stop="end_turn", parsed=True, model="claude-opus-5-6", out=1000):
     def parse(**k):
         calls.append(k)
         return NS(model=model, usage=u, stop_reason=stop, parsed_output="ok" if parsed else None)
-    return NS(beta=NS(messages=NS(parse=parse)), calls=calls)
+
+    def create(**k):
+        calls.append(k)
+        return NS(model=model, usage=u, stop_reason=stop, content=[NS(type="thinking", thinking=""), NS(type="text", text=" لف كتفك بدري. ")] if parsed else [])
+    return NS(beta=NS(messages=NS(parse=parse, create=create)), calls=calls)
 
 
 def test_budget_never_exceeded_and_refusal_handled():
@@ -206,6 +224,27 @@ def test_budget_never_exceeded_and_refusal_handled():
     k = _api()
     Claude(Budget(6), k).ask("s", [], RallyReview, 2000, "medium", 2000)
     assert k.calls[0]["fallbacks"] == "default" and "temperature" not in k.calls[0]
+
+
+def test_chat_reply_goes_through_the_same_budget():
+    k, b, turns = _api(), Budget(6), [dict(role="user", content="وش أركز عليه؟")]
+    assert Claude(b, k).say("s", turns, 2000, "low", 2000) == "لف كتفك بدري."
+    assert b.spent > 0 and k.calls[0]["messages"] == turns and k.calls[0]["output_config"] == {"effort": "low"} and "output_format" not in k.calls[0]
+    with pytest.raises(CoachError):
+        Claude(Budget(6), _api("max_tokens", parsed=False)).say("s", turns, 2000, "low", 2000)
+    with pytest.raises(OverBudget):
+        Claude(Budget(0.001), k).say("s", turns, 2000, "low", 2000)
+
+
+def test_chat_turns_must_alternate_and_end_with_a_question():
+    from padel.coach import chat
+    q, a = dict(role="user", content="س"), dict(role="assistant", content="ج")
+    assert chat.check([q]) == [q] and chat.check([a, q]) == [q]
+    long = chat.check([q, a] * 30 + [q])
+    assert len(long) <= chat.MAX_TURNS and long[0] == q and long[-1] == q
+    for bad in ([], [q, a], [q, q, q], [dict(role="user", content="  ")]):
+        with pytest.raises(ValueError):
+            chat.check(bad)
 
 
 def test_clip_spans_cover_evidence():

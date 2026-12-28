@@ -10,6 +10,7 @@ import secrets
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlparse
 
 import cv2
@@ -20,7 +21,8 @@ from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from padel import benchmark, clips, config, ingest
-from padel.coach.claude import available
+from padel.coach import chat
+from padel.coach.claude import Budget, Claude, CoachError, OverBudget, available
 from padel.coach.progress import before_after, closer
 from padel.coach.schema import BETTERS, CAUSES
 from padel.court import EDGES, LINES, POINT_LABELS, POINTS, Court, fit
@@ -63,6 +65,15 @@ class Fix(BaseModel):
     new: str = Field(max_length=30)
 
 
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=8000)
+
+
+class Ask(BaseModel):
+    turns: list[Turn] = Field(min_length=1, max_length=chat.MAX_TURNS + 1)
+
+
 def create_app(worker_args: dict | None = None, start_worker: bool = True) -> FastAPI:
     db = DB()
     worker = Worker(db, **(worker_args or {}))
@@ -81,7 +92,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         worker.stop()
 
     app = FastAPI(lifespan=life, docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.db, app.state.worker = db, worker
+    app.state.db, app.state.worker, app.state.chat = db, worker, Claude
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     env = render.env([HERE / "templates"])
     env.filters["day"] = render.day
@@ -297,7 +308,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         if m["status"] == "setup":
             return RedirectResponse(f"/m/{mid}/setup", 303)
         if m["status"] == "done" and (r := f.read_json("report.json")):
-            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, can_fix=f.has("reviews_final.json"), ai_on=available(), talk=worker.talk_state(owner, mid)))
+            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, can_fix=f.has("reviews_final.json"), ai_on=available(), talk=worker.talk_state(owner, mid), chat=chat.pack(r) if available() else None))
         return page("wait.html", m=m, p=p, has_video=f.has("video.mp4"))
 
     @app.get("/m/{mid}/status")
@@ -420,6 +431,33 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         if worker.talk_state(owner, mid)["state"] != "working":
             worker.ask_talk(owner, mid)
         return RedirectResponse(f"/m/{mid}", 303)
+
+    chats: dict[str, tuple[float, Budget]] = {}       # اللي انصرف على محادثة كل مباراة
+
+    @app.post("/m/{mid}/ask")
+    def ask_coach(mid: str, b: Ask):
+        m, f = need(mid)
+        r = f.read_json("report.json")
+        if m["status"] != "done" or not r:
+            raise HTTPException(409, "التقرير مو جاهز")
+        if not available():
+            raise HTTPException(409, "محادثة الكوتش تحتاج مفتاح Claude.")
+        turns = [t.model_dump() for t in b.turns]
+        if len(turns[-1]["content"]) > chat.MAX_ASK:
+            raise HTTPException(400, "سؤالك طويل. اختصره شوي.")
+        if mid not in chats:
+            past = f.read_json("chat.json", {}).get("usd", 0.0)
+            chats.setdefault(mid, (past, Budget(max(0.0, config.CHAT_USD - past))))
+        past, budget = chats[mid]
+        try:
+            return {"text": chat.reply(app.state.chat(budget), r, turns)}
+        except OverBudget:
+            raise HTTPException(429, "خلصت أسئلة هذي المباراة. ارفع مباراة جديدة ونكمل.")
+        except (CoachError, ValueError) as e:
+            raise HTTPException(502 if isinstance(e, CoachError) else 400, str(e))
+        finally:
+            if db.match(owner, mid):
+                f.write_json("chat.json", {"usd": round(past + budget.spent, 5)})
 
     @app.get("/m/{mid}/pdf")
     def pdf(mid: str):

@@ -6,7 +6,7 @@ from datetime import date
 from typing import Callable
 
 from .. import benchmark, clips
-from ..profile import FREQ, GOALS, OTHER_SPORT
+from ..profile import FREQ, GOALS, INJURIES, OTHER_SPORT
 from ..shots import LABELS
 from ..storage import MatchFiles
 from . import facts as F
@@ -99,7 +99,7 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
         spans={e: clips.span(A, e) for it in d["strengths"] + d["priorities"] + d["strokes"] + d["tactics"] for e in it["evidence"]},
         points=[dict(id=x["id"], t0=x["t0"], t1=x["t1"], n=len(x["shots"]), won=None if not T else True if x["id"] in T["won"] else False if x["id"] in T["lost"] else None,
                      note=R.get(x["id"], {}).get("comment", "")) for x in A["rallies"]],
-        labels=LABELS, cost=round(client.budget.spent, 3) if client else 0.0, sensor=A.get("sensor"),
+        labels=LABELS, injuries=[INJURIES[i] for i in profile.get("injuries") or []], pain_now=bool(profile.get("pain_now")), cost=round(client.budget.spent, 3) if client else 0.0, sensor=A.get("sensor"),
         source=benchmark.pro()["source"], pro_clips=benchmark.CLIPS,
     )
     files.write_json("report.json", out)

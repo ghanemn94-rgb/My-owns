@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from ..coach import chat
 from ..ingest import probe
 from ..storage import MatchFiles
 from . import render
@@ -15,7 +16,7 @@ from . import render
 MAX_FILE = 30 * 1024**2      # حد الملف الواحد على الرابط الخاص 32 ميقا، ونخلي هامش
 AUDIO_BPS = 64_000
 FULL_BPS = 900_000           # أقل من كذا والصورة ما تنفع
-SHARED = ("fonts.css", "theme.css", "ui.css", "report.css", "cover.js", "report.js", "fonts", "brand/icon.svg", *(f"brand/{n}.webp" for n in ("ball-s", "coach-tall", "coach-wide", "court", "court-wide", "racket", "wall")))
+SHARED = ("fonts.css", "theme.css", "ui.css", "report.css", "cover.js", "report.js", "chat.js", "fonts", "brand/icon.svg", *(f"brand/{n}.webp" for n in ("ball-s", "coach-tall", "coach-wide", "court", "court-wide", "racket", "wall")))
 
 
 def _merge(spans: list[tuple[float, float]], end: float) -> list[tuple[float, float]]:
@@ -89,6 +90,6 @@ def export(files: MatchFiles, dst: Path, static: str = "static", note: str = "",
         talk = dict(state="ready", v=1, s=round(probe(dst / "coach.mp4").duration))
     at = _film(files.path("video.mp4"), r, dst / "play.mp4", limit)
     r["spans"] = {k: s if s and at(s[0]) != "" else None for k, s in r["spans"].items()}
-    page = render.html(r, base=static, static=True, note=note, talk=talk, at=at, clip_url=lambda c: f"clips/{c}.mp4", poster=lambda c: f"clips/{c}.jpg")
+    page = render.html(r, base=static, static=True, note=note, talk=talk, at=at, chat=chat.pack(r, at, rules=True), clip_url=lambda c: f"clips/{c}.mp4", poster=lambda c: f"clips/{c}.jpg")
     (dst / "index.html").write_text(re.sub(r"\n\s*\n+", "\n", page), encoding="utf-8")
     return dst / "index.html"

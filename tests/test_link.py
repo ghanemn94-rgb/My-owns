@@ -34,6 +34,14 @@ def local_files(folder: Path) -> set[str]:
     return {u for u in re.findall(r'(?:src|srcset|href|poster|data-src|data-v|data-video)="([^"#]+)"', h) if not u.startswith(("http", "data:"))}
 
 
+def chat_data(page: str) -> dict:
+    return json.loads(re.search(r'id="cdata">(.*?)</script>', page, re.S)[1])
+
+
+def refs_names(refs: set[str]) -> set[str]:
+    return {u.split("?")[0].split("/")[-1] for u in refs}
+
+
 def test_exported_report_needs_no_server(done, tmp_path):
     *_, f, _ = done
     out = tmp_path / "out"
@@ -41,7 +49,9 @@ def test_exported_report_needs_no_server(done, tmp_path):
     refs = local_files(out)
     assert refs and all(not u.startswith("/") and (out / u.split("?")[0]).is_file() for u in refs), refs
     assert "نموذج ببيانات تجريبية" in page and "clips/c01.mp4" in page
-    for gone in ("/share", "/report.pdf", "<form", 'action="', f.dir.name):      # أزرار تحتاج السيرفر، ورقم المباراة
+    assert "chat.js" in refs_names(refs) and 'class="askc" data-chat hidden' in page
+    assert "قواعد ما تنكسر" in chat_data(page)["rules"]
+    for gone in ("/share", "/report.pdf", "<form method", 'action="', f.dir.name):      # أزرار تحتاج السيرفر، ورقم المباراة
         assert gone not in page, gone
 
 

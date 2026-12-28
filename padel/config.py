@@ -13,6 +13,7 @@ DEFAULT_OWNER = "local"
 
 CLAUDE_MODEL = os.environ.get("PADEL_CLAUDE_MODEL", "claude-opus-5-6")
 BUDGET_USD = float(os.environ.get("PADEL_BUDGET_USD", "6"))
+CHAT_USD = float(os.environ.get("PADEL_CHAT_USD", "0.5"))      # محادثة الكوتش لكل مباراة
 
 PROXY_WIDTH = 1920
 PROXY_FPS = 30

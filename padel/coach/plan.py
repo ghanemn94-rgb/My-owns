@@ -9,7 +9,8 @@ from pathlib import Path
 import yaml
 
 WARMUP = "إحماء 8 دقايق: مشي سريع، حركة كتف وورك، وتبادل كرات هادي."
-CARE = {"shoulder": "cuff_band", "back": "core_antirot", "calf_achilles": "bike_intervals", "ankle": "core_antirot", "knee": "chair_touch"}
+CARE = {"shoulder": "cuff_band", "elbow": "forearm_slow", "wrist": "forearm_slow", "back": "core_antirot", "calf_achilles": "bike_intervals", "ankle": "core_antirot", "knee": "chair_touch"}
+ARM = {"shoulder", "elbow", "wrist"}
 WEEKS = [("نثبت الأساس", 0.8), ("نزيد التكرار", 1.0), ("نحطها تحت ضغط اللعب", 1.15), ("نخفف ونقيس", 0.7)]
 
 
@@ -31,10 +32,12 @@ def lesson(p: dict, analysis: dict) -> dict | None:
 
 
 def allowed(profile: dict) -> dict[str, dict]:
-    """نستبعد اللي يضغط على إصابتك، والحمل العالي مع الألم أو إذا الحمل على المفاصل يحتاج انتباه."""
-    inj, gentle = set(profile.get("injuries") or []), careful(profile)
-    top = 1 if profile.get("pain_now") else 2 if gentle else 3
-    return {k: d for k, d in drills().items() if not inj & set(d["avoid"]) and d["load"] <= top}
+    """نستبعد اللي يضغط على إصابتك، والحمل العالي مع الألم أو إذا الحمل على المفاصل يحتاج انتباه.
+    واللي يحس بألم الحين: ما نعطيه تقوية لنفس المكان، ولا ضرب كرة إذا الألم في يده. هذا شغل المختص."""
+    inj, gentle, pain = set(profile.get("injuries") or []), careful(profile), bool(profile.get("pain_now"))
+    top = 1 if pain else 2 if gentle else 3
+    out = {CARE[i] for i in inj if pain and i in CARE}
+    return {k: d for k, d in drills().items() if not inj & set(d["avoid"]) and d["load"] <= top and k not in out and not (pain and inj & ARM and d.get("hit"))}
 
 
 def careful(profile: dict) -> bool:
@@ -57,7 +60,7 @@ def _pool(chosen: list[str], ok: dict[str, dict], size: int = 5) -> list[str]:
 def build(priorities: list[dict], profile: dict, fatigue: dict) -> dict:
     ok = allowed(profile)
     days = profile.get("train_days") or 2
-    pools = [[d for d in p["drills"] if d in ok] or match_drills("consistency", profile) for p in priorities]
+    pools = [[d for d in p["drills"] if d in ok] or match_drills("consistency", profile) or [d for d in ("shadow_prep",) if d in ok] for p in priorities]
     pools = [_pool(p, ok) for p in pools]
     turn = [0] * len(pools)       # كل أولوية تكمل من التمرين اللي وقفت عنده
     extra = [CARE[i] for i in profile.get("injuries") or [] if CARE.get(i) in ok]

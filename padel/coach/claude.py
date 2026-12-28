@@ -72,22 +72,35 @@ class Claude:
         self.client = client or anthropic.Anthropic(max_retries=4, timeout=300)
 
     def ask(self, system: str, content: list[dict], schema: type[T], max_tokens: int, effort: str, est_input: int) -> T:
-        """طلب واحد بشكل محدد. لو رفض النموذج الأساسي، الخدمة نفسها تحوله لنموذج بديل (fallbacks)."""
+        """طلب واحد بشكل محدد."""
+        r = self._send("parse", system, [{"role": "user", "content": content}], max_tokens, effort, est_input, output_format=schema)
+        if r.stop_reason != "end_turn" or r.parsed_output is None:
+            raise CoachError(f"رد المحلل ما اكتمل ({r.stop_reason}).")
+        return r.parsed_output
+
+    def say(self, system: str, turns: list[dict], max_tokens: int, effort: str, est_input: int) -> str:
+        """رد مكتوب في محادثة."""
+        r = self._send("create", system, turns, max_tokens, effort, est_input)
+        text = "".join(b.text for b in r.content if b.type == "text").strip()
+        if not text:
+            raise CoachError(f"الرد ما اكتمل ({r.stop_reason}).")
+        return text
+
+    def _send(self, how: str, system: str, messages: list[dict], max_tokens: int, effort: str, est_input: int, **kw):
+        """لو رفض النموذج الأساسي، الخدمة نفسها تحوله لنموذج بديل (fallbacks)."""
         i, o = PRICES.get(self.model, WORST)
         held = self.budget.hold((est_input * i * 1.25 + max_tokens * o) / 1e6)
         cost = 0.0
         try:
-            r = self.client.beta.messages.parse(
+            r = getattr(self.client.beta.messages, how)(
                 model=self.model, max_tokens=max_tokens, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
                 system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-                messages=[{"role": "user", "content": content}], output_format=schema, output_config={"effort": effort},
+                messages=messages, output_config={"effort": effort}, **kw,
             )
             cost = usd(r.model, r.usage)
             if r.stop_reason == "refusal":
                 raise CoachError("المحلل رفض هذا الجزء.")
-            if r.stop_reason != "end_turn" or r.parsed_output is None:
-                raise CoachError(f"رد المحلل ما اكتمل ({r.stop_reason}).")
-            return r.parsed_output
+            return r
         except ValidationError as e:
             cost = cost or held  # ما نعرف التكلفة الفعلية، فنحسب الأسوأ
             raise CoachError("رد المحلل بشكل غير متوقع.") from e

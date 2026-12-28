@@ -7,7 +7,7 @@
 {% block body %}
 {% if not players %}
 <div class="intro live">{{ brand.orb(base) }}<div><h1>صوّر مباراتك، ونقول لك وش تحسّن</h1>
-<p class="lead">ترفع الفيديو، تجاوب على كم سؤال، ويطلع لك تقرير بمستواك وأخطائك ومقاطعها وخطة 4 أسابيع. والمقارنة بمحترف يلعب في جهتك.</p>
+<p class="lead">ترفع الفيديو، تجاوب على كم سؤال، {% if ai() %}ويطلع لك تقرير بمستواك وأخطائك ومقاطعها وخطة 4 أسابيع. والمقارنة بمحترف يلعب في جهتك.{% else %}ويطلع لك تقرير بأرقام حركتك ومكانك في الملعب مقارنة بمحترف يلعب في جهتك، وخطة 4 أسابيع. المستوى والأخطاء يحتاجون مفتاح Claude.{% endif %}</p>
 <p class="actions"><a class="btn hot" href="/players/new">ابدأ</a><a class="btn" href="/guide">كيف أصور؟</a></p></div></div>
 {% else %}
 {% if matches %}{% set top = matches[0] if matches[0].status == 'done' %}{% if top %}<a class="latest shot dark" href="/m/{{ top.id }}"><img src="{{ base }}/brand/wall.webp" width="1152" height="896" alt="">{{ lvl(top) }}<b>{{ top.summary.headline }}</b><span class="mut">{{ names[top.player_id] }}، {{ top.created_at|day }}</span></a>{% endif %}

@@ -78,7 +78,11 @@ def make_proxy(src: Path, dst: Path, info: Info, tick: Callable[[float], None] =
                 raise
         if p.returncode:
             err.seek(0)
-            raise BadVideo("ما قدرنا نقرأ الفيديو. جرب ملف ثاني أو صدّره من جديد.") from RuntimeError(err.read()[-500:])
+            why = err.read()[-500:]
+            tmp.unlink(missing_ok=True)
+            if "No space left" in why:
+                raise BadVideo("مساحة الجهاز ممتلئة. فضّ مساحة وجرب من جديد، والفيديو سليم.")
+            raise BadVideo("ما قدرنا نقرأ الفيديو. جرب ملف ثاني أو صدّره من جديد.") from RuntimeError(why)
     tmp.replace(dst)
     return dst
 
