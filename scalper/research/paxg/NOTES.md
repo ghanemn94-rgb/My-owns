@@ -2,7 +2,7 @@
 
 Owner's wish: trade PAXG and nothing else, 0.3 % a day. Main case: Binance spot, long or cash, own money, 7.5-15 bp a side.
 
-**Result: no trading rule for PAXG alone survived. 0.3 % a day: no.** What is left is holding PAXG with a constant share the owner can bear (Freeze 9, rule 4).
+**Result: no trading rule for PAXG alone passed its final test. 0.3 % a day: no.** One effect is real but small and comes in bursts (careless buyers on Kraken, rounds 5 to 7 below); it failed its test by one day and is watched on paper. What is left is holding PAXG with a constant share the owner can bear (Freeze 9, rule 4).
 
 | test (period never used before) | rule | result |
 |---|---|---|
@@ -40,11 +40,25 @@ Design to 2026-06, rules hashed, one look at 2026-07..11 (months already used fo
 
 What this does and does not show: no rule tested here, and nothing found in the published record, gives .3 %/day on PAXG after costs. It is not a proof that nobody can.
 
-## Forward test
+## Round 5: other venues, pairs and contracts (design to 2026-06, rules hashed, one look at 2026-07-01..12-26)
+* Large venues (`round5_liquid.md`: Kraken, Coinbase, OKX, Binance USDC): 13 frozen rules, none passed. The gaps shrank after February 2026.
+* Small venues (`round5_thin.md`): HTX is a trap (PAXG withdrawals prohibited, spread about 280 bp, all prints in the middle by a bot). Indodax +.048 %/day over holding, t 1.6-2.3 with nine looks, at most about 1 USD a day, fading: not proven. Bitso: a few spikes.
+* Pairs (`round5_pairs.md`): a sell order 250 bp over fair in Kraken's PAXG/ETH passed (+.058 careful, +.083 central %/day on 1,000 USD, t 3.0), confirmed by a second program. KuCoin PAXG-BTC also passed by the letter and was dropped: EU ban on its operator since 2026-12-18, half of the gain on three days.
+* Contracts (`round5_perps.md`): no frozen rule passed. A funding pair between two venues gave .0365 %/day in the look, realistic .02-.035, small capacity, venue risk.
+
+## Round 6 and 7: the careless-buyer order on Kraken
+* Repaired on used data (`round6_design.md`): fair price from Kraken itself instead of Binance (10 October 2025 turned from -8.3 % into a gain), margin = fees + 1 %, up to 10 minutes of patience for the buy-back. Known data 2024-07..2026-12, 1,000 USD: careful +.099 (tiers) / +.051 (dearest fee) %/day.
+* How Kraken works (`round6_market.md`): post-only orders and re-pricing are allowed, volume counts at once, market buys are cut 5 % above the price, 176 thin pairs lost their order book in November 2026, terms allow undoing trades made in error (no case found for a bad price).
+* Independent rebuild (`round6_rebuild.md`): 137 of 138 fills the same; two faults that would have flattered old years were repaired before the freeze.
+* Freeze 11, 2019-11..2024-06 opened once: **FAIL** by one day (-5.43 %, limit -5 %); mean +.164 / +.089 %/day, but nearly nothing from April 2022 to June 2024. Details and the attack on the result: `../freeze/RESULT11.md`, `round7_count.md`, `round7_regime.md`, output `results/paxg_open11.txt`.
+* Freeze 12: forward test `scalper/paxg/kraken.py` from 2026-12-29.
+* About 11,500 further settings were tried in rounds 5 and 6 together (4,600 + 3,700 + 509 + 2,300 + 450).
+
+## Forward test of the Binance rules
 `scalper/paxg/forward.py`, rules and verdict in `../freeze/FREEZE10.md`, counted from 2026-12-28, judged on the first 182 days. It repairs the fill defect of core.py.
 
 ## Data notes
 * No clean data are left for PAXG. Any new idea can only be proven forward on paper.
 * The London fix series 1970-2009 is an unofficial public copy of a series FRED withdrew. It is not stored here. One researcher first pulled about 10,700 daily values from the World Gold Council chart service, then read that this history needs a licence, deleted them and used them for nothing.
-* Holding table: `results/paxg_hold.txt` (`hold.py`). Reports of all researchers: `round1_*` to `round4_*`. Round 1 and 2 texts were written before Freeze 7: their good numbers for the premium effect describe a market that no longer exists.
+* Holding table: `results/paxg_hold.txt` (`hold.py`). Reports of all researchers: `round1_*` to `round7_*`. Round 1 and 2 texts were written before Freeze 7: their good numbers for the premium effect describe a market that no longer exists.
 * The scripts read data from a temporary folder and are kept as a record, not as a product.

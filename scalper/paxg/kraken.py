@@ -4,9 +4,9 @@
     python3 -m scalper.paxg.kraken --from 2026-12-01 --to 2026-12-10    # old days, only to see that it works
 
 Reads Kraken's public trades (PAXG/ETH, PAXG/USD, and ETH/USD around the moments that matter) and Binance's public ETH minutes, which only tell where to look.
-Kraken allows about one request a second: count about 10 s for every day of the test, once; what was read is kept. Rule: ../research/freeze/rule11.py, verdict: ../research/freeze/FREEZE12.md.
+Kraken allows about one request a second: count about a minute for every day of the test, once (a month takes about half an hour); what was read is kept. Rule: ../research/freeze/rule11.py, verdict: ../research/freeze/FREEZE12.md.
 Do not change them. The result is always counted from the first day, so it does not matter when it is run."""
-import argparse, datetime as dt, os
+import argparse, datetime as dt, os, warnings
 import numpy as np
 from . import forward as fw
 from ..research.freeze import rule11 as rule
@@ -68,6 +68,7 @@ def main():
     p.add_argument("--from", dest="a", type=day, default=day(START)); p.add_argument("--to", dest="b", type=day); p.add_argument("--account", type=float, default=1000.); p.add_argument("--data", default=os.path.join(os.path.expanduser("~"), ".cache", "paxg_kraken"))
     o = p.parse_args(); os.makedirs(o.data, exist_ok=True); y = dt.datetime.now(dt.timezone.utc).date() - D1; b = min(o.b or y, y)
     if b < o.a: return print(f"الاختبار يبدأ {o.a}. لا يوجد يوم مكتمل بعد، شغّله لاحقًا.")
+    warnings.simplefilter("ignore", RuntimeWarning)        # with less than two weeks there is no t by week
     R = test(prints(o.a, b, o.data), o.a, b, o.account); real = o.a == day(START)
     print(f"PAXG على Kraken | {o.a} -> {b} | حساب {o.account:,.0f} دولار | زيادة فوق المسك" + ("" if real else "   (تجربة تشغيل على أيام أخرى، وليست الاختبار الرسمي)"))
     for c, f, name in LINES:

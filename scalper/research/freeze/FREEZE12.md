@@ -12,3 +12,5 @@ Written on 2026-12-28, before the result of Freeze 11 was known. Script: `scalpe
 **What to expect:** the auditor's estimate for 1,000 USD is +.03 to +.07 %/day, 10-20 USD a month, with one month in three without any trade. A half-year with no sweep at all would be a mean of 0 and counts as failed: March to July 2026 was such a time. .3 %/day is not expected.
 
 **What it cannot show:** whether our order would really have stood first in the book, whether Kraken takes the pair out of its order book (it did that to 176 thin pairs in November 2026), and what happens when the exchange stops. If PAXG/ETH stops trading, the test ends as failed.
+
+**Note, 2026-12-28, after Freeze 11 was known and before the first day of this test:** the running time in the help text was corrected and a harmless warning for very short periods was silenced; the hash of `kraken.py` was renewed. Rule, lines and verdict are untouched. Tried online on 2026-12-03..05: same trades as the stored data.
