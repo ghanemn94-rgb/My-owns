@@ -1,0 +1,7 @@
+"""AFTER the opening, so it proves nothing: the model's coins only while coins beat bitcoin (equal-weight index of eligible coins over BTC above its own n-day mean), bitcoin otherwise, cash when the market rule says cash."""
+import os,sys; R=os.path.dirname(os.path.abspath(__file__)); os.environ['COINS_DIR']=R+'/sealed'; sys.path[:0]=[R,R+'/lib']; import numpy as np,pandas as pd,coins; from coins import stats,yearly
+D=coins.load(); w=np.load('opened/fusion_w.npz')['w'].astype(float); w/=np.maximum(w.sum(1,keepdims=True),1); e=w.sum(1); r=pd.DataFrame(D.C).pct_change(fill_method=None).values; E=np.vstack([D.EL[:1],D.EL[:-1]]).copy(); E[:,D.btc]=False; x=pd.Series(np.nan_to_num(np.nanmean(np.where(E,r,np.nan),1))-np.nan_to_num(r[:,D.btc])); L=np.log1p(x.clip(-.9)).cumsum(); up=pd.Series(D.C[:,D.btc]); f=lambda n:f"{stats(n)['cagr']:.0f}% DD {stats(n)['dd']:.0f}"
+W=[('2021-01-01','2023-12-31'),('2024-01-01','2026-11-30'),('2021-01-01','2026-11-30'),('2022-01-01','2026-11-30')]; print('windows',[a[:4]+'-'+b[:4] for a,b in W])
+for n in(20,30,50,70,100):
+    lead=(L>L.rolling(n).mean()).values; V=w*lead[:,None]; V[:,D.btc]+=e*~lead; b=(up>up.rolling(50).mean()).values*1.; V2=w*(lead*(b>0))[:,None]; V2[:,D.btc]+=b*(1-V2.sum(1))
+    print(n,'model or bitcoin, model timing',[f(coins.sim(D,V,a,z,band=.005)) for a,z in W],'| bitcoin 50-day timing',[f(coins.sim(D,V2,a,z,band=.005)) for a,z in W],yearly(coins.sim(D,V,'2021-01-01','2026-11-30',band=.005)) if n==50 else '')
