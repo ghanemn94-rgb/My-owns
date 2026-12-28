@@ -32,7 +32,7 @@ from padel.profile import MATCH_QUESTIONS, PLAYER_QUESTIONS, MatchContext, Profi
 from padel.report import render
 from padel.shots import LABELS
 from padel.storage import MatchFiles
-from padel.view import GRADES, grade
+from padel.view import COURT_SURE, GRADES, MIN_MATCH_S, auto_conf, check_court, grade
 
 from . import md
 from .jobs import MAX_BYTES, Worker, check_space, drive_id
@@ -55,6 +55,8 @@ class Tap(BaseModel):
 class Setup(BaseModel):
     court_points: dict[str, tuple[float, float]] = {}
     no_court: bool = False
+    court_ok: bool = False      # اللاعب قارن الخطوط بنفسه
+    sure: bool = False          # نبهناه إن الخطوط ما طابقت، واختار يكمل
     tap: Tap
 
 
@@ -333,21 +335,22 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         if not v:
             return RedirectResponse(f"/m/{mid}", 303)
         w, h = v["size"]
-        old = m["setup"].get("court_points") or {}
+        old, auto, conf = m["setup"].get("court_points") or {}, Court.from_dict(v["court"]) if v["court"] else None, auto_conf(v)
         if old:
-            pts, conf = old, 1.0
-        elif v["court"] and v["court_conf"] >= 0.55:
-            c = Court.from_dict(v["court"])
-            pts = {k: c.to_px([POINTS[k]])[0].tolist() for k in HANDLES}
-            conf = v["court_conf"]
+            pts, state = old, "mine"
+        elif auto and conf >= 0.1:
+            pts, state = {k: auto.to_px([POINTS[k]])[0].tolist() for k in HANDLES}, "sure" if conf >= COURT_SURE else "guess"
         else:
-            pts = dict(zip(HANDLES, [[0.3 * w, 0.3 * h], [0.7 * w, 0.3 * h], [0.88 * w, 0.75 * h], [0.12 * w, 0.75 * h]]))
-            conf = 0.0
-        pts = {k: [min(max(p[0], 0.01 * w), 0.99 * w), min(max(p[1], 0.01 * h), 0.99 * h)] for k, p in pts.items()}
+            pts, state = dict(zip(HANDLES, [[0.3 * w, 0.3 * h], [0.7 * w, 0.3 * h], [0.88 * w, 0.75 * h], [0.12 * w, 0.75 * h]])), "none"
+        # العدسة الواسعة تقص أطراف خط الإرسال القريب، فنترك حول الصورة مكان للنقاط اللي برا
+        out = max([0.0] + [max(-p[0], p[0] - w) / w for p in pts.values()])
+        pad = round(min(max(0.05, out + 0.04), 0.3), 3)
+        pts = {k: [min(max(p[0], (0.01 - pad) * w), (0.99 + pad) * w), min(max(p[1], 0.01 * h), 0.99 * h)] for k, p in pts.items()}
         data = dict(id=mid, size=[w, h], duration=v["duration"], t=t if t is not None else v["pick_time"], points=pts, labels=POINT_LABELS, model=POINTS, lines=LINES, edges=EDGES,
-                    fixed=v["fixed"], again=bool(m["setup"]), no_court=bool(m["setup"].get("no_court")) or not v["fixed"])
-        g = grade(v["duration"], v["fixed"], Court.from_dict(v["court"]) if v["court"] else None, (w, h))
-        return page("setup.html", m=m, v=v, data=data, conf=conf, grade=g)
+                    pad=pad, ok=bool(m["setup"].get("court_ok")), fixed=v["fixed"], again=bool(m["setup"]), no_court=bool(m["setup"].get("no_court")) or not v["fixed"])
+        known = fit(old, (w, h)) if len(old) >= 4 else auto if state == "sure" else None
+        g = grade(v["duration"], v["fixed"], known, (w, h)) if known or not v["fixed"] or v["duration"] < MIN_MATCH_S else None
+        return page("setup.html", m=m, v=v, data=data, state=state, grade=g)
 
     @app.post("/m/{mid}/setup")
     def setup_save(mid: str, s: Setup):
@@ -355,14 +358,23 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         if m["status"] in ("uploading", "running", "queued") or not f.has("view.json"):
             raise HTTPException(409, "الفيديو مو جاهز")
         v = f.read_json("view.json")
+        pts, was = {k: list(p) for k, p in s.court_points.items()}, m["setup"]
+        same = was.get("court_points") == pts and bool(was.get("no_court")) == s.no_court
+        conf = was.get("court_conf") if same else None
         if not s.no_court:
             try:
-                fit(s.court_points, tuple(v["size"]))
+                court = fit(s.court_points, tuple(v["size"]))
             except ValueError as e:
                 raise HTTPException(422, str(e))
-        same = m["setup"].get("court_points") == {k: list(p) for k, p in s.court_points.items()}
-        taps = [t for t in (m["setup"].get("taps") or []) if abs(t["t"] - s.tap.t) > 1.0] + [s.tap.model_dump()]
-        db.update_match(owner, mid, setup=dict(court_points={k: list(p) for k, p in s.court_points.items()}, no_court=s.no_court, taps=taps))
+            if not (s.court_ok or same and was.get("court_ok")):
+                raise HTTPException(422, "قارن الخطوط بخطوط الملعب، وعلّم إنك تأكدت.")
+            if conf is None:
+                conf = check_court(f.path("court.jpg"), court, v)
+            if not same and conf is not None and conf < COURT_SURE and not s.sure:
+                return JSONResponse(dict(doubt=True, error="الخطوط ما طابقت خطوط الملعب في الصورة. تأكد إن الخط البعيد على الأرض ورا الشبكة، مو على الشريط الأبيض فوقها. "
+                                         "عدّل النقاط، أو كمّل ونكتب أرقام التمركز تقريبية."), 422)
+        taps = [t for t in (was.get("taps") or []) if abs(t["t"] - s.tap.t) > 1.0] + [s.tap.model_dump()]
+        db.update_match(owner, mid, setup=dict(court_points=pts, no_court=s.no_court, court_ok=not s.no_court, court_conf=conf, taps=taps))
         if not same:
             for q in f.path("tracks").glob("*.npz") if f.path("tracks").exists() else []:
                 q.unlink()

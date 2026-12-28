@@ -32,7 +32,7 @@ def prepare(files: MatchFiles, src: Path, tick: Tick = lambda s, p: None) -> dic
     if not proxy.exists():
         ingest.make_proxy(src, proxy, info, lambda p: tick("نجهز الفيديو", 0.05 + 0.8 * p))
     tick("نقيّم التصوير", 0.87)
-    q = view.inspect(proxy, ingest.probe(proxy))
+    q = view.inspect(proxy, ingest.probe(proxy), bg_to=files.path("court.jpg"))
     q["source"] = dict(width=info.width, height=info.height, fps=round(info.fps, 1), has_audio=info.has_audio, vfr=info.vfr)
     q["duration"] = round(info.duration, 1)
     if q["source"]["fps"] < 25 and not any("اللقطات" in n for n in q["notes"]):

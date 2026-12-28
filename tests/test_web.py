@@ -134,12 +134,40 @@ def test_setup_is_validated_and_restart_resumes(ctx, tmp_path):
     line = {k: [100 * (i + 1), 100] for i, k in enumerate(data["points"])}
     assert c.post(f"/m/{mid}/setup", json=dict(court_points=line, tap=dict(t=60, x=.5, y=.5))).status_code == 422
     assert c.post(f"/m/{mid}/setup", json=dict(court_points=data["points"], tap=dict(t=60, x=5, y=.5))).status_code == 422
+    assert "ما لقينا خطوط الملعب" in page.text and "تصويرك فئة" not in page.text
     r = c.post(f"/m/{mid}/setup", json=dict(court_points=data["points"], tap=dict(t=60, x=.5, y=.5)))
+    assert r.status_code == 422 and "تأكدت" in r.json()["error"]        # ما نبدأ لين يقارن الخطوط
+    r = c.post(f"/m/{mid}/setup", json=dict(court_points=data["points"], court_ok=True, tap=dict(t=60, x=.5, y=.5)))
     assert r.status_code == 200 and db.match("local", mid)["status"] == "queued"
     db.update_match("local", mid, status="running")
     db.requeue_running()
     m = db.next_job()
     assert m["id"] == mid and m["stage"] == "analyze"
+
+
+def test_wrong_court_is_questioned_before_we_start(ctx, tmp_path, monkeypatch):
+    c, db, _ = ctx
+    mid = match(c, player(c))
+    f = MatchFiles("local", mid, tmp_path)
+    H = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 1.0]]
+    view = dict(size=[1920, 1080], duration=600.0, fixed=True, court=dict(H=H), court_conf=0.98, notes=[], pick_time=60)      # من نسخة قديمة
+    f.write_json("view.json", view)
+    db.update_match("local", mid, status="setup")
+    page = c.get(f"/m/{mid}/setup").text
+    assert "هذا اقتراحنا" not in page and "قارنت الخطوط" in page
+    pts = json.loads(re.search(r'id="data">(.*?)</script>', page, re.S).group(1))["points"]
+    seen = iter([0.1, 0.1, 0.9])
+    monkeypatch.setattr(webapp, "check_court", lambda *a: next(seen))
+    send = lambda **k: c.post(f"/m/{mid}/setup", json=dict(court_points=pts, court_ok=True, tap=dict(t=60, x=.5, y=.5)) | k)
+    r = send()
+    assert r.status_code == 422 and r.json()["doubt"] and db.match("local", mid)["status"] == "setup"
+    assert send(sure=True).status_code == 200 and db.match("local", mid)["setup"]["court_conf"] == 0.1
+    db.update_match("local", mid, status="done")
+    again = {k: [p[0] + 5, p[1]] for k, p in pts.items()}
+    assert send(court_points=again).status_code == 200 and db.match("local", mid)["setup"]["court_conf"] == 0.9
+    db.update_match("local", mid, status="done")
+    assert send(court_points=again, court_ok=False, tap=dict(t=90, x=.4, y=.5)).status_code == 200       # نفس الملعب، بس حدد نفسه مرة ثانية
+    assert len(db.match("local", mid)["setup"]["taps"]) == 2
 
 
 def test_guide_renders():

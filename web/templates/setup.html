@@ -1,14 +1,16 @@
 {% extends "base.html" %}
 {% block title %}حدد الملعب ونفسك{% endblock %}
 {% block body %}<h1>خطوتين ونبدأ</h1>
-<p>تصويرك فئة <b>{{ grade }}</b>: {{ GRADES[grade].gives }}</p>
+<p>{% if grade %}تصويرك فئة <b>{{ grade }}</b>: {{ GRADES[grade].gives }}{% else %}نقول لك وش يطلع من تصويرك بعد ما تضبط خطوط الملعب.{% endif %}</p>
 {% for w in v.notes %}<p class="note">{{ w }}</p>{% endfor %}
 <section id="s1"><h2>وين أنت؟</h2><p>اضغط على نفسك في الصورة. لو ما أنت واضح، غيّر الوقت.</p>
 <div class="stage" id="pick"><img alt="لقطة من المباراة"><svg></svg></div>
 <div class="field"><label for="time">الوقت <output id="clock" dir="ltr"></output></label><input id="time" type="range" min="0" step="0.5"></div></section>
 <section id="s2"><h2>طابق خطوط الملعب</h2>
-<p>{% if conf >= 0.55 %}حددنا الملعب تلقائيًا. تأكد إن الخطوط فوق خطوط الملعب، واسحب النقاط لو فيها فرق.{% else %}اسحب النقاط الأربع لمكانها لين تجي الخطوط فوق خطوط الملعب.{% endif %}</p>
-<div class="stage" id="court"><img alt="لقطة من المباراة مع خطوط الملعب"><svg></svg></div><p id="hname" class="mut" aria-live="polite"></p>
+<p>{{ {"sure": "هذا اقتراحنا. قارن كل خط بخط الملعب اللي تحته، واسحب النقاط لو فيه فرق.", "mine": "هذي الخطوط اللي حددتها. اسحب النقاط لو فيه فرق.", "guess": "مو متأكدين من هذي الخطوط. اسحب النقاط الأربع لين يجي كل خط فوق خط الملعب.", "none": "ما لقينا خطوط الملعب. اسحب النقاط الأربع لين يجي كل خط فوق خط الملعب."}[state] }}</p>
+<p class="note">انتبه: خط الإرسال البعيد على الأرض ورا الشبكة. الشريط الأبيض فوق الشبكة مو هو.</p>
+<div class="stage" id="court" style="--pad:{{ data.pad }}"><img alt="لقطة من المباراة مع خطوط الملعب"><svg></svg><canvas id="lens" width="280" height="280" hidden aria-hidden="true"></canvas></div><p id="hname" class="mut" aria-live="polite"></p>
+<label class="check" id="okrow"><input type="checkbox" id="courtok"> قارنت الخطوط، وكل خط فوق مكانه</label>
 <label class="check"><input type="checkbox" id="nocourt"> الملعب مو واضح أو الكاميرا تتحرك (نحلل التكنيك بدون مسافات)</label></section>
 <p class="err" id="err" role="alert"></p><div class="actions"><button class="btn hot wide" id="go" type="button" disabled>ابدأ التحليل</button></div>
 <form method="post" action="/m/{{ m.id }}/restart" data-confirm="نمسح الفيديو الحالي وترفع غيره. متأكد؟"><button class="btn">ارفع فيديو ثاني</button></form>

@@ -7,7 +7,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .court import Court, suggest
+from .court import Court
+from .findcourt import WIDTH, check, suggest
 from .ingest import Info, sparse_frames
 
 GRADES = {
@@ -17,6 +18,7 @@ GRADES = {
     "D": dict(name="مقطع قصير", gives="ملاحظات على التكنيك.", missing="المستوى وأرقام المباراة، لأن الوقت قصير."),
 }
 MIN_MATCH_S = 180
+COURT_SURE = 0.55       # أقل من كذا نقول للاعب إننا مو متأكدين من الخطوط، ونكتب أرقام التمركز تقريبية
 
 
 def _shift(a: np.ndarray, b: np.ndarray, orb, bf) -> tuple[float, float]:
@@ -38,7 +40,8 @@ def _shift(a: np.ndarray, b: np.ndarray, orb, bf) -> tuple[float, float]:
     return float(np.median(np.linalg.norm(c @ H.T - c[:, :2], axis=1)) / w), float(inl.mean())
 
 
-def inspect(video: Path, info: Info, n: int = 24) -> dict:
+def inspect(video: Path, info: Info, n: int = 24, bg_to: Path | None = None) -> dict:
+    """bg_to: نحفظ فيه الملعب بدون لاعبين، عشان نتأكد من الزوايا بعد ما يحددها اللاعب."""
     ts = np.linspace(info.duration * 0.04, info.duration * 0.96, n).tolist()
     fr = sparse_frames(video, ts)
     if not fr:
@@ -52,13 +55,15 @@ def inspect(video: Path, info: Info, n: int = 24) -> dict:
     bright = float(np.mean([g.mean() for g in small]))
     sharp = float(np.median([cv2.Laplacian(g, cv2.CV_64F).var() for g in small]))
     # خلفية بدون لاعبين تسهل قراءة الخطوط
-    stack = np.stack([cv2.resize(f, None, fx=s, fy=s) for _, f in fr[:: max(1, len(fr) // 15)]])
     fixed = bool(moved.mean() < 0.15)
-    bg = np.median(stack, axis=0).astype(np.uint8) if fixed else cv2.resize(fr[len(fr) // 2][1], None, fx=s, fy=s)
+    k = min(1.0, WIDTH / max(fr[0][1].shape[:2]))
+    big = lambda f: cv2.resize(f, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    bg = np.median(np.stack([big(f) for _, f in fr[:: max(1, len(fr) // 15)]]), axis=0).astype(np.uint8) if fixed else big(fr[len(fr) // 2][1])
+    if bg_to is not None:
+        cv2.imwrite(str(bg_to), bg, [cv2.IMWRITE_JPEG_QUALITY, 93])
     court, conf = suggest(bg)
     if court is not None:
-        S = np.diag([s, s, 1.0])
-        court = Court(court.H @ S, 0.0, (fr[0][1].shape[1] / 2, fr[0][1].shape[0] / 2), fr[0][1].shape[1] / 2)
+        court = Court(court.H @ np.diag([k, k, 1.0]), 0.0, (fr[0][1].shape[1] / 2, fr[0][1].shape[0] / 2), fr[0][1].shape[1] / 2)
     notes = []
     if bright < 55:
         notes.append("الإضاءة ضعيفة، فممكن نفوّت ضربات في الجهة البعيدة.")
@@ -71,7 +76,22 @@ def inspect(video: Path, info: Info, n: int = 24) -> dict:
     if not info.has_audio:
         notes.append("ما فيه صوت، والصوت يساعدنا نحدد وقت كل ضربة.")
     return dict(fixed=fixed, moved_pct=round(float(100 * moved.mean()), 1), brightness=round(bright, 1), sharpness=round(sharp, 1),
-                court=court.as_dict() if court else None, court_conf=round(conf, 2), notes=notes, size=[fr[0][1].shape[1], fr[0][1].shape[0]])
+                court=court.as_dict() if court else None, court_conf=round(conf, 2), court_v=2, notes=notes, size=[fr[0][1].shape[1], fr[0][1].shape[0]])
+
+
+def auto_conf(v: dict) -> float:
+    """ثقة الاقتراح التلقائي. الاقتراحات قبل court_v كانت تقول إنها متأكدة وهي غلط، فما نصدقها."""
+    return float(v["court_conf"]) if v.get("court") and v.get("court_v") else 0.0
+
+
+def check_court(bg: Path, court: Court, v: dict) -> float | None:
+    """نقارن الزوايا اللي أكدها اللاعب بخطوط الصورة. 0–1، أو None إذا ما عندنا الصورة."""
+    im = cv2.imread(str(bg)) if bg.exists() else None
+    if im is None:
+        return None
+    k = im.shape[1] / v["size"][0]
+    move = lambda c: Court(c.H @ np.diag([1 / k, 1 / k, 1.0]), c.k1, (c.center[0] * k, c.center[1] * k), c.scale * k)
+    return check(im, move(court), move(Court.from_dict(v["court"])) if auto_conf(v) >= COURT_SURE else None)
 
 
 def grade(duration: float, fixed: bool, court: Court | None, size: tuple[int, int]) -> str:

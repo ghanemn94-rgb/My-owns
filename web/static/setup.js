@@ -1,9 +1,11 @@
 const D = JSON.parse(document.getElementById('data').textContent), [W, H] = D.size, NS = 'http://www.w3.org/2000/svg';
 const pick = document.getElementById('pick'), court = document.getElementById('court'), time = document.getElementById('time'), clock = document.getElementById('clock');
 const go = document.getElementById('go'), err = document.getElementById('err'), no = document.getElementById('nocourt'), hname = document.getElementById('hname');
-let tap = null, sel = null;
+const ok = document.getElementById('courtok'), s2 = document.getElementById('s2'), lens = document.getElementById('lens'), pad = D.pad * W, START = go.textContent;
+let tap = null, sel = null, sure = false;
 const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.append(e); return e; };
-for (const s of [pick, court]) s.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+pick.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+court.querySelector('svg').setAttribute('viewBox', `${-pad} 0 ${W + 2 * pad} ${H}`);
 const at = (e, box) => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
 
 // اللقطة والضغط على نفسك
@@ -21,7 +23,8 @@ pick.addEventListener('click', e => {
   el('circle', { cx: x * W, cy: y * H, r: W * 0.028, fill: 'none', stroke: '#DDF23F', 'stroke-width': W / 300 }, s);
   ready();
 });
-const ready = () => go.disabled = !tap;
+const ready = () => go.disabled = !(tap && (no.checked || ok.checked || s2.hidden));
+ok.onchange = ready;
 
 // الملعب: نحل المصفوفة من النقاط الأربع ونرسم الخطوط
 function solve(src, dst) {
@@ -38,9 +41,22 @@ function solve(src, dst) {
 }
 const names = Object.keys(D.points), P = structuredClone(D.points), svg = court.querySelector('svg');
 const lines = el('g', { fill: 'none', 'stroke-width': W / 300, stroke: '#DDF23F' }, svg), dots = el('g', {}, svg);
+const far = el('text', { fill: '#DDF23F', stroke: '#000', 'stroke-width': W / 200, 'paint-order': 'stroke', 'font-size': W / 27, 'text-anchor': 'middle' }, svg); far.textContent = 'خط الإرسال البعيد';
+// أي تعديل يلغي التأكيد، لأنه كان على الخطوط القديمة
+const moved = () => { ok.checked = false; sure = false; go.textContent = START; err.textContent = ''; ready(); };
+function zoom(k) {      // الإصبع يغطي النقطة، فنكبرها في الزاوية الثانية
+  lens.hidden = !k; if (!k) return;
+  const im = court.querySelector('img'), s = im.naturalWidth / W, r = W / 22, [x, y] = P[k], c = lens.getContext('2d'), z = 140 / r;
+  lens.className = x < W / 2 ? 'r' : '';
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, 280, 280);
+  if (s) c.drawImage(im, (x - r) * s, (y - r) * s, 2 * r * s, 2 * r * s, 0, 0, 280, 280);
+  c.setTransform(z, 0, 0, z, 140 - x * z, 140 - y * z); c.strokeStyle = '#DDF23F'; c.lineWidth = 3 / z;
+  for (const p of lines.children) c.stroke(new Path2D(p.getAttribute('d')));
+}
 function draw() {
   lines.replaceChildren();
   const h = solve(names.map(k => D.model[k]), names.map(k => P[k]));
+  if (h) { const w = h[6] * 5 + h[7] * 3.05 + 1; far.setAttribute('x', (h[0] * 5 + h[1] * 3.05 + h[2]) / w); far.setAttribute('y', (h[3] * 5 + h[4] * 3.05 + h[5]) / w - W / 60); }
   if (h) for (const [a, b] of [...D.lines, ...D.edges]) {
     let d = '', pen = false;
     for (let i = 0; i <= 20; i++) {
@@ -48,7 +64,7 @@ function draw() {
       if (w <= 1e-6) { pen = false; continue; }
       d += `${pen ? 'L' : 'M'}${((h[0] * x + h[1] * y + h[2]) / w).toFixed(1)} ${((h[3] * x + h[4] * y + h[5]) / w).toFixed(1)}`; pen = true;
     }
-    el('path', { d }, lines);
+    el('path', a[1] === 10 && b[1] === 10 ? { d, 'stroke-dasharray': `${W / 80} ${W / 120}` } : { d }, lines);      // الشبكة متقطعة
   }
   names.forEach((k, i) => { const g = dots.children[i]; g.setAttribute('transform', `translate(${P[k]})`); });
 }
@@ -58,21 +74,21 @@ names.forEach(k => {
   el('circle', { r, fill: 'rgba(0,0,0,.25)', stroke: '#000', 'stroke-width': W / 200 }, g);
   el('circle', { r, fill: 'none', stroke: '#fff', 'stroke-width': W / 380 }, g);
   el('circle', { r: W / 500, fill: '#fff' }, g);
-  g.addEventListener('pointerdown', e => { sel = k; g.setPointerCapture(e.pointerId); hname.textContent = D.labels[k]; e.preventDefault(); });
-  g.addEventListener('pointermove', e => { if (sel !== k) return; const [x, y] = at(e, court); P[k] = [Math.min(1, Math.max(0, x)) * W, Math.min(1, Math.max(0, y)) * H]; draw(); });
-  g.addEventListener('pointerup', () => sel = null);
+  g.addEventListener('pointerdown', e => { sel = k; g.setPointerCapture(e.pointerId); hname.textContent = D.labels[k]; zoom(k); e.preventDefault(); });
+  g.addEventListener('pointermove', e => { if (sel !== k) return; const [x, y] = at(e, court); P[k] = [Math.min(1, Math.max(0, x)) * (W + 2 * pad) - pad, Math.min(1, Math.max(0, y)) * H]; draw(); zoom(k); moved(); });
+  for (const n of ['pointerup', 'pointercancel']) g.addEventListener(n, () => { sel = null; zoom(); });
   g.addEventListener('focus', () => hname.textContent = D.labels[k]);
-  g.addEventListener('keydown', e => { const m = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key]; if (m) { P[k] = [P[k][0] + m[0], P[k][1] + m[1]]; draw(); e.preventDefault(); } });
+  g.addEventListener('keydown', e => { const m = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key]; if (m) { P[k] = [P[k][0] + m[0], P[k][1] + m[1]]; draw(); moved(); e.preventDefault(); } });
 });
 no.checked = D.no_court;
-no.onchange = () => court.style.opacity = no.checked ? .35 : 1;
+no.onchange = () => { court.style.opacity = no.checked ? .35 : 1; document.getElementById('okrow').hidden = no.checked; ready(); };
+if (D.again && (D.ok || D.no_court) && location.search.includes('t=')) s2.hidden = true;
 no.onchange(); draw(); showTime(); load();
-if (D.again && location.search.includes('t=')) document.getElementById('s2').hidden = true;
 
 go.onclick = async () => {
   go.disabled = true; err.textContent = '';
-  const r = await fetch(`/m/${D.id}/setup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ court_points: P, no_court: no.checked, tap }) }).catch(() => null);
+  const r = await fetch(`/m/${D.id}/setup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ court_points: P, no_court: no.checked, court_ok: ok.checked, sure, tap }) }).catch(() => null);
   const j = r && await r.json().catch(() => ({}));
   if (r?.ok) location.href = j.next;
-  else { err.textContent = j?.error || 'ما وصل الطلب. جرب مرة ثانية.'; go.disabled = false; }
+  else { err.textContent = j?.error || 'ما وصل الطلب. جرب مرة ثانية.'; go.disabled = false; if (j?.doubt) { sure = true; go.textContent = 'كمّل بأرقام تقريبية'; } }
 };
