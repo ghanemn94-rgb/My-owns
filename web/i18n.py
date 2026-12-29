@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import time
-from contextvars import ContextVar
-
+from padel import lang
+from padel.lang import LANG, both, num, t  # noqa: F401
 from padel.report import render
 
-LANG: ContextVar[str] = ContextVar("lang", default="ar")
 LANGS = {"ar": "العربية", "en": "English"}
 
 EN = {
@@ -44,27 +42,5 @@ EN = {
 }
 
 
-def t(ar: str, en: str | None = None) -> str:
-    return ar if LANG.get() == "ar" else en if en is not None else EN.get(ar, ar)
-
-
-def both(d: dict) -> str:
-    """نص المرجع {ar, en}."""
-    return d.get(LANG.get()) or d["ar"]
-
-
-def day(x: str | float) -> str:
-    if LANG.get() == "ar":
-        return render.day(x)
-    return time.strftime("%-d %b %Y", time.localtime(x) if not isinstance(x, str) else time.strptime(x[:10], "%Y-%m-%d"))
-
-
-_N = {"clip": ("مقطع واحد", "مقطعين", "مقاطع", "مقطع", "clip"), "shot": ("ضربة وحدة", "ضربتين", "ضربات", "ضربة", "shot"), "time": ("مرة", "مرتين", "مرات", "مرة", "time"), "note": ("ملاحظة", "ملاحظتين", "ملاحظات", "ملاحظة", "thing to work on")}
-
-
-def num(n: int, of: str) -> str:
-    """العدد مع اسمه: مقطع واحد، مقطعين، 5 مقاطع، 12 مقطع."""
-    one, two, few, many, en = _N[of]
-    if LANG.get() == "en":
-        return f"{n} {en}" if n == 1 else f"{n} {'things to work on' if of == 'note' else en + 's'}"
-    return one if n == 1 else two if n == 2 else f"{n} {few if 3 <= n % 100 <= 10 else many}"
+lang.EN.update(EN)
+day = render.day

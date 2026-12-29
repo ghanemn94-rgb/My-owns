@@ -137,7 +137,8 @@ class Worker:
                 pipeline.analyze(files, p["profile"], m["context"], m["setup"], self.vision, lambda s, q: tick(s, q, 0, 0.8), sensor)
             r = coach_run.coach(files, p["profile"], m["context"], self.db.corrections(owner, mid), self.client,
                                 lambda s, q: tick(s, q, 0.8 if job != "coach" else 0.0, 1))
-            files.path("report.pdf").unlink(missing_ok=True)
+            for q in ("report.pdf", "report-en.pdf"):
+                files.path(q).unlink(missing_ok=True)
             self.db.add_usage(owner, "match", mid, config.CLAUDE_MODEL if r["ai"] else "", usd=r["cost"], seconds=time.time() - began)
             up(status="done", stage="", progress=1.0, summary=dict(
                 level=r["level"], grade=r["grade"], headline=r["text"]["headline"], metrics={c["key"]: c["value"] for c in r["compare"] if not c.get("approx")},

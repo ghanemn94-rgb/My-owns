@@ -23,6 +23,9 @@ def who_text(profile: dict, analysis: dict) -> str:
     return " ".join(bits)
 
 
+ENGLISH = "Language: this player reads English. Write every text field in short, plain English and ignore any instruction to write in Arabic. Exception: the talk fields stay in spoken Saudi Arabic, because the coach voice is Arabic."
+
+
 def missing(analysis: dict, T: dict | None, sk: list[dict]) -> list[str]:
     out = []
     if analysis["grade_info"]["missing"]:
@@ -44,6 +47,7 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
           tick: Callable[[str, float], None] = lambda s, p: None, use_claude: bool | None = None) -> dict:
     A = files.read_json("analysis.json")
     on = (client is not None or available()) if use_claude is None else use_claude
+    english = context.get("lang") == "en"
     notes: list[str] = []
     R: dict = {}
     T = None
@@ -51,7 +55,7 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
         client = client or Claude(Budget())
         tick("المحلل يراجع نقاطك", 0.02)
         try:
-            R, notes = review.review_all(files, A, who_text(profile, A), client, lambda p: tick("المحلل يراجع نقاطك", 0.02 + 0.68 * p))
+            R, notes = review.review_all(files, A, who_text(profile, A) + ("\n" + ENGLISH if english else ""), client, lambda p: tick("المحلل يراجع نقاطك", 0.02 + 0.68 * p))
         except CoachError as e:     # مشكلة في المفتاح أو الرصيد ما تضيع عليك باقي التقرير
             on, notes = False, [f"المحلل الذكي ما اشتغل: {e} هذا تقرير من القياسات فقط. صلّح المشكلة وحدّث التقرير."]
     if on:
@@ -69,11 +73,12 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
     rt = None
     if on and T and T["shots"]:
         try:
-            rt, more = write.compose(client, A, R, T, facts, cands, profile, context)
+            rt, more = write.compose(client, A, R, T, facts, cands, profile, context, ENGLISH if english else "")
             notes += more
         except (CoachError, OverBudget) as e:
             notes.append(f"النص الكامل ما انكتب: {e} طلعنا لك تقرير من القياسات.")
-    if rt is None or not rt.priorities:
+    rt_ai = bool(rt and rt.priorities)
+    if not rt_ai:
         rt = write.offline(A, T, facts, cands, profile)
     ids = write.evidence_ids(A, R)
     ok = set(plan.allowed(profile))
@@ -86,7 +91,7 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
     C = clips.choose(A, R, T, d["priorities"])
     clips.make(files, C)
     out = dict(
-        made=date.today().isoformat(), name=profile["name"], side=A["side"], side_name=SIDE[A["side"]], text=d, level=lv, skills=sk, grade=A["grade"], grade_info=A["grade_info"],
+        made=date.today().isoformat(), lang="en" if english and rt_ai else "ar", name=profile["name"], side=A["side"], side_name=SIDE[A["side"]], text=d, level=lv, skills=sk, grade=A["grade"], grade_info=A["grade_info"],
         compare=A["compare"], heatmap=A["heatmap"], pro_heatmap=A["pro_heatmap"], fatigue=A["fatigue"], play_s=A["play_s"], duration=A["duration"],
         rallies=len(A["rallies"]), my_shots=A["my_shots"], ai=bool(on and T), clips=C, goal=GOALS.get(profile.get("goal") or ""),
         tally=T and {k: (len(v) if isinstance(v, list) else v) for k, v in T.items() if k in ("won", "lost", "my_winners", "my_unforced", "my_forced", "kinds", "rallies", "known", "shots")},

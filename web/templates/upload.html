@@ -1,11 +1,11 @@
-{% extends "base.html" %}{% set only_ar = true %}
-{% block title %}رفع الفيديو{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ t('رفع الفيديو', 'Upload the video') }}{% endblock %}
 {% block theme %}{{ brand.NIGHT }}{% endblock %}
-{% block nav %}<header class="head shot dark"><img src="{{ base }}/brand/film.webp" width="896" height="1152" alt="">{% include "nav.html" %}<div class="in"><h1>ارفع الفيديو</h1></div></header>{% endblock %}
-{% block body %}<p>أي تصوير مقبول. الأفضل من خلف الزجاج وكل خطوط الملعب باينة. <a href="/guide">دليل التصوير</a></p>
-<section id="up" data-id="{{ m.id }}"><label class="btn hot wide pickf">اختر الفيديو من جهازك<input type="file" id="file" accept="video/*"></label><p class="mut" id="hint">لو انقطع النت، اختر نفس الملف ويكمل من مكانه.</p>
+{% block nav %}<header class="head shot dark"><img src="{{ base }}/brand/film.webp" width="896" height="1152" alt="">{% include "nav.html" %}<div class="in"><h1>{{ t('ارفع الفيديو', 'Upload the video') }}</h1></div></header>{% endblock %}
+{% block body %}<p>{{ t('أي تصوير مقبول. الأفضل من خلف الزجاج وكل خطوط الملعب باينة.', 'Any filming works. Best is from behind the glass with every court line in view.') }} <a href="/guide">{{ t('دليل التصوير', 'Filming guide') }}</a></p>
+<section id="up" data-id="{{ m.id }}"><label class="btn hot wide pickf">{{ t('اختر الفيديو من جهازك', 'Choose the video') }}<input type="file" id="file" accept="video/*"></label><p class="mut" id="hint">{{ t('لو انقطع النت، اختر نفس الملف ويكمل من مكانه.', 'If the connection drops, choose the same file and it carries on.') }}</p>
 <div id="bar" hidden><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><p id="msg" aria-live="polite"></p></div></section>
-<section><h2>أو من Google Drive</h2><p class="mut">غيّر مشاركة الملف إلى (أي شخص معه الرابط)، والصق الرابط هنا.</p>
-<form method="post" action="/m/{{ m.id }}/drive"><div class="field"><label for="url">رابط الملف</label><input id="url" type="url" name="url" dir="ltr" required placeholder="https://drive.google.com/file/d/..."></div><button class="btn full">جيب الفيديو</button></form></section>
-<form method="post" action="/m/{{ m.id }}/delete" data-confirm="نحذف هذي المباراة؟" class="actions"><button class="btn bad">إلغاء المباراة</button></form>{% endblock %}
-{% block js %}<script src="{{ base }}/ui.js"></script><script src="{{ base }}/upload.js"></script>{% endblock %}
+<section><h2>{{ t('أو من Google Drive', 'Or from Google Drive') }}</h2><p class="mut">{{ t('غيّر مشاركة الملف إلى (أي شخص معه الرابط)، والصق الرابط هنا.', 'Set the file to (Anyone with the link), then paste the link here.') }}</p>
+<form method="post" action="/m/{{ m.id }}/drive"><div class="field"><label for="url">{{ t('رابط الملف', 'File link') }}</label><input id="url" type="url" name="url" dir="ltr" required placeholder="https://drive.google.com/file/d/..."></div><button class="btn full">{{ t('جيب الفيديو', 'Get the video') }}</button></form></section>
+<form method="post" action="/m/{{ m.id }}/delete" data-confirm="{{ t('نحذف هذي المباراة؟', 'Delete this match?') }}" class="actions"><button class="btn bad">{{ t('إلغاء المباراة', 'Cancel the match') }}</button></form>{% endblock %}
+{% block js %}{% if lang() == "en" %}<script type="application/json" id="say">{{ dict(bad="The file was not accepted", other="This is not the file you started with. Choose that one, or cancel the match and start again.", off="The connection dropped. We keep trying from the same place.", left="About {n} min left. Keep this page open.")|tojson }}</script>{% endif %}<script src="{{ base }}/ui.js"></script><script src="{{ base }}/upload.js"></script>{% endblock %}

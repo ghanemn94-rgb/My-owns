@@ -93,7 +93,7 @@ def evidence_ids(analysis: dict, reviews: dict | None) -> set[str]:
     return {r["id"] for r in R} | {s["id"] for r in R for s in r["shots"] if s["player"] == r["me"]}
 
 
-def compose(claude: Claude, analysis: dict, reviews: dict, tally: dict, facts: dict, cands: list[dict], profile: dict, context: dict) -> tuple[ReportText, list[str]]:
+def compose(claude: Claude, analysis: dict, reviews: dict, tally: dict, facts: dict, cands: list[dict], profile: dict, context: dict, extra: str = "") -> tuple[ReportText, list[str]]:
     ok = plan.allowed(profile)
     ids = evidence_ids(analysis, reviews)
     keep = ("side", "hand", "started", "weekly", "other_sport", "has_coach", "goal", "train_days", "racket", "injuries", "pain_now")
@@ -106,7 +106,7 @@ def compose(claude: Claude, analysis: dict, reviews: dict, tally: dict, facts: d
         دراسات=[s["text"] for s in studies() if s.get("side") in (None, analysis["side"])],
     )
     text = ("<data>\n" + json.dumps(data, ensure_ascii=False) + "\n\nالأرقام المسموحة (الرمز: قيمته):\n" + json.dumps(facts, ensure_ascii=False) +
-            "\n\nالتمارين المسموحة:\n" + "\n".join(f"{k}: {d['name']}" for k, d in ok.items()) + "\n\nمراجعات النقاط:\n" + digest(reviews) + "\n</data>")
+            "\n\nالتمارين المسموحة:\n" + "\n".join(f"{k}: {d['name']}" for k, d in ok.items()) + "\n\nمراجعات النقاط:\n" + digest(reviews) + "\n</data>" + ("\n\n" + extra if extra else ""))
     msg = [{"type": "text", "text": text}]
     rt = None
     for _ in range(2):

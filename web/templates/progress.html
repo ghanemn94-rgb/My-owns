@@ -1,17 +1,17 @@
-{% extends "base.html" %}{% set only_ar = true %}
+{% extends "base.html" %}
 {% from "parts.html" import ball with context %}
-{% block title %}التطور{% endblock %}
-{% block body %}<h1>تطور {{ p.profile.name }}</h1>
-{% if ms|length < 2 %}<p>نحتاج مباراتين محللة على الأقل عشان نقارن. عندك الحين {{ ms|length }}.</p>
-<p class="actions"><a class="btn hot" href="/new?player={{ p.id }}">مباراة جديدة</a></p>
+{% block title %}{{ t('التطور', 'Progress') }}{% endblock %}
+{% block body %}{% set arw = "←" if lang() == "ar" else "→" %}<h1>{{ t('تطور', 'Progress:') }} {{ p.profile.name }}</h1>
+{% if ms|length < 2 %}<p>{{ t('نحتاج مباراتين محللة على الأقل عشان نقارن. عندك الحين %d.', 'We need at least two analysed matches to compare. You have %d.')|format(ms|length) }}</p>
+<p class="actions"><a class="btn hot" href="/new?player={{ p.id }}">{{ t('مباراة جديدة', 'New match') }}</a></p>
 {% else %}
-{% if checks %}<section><h2>هل تحسنت أولوياتك؟</h2><p class="mut">نقارن آخر مباراتين. مباراة وحدة ما تكفي للحكم، والخصم يفرق.</p><ul class="list">{% for c in checks %}<li><b>{{ METRICS[c.key][0] }}</b><span>{{ fmt(c.a, METRICS[c.key][1]) }} ← {{ fmt(c.b, METRICS[c.key][1]) }}</span><span>{{ 'أقرب للهدف' if c.better else 'ما تغير أو أبعد' if c.clear else 'الفرق بسيط وما ينحكم عليه' }}</span></li>{% endfor %}</ul></section>{% endif %}
-{% if pairs %}<section><h2>قبل وبعد</h2><p class="mut">نفس الأولوية في آخر مباراتين.</p>{% for x in pairs %}<article class="pair"><h3>{{ x.title }}</h3>
-<p>{{ x.was }} ← {{ x.now }} <span class="{{ 'ok' if x.better else 'mut' }}">{{ 'أحسن' if x.better else 'ما تحسنت للحين' if x.clear else 'الفرق بسيط وما ينحكم عليه' }}</span></p>
-<div class="clips">{% for name, m, s in [('قبل', ms[-2], x.before), ('بعد', ms[-1], x.after)] %}<div><b>{{ name }}</b> <span class="mut">{{ m.created_at|day }}</span>
-{% if s %}<figure class="cover"><video controls preload="metadata" playsinline src="/m/{{ m.id }}/video#t={{ s[0]|round(1) }},{{ s[1]|round(1) }}" aria-label="{{ name }}: {{ x.title }}"></video><button type="button" class="open" aria-label="شغل {{ name }}: {{ x.title }}">{{ ball() }}</button></figure>{% if name == 'بعد' and x.fixed_shot %}<p class="mut">نفس نوع الضربة وهي سليمة</p>{% endif %}
-{% else %}<p class="mut">ما لقينا مقطع يوضحها في المباراة هذي.</p>{% endif %}</div>{% endfor %}</div></article>{% endfor %}</section>{% endif %}
-<section><h2>أرقامك مباراة بمباراة</h2><div class="scroll"><table><thead><tr><th>المقياس</th>{% for m in ms[-5:] %}<th>{{ (m.created_at|day).rsplit(" ", 1)[0] }}</th>{% endfor %}</tr></thead>
-<tbody>{% for k in series %}<tr><td>{{ METRICS[k][0] }}</td>{% for m in ms[-5:] %}<td>{{ fmt(m.summary.metrics[k], METRICS[k][1]) if k in m.summary.metrics else '–' }}</td>{% endfor %}</tr>{% endfor %}
-<tr><td>مستواك في Playtomic</td>{% for m in ms[-5:] %}{% set L = shown(m.summary.level) %}<td>{{ lvtext(L) if L.ok else '–' }}</td>{% endfor %}</tr></tbody></table></div></section>{% endif %}{% endblock %}
+{% if checks %}<section><h2>{{ t('هل تحسنت أولوياتك؟', 'Did your priorities improve?') }}</h2><p class="mut">{{ t('نقارن آخر مباراتين. مباراة وحدة ما تكفي للحكم، والخصم يفرق.', 'We compare your last two matches. One match is not enough to judge, and opponents differ.') }}</p><ul class="list">{% for c in checks %}<li><b>{{ t(METRICS[c.key][0]) }}</b><span>{{ fmt(c.a, t(METRICS[c.key][1])) }} {{ arw }} {{ fmt(c.b, t(METRICS[c.key][1])) }}</span><span>{{ t('أقرب للهدف', 'Closer to the goal') if c.better else t('ما تغير أو أبعد', 'No change or further away') if c.clear else t('الفرق بسيط وما ينحكم عليه', 'Too small a difference to judge') }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% if pairs %}<section><h2>{{ t('قبل وبعد', 'Before and after') }}</h2><p class="mut">{{ t('نفس الأولوية في آخر مباراتين.', 'The same priority in your last two matches.') }}</p>{% for x in pairs %}<article class="pair"><h3>{{ t(x.title) }}</h3>
+<p>{{ t(x.was) }} {{ arw }} {{ t(x.now) }} <span class="{{ 'ok' if x.better else 'mut' }}">{{ t('أحسن', 'Better') if x.better else t('ما تحسنت للحين', 'Not better yet') if x.clear else t('الفرق بسيط وما ينحكم عليه', 'Too small a difference to judge') }}</span></p>
+<div class="clips">{% for name, m, s in [(t('قبل', 'Before'), ms[-2], x.before), (t('بعد', 'After'), ms[-1], x.after)] %}<div><b>{{ name }}</b> <span class="mut">{{ m.created_at|day }}</span>
+{% if s %}<figure class="cover"><video controls preload="metadata" playsinline src="/m/{{ m.id }}/video#t={{ s[0]|round(1) }},{{ s[1]|round(1) }}" aria-label="{{ name }}: {{ t(x.title) }}"></video><button type="button" class="open" aria-label="{{ t('شغل', 'Play') }} {{ name }}: {{ t(x.title) }}">{{ ball() }}</button></figure>{% if loop.last and x.fixed_shot %}<p class="mut">{{ t('نفس نوع الضربة وهي سليمة', 'The same kind of shot, done well') }}</p>{% endif %}
+{% else %}<p class="mut">{{ t('ما لقينا مقطع يوضحها في المباراة هذي.', 'No clip shows it in this match.') }}</p>{% endif %}</div>{% endfor %}</div></article>{% endfor %}</section>{% endif %}
+<section><h2>{{ t('أرقامك مباراة بمباراة', 'Your numbers, match by match') }}</h2><div class="scroll"><table><thead><tr><th>{{ t('المقياس', 'Measure') }}</th>{% for m in ms[-5:] %}<th>{{ (m.created_at|day).rsplit(" ", 1)[0] }}</th>{% endfor %}</tr></thead>
+<tbody>{% for k in series %}<tr><td>{{ t(METRICS[k][0]) }}</td>{% for m in ms[-5:] %}<td>{{ fmt(m.summary.metrics[k], t(METRICS[k][1])) if k in m.summary.metrics else '–' }}</td>{% endfor %}</tr>{% endfor %}
+<tr><td>{{ t('مستواك في Playtomic', 'Your Playtomic level') }}</td>{% for m in ms[-5:] %}{% set L = shown(m.summary.level) %}<td>{{ lvtext(L) if L.ok else '–' }}</td>{% endfor %}</tr></tbody></table></div></section>{% endif %}{% endblock %}
 {% block js %}<script src="{{ base }}/cover.js"></script>{% endblock %}

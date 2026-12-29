@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}الدخول{% endblock %}{% block theme %}{{ brand.NIGHT }}{% endblock %}{% block body_cls %}full shot dark{% endblock %}{% block nav %}<nav class="top"><span class="brand" role="img" aria-label="{{ brand.NAME }}">{{ brand.MARK }}</span></nav>{% endblock %}
-{% block body %}<div class="intro live">{{ brand.orb(base) }}<div><h1>أهلًا فيك</h1>
-<form method="post" action="/login"><div class="field"><label for="p">رمز الدخول</label><input id="p" name="passcode" type="password" autocomplete="current-password" required></div>
+{% block title %}{{ t('الدخول', 'Sign in') }}{% endblock %}{% block theme %}{{ brand.NIGHT }}{% endblock %}{% block body_cls %}full shot dark{% endblock %}{% block nav %}<nav class="top"><span class="brand" role="img" aria-label="{{ brand.NAME }}">{{ brand.MARK }}</span></nav>{% endblock %}
+{% block body %}<div class="intro live">{{ brand.orb(base) }}<div><h1>{{ t('أهلًا فيك', 'Welcome') }}</h1>
+<form method="post" action="/login"><div class="field"><label for="p">{{ t('رمز الدخول', 'Passcode') }}</label><input id="p" name="passcode" type="password" autocomplete="current-password" required></div>
 {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
-<button class="btn hot">دخول</button></form></div></div>{% endblock %}
+<button class="btn hot">{{ t('دخول', 'Sign in') }}</button></form></div></div>{% endblock %}

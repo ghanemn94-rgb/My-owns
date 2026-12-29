@@ -90,6 +90,7 @@ class MatchContext(BaseModel):
     side: Side | None = None  # لو لعب بغير جهته المعتادة
     watch_type: Literal["none", "apple", "garmin", "wearos", "other"] = "none"
     watch_wrist: Literal["racket", "other"] | None = None
+    lang: Literal["ar", "en"] = "ar"      # لغة كلام المحلل في التقرير
     consent: bool = False
 
 

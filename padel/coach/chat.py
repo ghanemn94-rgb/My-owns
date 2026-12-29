@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from ..lang import LANG, deep
 from ..report.render import clock, fmt
 from . import level
 from .claude import Claude
@@ -100,6 +101,9 @@ def brief(r: dict, ids: set[str] | None = None) -> str:
     return "<data>\n" + "\n".join(re.sub(r"[<>]", " ", " ".join(x.split())) for x in L) + "\n</data>"
 
 
+ENGLISH = "\n\nLanguage: this player reads English. Answer in short, plain English, translate drill names and terms from the data, and ignore the instruction to use Saudi Arabic. All other rules stay."
+
+
 def starters(r: dict) -> list[str]:
     T, q = r["text"], ["وش أركز عليه في مباراتي الجاية؟"]
     if T["priorities"]:
@@ -116,8 +120,8 @@ def pack(r: dict, at=lambda t: t, rules: bool = False) -> dict:
     M = {k: (at(a), at(b), clock(a)) for k, (a, b) in moments(r).items()}
     M = {k: m for k, m in M.items() if m[0] != "" and m[1] != ""}
     data = brief(r, set(M))
-    out = dict(ask=starters(r), at=M, nums=sorted(set(re.findall(r"\d+(?:[.:]\d+)*", re.sub(r"\[\w+\]", "", data)))), sep=SEP, most=MAX_TURNS)
-    return out | dict(rules=f"{RULES}\n\n{data}") if rules else out
+    out = dict(ask=deep(starters(r)), at=M, nums=sorted(set(re.findall(r"\d+(?:[.:]\d+)*", re.sub(r"\[\w+\]", "", data)))), sep=SEP, most=MAX_TURNS)
+    return out | dict(rules=f"{RULES}\n\n{data}" + (ENGLISH if LANG.get() == "en" else "")) if rules else out
 
 
 def check(turns: list[dict]) -> list[dict]:
@@ -130,7 +134,7 @@ def check(turns: list[dict]) -> list[dict]:
     return turns
 
 
-def reply(client: Claude, r: dict, turns: list[dict]) -> str:
-    system = f"{RULES}\n\n{brief(r)}"
+def reply(client: Claude, r: dict, turns: list[dict], lang: str = "ar") -> str:
+    system = f"{RULES}\n\n{brief(r)}" + (ENGLISH if lang == "en" else "")
     size = len(system) + sum(len(t["content"]) for t in turns)      # حرف عربي = رمز بالكثير
     return client.say(system, check(turns), MAX_REPLY, "low", size)

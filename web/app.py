@@ -172,7 +172,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         @app.post("/login")
         def do_login(passcode: str = Form("")):
             if not code or not hmac.compare_digest(passcode.encode(), code.encode()):
-                return page("login.html", 401, error="الرمز غلط")
+                return page("login.html", 401, error=i18n.t("الرمز غلط"))
             r = RedirectResponse("/", 303)
             r.set_cookie(COOKIE, token, httponly=True, samesite="lax", max_age=90 * 86400)
             return r
@@ -184,7 +184,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
 
     @app.get("/guide")
     def guide():
-        return page("message.html", title="دليل التصوير", html=md.render((HERE.parent / "docs" / "filming-guide.ar.md").read_text(encoding="utf-8")), text="")
+        return page("message.html", title=i18n.t("دليل التصوير", "Filming guide"), html=md.render((HERE.parent / "docs" / f"filming-guide.{i18n.LANG.get()}.md").read_text(encoding="utf-8")), text="")
 
     # اللاعب
     def read_form(form, questions: list[dict]) -> dict:
@@ -270,12 +270,12 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
     async def match_create(req: Request, player: str):
         p = person(player)
         form = await req.form()
-        d = read_form(form, MATCH_QUESTIONS) | {"consent": form.get("consent") == "1"}
+        d = read_form(form, MATCH_QUESTIONS) | {"consent": form.get("consent") == "1", "lang": i18n.LANG.get()}
         err = ""
         try:
             c = MatchContext(**d)
             if not c.consent:
-                err = "لازم تأكد موافقة اللاعبين الباقين على التصوير والتحليل."
+                err = i18n.t("لازم تأكد موافقة اللاعبين الباقين على التصوير والتحليل.")
         except ValidationError as e:
             err = bad(e, MATCH_QUESTIONS)
         if err:
@@ -396,7 +396,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         out = max([0.0] + [max(-p[0], p[0] - w) / w for p in pts.values()])
         pad = round(min(max(0.05, out + 0.04), 0.3), 3)
         pts = {k: [min(max(p[0], (0.01 - pad) * w), (0.99 + pad) * w), min(max(p[1], 0.01 * h), 0.99 * h)] for k, p in pts.items()}
-        data = dict(id=mid, size=[w, h], duration=v["duration"], t=t if t is not None else v["pick_time"], points=pts, labels=POINT_LABELS, model=POINTS, lines=LINES, edges=EDGES,
+        data = dict(id=mid, size=[w, h], duration=v["duration"], t=t if t is not None else v["pick_time"], points=pts, labels=i18n.lang.deep(POINT_LABELS), model=POINTS, lines=LINES, edges=EDGES,
                     pad=pad, ok=bool(m["setup"].get("court_ok")), fixed=v["fixed"], again=bool(m["setup"]), no_court=bool(m["setup"].get("no_court")) or not v["fixed"])
         known = fit(old, (w, h)) if len(old) >= 4 else auto if state == "sure" else None
         g = grade(v["duration"], v["fixed"], known, (w, h)) if known or not v["fixed"] or v["duration"] < MIN_MATCH_S else None
@@ -426,8 +426,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             if conf is None:
                 conf = check_court(f.path("court.jpg"), court, v)
             if not same and conf is not None and conf < COURT_SURE and not s.sure:
-                return JSONResponse(dict(doubt=True, error="الخطوط ما طابقت خطوط الملعب في الصورة. تأكد إن الخط البعيد على الأرض ورا الشبكة، مو على الشريط الأبيض فوقها. "
-                                         "عدّل النقاط، أو كمّل ونكتب أرقام التمركز تقريبية."), 422)
+                return JSONResponse(dict(doubt=True, error=i18n.t("الخطوط ما طابقت خطوط الملعب في الصورة. تأكد إن الخط البعيد على الأرض ورا الشبكة، مو على الشريط الأبيض فوقها. "
+                                         "عدّل النقاط، أو كمّل ونكتب أرقام التمركز تقريبية.")), 422)
         taps = [t for t in (was.get("taps") or []) if abs(t["t"] - s.tap.t) > 1.0] + [s.tap.model_dump()]
         db.update_match(me(), mid, setup=dict(court_points=pts, no_court=s.no_court, court_ok=not s.no_court, court_conf=conf, taps=taps))
         if not same:
@@ -523,7 +523,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         past, budget = chats[mid]
         was = budget.spent
         try:
-            return {"text": chat.reply(app.state.chat(budget), r, turns)}
+            return {"text": chat.reply(app.state.chat(budget), r, turns, i18n.LANG.get())}
         except OverBudget:
             raise HTTPException(429, "خلصت أسئلة هذي المباراة. ارفع مباراة جديدة ونكمل.")
         except (CoachError, ValueError) as e:
@@ -539,7 +539,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         r = f.read_json("report.json")
         if not r:
             raise HTTPException(404, "التقرير مو جاهز")
-        q = f.path("report.pdf")
+        q = f.path("report.pdf" if i18n.LANG.get() == "ar" else "report-en.pdf")
         if not q.exists():
             try:
                 render.pdf(r, q)

@@ -234,6 +234,38 @@ def test_report_stays_after_the_video_is_deleted(done):
     assert c.post(f"/m/{mid}/rerun", data=dict(job="analyze")).status_code == 409
 
 
+def test_match_pages_in_english(done, tmp_path):
+    """تقرير القياسات (بدون محلل) كله إنجليزي. كلام المحلل يبقى بلغته."""
+    from padel.report import render
+    c, db, w, pid, mid, f, _ = done
+    db.update_match("local", mid, context=db.match("local", mid)["context"] | dict(kind="friendly"))
+    c.post(f"/players/{pid}", data=dict(name="Sam", side="left", hand="right", injuries=["knee"], train_days="3", app_level="3.27"))
+    c.post("/lang", data=dict(to="en", back="/"))
+    clean = lambda u: re.sub(r"<script(?! type).*?</script>|<style.*?</style>|عربي", "", c.get(u).text, flags=re.S)
+    def check(u):
+        h = clean(u)
+        assert 'dir="ltr"' in h and not re.search("[ء-ي]", h), (u, re.findall("[^<>]*[ء-ي][^<>]*", h)[:5])
+        return h
+    h = c.get(f"/m/{mid}/fix").text
+    assert "Who won the point?" in h
+    w.client = None
+    c.post(f"/m/{mid}/rerun", data=dict(job="coach"))
+    w.run(db.next_job())
+    f.write_json("report.json", f.read_json("report.json") | dict(heatmap=[[0.1] * 10] * 10, pro_heatmap=[[0.1] * 10] * 10, notes=["عدد اللقطات قليل. صوّر على 30 أو 60 لقطة بالثانية."]))
+    h = check(f"/m/{mid}")
+    assert "Your plan" in h and "out of 7 on Playtomic" in h and "4 weeks" in h
+    check(f"/m/{mid}/fix"), check(f"/players/{pid}/progress")
+    f.write_json("view.json", dict(size=[640, 360], duration=130.0, fixed=True, court=None, court_conf=0.0, notes=["ما فيه صوت، والصوت يساعدنا نحدد وقت كل ضربة."], pick_time=6))
+    check(f"/m/{mid}/setup")
+    new = c.post(f"/new?player={pid}", data=dict(kind="friendly", side="left", consent="1"), follow_redirects=False).headers["location"]
+    check(new)
+    assert db.match("local", new.split("/")[-1])["context"]["lang"] == "en"
+    assert "agree" in c.post(f"/new?player={pid}", data=dict(kind="friendly", side="left")).text
+    db.update_match("local", new.split("/")[-1], status="running", stage="نحدد وقت اللعب")
+    assert "Finding the playing time" in check(new)
+    assert 'lang="ar"' in render.html(f.read_json("report.json"), pdf=True)      # برا الموقع: عربي
+
+
 def test_report_clips_corrections_and_progress(done, tmp_path):
     c, db, w, pid, mid, f, _ = done
     page = c.get(f"/m/{mid}").text

@@ -13,6 +13,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from .. import brand
+from ..lang import LANG, both, deep, num, t
 from ..coach import level
 from ..coach.facts import GROUPS, fmt
 
@@ -24,6 +25,8 @@ MONTHS = "يناير فبراير مارس أبريل مايو يونيو يول
 
 def day(x: str | float) -> str:
     """24 ديسمبر 2026، من وقت أو من تاريخ مكتوب 2026-12-24"""
+    if LANG.get() == "en":
+        return time.strftime("%-d %b %Y", time.strptime(x[:10], "%Y-%m-%d") if isinstance(x, str) else time.localtime(x))
     y, m, d = map(int, (x if isinstance(x, str) else time.strftime("%Y-%m-%d", time.localtime(x))).split("-")[:3])
     return f"{d} {MONTHS[m - 1]} {y}"
 
@@ -34,7 +37,7 @@ def clock(t: float) -> str:
 
 
 def range_plot(r: dict) -> Markup:
-    """خط واحد من اليمين لليسار: نطاق المحترفين، أنت (نقطة)، هدفك (حلقة)."""
+    """خط واحد باتجاه القراءة: نطاق المحترفين، أنت (نقطة)، هدفك (حلقة)."""
     v, lo, hi, g = r["value"], r["lo"], r["hi"], r["target"]
     if lo is None:
         return Markup("")
@@ -44,8 +47,9 @@ def range_plot(r: dict) -> Markup:
         a, b = min(v, lo), max(v, hi)
         pad = 0.18 * (b - a or 1)
         a, b = a - pad, b + pad
-    x = lambda q: 390 - 380 * (min(max(q, a), b) - a) / (b - a)
-    s = ['<svg class="rp" viewBox="0 0 400 24" aria-hidden="true">', '<path d="M10 12H390" class="ax"/>', f'<rect x="{x(hi):.1f}" y="6" width="{max(4, x(lo) - x(hi)):.1f}" height="12" class="band"/>',
+    far = 380 if LANG.get() == "ar" else 0       # الأكبر يسار بالعربي، ويمين بالإنجليزي
+    x = lambda q: 10 + abs(far - 380 * (min(max(q, a), b) - a) / (b - a))
+    s = ['<svg class="rp" viewBox="0 0 400 24" aria-hidden="true">', '<path d="M10 12H390" class="ax"/>', f'<rect x="{min(x(hi), x(lo)):.1f}" y="6" width="{max(4, abs(x(lo) - x(hi))):.1f}" height="12" class="band"/>',
          f'<path d="M{x(r["pro"]):.1f} 3V21" class="pro"/>']
     if g is not None:
         s.append(f'<circle cx="{x(g):.1f}" cy="12" r="7" class="goal"/>')
@@ -59,7 +63,7 @@ def court_map(H: list[list[float]], top: float) -> Markup:
     for i, row in enumerate(H):
         for j, v in enumerate(row):
             if v > 0.0005:
-                s.append(f'<circle cx="{j * 20 + 10}" cy="{i * 20 + 10}" r="{max(1.0, 11 * (v / top) ** 0.5):.1f}" class="z{0 if i < 4 else 1 if i < 7 else 2}"/><rect x="{j * 20}" y="{i * 20}" width="20" height="20" data-tip="{100 * v:.1f}% من وقت اللعب"/>')
+                s.append(f'<circle cx="{j * 20 + 10}" cy="{i * 20 + 10}" r="{max(1.0, 11 * (v / top) ** 0.5):.1f}" class="z{0 if i < 4 else 1 if i < 7 else 2}"/><rect x="{j * 20}" y="{i * 20}" width="20" height="20" data-tip="{100 * v:.1f}% {t("من وقت اللعب")}"/>')
     s.append('<g class="cl"><rect x="0" y="0" width="200" height="200"/><path d="M0 139H200M100 0V139"/></g><path d="M-3 0H203" class="net"/></svg>')
     return Markup("".join(s))
 
@@ -91,21 +95,16 @@ def skill(r: dict, key: str) -> dict:
     return dict(how=how, group=q, strokes=[s for s in r["text"]["strokes"] if g and s["kind"] in GROUPS[g][1]])
 
 
-def many(n: int, one: str, two: str, few: str) -> str:
-    """'ضربتين'، '5 ضربات'، '16 ضربة'."""
-    return f"{one} وحدة" if n == 1 else two if n == 2 else f"{n} {few if 3 <= n % 100 <= 10 else one}"
-
-
 def env(extra: list[Path] = ()) -> Environment:
     e = Environment(loader=FileSystemLoader([str(HERE), str(STATIC), *map(str, extra)]), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
-    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, day=day, skill=skill, shown=level.shown, lvtext=level.text, many=many, flight=flight, brand=brand)
+    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, day=day, skill=skill, shown=level.shown, lvtext=level.text, flight=flight, brand=brand, t=t, both=both, lang=LANG.get, count=num)
     return e
 
 
 def html(report: dict, pdf: bool = False, base: str = "", media: str = "", e: Environment | None = None, **ctx) -> str:
     top = max([max(map(max, h)) for h in (report["heatmap"], report["pro_heatmap"]) if h] or [1])
     ctx = dict(at=lambda t: t, clip_url=lambda c: f"{media}/clip/{c}", poster=lambda c: "") | ctx
-    return (e or env()).get_template("report.html").render(r=report, pdf=pdf, base=base, media=media, heat_top=top, **ctx)
+    return (e or env()).get_template("report.html").render(r=deep(report), pdf=pdf, base=base, media=media, heat_top=top, **ctx)
 
 
 def chromium() -> str | None:

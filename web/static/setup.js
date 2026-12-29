@@ -1,3 +1,4 @@
+const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
 const D = JSON.parse(document.getElementById('data').textContent), [W, H] = D.size, NS = 'http://www.w3.org/2000/svg';
 const pick = document.getElementById('pick'), court = document.getElementById('court'), time = document.getElementById('time'), clock = document.getElementById('clock');
 const go = document.getElementById('go'), err = document.getElementById('err'), no = document.getElementById('nocourt'), hname = document.getElementById('hname');
@@ -41,7 +42,7 @@ function solve(src, dst) {
 }
 const names = Object.keys(D.points), P = structuredClone(D.points), svg = court.querySelector('svg');
 const lines = el('g', { fill: 'none', 'stroke-width': W / 300, stroke: '#DDF23F' }, svg), dots = el('g', {}, svg);
-const far = el('text', { fill: '#DDF23F', stroke: '#000', 'stroke-width': W / 200, 'paint-order': 'stroke', 'font-size': W / 27, 'text-anchor': 'middle' }, svg); far.textContent = 'خط الإرسال البعيد';
+const far = el('text', { fill: '#DDF23F', stroke: '#000', 'stroke-width': W / 200, 'paint-order': 'stroke', 'font-size': W / 27, 'text-anchor': 'middle' }, svg); far.textContent = T('خط الإرسال البعيد', 'Far service line');
 // أي تعديل يلغي التأكيد، لأنه كان على الخطوط القديمة
 const moved = () => { ok.checked = false; sure = false; go.textContent = START; err.textContent = ''; ready(); };
 function zoom(k) {      // الإصبع يغطي النقطة، فنكبرها في الزاوية الثانية
@@ -90,7 +91,7 @@ const send = async more => {
   const r = await fetch(`/m/${D.id}/setup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ court_points: P, no_court: no.checked, court_ok: ok.checked, sure, more, tap: { ...tap, ask: D.ask } }) }).catch(() => null);
   const j = r && await r.json().catch(() => ({}));
   if (r?.ok) location.href = j.next;
-  else { err.textContent = j?.error || 'ما وصل الطلب. جرب مرة ثانية.'; ready(); if (j?.doubt) { sure = true; go.textContent = 'كمّل بأرقام تقريبية'; } }
+  else { err.textContent = j?.error || T('ما وصل الطلب. جرب مرة ثانية.', 'The request did not go through. Try again.'); ready(); if (j?.doubt) { sure = true; go.textContent = T('كمّل بأرقام تقريبية', 'Continue with approximate numbers'); } }
 };
 go.onclick = () => send(!!enough);
 if (enough) enough.onclick = () => send(false);

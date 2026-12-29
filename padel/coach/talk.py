@@ -103,13 +103,15 @@ def script(r: dict, demo: bool = False) -> list[dict]:
     x, name = r["text"], r["name"].strip()
     T, seed = x.get("talk") or {}, crc32(repr((name, x["headline"], [p["title"] for p in x["priorities"]])).encode())
     ready = lambda k, t="": SAY[k][seed // 3 ** list(SAY).index(k) % 3].format(t.strip(" ."))
+    if r.get("lang") == "en":       # صوت الكوتش عربي، والتقرير إنجليزي: نقول اللي كتبه المحلل بالعربي بس
+        x = dict(x, strengths=[dict(i, title="", text="") for i in x["strengths"][:1] if T.get("good")], priorities=[dict(p, title="", why="", fix=T.get("fix", ""), cue="", of=p["title"]) for p in x["priorities"][:1] if T.get("problem") and T.get("fix")])
     arabic = bool(re.fullmatch(r"[\u0621-\u064a ]{2,20}", name)) and len(name.split()) <= 2
     good, p = next(iter(x["strengths"]), None), next(iter(x["priorities"]), None)
     S = [dict(kind="hello", text=(f"هلا {name}!" if arabic else "هلا!") + " شفت مباراتك" + ("،" if good else "."))]
     if good:
         S.append(dict(kind="good", join=True, text=_end(T.get("good") or ready("good", good["title"])), more="" if T.get("good") else _first(good["text"]), sub=good["title"], clip=_clip(r, "best")))
     if p:
-        clip, why = _clip(r, "mistake", p["title"]), T.get("why", "")
+        clip, why = _clip(r, "mistake", p.get("of") or p["title"]), T.get("why", "")
         text = _end(T.get("problem") or ready("problem", p["title"])) + ((" شف هنا، " if why else " شف هنا.") if clip else " " if why else "") + (why and _end(why))
         S.append(dict(kind="problem", text=text if good else text.removeprefix("بس "), more="" if why else _first(p["why"], 3), sub=p["title"], clip=clip))
         S.append(dict(kind="fix", text=_end(T.get("fix") or ready("fix", p["fix"])), sub="المفروض" if demo or clip else "الحل", note=p["fix"].strip(" .")))

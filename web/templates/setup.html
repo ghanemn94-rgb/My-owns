@@ -1,20 +1,20 @@
-{% extends "base.html" %}{% set only_ar = true %}
-{% block title %}حدد الملعب ونفسك{% endblock %}
-{% block body %}{% if left %}<h1>أي واحد أنت؟</h1>
-<p>ملابسكم متشابهة أو اللقطة ما كانت واضحة، فما نبي نخمن. {{ 'هذا آخر سؤال.' if left == 1 else 'باقي سؤالين.' if left == 2 else 'باقي %d أسئلة.'|format(left) if left < 11 else 'باقي %d سؤال.'|format(left) }}</p>
-{% else %}<h1>خطوتين ونبدأ</h1>
-<p>{% if grade %}تصويرك فئة <b>{{ grade }}</b>: {{ GRADES[grade].gives }}{% else %}نقول لك وش يطلع من تصويرك بعد ما تضبط خطوط الملعب.{% endif %}</p>
-{% for w in v.notes %}<p class="note">{{ w }}</p>{% endfor %}{% endif %}
-<section id="s1">{% if not left %}<h2>وين أنت؟</h2>{% endif %}<p>اضغط على نفسك في الصورة. لو ما أنت واضح، غيّر الوقت.</p>
-<div class="stage" id="pick"><img alt="لقطة من المباراة"><svg></svg></div>
-<div class="field"><label for="time">الوقت <output id="clock" dir="ltr"></output></label><input id="time" type="range" min="0" step="0.5"></div></section>
-<section id="s2"><h2>طابق خطوط الملعب</h2>
-<p>{{ {"sure": "هذا اقتراحنا. قارن كل خط بخط الملعب اللي تحته، واسحب النقاط لو فيه فرق.", "mine": "هذي الخطوط اللي حددتها. اسحب النقاط لو فيه فرق.", "guess": "مو متأكدين من هذي الخطوط. اسحب النقاط الأربع لين يجي كل خط فوق خط الملعب.", "none": "ما لقينا خطوط الملعب. اسحب النقاط الأربع لين يجي كل خط فوق خط الملعب."}[state] }}</p>
-<p class="note">انتبه: خط الإرسال البعيد على الأرض ورا الشبكة. الشريط الأبيض فوق الشبكة مو هو.</p>
-<div class="stage" id="court" style="--pad:{{ data.pad }}"><img alt="لقطة من المباراة مع خطوط الملعب"><svg></svg><canvas id="lens" width="280" height="280" hidden aria-hidden="true"></canvas></div><p id="hname" class="mut" aria-live="polite"></p>
-<label class="check" id="okrow"><input type="checkbox" id="courtok"> قارنت الخطوط، وكل خط فوق مكانه</label>
-<label class="check"><input type="checkbox" id="nocourt"> الملعب مو واضح أو الكاميرا تتحرك (نحلل التكنيك بدون مسافات)</label></section>
-<p class="err" id="err" role="alert"></p><div class="actions"><button class="btn hot wide" id="go" type="button" disabled>{{ 'التالي' if left > 1 else 'ابدأ التحليل' }}</button>{% if left > 1 %}<button class="btn wide" id="enough" type="button" disabled>يكفي، حلّل الحين</button>{% endif %}</div>
-<form method="post" action="/m/{{ m.id }}/restart" data-confirm="نمسح الفيديو الحالي وترفع غيره. متأكد؟"><button class="btn">ارفع فيديو ثاني</button></form>
+{% extends "base.html" %}
+{% block title %}{{ t('حدد الملعب ونفسك', 'Mark the court and yourself') }}{% endblock %}
+{% block body %}{% if left %}<h1>{{ t('أي واحد أنت؟', 'Which one is you?') }}</h1>
+<p>{{ t('ملابسكم متشابهة أو اللقطة ما كانت واضحة، فما نبي نخمن.', 'Your clothes look alike or the frame was unclear, and we do not want to guess.') }} {{ t('هذا آخر سؤال.', 'This is the last question.') if left == 1 else t('باقي سؤالين.', '2 questions left.') if left == 2 else t('باقي %d أسئلة.', '%d questions left.')|format(left) if left < 11 else t('باقي %d سؤال.', '%d questions left.')|format(left) }}</p>
+{% else %}<h1>{{ t('خطوتين ونبدأ', 'Two steps to start') }}</h1>
+<p>{% if grade %}{{ t('تصويرك فئة', 'Filming grade') }} <b>{{ grade }}</b>: {{ t(GRADES[grade].gives) }}{% else %}{{ t('نقول لك وش يطلع من تصويرك بعد ما تضبط خطوط الملعب.', 'We tell you what your filming can show once the court lines are set.') }}{% endif %}</p>
+{% for w in v.notes %}<p class="note">{{ t(w) }}</p>{% endfor %}{% endif %}
+<section id="s1">{% if not left %}<h2>{{ t('وين أنت؟', 'Where are you?') }}</h2>{% endif %}<p>{{ t('اضغط على نفسك في الصورة. لو ما أنت واضح، غيّر الوقت.', 'Tap yourself in the picture. If you are not clear, change the time.') }}</p>
+<div class="stage" id="pick"><img alt="{{ t('لقطة من المباراة', 'Match frame') }}"><svg></svg></div>
+<div class="field"><label for="time">{{ t('الوقت', 'Time') }} <output id="clock" dir="ltr"></output></label><input id="time" type="range" min="0" step="0.5"></div></section>
+<section id="s2"><h2>{{ t('طابق خطوط الملعب', 'Match the court lines') }}</h2>
+<p>{{ {"sure": t('هذا اقتراحنا. قارن كل خط بخط الملعب اللي تحته، واسحب النقاط لو فيه فرق.', 'This is our suggestion. Compare each line with the court line under it, and drag the points if they differ.'), "mine": t('هذي الخطوط اللي حددتها. اسحب النقاط لو فيه فرق.', 'These are the lines you set. Drag the points if they differ.'), "guess": t('مو متأكدين من هذي الخطوط. اسحب النقاط الأربع لين يجي كل خط فوق خط الملعب.', 'We are not sure of these lines. Drag the four points until each line sits on the court line.'), "none": t('ما لقينا خطوط الملعب. اسحب النقاط الأربع لين يجي كل خط فوق خط الملعب.', 'We did not find the court lines. Drag the four points until each line sits on the court line.')}[state] }}</p>
+<p class="note">{{ t('انتبه: خط الإرسال البعيد على الأرض ورا الشبكة. الشريط الأبيض فوق الشبكة مو هو.', 'Careful: the far service line is on the ground behind the net. It is not the white tape on top of the net.') }}</p>
+<div class="stage" id="court" style="--pad:{{ data.pad }}"><img alt="{{ t('لقطة من المباراة مع خطوط الملعب', 'Match frame with court lines') }}"><svg></svg><canvas id="lens" width="280" height="280" hidden aria-hidden="true"></canvas></div><p id="hname" class="mut" aria-live="polite"></p>
+<label class="check" id="okrow"><input type="checkbox" id="courtok"> {{ t('قارنت الخطوط، وكل خط فوق مكانه', 'I compared the lines and each one is in place') }}</label>
+<label class="check"><input type="checkbox" id="nocourt"> {{ t('الملعب مو واضح أو الكاميرا تتحرك (نحلل التكنيك بدون مسافات)', 'The court is unclear or the camera moves (we analyse technique without distances)') }}</label></section>
+<p class="err" id="err" role="alert"></p><div class="actions"><button class="btn hot wide" id="go" type="button" disabled>{{ t('التالي', 'Next') if left > 1 else t('ابدأ التحليل', 'Start the analysis') }}</button>{% if left > 1 %}<button class="btn wide" id="enough" type="button" disabled>{{ t('يكفي، حلّل الحين', 'Enough, analyse now') }}</button>{% endif %}</div>
+<form method="post" action="/m/{{ m.id }}/restart" data-confirm="{{ t('نمسح الفيديو الحالي وترفع غيره. متأكد؟', 'This removes the current video so you can upload another. Are you sure?') }}"><button class="btn">{{ t('ارفع فيديو ثاني', 'Upload another video') }}</button></form>
 <script type="application/json" id="data">{{ data|tojson }}</script>{% endblock %}
 {% block js %}<script src="{{ base }}/ui.js"></script><script src="{{ base }}/setup.js"></script>{% endblock %}

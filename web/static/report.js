@@ -16,6 +16,7 @@ if (window.name === 'grow') {
 }
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar, ltr = T(1, -1);      // ltr: الاتجاه ينعكس بالإنجليزي
   const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -44,13 +45,13 @@ document.addEventListener('DOMContentLoaded', () => {
     $('.play', co).onclick = e => { e.preventDefault(); if (!cv.src) cv.src = e.currentTarget.dataset.v || e.currentTarget.href; cd.showModal(); cv.currentTime = 0; cv.play().catch(() => {}); };
     $('button', cd).onclick = () => cd.close();
     cd.addEventListener('close', () => cv.pause());
-    cv.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); cd.close(); $('.play b', co).textContent = 'اسمعه مرة ثانية'; });
+    cv.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); cd.close(); $('.play b', co).textContent = T('اسمعه مرة ثانية', 'Hear it again'); });
     const poll = async () => {
       try {
         const s = await (await fetch(co.dataset.url + '/status')).json();
         if (s.state === 'ready') $('.play', co).href = `${co.dataset.url}?v=${s.v}`;
         if (s.state !== 'working') { if (s.state !== 'ready') location.reload(); return show(s.state); }
-        if (s.progress) pc.textContent = `خلصنا ${Math.round(100 * s.progress)}%، وكمل تقريرك`;
+        if (s.progress) pc.textContent = T(`خلصنا ${Math.round(100 * s.progress)}%، وكمل تقريرك`, `${Math.round(100 * s.progress)}% done. Keep reading`);
       } catch { /* النت مقطوع، نحاول بعد شوي */ }
       setTimeout(poll, 3000);
     };
@@ -67,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // المقاطع
   const strip = $('.clips');
-  $$('[data-turn]').forEach(b => b.onclick = () => strip.scrollBy({ left: b.dataset.turn * strip.clientWidth * .6, behavior: calm ? 'auto' : 'smooth' }));
+  $$('[data-turn]').forEach(b => b.onclick = () => strip.scrollBy({ left: b.dataset.turn * ltr * strip.clientWidth * .6, behavior: calm ? 'auto' : 'smooth' }));
 
   // نقطة بنقطة
   const bars = $$('.fly.live .b'), P = $('#point');
@@ -77,14 +78,14 @@ document.addEventListener('DOMContentLoaded', () => {
       press(bars, b);
       bars.forEach(q => q.tabIndex = q === b ? 0 : -1);
       P.i = bars.indexOf(b);
-      $('b', P).textContent = `نقطة ${x.n}${x.res ? ': ' + x.res : ''}`;
-      $('p', P).textContent = `${x.s}، من الدقيقة ${x.at}. ${x.note}`;
+      $('b', P).textContent = `${T('نقطة', 'Point')} ${x.n}${x.res ? ': ' + x.res : ''}`;
+      $('p', P).textContent = T(`${x.s}، من الدقيقة ${x.at}. ${x.note}`, `${x.s}, from ${x.at}. ${x.note}`);
       go.dataset.t0 = x.t0; go.dataset.t1 = x.t1; go.hidden = !x.t0;
       $$('[data-step]', P).forEach(s => s.disabled = !bars[P.i + +s.dataset.step]);
       if (focus) b.focus();
     };
     bars.forEach((b, i) => b.onclick = () => pick(i));
-    $('.fly.live').addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (s) { e.preventDefault(); pick(P.i + s, true); } });
+    $('.fly.live').addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (s) { e.preventDefault(); pick(P.i + s * ltr, true); } });
     $$('[data-step]', P).forEach(s => s.onclick = () => pick(P.i + +s.dataset.step));
     P.hidden = false;
     pick(0);
@@ -119,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let mem = {};
   try { mem = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* التخزين مقفل: تشتغل لين تقفل الصفحة */ }
   const week = b => { press(W, b); $$('.week').forEach(w => w.hidden = w.dataset.week !== b.dataset.w); count(); };
-  const count = () => { const t = ticks.filter(x => !x.closest('.week').hidden), n = t.filter(x => x.checked).length; $('#done').textContent = `خلصت ${n} من ${t.length} تمرين هذا الأسبوع`; $('.prog i').style.width = 100 * n / (t.length || 1) + '%'; };
+  const count = () => { const t = ticks.filter(x => !x.closest('.week').hidden), n = t.filter(x => x.checked).length; $('#done').textContent = T(`خلصت ${n} من ${t.length} تمرين هذا الأسبوع`, `${n} of ${t.length} drills done this week`); $('.prog i').style.width = 100 * n / (t.length || 1) + '%'; };
   ticks.forEach(x => { x.checked = !!mem[x.dataset.k]; x.onchange = () => { x.checked ? mem[x.dataset.k] = 1 : delete mem[x.dataset.k]; try { localStorage.setItem(key, JSON.stringify(mem)); } catch { /* نفس الشي */ } count(); }; });
   W.forEach(b => b.onclick = () => week(b));
   if (W.length) week(W.find(b => ticks.some(x => x.closest('.week').dataset.week === b.dataset.w && !x.checked)) || W[0]);
@@ -142,10 +143,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = $('#wmsg'), b = new FormData();
     if (!watch.files[0]) return;
     b.append('file', watch.files[0]);
-    watch.disabled = true; m.textContent = 'نزامن الساعة مع الفيديو...';
+    watch.disabled = true; m.textContent = T('نزامن الساعة مع الفيديو...', 'Syncing the watch with the video...');
     const r = await fetch(watch.dataset.url, { method: 'POST', body: b }).catch(() => null), j = r && await r.json().catch(() => ({}));
     watch.disabled = false;
-    if (r?.ok) { m.textContent = `طابقنا ${j.strokes} ضربة. نعيد التحليل...`; setTimeout(() => location.reload(), 1500); }
-    else m.textContent = j?.error || 'ما وصل الملف. جرب مرة ثانية.';
+    if (r?.ok) { m.textContent = T(`طابقنا ${j.strokes} ضربة. نعيد التحليل...`, `Matched ${j.strokes} shots. Analysing again...`); setTimeout(() => location.reload(), 1500); }
+    else m.textContent = j?.error || T('ما وصل الملف. جرب مرة ثانية.', 'The file did not arrive. Try again.');
   };
 });

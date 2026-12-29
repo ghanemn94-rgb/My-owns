@@ -1,18 +1,18 @@
-{% extends "base.html" %}{% set only_ar = true %}
+{% extends "base.html" %}
 {% from "parts.html" import tri with context %}
-{% block title %}صحح التحليل{% endblock %}
-{% block body %}<h1>صحح التحليل</h1>{% if not R %}<p>التصحيح يحتاج المحلل الذكي. هو اللي يحكم على نوع الضربة ومين كسب النقطة، وما اشتغل في هذا التقرير.</p>
-<p class="actions"><a class="btn hot" href="/m/{{ m.id }}">ارجع لتقريرك</a></p>
-{% else %}<p>شوف المقطع، وأكد أو عدّل. تصحيحك يحسّن تقريرك ويقيس دقتنا.</p>
-{% if checked %}<p class="note">راجعت {{ checked }}، و{{ right }} منها كانت صح.</p>{% endif %}
+{% block title %}{{ t('صحح التحليل', 'Correct the analysis') }}{% endblock %}
+{% block body %}<h1>{{ t('صحح التحليل', 'Correct the analysis') }}</h1>{% if not R %}<p>{{ t('التصحيح يحتاج المحلل الذكي. هو اللي يحكم على نوع الضربة ومين كسب النقطة، وما اشتغل في هذا التقرير.', 'Corrections need the AI reviewer. It judges the shot type and who won the point, and it did not run for this report.') }}</p>
+<p class="actions"><a class="btn hot" href="/m/{{ m.id }}">{{ t('ارجع لتقريرك', 'Back to your report') }}</a></p>
+{% else %}<p>{{ t('شوف المقطع، وأكد أو عدّل. تصحيحك يحسّن تقريرك ويقيس دقتنا.', 'Watch the clip, then confirm or change it. Your corrections improve the report and measure our accuracy.') }}</p>
+{% if checked %}<p class="note">{{ t('راجعت %d، و%d منها كانت صح.', 'You reviewed %d and %d were right.')|format(checked, right) }}</p>{% endif %}
 <div id="fix" data-id="{{ m.id }}">
-{% for rid, r in R.items() if span.get(rid) %}<article class="rally"><h3><button type="button" class="t" data-t0="{{ span[rid][0] }}" data-t1="{{ span[rid][1] }}" aria-label="شوف النقطة من {{ clock(span[rid][0]) }}">{{ tri() }}{{ clock(span[rid][0]) }}</button></h3>
-{% for f, title in {'winner':'مين كسب النقطة؟','ended_by':'مين ضرب آخر ضربة؟','how':'كيف انتهت؟'}.items() %}<div class="q"><label for="{{ rid }}-{{ f }}">{{ title }}</label>
-<select id="{{ rid }}-{{ f }}" data-ev="{{ rid }}" data-f="{{ f }}" data-old="{{ r[f] }}">{% for k, t in outcomes[f].items() %}<option value="{{ k }}"{{ ' selected' if k == r[f] }}>{{ t }}</option>{% endfor %}</select>
-<button type="button" class="btn ok">{{ 'مؤكد' if (rid, f) in done else 'أكد' }}</button></div>{% endfor %}
-{% for s in r.shots %}<div class="q"><label for="{{ s.id }}-kind">ضربتك <button type="button" class="t" data-t0="{{ [times.get(s.id, 0) - 1.5, 0]|max }}" data-t1="{{ times.get(s.id, 0) + 1.5 }}">{{ tri() }}{{ clock(times.get(s.id, 0)) }}</button></label>
-<select id="{{ s.id }}-kind" data-ev="{{ s.id }}" data-f="kind" data-old="{{ s.kind }}">{% for k, t in kinds.items() %}<option value="{{ k }}"{{ ' selected' if k == s.kind }}>{{ t }}</option>{% endfor %}</select>
-<button type="button" class="btn ok">{{ 'مؤكد' if (s.id, 'kind') in done else 'أكد' }}</button></div>{% endfor %}</article>{% endfor %}</div>
-<form method="post" action="/m/{{ m.id }}/rerun"><input type="hidden" name="job" value="coach"><button class="btn full">حدّث التقرير</button></form>
-<dialog id="vd"><video controls playsinline preload="none" data-src="/m/{{ m.id }}/video"></video><p class="actions"><button type="button" class="btn">إغلاق</button></p></dialog><div id="tip" hidden></div>{% endif %}{% endblock %}
+{% for rid, r in R.items() if span.get(rid) %}<article class="rally"><h3><button type="button" class="t" data-t0="{{ span[rid][0] }}" data-t1="{{ span[rid][1] }}" aria-label="{{ t('شوف النقطة من', 'Watch the point from') }} {{ clock(span[rid][0]) }}">{{ tri() }}{{ clock(span[rid][0]) }}</button></h3>
+{% for f, title in {'winner':t('مين كسب النقطة؟', 'Who won the point?'),'ended_by':t('مين ضرب آخر ضربة؟', 'Who hit the last shot?'),'how':t('كيف انتهت؟', 'How did it end?')}.items() %}<div class="q"><label for="{{ rid }}-{{ f }}">{{ title }}</label>
+<select id="{{ rid }}-{{ f }}" data-ev="{{ rid }}" data-f="{{ f }}" data-old="{{ r[f] }}">{% for k, x in outcomes[f].items() %}<option value="{{ k }}"{{ ' selected' if k == r[f] }}>{{ t(x) }}</option>{% endfor %}</select>
+<button type="button" class="btn ok">{{ t('مؤكد', 'Confirmed') if (rid, f) in done else t('أكد', 'Confirm') }}</button></div>{% endfor %}
+{% for s in r.shots %}<div class="q"><label for="{{ s.id }}-kind">{{ t('ضربتك', 'Your shot') }} <button type="button" class="t" data-t0="{{ [times.get(s.id, 0) - 1.5, 0]|max }}" data-t1="{{ times.get(s.id, 0) + 1.5 }}">{{ tri() }}{{ clock(times.get(s.id, 0)) }}</button></label>
+<select id="{{ s.id }}-kind" data-ev="{{ s.id }}" data-f="kind" data-old="{{ s.kind }}">{% for k, x in kinds.items() %}<option value="{{ k }}"{{ ' selected' if k == s.kind }}>{{ t(x) }}</option>{% endfor %}</select>
+<button type="button" class="btn ok">{{ t('مؤكد', 'Confirmed') if (s.id, 'kind') in done else t('أكد', 'Confirm') }}</button></div>{% endfor %}</article>{% endfor %}</div>
+<form method="post" action="/m/{{ m.id }}/rerun"><input type="hidden" name="job" value="coach"><button class="btn full">{{ t('حدّث التقرير', 'Update the report') }}</button></form>
+<dialog id="vd"><video controls playsinline preload="none" data-src="/m/{{ m.id }}/video"></video><p class="actions"><button type="button" class="btn">{{ t('إغلاق', 'Close') }}</button></p></dialog><div id="tip" hidden></div>{% endif %}{% endblock %}
 {% block js %}{% if R %}<script src="{{ base }}/report.js"></script><script src="{{ base }}/fix.js"></script>{% endif %}{% endblock %}

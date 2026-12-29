@@ -370,11 +370,10 @@ def test_english_pages_have_no_arabic(ctx, raw):
     setup = text(f"/c/{cid}")
     assert not re.search("[ء-ي]", setup), re.findall("[^<>]*[ء-ي][^<>]*", setup)[:3]
     analyse(c, w, db, cid)
-    pages += ["/", "/players/new", f"/players/{pid}", f"/clip/new?player={pid}", f"/players/{pid}/dna", f"/players/{pid}/plan", f"/players/{pid}/coach"]
+    pages += ["/", "/players/new", f"/players/{pid}", f"/clip/new?player={pid}", f"/new?player={pid}", "/guide", f"/players/{pid}/dna", f"/players/{pid}/plan", f"/players/{pid}/coach"]
     for u in pages:
         h = text(u)
         assert 'dir="ltr"' in h and not re.search("[ء-ي]", h), (u, re.findall("[^<>]*[ء-ي][^<>]*", h)[:3])
-    assert 'dir="rtl"' in c.get(f"/new?player={pid}").text       # صفحات المباراة الكاملة عربي بس للحين
     assert c.post("/lang", data=dict(to="en", back="//evil.example"), follow_redirects=False).headers["location"] == "/"
 
 
