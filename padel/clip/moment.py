@@ -9,6 +9,7 @@ from .follow import Person
 
 NEAR_SOUND_S = 0.15
 MIN_SWING = 1.5        # طول/ث. أقل منها مشي أو رفع يد
+SEEN = 0.4             # ثقة الرسغ. السرعة فرق بين لقطتين، فلازم الثنتين باينين
 
 
 def hand_speed(p: Person, hand: str) -> np.ndarray:
@@ -23,7 +24,10 @@ def hand_speed(p: Person, hand: str) -> np.ndarray:
         pad = np.pad(w, ((n // 2, n - 1 - n // 2), (0, 0)), mode="edge")
         w = np.stack([np.convolve(pad[:, c], np.ones(n) / n, "valid") for c in (0, 1)], 1)
     v = np.linalg.norm(np.gradient(w, p.t, axis=0), axis=1) / p.tall
-    return np.where(p.kps[:, I[f"{hand}_wrist"], 2] > 0.3, v, np.nan)
+    # لو الرسغ ضاع لقطة ورجع في مكان ثاني، القفزة تبان ضربة سريعة وهي مو حركة
+    c = np.nan_to_num(p.kps[:, I[f"{hand}_wrist"], 2], nan=0.0)
+    c = np.minimum(c, np.minimum(np.r_[c[0], c[:-1]], np.r_[c[1:], c[-1]]))
+    return np.where(c > SEEN, v, np.nan)
 
 
 def swings(p: Person, hand: str, sounds: np.ndarray, most: int = 6) -> list[dict]:
@@ -33,12 +37,10 @@ def swings(p: Person, hand: str, sounds: np.ndarray, most: int = 6) -> list[dict
         return []
     pick: list[dict] = []
     floor = max(MIN_SWING, 0.45 * float(np.percentile(v, 99.5)))
-    for i in np.argsort(-v):
-        if v[i] < floor:
-            break
-        if all(abs(p.t[i] - q["t"]) > 1.0 for q in pick):
-            d = np.abs(sounds - p.t[i]).min() if len(sounds) else np.inf
-            pick.append(dict(t=float(p.t[i]), speed=round(float(v[i]), 2), sound=bool(d <= NEAR_SOUND_S + 0.1)))
+    near = np.array([len(sounds) > 0 and np.abs(sounds - t).min() <= NEAR_SOUND_S + 0.1 for t in p.t])
+    for i in np.argsort(-v * np.where(near, 1.0, 0.5)):     # حركة بدون صوت ما تخفي ضربة لها صوت جنبها
+        if v[i] >= floor and all(abs(p.t[i] - q["t"]) > 1.0 for q in pick):
+            pick.append(dict(t=float(p.t[i]), speed=round(float(v[i]), 2), sound=bool(near[i])))
     pick.sort(key=lambda q: (-q["sound"], -q["speed"]))
     return sorted(pick[:most], key=lambda q: q["t"])
 

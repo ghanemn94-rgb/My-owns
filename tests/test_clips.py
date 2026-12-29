@@ -4,6 +4,7 @@ import json
 import re
 import time
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
@@ -85,6 +86,36 @@ def test_dropped_and_wrong_kind_shots_are_left_out(ran):
     with pytest.raises(ingest.BadVideo):
         run.analyze(f, PROF, CTX, SETUP | dict(taps=[dict(t=1.0, x=.02, y=.02)]), sim.SimVision())
     run.analyze(f, PROF, CTX, SETUP, sim.SimVision())
+
+
+def _arm(speed_at, conf=0.9, fps=15.0, dur=8.0):
+    """شخص واقف، ورسغه يقفز نص طوله عند كل وقت."""
+    from padel.clip.follow import Person
+    from padel.tracks import I
+    t = np.arange(0, dur, 1 / fps)
+    k = np.zeros((len(t), 17, 3))
+    k[..., 2] = conf
+    for n, y in dict(nose=0, left_shoulder=30, right_shoulder=30, left_hip=90, right_hip=90, left_knee=130, right_knee=130, left_ankle=170, right_ankle=170).items():
+        k[:, I[n], 1] = y
+    k[:, I["right_wrist"], 1] = 90 - 90 * sum(np.clip((t - s) / 0.2 + 0.5, 0, 1) * (-1) ** i for i, s in enumerate(speed_at))
+    return Person(t, k), I["right_wrist"]
+
+
+def test_a_lost_wrist_that_jumps_is_not_a_shot():
+    from padel.clip import moment
+    p, w = _arm([4.0])
+    assert [round(s["t"]) for s in moment.swings(p, "right", np.zeros(0))] == [4]
+    p.kps[np.abs(p.t - 4.0) < 0.2, w, 2] = 0.31      # الرسغ مو باين وقت القفزة
+    assert moment.swings(p, "right", np.zeros(0)) == []
+
+
+def test_a_silent_move_does_not_hide_a_shot_with_sound():
+    from padel.clip import moment
+    p, w = _arm([3.2, 4.0])
+    m = p.t > 3.6
+    p.kps[m, w, 1] = 90 - (90 - p.kps[m, w, 1]) * 0.8       # الضربة نفسها أبطأ شوي من الحركة اللي قبلها
+    got = moment.swings(p, "right", np.array([4.0]))
+    assert any(s["sound"] and abs(s["t"] - 4.0) < 0.2 for s in got)
 
 
 def test_length_limits_and_trim(tmp_path):

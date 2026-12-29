@@ -6,7 +6,7 @@ Test evidence is in `tests/`. Actual cost covers paid services only; it was SAR 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Upload | Resume, trim, tap | Main | – | Verified on synthetic | 5 phones | test_clips | Real phones | 0 | 2026-12-29 |
 | 1 | Camera advice | 7 checks, live check | Main | – | Implemented | 9 of 10 agree | test_clips | Real clips | 0 | |
-| 1 | Technique | 7 checks, 3 shots | Main | – | Implemented | AI_PIPELINE targets | test_clips | Real clips | 0 | |
+| 1 | Technique | 7 checks, 3 shots | Main | – | Implemented | AI_PIPELINE targets | test_clips | Real smash clips | 0 | |
 | 1 | Cause and What If | AI review, 12 scenarios | Main | Key | Implemented | 10 clean reports | fake client | API key | SAR 3 | |
 | 1 | Correction film | Slow motion, marks, text | Main | – | Verified on synthetic | Voice added | test_clips | – | 0 | |
 | 1 | Player DNA | Evidence-linked profile | Main | – | Verified | Proof on each line | test_clips | – | 0 | 2026-12-29 |

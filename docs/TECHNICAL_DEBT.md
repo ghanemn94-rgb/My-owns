@@ -2,7 +2,7 @@
 
 | # | Item | Effect | Fix | Priority |
 |---|---|---|---|---|
-| 1 | No real padel clip tested | Accuracy unknown | Step 1 in the roadmap | P0 |
+| 1 | No real smash and no phone clip tested (one TV rally only) | Accuracy unknown | Step 1 in the roadmap | P0 |
 | 2 | AI calls never made live | Cost and quality are guesses | Run with a key | P0 |
 | 3 | No automatic deletion of old videos | Privacy and disk | Retention setting, default to be chosen | P0 |
 | 4 | No backup | Data loss | Daily copy and one restore test | P0 |
