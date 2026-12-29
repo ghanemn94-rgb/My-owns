@@ -210,7 +210,8 @@ def test_admin_adds_reviews_links_and_moves_files(app):
     n = st.lib.load(json.dumps(dict(items=[one, changed, dict(id="bad")], links=[dict(src="gkb.m.lob.short", rel="caused_by", dst="gkb.r.from_file")])).encode(), "y.json", "o")
     assert (n["added"], n["differs"], n["invalid"], n["links"]) == (1, 1, 1, 1) and st.lib.get("gkb.m.lob.short")["body"]
     csv = c.get("/admin/kb/export?as=csv&kind=cause").text
-    assert csv.count("\n") > 37 and st.lib.load(csv.encode(), "z.csv", "o")["same"] == 38
+    n = sum(x["kind"] == "cause" for x in library().items.values()) + 1      # أسبابنا والسبب اللي انضاف فوق
+    assert csv.count("\n") >= n and st.lib.load(csv.encode(), "z.csv", "o")["same"] == n
     assert c.post("/admin/kb/import", files=dict(file=("a.json", b"[1]"))).status_code == 422
     assert c.get("/admin/kb?said=<b>x").status_code == 200 and "<b>x" not in c.get("/admin/kb?said=<b>x").text
 

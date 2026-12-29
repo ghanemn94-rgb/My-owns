@@ -39,6 +39,6 @@ Date: 2026-12-29. Budget: SAR 0. Spent: SAR 0.
 ## Next, in order
 
 1. Read the open studies in full. 50 are in, 11 were read in full.
-2. Drills with a second source: 65 of 80 rest on one publisher.
+2. Drills with a second source: 79 of 152 rest on one publisher or on our own design.
 3. Film our own reference clips. See `../CONTENT_LIBRARY.md`.
 4. Record amateur matches with written training consent. The drafts are ready.

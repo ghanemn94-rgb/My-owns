@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-IDS = {"src", "from", "needs", "alt", "of", "causes", "drills", "videos", "camera", "sees", "mistakes", "equip", "hurts", "state", "parts", "sessions", "weeks"}
+IDS = {"src", "from", "needs", "alt", "of", "causes", "drills", "videos", "camera", "sees", "mistakes", "equip", "hurts", "state", "parts", "sessions", "weeks", "pages"}
 LISTS = {"use", "avoid", "steps", "errors", "looks", "aka", "o1", "o2", "o3", "en"}
 
 

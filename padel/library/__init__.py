@@ -35,7 +35,11 @@ VIEW = {  # متى ما نقدر نحكم، حسب وش نحتاج نشوف
     "pair": (["pose", "court"], dict(en="Both partners must be in the picture.", ar="لازم تكون أنت وخويك في الصورة.")),
 }
 SITES = {"tps": ("The Padel School", "https://thepadelschool.com/resources/padel-tips/{}"), "lta": ("LTA Padel", "https://www.ltapadel.org.uk/play/padel-tips-and-techniques/{}/"),
-         "tpu": ("PadelUp", "https://www.trypadelup.com/learn/{}"), "pg": ("", "https://padelguru.app/padel-video/{}")}
+         "tpu": ("PadelUp", "https://www.trypadelup.com/learn/{}"), "pg": ("", "https://padelguru.app/padel-video/{}"),
+         "pu": ("Padel Underground", "https://padelunderground.co.uk/{}/"), "pp": ("PadelPlay", "https://www.padelplay.ai/blogs/{}"), "pr": ("Padelradar", "https://padelradar.io/{}"), "pk": ("Padelkin", "https://padelkin.com/guides/{}"),
+         "pb": ("The Padel Brief", "https://thepadelbrief.com/en/blog/{}"), "sp": ("Simple Padel", "https://simplepadel.com/{}/"), "oc": ("OnCourt AI", "https://www.oncourtai.co.uk/news/{}"), "ltat": ("LTA Padel", "https://www.ltapadel.org.uk/play/{}/")}
+HOST = {url.split("/")[2].removeprefix("www."): who for who, url in SITES.values() if who}      # نفس الناشر له اسم واحد من أي طريق جا
+NAME = {"danihoyo": "Dani Hoyo Padel Coach", "everythingpadel": "EverythingPadel", "hellopadel": "Hello Padel", "otronivel": "Otro Nivel Padel", "padeldrive": "Padel Drive", "padelstrength": "Marco Gallerani • PadelStrength", "rodriovide": "Rodri Ovide", "tps": "The Padel School", "Tasty - Play Hard | PADEL": "Tasty - Play Hard"}
 
 SAME = {"sanchez_2020": "doi:10.3390/ijerph17197027"}      # نفس الدراسة من رابطين
 
@@ -63,6 +67,7 @@ class Build:
 
     # المصادر
     def source(self, i: str, **f) -> str:
+        f["publisher"] = NAME.get(f["publisher"], f["publisher"])
         if i in self.sources:
             return i
         if f["url"] in self.url:
@@ -82,7 +87,7 @@ class Build:
         who, url = SITES[site]
         who = who or self.maker.get(slug, "padelguru.app")
         kind = "video_summary" if site == "pg" else "coaching_article"
-        return self.source(i, kind=kind, publisher=who.strip(), title=slug.replace("-", " ").capitalize(), url=url.format(slug), licence="copyright", cls="D", access="full_page")
+        return self.source(i, kind=kind, publisher=who.strip(), title=slug.split("/")[-1].replace("-", " ").capitalize(), url=url.format(slug), licence="copyright", cls="D", access="full_page")
 
     def add(self, kind: str, i: str, name: dict, body: dict, src=(), category="general", level=None, evidence=None, origin="ai_drafted", links=()) -> None:
         i = full(i, kind)
@@ -105,7 +110,8 @@ class Build:
             if s["id"] in SAME:
                 continue
             host = s["url"].split("/")[2].removeprefix("www.")
-            self.source(s["id"], kind=s["kind"], publisher="The Padel School" if "thepadelschool" in host else host if s["kind"] != "research" else s["title"][:60], title=s["title"], url=s["url"], licence=s["licence"], cls=cls(s), access=s["access"])
+            who = self.maker.get(s["url"].rsplit("/", 1)[1], s.get("publisher", host)) if host == "padelguru.app" else "The Padel School" if "thepadelschool" in host else HOST.get(host, host)
+            self.source(s["id"], kind=s["kind"], publisher=who if s["kind"] != "research" else s["title"][:60], title=s["title"], url=s["url"], licence=s["licence"], cls=cls(s), access=s["access"])
         why = {ref: c["id"] for c in causes for ref in c.get("from", [])}
         for c in causes:
             self.add("cause", c["id"], c["name"], dict(check=c["check"]), evidence="ai_linked", category="general")
@@ -120,7 +126,8 @@ class Build:
             self.add("technique", x["id"], x["name"], rest(x), x["sources"], OLD_CAT[x["id"]], x["level"], x["evidence"], links=[("requires", "technique", p) for p in x["prerequisites"]])
         for x in kb["drills"]:
             L = [("trains", "technique", i) for i in x["techniques"]] + [("measured_by", "metric", x["metric"])] * bool(x.get("metric"))
-            self.add("drill", x["id"], x["name"], rest(x), x["sources"], x["category"], x["level"], x["evidence"], links=L)
+            more = self.more.pop(x["id"], [])
+            self.add("drill", x["id"], x["name"], rest(x), x["sources"] + more, x["category"], x["level"], None if more else x["evidence"], links=L)
         for x in kb["mistakes"]:
             key = x["id"].removeprefix("gkb.m.")
             L = [("affects", "technique", i) for i in x["techniques"]] + [("caused_by", "cause", why[f"{key}#{n}"]) for n in range(len(x["likely_causes"]))] + [("fixed_by", "correction", key)]
@@ -133,7 +140,8 @@ class Build:
     # الجديد
     def new(self) -> None:
         V = json.loads((HERE / "videos.json").read_text(encoding="utf-8"))
-        self.maker = {p.split(":", 1)[1]: v["by"].strip() for v in V["videos"] for p in v["pages"] if p.startswith("pg:")}
+        self.maker = {p: x["by"] for x in read(HERE / "makers.txt") for p in x["pages"]} | {p.split(":", 1)[1]: v["by"].split(" | ")[0].strip() for v in V["videos"] for p in v["pages"] if p.startswith("pg:")}
+        self.more = {full(x["id"], "drill"): x["src"] for x in read(HERE / "more_sources.txt")}
         for s in read(HERE / "studies.txt"):
             self.source("doi:" + s["doi"], kind="research", publisher=s["name"]["en"][:60], title=s["name"]["en"], url="https://doi.org/" + s["doi"], licence=s["licence"], cls="D" if not s["licence"].startswith("CC BY") else "C" if "-N" in s["licence"] else "B", access=dict(full="full_page", data="file").get(s["read"], "abstract"))
         self.old()
@@ -147,7 +155,7 @@ class Build:
         for x in read(HERE / "drills.txt"):
             body = dict(players=int(x["people"]), duration_min=int(x["min"]), dosage=x["dose"], dosage_basis="source" if "dose_from" in x else "suggested_starting_point", place=x["where"], load=int(x["load"]), hurts=x.get("hurts", []),
                         equipment=x["equip"], objective=x["goal"], steps=x["steps"], common_mistakes=x["errors"], success_criteria=x["check"], easier=x.get("easier"), harder=x.get("harder"))
-            self.add("drill", x["id"], x["name"], body, x["src"], first(x), x["level"], links=[("trains", "technique", i) for i in x["of"]] + [("measured_by", "metric", x["metric"])])
+            self.add("drill", x["id"], x["name"], body, x["src"] + self.more.pop(full(x["id"], "drill"), []), first(x), x["level"], links=[("trains", "technique", i) for i in x["of"]] + [("measured_by", "metric", x["metric"])])
         self.match_drills()
         for x in read(HERE / "mistakes.txt"):
             needs, hide = VIEW[x["view"]]
@@ -185,7 +193,9 @@ class Build:
             two = lambda n, k: dict(en=en[n], ar=d[k])
             fit = not d.get("hit") and d["id"] in ("chair_touch", "intervals", "bike_intervals", "core_antirot", "cuff_band", "calf_raise", "forearm_slow", "ladder_feet")
             body = dict(players=d["people"], duration_min=d["minutes"], dosage=two(2, "dose"), dosage_basis="suggested_starting_point", place="home" if fit else "court", load=d["load"], hurts=d["avoid"], equipment=[], objective=two(3, "check"), steps=[two(1, "how")], common_mistakes=[], success_criteria=two(3, "check"), targets=d["targets"])
-            self.add("drill", "match." + d["id"], two(0, "name"), body, (), "fitness" if fit else self.cat[full(x["of"][0], "technique")], evidence="app_design", origin="app", links=[("trains", "technique", i) for i in x["of"]])
+            self.add("drill", "match." + d["id"], two(0, "name"), body, self.more.pop("gkb.d.match." + d["id"], []), "fitness" if fit else self.cat[full(x["of"][0], "technique")], origin="app", links=[("trains", "technique", i) for i in x["of"]])
+        if self.more:
+            raise ValueError(f"مصدر ثاني لتمرين مو موجود: {sorted(self.more)}")
         if D:
             raise ValueError(f"تمارين مباريات بدون ترجمة: {sorted(D)}")
 
