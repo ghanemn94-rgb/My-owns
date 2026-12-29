@@ -51,6 +51,70 @@ def test_a_real_mistake_is_reported_and_a_clean_shot_is_not(ran):
     assert {p["key"] for p in ran[True][2]["priorities"]} >= {"no_free_hand", "not_side_on"} and not ran[False][2]["priorities"]
 
 
+def test_no_fault_found_is_never_shown_as_praise(ran):
+    f, A, r = ran[False]
+    assert not r["priorities"] and r["strengths"]
+    for lang in ("ar", "en"):
+        S = [x for x in show.stops(A, r, A["shots"][0]["id"], lang) if x["key"]]
+        assert S and all(x["body"] == show.SAY["good"][lang] for x in S)
+    assert "حلوة" not in str(show.SAY) and "whole shot" in show.SAY["good"]["en"]
+
+
+def _smash(hand="up", free="up", arm="up", after="stand", back=0.0, lift=0.0, brief=False, turn_late=False):
+    """سماش من ورا اللاعب، ضربته عند 2.0، ونغيّر فيه شيء واحد كل مرة."""
+    from padel.clip.follow import Person
+    from padel.tracks import I
+    t = np.arange(0.5, 3.5, 1 / 30)
+    k = np.zeros((len(t), 17, 3))
+    k[..., 2] = 0.9
+    for i, d in enumerate(t - 2.0):
+        ease = lambda a, b: float(np.clip((d - a) / (b - a), 0, 1))
+        prep = ease(-1.2, -0.95)
+        half = 40 * (1 - 0.85 * (ease(-0.2, -0.1) * (1 - ease(-0.05, 0)) if turn_late else prep * (1 - ease(-0.05, 0.1))))
+        move = back * ease(-0.4, 0.05)
+        P = dict(nose=(200, 60), left_shoulder=(200 - half, 100), right_shoulder=(200 + half, 100), left_hip=(180, 190), right_hip=(220, 190), left_knee=(180, 260), right_knee=(220, 260), left_ankle=(180, 330), right_ankle=(220, 330 - lift * ease(-0.1, 0)))
+        if after == "fall" and d > 0.15:
+            P |= dict(left_shoulder=(80, 165), right_shoulder=(90, 175), nose=(50, 160))
+        up = ease(-0.15, -0.02) * (1 - ease(0.06, 0.3))
+        rest = (230, 95 if hand == "up" and d > -1 else 175)
+        hit = (215, 5) if arm == "up" else (310, 95)
+        P["right_wrist"] = tuple(np.array(rest) * (1 - up) + np.array(hit) * up)
+        f = prep * (1 - ease(-0.1, 0.1)) if free == "up" else 0.0
+        if brief:
+            f = 1.0 if -0.65 < d < -0.58 else 0.0
+        P["left_wrist"] = (170, 200 - 170 * f)
+        for n, q in P.items():
+            k[i, I[n], :2] = (q[0], q[1] + (move if "ankle" in n else 0))
+    return Person(t, k)
+
+
+@pytest.mark.parametrize("change,key", [(dict(hand="low"), "late_racket"), (dict(free="down"), "no_free_hand"), (dict(brief=True), "no_free_hand"), (dict(turn_late=True), "not_side_on"),
+                                        (dict(arm="side"), "wide_contact"), (dict(after="fall"), "off_balance"), (dict(back=60.0), "moving_back")])
+def test_each_fault_is_caught_alone(change, key):
+    from padel.clip import measure
+    look = lambda **c: {k: x["v"] for k, x in measure.measure(_smash(**c), 2.0, "smash", "right", "up", True, True)["checks"].items()}
+    clean, bad = look(), look(**change)
+    assert "issue" not in clean.values() and clean[key] == "ok"
+    assert bad[key] == "issue" and [k for k, v in bad.items() if v == "issue"] == [key]
+
+
+def test_a_lifted_foot_is_not_a_step_and_side_views_do_not_judge_the_arm():
+    from padel.clip import measure
+    look = lambda net, **c: measure.measure(_smash(**c), 2.0, "smash", "right", net, True, True)["checks"]
+    assert look("up", back=60.0, lift=60.0)["moving_back"]["v"] == "issue"
+    assert look("left", arm="side")["wide_contact"]["why"] == look("down", arm="side")["wide_contact"]["why"] == "view"
+
+
+def test_a_fault_in_one_shot_is_not_hidden_by_the_others(ran):
+    from padel.clip import advice, measure
+    A = json.loads(json.dumps(ran[False][1]))
+    A["shots"][1]["checks"]["no_free_hand"] |= dict(v="issue")
+    A["summary"] = measure.summary(A["shots"])
+    r = advice.advise(A, PROF, None, [])
+    p = next(p for p in r["priorities"] if p["key"] == "no_free_hand")
+    assert (p["n"], p["seen"], p["sure"]) == (1, 3, "low") and "no_free_hand" not in {g["key"] for g in r["strengths"]}
+
+
 def test_every_finding_points_to_a_moment_and_admits_the_limits(ran):
     f, A, r = ran[True]
     ids = {s["id"] for s in A["shots"]}
@@ -344,7 +408,7 @@ def test_whole_journey(ctx, raw):
     b = upload(c, w, db, pid, raw[False])
     analyse(c, w, db, b)
     page = c.get(f"/c/{b}").text
-    assert "ما طلع غلط واضح" in page and "تحسن" in page and f"/c/{b}/vs/{a}" in page
+    assert "ما نقدر نحكم على ضربتك كاملة" in page and "كمّل كذا" not in page and "تحسن" in page and f"/c/{b}/vs/{a}" in page
     assert c.get(f"/c/{b}/vs/{a}").status_code == 200 and c.get(f"/c/{b}/vs/{a}/film").headers["content-type"] == "video/mp4"
     assert "وش تغير" in c.get(f"/players/{pid}/dna").text and "علامات أولية" not in c.get(f"/players/{pid}/dna").text
     assert db.spent(0)["n"] == 2 and db.spent(0)["usd"] == 0

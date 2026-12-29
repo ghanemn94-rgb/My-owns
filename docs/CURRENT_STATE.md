@@ -42,7 +42,7 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 
 ## The single biggest unknown
 
-One real padel rally (TV camera, 2026-12-29) has been run for tracking and shot timing. It has no smash, so no advice was produced. No real smash and no phone clip has gone through this app. Until one does, nobody can say how accurate the advice is.
+One real padel rally (TV camera, 2026-12-29) has been run for tracking and shot timing. It has no smash. Six real overheads from one high club camera were also run privately: faults caught in five, see `accuracy.md`. No phone clip has gone through this app. Until one does, nobody can say how accurate the advice is.
 
 ## How to run
 

@@ -5,9 +5,9 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Category | Target | Imported | Two or more independent publishers | Reviewed by a person | Remaining |
 |---|---|---|---|---|---|
 | Techniques | 25 | 48 | 45 | 0 | 0 |
-| Mistakes | 250 | 167 | 138 | 0 | 83 |
+| Mistakes | 250 | 169 | 138 | 0 | 81 |
 | Root causes | 250 | 52 | – | 0 | 198 |
-| Corrections | 250 | 167 | 138 | 0 | 83 |
+| Corrections | 250 | 169 | 138 | 0 | 81 |
 | Drills | 150 | 152 | 73 | 0 | 0 |
 | Tactical scenarios | 100 | 73 | 52 | 0 | 27 |
 | Metrics | – | 10 | – | 0 | – |
@@ -57,8 +57,8 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Serve | serve | 12 | 8 | 7 | 8 | 18 | yes |
 | Slice serve | serve | 6 | 3 | 2 | 2 | 2 | yes |
 | Controlled smash to the fence | smash | 2 | 4 | 2 | 2 | 6 | yes |
-| Flat smash | smash | 16 | 7 | 4 | 4 | 10 | yes |
-| Kick smash (topspin) | smash | 13 | 6 | 4 | 1 | 5 | no |
+| Flat smash | smash | 18 | 7 | 4 | 4 | 10 | yes |
+| Kick smash (topspin) | smash | 15 | 6 | 4 | 1 | 5 | no |
 | Smash out over the side fence (x3) | smash | 2 | 1 | 0 | 2 | 4 | yes |
 | Approach to the net | transition | 12 | 14 | 7 | 1 | 6 | yes |
 | Bajada | transition | 5 | 5 | 2 | 1 | 14 | yes |

@@ -33,10 +33,10 @@ HOT, NIGHT, LILAC = (221, 242, 63), (25, 3, 33), (205, 187, 238)        # RGB
 BONES = [("left_shoulder", "right_shoulder"), ("left_hip", "right_hip"), ("left_shoulder", "left_hip"), ("right_shoulder", "right_hip")] + \
         [(f"{s}_{a}", f"{s}_{b}") for s in ("left", "right") for a, b in (("shoulder", "elbow"), ("elbow", "wrist"), ("hip", "knee"), ("knee", "ankle"))]
 UP, DOWN = (0, -1), (0, 1)
-ARROW = {"no_free_hand": UP, "low_contact": UP, "hand_low_ready": UP, "high_backswing": DOWN, "moving_back": "net", "no_recovery": "net"}
+ARROW = {"no_free_hand": UP, "late_racket": UP, "wide_contact": UP, "low_contact": UP, "hand_low_ready": UP, "high_backswing": DOWN, "moving_back": "net", "no_recovery": "net"}
 log = logging.getLogger(__name__)
 SAY = {"voice": dict(ar="الشرح بصوت آلي", en="Explained by an AI voice"), "play": dict(ar="ضربتك بسرعتها", en="Your shot at full speed"), "slow": dict(ar="نفسها ببطء", en="The same shot, slowly"), "hit": dict(ar="لحظة الضربة", en="Contact"),
-       "good": dict(ar="هذي حلوة، كمّل عليها", en="This is good, keep it"), "fix": dict(ar="المرة الجاية", en="Next time"), "guess": dict(ar="لحظة الضربة تقريبًا", en="Contact, roughly")}
+       "good": dict(ar="هذي نقطة وحدة بس، وما تعني إن الضربة كلها صحيحة", en="This is one point only. It does not mean the whole shot is right"), "fix": dict(ar="المرة الجاية", en="Next time"), "guess": dict(ar="لحظة الضربة تقريبًا", en="Contact, roughly")}
 
 
 class Pen:
@@ -154,7 +154,7 @@ class Scene:
             c = tuple(int(x) for x in p)
             cv2.circle(top, c, int(R * (1.6 - 0.6 * a)), NIGHT[::-1], w + 4, cv2.LINE_AA)
             cv2.circle(top, c, int(R * (1.6 - 0.6 * a)), col, w, cv2.LINE_AA)
-        if key == "not_side_on" and len(P) == 2:
+        if key in ("not_side_on", "off_balance") and len(P) == 2:
             u, v = (tuple(int(x) for x in p) for p in P)
             cv2.line(top, u, v, col, w + 2, cv2.LINE_AA)
         if P and key in ARROW:
@@ -216,7 +216,7 @@ def _speech(S: list[dict], lang: str) -> bool:
 
 
 def _narrate(q: Path, lines: list[tuple[float, np.ndarray]]) -> None:
-    """يحط الكلام فوق صوت المقطع. الصورة ما تنعاد."""
+    """يحط الكلام فوق صوت المقطع. الصورة ما تنعاد. صوت المقطع نرفع دقته عشان ما ينزل صوت الشرح معه."""
     info = probe(q)
     X = np.zeros(int(info.duration * voice.RATE) + 1, np.float32)
     for at, w in lines:
@@ -228,7 +228,7 @@ def _narrate(q: Path, lines: list[tuple[float, np.ndarray]]) -> None:
         with wave.open(str(snd), "wb") as f:
             f.setnchannels(1), f.setsampwidth(2), f.setframerate(voice.RATE)
             f.writeframes((np.clip(X, -1, 1) * 32767).astype("<i2").tobytes())
-        mix = ["-filter_complex", "[0:a][1:a]amix=inputs=2:duration=longest:normalize=0[a]", "-map", "0:v", "-map", "[a]"] if info.has_audio else ["-map", "0:v", "-map", "1:a"]
+        mix = ["-filter_complex", f"[0:a]aresample={voice.RATE}[o];[o][1:a]amix=inputs=2:duration=longest:normalize=0[a]", "-map", "0:v", "-map", "[a]"] if info.has_audio else ["-map", "0:v", "-map", "1:a"]
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(q), "-i", str(snd), *mix, "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-t", f"{info.duration:.3f}", "-movflags", "+faststart", str(out)], check=True)
         out.replace(q)
     finally:
@@ -253,8 +253,10 @@ def stops(A: dict, r: dict, sid: str, lang: str) -> list[dict]:
 def pick(A: dict, r: dict) -> str:
     """الضربة اللي توضح أكثر الملاحظات، وإذا ما فيه فأوضحها."""
     n = lambda s: sum(s["id"] in i["refs"] for i in r["priorities"])
-    good = lambda s: sum(s["id"] in g["refs"] and not g.get("mixed") for g in r["strengths"])      # إذا ما فيه ملاحظة، الضربة اللي بان فيها أكثر
-    return max(A["shots"], key=lambda s: (n(s), good(s), s["conf"]))["id"]
+    good = lambda s: sum(s["id"] in g["refs"] for g in r["strengths"])      # إذا ما فيه ملاحظة، الضربة اللي بان فيها أكثر
+    top = next((i for i in r["priorities"] if i["key"]), None)
+    clear = lambda s: -(s["checks"][top["key"]].get("x") or 0.0) if top and s["id"] in top["refs"] else 0.0      # أوضح غلط، مو اللي على الحد
+    return max(A["shots"], key=lambda s: (n(s), clear(s), good(s), s["conf"]))["id"]
 
 
 def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = lambda p: None, lang: str | None = None) -> dict | None:

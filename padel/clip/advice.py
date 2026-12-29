@@ -21,13 +21,13 @@ def advise(A: dict, profile: dict, review: dict | None, past: list[dict]) -> dic
     issues, strong, unknown = [], [], []
     for k, c in A["summary"].items():
         m = K.mistake_for(shot, k)
-        if c["v"] == "issue" and m:
-            issues.append(dict(mistake=m["id"], key=k, n=c["issue"], seen=c["seen"], refs=c["refs"], phase=c["phase"], sure=_sure(c["seen"], conf, A["mixed"]), src="code",
+        if c["v"] in ("issue", "some") and m:
+            if any(i["mistake"] == m["id"] for i in issues):
+                continue            # مؤشرين لنفس الغلط، نقوله مرة وحدة
+            issues.append(dict(mistake=m["id"], key=k, n=c["issue"], seen=c["seen"], refs=c["refs"], phase=c["phase"], sure="low" if c["v"] == "some" else _sure(c["seen"], conf, A["mixed"]), src="code",
                                t={r: S[r]["checks"][k]["t"] for r in c["refs"]}, before=sum(any(p["key"] == k for p in q["priorities"]) for q in past), clips=len(past)))
-        elif c["v"] == "ok":
+        elif c["v"] == "ok":        # حقيقة وحدة بانت سليمة. مو مدح للضربة
             strong.append(dict(key=k, n=c["ok"], seen=c["seen"], refs=c["good"]))
-        elif c["v"] == "mixed":
-            strong.append(dict(key=k, n=c["ok"], seen=c["seen"], refs=c["good"], mixed=True))
         else:
             unknown.append(dict(key=k, why=c["why"]))
     ok = {k for k, c in A["summary"].items() if c["v"] == "ok"}

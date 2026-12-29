@@ -6,7 +6,7 @@ Test evidence is in `tests/`. Actual cost covers paid services only; it was SAR 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Upload | Resume, trim, tap | Main | – | Verified on synthetic | 5 phones | test_clips | Real phones | 0 | 2026-12-29 |
 | 1 | Camera advice | 7 checks, live check | Main | – | Implemented | 9 of 10 agree | test_clips | Real clips | 0 | |
-| 1 | Technique | 7 checks, 3 shots | Main | – | Implemented | AI_PIPELINE targets | test_clips | Real smash clips | 0 | |
+| 1 | Technique | 10 checks, 3 shots | Main | – | Ran on 6 real overheads, faults caught in 5; tuned on the same clips | AI_PIPELINE targets | test_clips | New real clips | 0 | |
 | 1 | Cause and What If | AI review, 12 scenarios | Main | Key | Implemented | 10 clean reports | fake client | API key | SAR 3 | |
 | 1 | Correction film | Slow motion, marks, text, local AI voice | Main | – | Ran on 3 real clips, with voice on 1; nobody has judged the voice yet | Owner likes the voice | test_clips | – | 0 | |
 | 1 | English everywhere | Match pages, report, PDF, drills, guide | Main | Key | Fixed text verified; AI text in English not run live | No Arabic in English mode | test_english, test_web | API key | 0 | |
@@ -16,7 +16,7 @@ Test evidence is in `tests/`. Actual cost covers paid services only; it was SAR 
 | 1 | Progress loop | Comparison film | Main | – | Verified on synthetic | Real pair | test_clips | Real clips | 0 | |
 | 1 | Accounts | Sign up, export, delete, auto-delete, reset | Main | – | Verified | Real mail service | test_clips, test_care | Email service | 0 | |
 | 1 | Playtomic level | Official number only | Main | – | Verified | No estimate anywhere | test_coach, test_web | – | 0 | 2026-12-29 |
-| 1 | Knowledge | 3 shots, version 0.2.0 | Knowledge thread | – | Draft, not reviewed | Sources on each item | build.py | – | 0 | 2026-12-29 |
+| 1 | Knowledge | 3 shots, version 0.2.1 | Knowledge thread | – | Draft, not reviewed | Sources on each item | build.py | – | 0 | 2026-12-29 |
 | 1 | Coaching library | 7 connected databases, search, admin | Database thread | – | Verified, not reviewed by a coach | Counts in docs/data | test_library | – | 0 | 2026-12-29 |
 | 1 | Data rights | 21 sources | Dataset thread | – | None cleared | – | registry tool | Legal | 0 | 2026-12-29 |
 | 1 | Hosting | – | – | Approval | Not started | HTTPS for invited users | – | Approval | SAR 155+ a month | |

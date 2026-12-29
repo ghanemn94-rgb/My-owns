@@ -60,7 +60,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `t.high_volley` | volley | High volley | الفولي العالي | multi source |
 | `t.low_volley` | volley | Low volley | الفولي الواطي | multi source |
 
-## Mistakes (167)
+## Mistakes (169)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
@@ -180,7 +180,9 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.smash.contact_behind` | smash | Hitting the ball behind the head | ضرب الكورة ورا الراس | multi source |
 | `m.smash.arm_only` | smash | Hitting with the arm only | الضرب بالذراع بس | multi source |
 | `m.smash.contact_low` | smash | Letting the ball drop too low | ترك الكورة تنزل كثير | multi source |
+| `m.smash.off_balance` | smash | Losing balance after the smash | تفقد توازنك بعد السماش | adapted |
 | `m.smash.kick_flat` | smash | No brush on the kick smash | الكيك بدون مسح للكورة | multi source |
+| `m.smash.late_racket` | smash | Racket hand goes up late | رفع يد المضرب متأخر | adapted |
 | `m.smash.wrong_ball` | smash | Smashing the wrong ball | سماش على كورة مو مناسبة | research and coach |
 | `m.smash.moving_back` | smash | Smashing while moving backwards | السماش وأنت ترجع لورا | multi source |
 | `m.smash.over_hitting` | smash | Swinging at full power every time | الضرب بكل قوتك كل مرة | multi source |

@@ -181,7 +181,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   M[Measurements] --> A[Advice rules]
-  KB[(kb.json: 39 mistakes, 18 drills, 12 scenarios)] --> A
+  KB[(kb.json: 41 mistakes, 18 drills, 12 scenarios)] --> A
   S[Stills of up to 3 shots] --> CR[Claude review, fixed answer shape]
   M --> CR
   KB -->|allowed ids for this shot only| CR
@@ -209,7 +209,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  T[5 techniques] --> M[39 mistakes]
+  T[5 techniques] --> M[41 mistakes]
   M --> I[7 measurable indicators]
   M --> C[Likely causes]
   M --> X[Correction and cue]
@@ -224,7 +224,7 @@ flowchart LR
 
 | | |
 |---|---|
-| Now | Version 0.2.0, Arabic and English, sources on each item, `padel/knowledge/kb.json`. |
+| Now | Version 0.2.1, Arabic and English, sources on each item, `padel/knowledge/kb.json`. |
 | Status | AI draft. No coach reviewed it, and the owner decided on 2026-12-29 not to use a human review. The app tells the player so. |
 | Target | More evidence from coaches' teaching videos: we record facts in our own words with the link and time, and never copy video or text. |
 | Items with open disagreement | Hidden from players. |

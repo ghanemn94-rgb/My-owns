@@ -56,11 +56,11 @@ def brief(profile: dict, clips: list[dict], D: dict, plan: dict, log: list[dict]
     at = lambda r: " ".join(f"[{back[i]}]" for i in r["proof"] if i in back)
     L += [f"recurring weakness, {W.SHOT[r['shot']]['en']}: {name(r)} (in {r['bad']} of {r['clips']} clips){' and the last two clips are clean' if r['better'] else ''} {at(r)}" for r in D["weak"]]
     L += [f"early sign, one clip only, {W.SHOT[r['shot']]['en']}: {name(r)} {at(r)}" for r in D["early"]]
-    L += [f"strength, {W.SHOT[r['shot']]['en']}: {W.CHECK[r['key']]['en'][0]} (in {r['good']} clips) {at(r)}" for r in D["strong"]]
+    L += [f"one measured point that looked right (not a verdict on the whole shot, do not praise the shot for it), {W.SHOT[r['shot']]['en']}: {W.CHECK[r['key']]['en'][0]} (in {r['good']} clips) {at(r)}" for r in D["strong"]]
     L += [f"never filmed: {W.SHOT[s]['en']}" for s in D["gaps"]]
     for c in done[-12:]:
         s = c["summary"]
-        bits = [W.CHECK[k]["en"][{"ok": 0, "issue": 1}[x["v"]]] if x["v"] in ("ok", "issue") else f"{W.CHECK[k]['en'][2]}: {'mixed' if x['v'] == 'mixed' else 'not measured, ' + W.WHY.get(x['why'], {}).get('en', '')}" for k, x in s["checks"].items()]
+        bits = [W.CHECK[k]["en"][{"ok": 0, "issue": 1}[x["v"]]] if x["v"] in ("ok", "issue") else f"{W.CHECK[k]['en'][2]}: {f"wrong in {x['issue']} of {x['seen']} shots" if x['v'] in ('some', 'mixed') else 'not measured, ' + W.WHY.get(x['why'], {}).get('en', '')}" for k, x in s["checks"].items()]
         L.append(f"[{back[c['id']]}] {day(c['created_at'])}, {W.SHOT[s['shot']]['en']}, {s['n']} shots: " + "; ".join(bits))
     for b in D["by"]:
         if b["prev"]:

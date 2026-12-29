@@ -15,6 +15,10 @@ from .follow import Person
 EPS = 0.05              # نسبة من طولك. أقل فرق نصدقه، لأن مكان المفصل نفسه يغلط بهذا القدر تقريبًا
 HEAD = 0.07             # من الأنف لفوق الراس
 SEEN = 0.5              # ثقة المفصل
+# الحد 45 درجة: أقرب للأفقي ولا للواقف. كاميرا عالية (لين 45 درجة) تقصّر الارتفاع، فالزاوية الحقيقية 45 تطلع 55 في الصورة
+TILT = (45, 55)
+READY = (-0.9, -0.2)    # التجهيز يخلص قبل ما تبدأ اليد تضرب. لفة أو يد تطلع مع الضربة نفسها مو تجهيز
+HELD = 0.3              # لازم يثبت 0.3 من وقت التجهيز، يعني حول 0.2 ثانية. لحظة وحدة ما تكفي
 OVERHEAD = ("smash", "bandeja")
 NET = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 
@@ -22,8 +26,11 @@ NET = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 INDICATORS: dict[str, dict] = {
     "not_side_on": dict(shots=OVERHEAD, phase="prep", joints=["left_shoulder", "right_shoulder"]),
     "no_free_hand": dict(shots=OVERHEAD, phase="prep", joints=["free_wrist"]),
+    "late_racket": dict(shots=("smash",), phase="prep", joints=["hit_wrist"]),
     "moving_back": dict(shots=OVERHEAD, phase="contact", joints=["left_ankle", "right_ankle"]),
     "low_contact": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
+    "wide_contact": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
+    "off_balance": dict(shots=("smash",), phase="finish", joints=["left_shoulder", "right_shoulder"]),
     "hand_low_ready": dict(shots=("volley",), phase="prep", joints=["hit_wrist"]),
     "high_backswing": dict(shots=("volley",), phase="prep", joints=["hit_wrist"]),
     "no_recovery": dict(shots=("bandeja",), phase="finish", joints=["left_ankle", "right_ankle"]),
@@ -52,13 +59,13 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
         return dict(checks={k: dict(v="unknown", why=why, t=t) for k, d in INDICATORS.items() if shot in d["shots"]}, values={}, tall=0.0)
     H, F = _joint("hit_wrist", hand), _joint("free_wrist", hand)
 
-    def part(a: float, b: float, *js: int) -> tuple[np.ndarray, np.ndarray] | None:
+    def part(a: float, b: float, *js: int, most: float = 0.6) -> tuple[np.ndarray, np.ndarray] | None:
         """(الأوقات، المفاصل) إذا كانت باينة أغلب الوقت."""
         q = p.cut(t + a, t + b)
         if not len(q.t):
             return None
         ok = (q.kps[:, list(js), 2] > SEEN).all(1) & np.isfinite(q.kps[:, list(js), :2]).all((1, 2))
-        return (q.t[ok], q.kps[ok]) if ok.sum() >= max(2, 0.6 * len(q.t)) else None
+        return (q.t[ok], q.kps[ok]) if ok.sum() >= max(2, most * len(q.t)) else None
 
     def put(k: str, x: float | None, lo: float = -EPS, hi: float = EPS, at: float = t, why: str = "hidden") -> None:
         """x فوق hi سليم، وتحت lo ملاحظة، وبينهم مو واضح."""
@@ -71,24 +78,31 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
     y = lambda K, *js: K[:, list(js), 1].mean(1)
 
     # التجهيز
-    q = part(-1.2, -0.05, F, LS, RS)
+    q = part(*READY, F, LS, RS, most=0.4)
     if q:
         d = (y(q[1], LS, RS) - q[1][:, F, 1]) / h
-        put("no_free_hand", float(d.max()), at=q[0][int(d.argmax())])
+        put("no_free_hand", float(np.quantile(d, 1 - HELD)), at=q[0][int(d.argmax())])
     else:
         put("no_free_hand", None)
-    q = part(-1.0, -0.1, LS, RS)
+    q = part(*READY, LS, RS)
     if net in ("left", "right"):
         put("not_side_on", None, why="view")
     elif q:
         near = np.abs(p.kps[:, LS, 0] - p.kps[:, RS, 0]) / h
         ref = float(np.nanpercentile(near, 95)) if np.isfinite(near).any() else 0.0
         w = np.abs(q[1][:, LS, 0] - q[1][:, RS, 0]) / h
-        i = int(w.argmin())
+        x = float(np.quantile(w, HELD))
         # أقرب للجنب من المواجهة = أكثر من 45 درجة، والمنطقة بين 40 و50 مو واضحة
-        put("not_side_on", float(np.degrees(np.arccos(min(1.0, w[i] / ref)))) if ref >= 0.15 else None, 40, 50, at=q[0][i], why="ref")
+        put("not_side_on", float(np.degrees(np.arccos(min(1.0, x / ref)))) if ref >= 0.15 else None, 40, 50, at=q[0][int(w.argmin())], why="ref")
     else:
         put("not_side_on", None)
+    # يد المضرب: لازم تكون وصلت مستوى الكتف قبل الضربة بثلث ثانية. تحت نص الجذع = متأخرة، وبينهم مو واضح
+    q = part(-1.0, -0.33, H, LS, RS, LH, RH, most=0.4)
+    if q:
+        d, trunk = (y(q[1], LS, RS) - q[1][:, H, 1]) / h, float(np.median(y(q[1], LH, RH) - y(q[1], LS, RS))) / h
+        put("late_racket", float(np.quantile(d, 0.9)), -trunk / 2, -EPS, at=q[0][-1])
+    else:
+        put("late_racket", None)
     q = part(-0.8, -0.35, H, LH, RH)
     put("hand_low_ready", float(np.median(y(q[1], LH, RH) - q[1][:, H, 1]) / h) if q else None, at=t - 0.5)
     q, c = part(-0.6, -0.08, H, LS, RS), part(-0.05, 0.05, H, LS, RS)
@@ -102,6 +116,23 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
     # الضربة
     c = part(-0.05, 0.05, H, N)
     put("low_contact", float(np.median(c[1][:, N, 1] - c[1][:, H, 1]) / h) if c and not high else None, 0.0, HEAD + EPS, why="high_view" if high else "hidden")
+    # ذراعك فوق ولا على الجنب؟ نأخذ أعلى لحظة حول الضربة. من الجنب ما نفرق بين قدامك وعلى جنبك، ومن قدام وفوق مد الذراع لقدام ينزلها في الصورة
+    if net in ("left", "right") or (high and net == "down"):
+        put("wide_contact", None, why="view")
+    else:
+        c = part(-0.12, 0.05, H, LS, RS, most=0.4)
+        if c:
+            a = np.degrees(np.arctan2(np.abs(c[1][:, H, 0] - c[1][:, [LS, RS], 0].mean(1)), y(c[1], LS, RS) - c[1][:, H, 1]))
+            put("wide_contact", -float(a.min()), -TILT[1], -TILT[0], at=t)
+        else:
+            put("wide_contact", None)
+    q = part(0.25, 0.7, LS, RS, LH, RH)
+    if q:
+        u = (q[1][:, [LS, RS], :2].mean(1) - q[1][:, [LH, RH], :2].mean(1))
+        a = np.degrees(np.arctan2(np.abs(u[:, 0]), -u[:, 1]))
+        put("off_balance", -float(np.median(a)), -TILT[1], -TILT[0], at=q[0][int(a.argmax())])
+    else:
+        put("off_balance", None, why="hidden" if len(p.t) and p.t[-1] >= t + 0.7 else "short")
     ux = np.array(NET[net], float)
 
     def moved(a: float, b: float) -> float | None:
@@ -111,7 +142,19 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
             return None
         return float((np.median(B[1][:, [LA, RA], :2].mean(1), 0) - np.median(A[1][:, [LA, RA], :2].mean(1), 0)) @ ux / h)
 
-    m = moved(-0.35, 0.0) if fixed else None
+    def stood(a: float, b: float) -> float | None:
+        """مكان الرجل اللي على الأرض، وهي الأنزل في الصورة. الرجل المرفوعة تطلع في الصورة كأنها تحركت للشبكة."""
+        q = part(a, b, LA, RA)
+        return None if q is None else float(np.quantile(q[1][:, [LA, RA], 1].max(1), 0.9))
+
+    if net in ("up", "down"):
+        A, B, C = stood(-0.45, -0.25), stood(-0.05, 0.12), stood(0.12, 0.45)
+        m = (B - A) * ux[1] / h if fixed and A is not None and B is not None else None
+        # لو نطيت، رجولك فوق وما نعرف مكانها. نقول سليم بس إذا نزلت مو أبعد من مكانك الأول
+        if m is not None and m > -EPS and (C is None or (C - A) * ux[1] / h < -EPS):
+            m = -EPS * 1.5
+    else:
+        m = moved(-0.35, 0.0) if fixed else None
     put("moving_back", None if m is None else m + EPS, -EPS, 0.0, why="camera" if not fixed else "hidden")
     end = p.t[-1] - t if len(p.t) else 0.0
     m = moved(0.15, min(1.5, end - 0.1)) if fixed and end >= 1.0 else None
@@ -174,6 +217,7 @@ def summary(shots: list[dict]) -> dict[str, dict]:
         seen = n["ok"] + n["issue"]
         bad = [s["id"] for s, x in c if x["v"] == "issue"]
         why = [x["why"] for _, x in c if x["v"] == "unknown"]
-        out[k] = dict(**n, seen=seen, v="unknown" if not seen else "issue" if n["issue"] > n["ok"] else "ok" if n["ok"] > n["issue"] else "mixed",
+        # some: طلعت في ضربة أو أكثر بس مو في أغلبها. ما نخفيها، ونقول كم مرة
+        out[k] = dict(**n, seen=seen, v="unknown" if not seen else "ok" if not n["issue"] else "issue" if n["issue"] > n["ok"] else "some",
                       refs=bad, good=[s["id"] for s, x in c if x["v"] == "ok"], why=max(set(why), key=why.count) if why else "", phase=INDICATORS[k]["phase"])
     return out

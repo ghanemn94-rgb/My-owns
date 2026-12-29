@@ -1,7 +1,7 @@
 {
  "meta": {
   "kb": "grow-padel-coaching-kb",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "date": "2026-12-29",
   "scope": [
    "smash",
@@ -35,6 +35,9 @@
    "no_free_hand",
    "not_side_on",
    "low_contact",
+   "wide_contact",
+   "late_racket",
+   "off_balance",
    "moving_back",
    "no_recovery",
    "hand_low_ready",
@@ -134,7 +137,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "d69943dfc2f6",
    "review": {
     "status": "not_reviewed",
@@ -228,7 +231,7 @@
    ],
    "evidence": "conflicting",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "2ea503933b5e",
    "review": {
     "status": "not_reviewed",
@@ -316,7 +319,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "6d4965cdf709",
    "review": {
     "status": "not_reviewed",
@@ -397,7 +400,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "1421517a62fd",
    "review": {
     "status": "not_reviewed",
@@ -489,7 +492,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "d55723a94b53",
    "review": {
     "status": "not_reviewed",
@@ -567,7 +570,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "bd6eb70ecfe8",
    "review": {
     "status": "not_reviewed",
@@ -640,7 +643,7 @@
    ],
    "evidence": "research_and_coach",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "7b7b81ed7575",
    "review": {
     "status": "not_reviewed",
@@ -713,7 +716,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "ba9472f7749c",
    "review": {
     "status": "not_reviewed",
@@ -753,7 +756,8 @@
     }
    },
    "indicators": [
-    "low_contact"
+    "low_contact",
+    "wide_contact"
    ],
    "likely_causes": [
     {
@@ -789,8 +793,8 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
-   "content_hash": "fd8a62a91d66",
+   "version": "0.2.1",
+   "content_hash": "3af29006b5b3",
    "review": {
     "status": "not_reviewed",
     "reviewer": null,
@@ -862,8 +866,159 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "f5ea8b84b5fe",
+   "review": {
+    "status": "not_reviewed",
+    "reviewer": null,
+    "date": null
+   },
+   "open_coach_question": false
+  },
+  {
+   "id": "gkb.m.smash.late_racket",
+   "category": "smash",
+   "techniques": [
+    "gkb.t.flat_smash",
+    "gkb.t.kick_smash"
+   ],
+   "name": {
+    "en": "Racket hand goes up late",
+    "ar": "رفع يد المضرب متأخر"
+   },
+   "phase": "preparation",
+   "indicator": {
+    "id": "gkb.i.smash.late_racket",
+    "text": {
+     "en": "The racket hand is still in the lower half of the trunk just before the swing starts.",
+     "ar": "يد المضرب لسه تحت نص جذعك قبل الضربة بلحظات."
+    },
+    "camera": [
+     "net_post_open_side",
+     "behind_court"
+    ],
+    "needs": [
+     "pose"
+    ],
+    "do_not_judge_when": {
+     "en": "The player's body is partly hidden or out of frame.",
+     "ar": "جسم اللاعب مو ظاهر كامل."
+    }
+   },
+   "indicators": [
+    "late_racket"
+   ],
+   "likely_causes": [
+    {
+     "en": "The lob was read late.",
+     "ar": "قرأت اللوب متأخر."
+    },
+    {
+     "en": "You run to the ball first and lift the racket after.",
+     "ar": "تركض للكورة أول وترفع المضرب بعدين."
+    }
+   ],
+   "correction": {
+    "en": "Lift both arms as you turn, before you run to the ball, so the racket is ready when it drops.",
+    "ar": "ارفع يدينك مع اللفة وقبل ما تركض للكورة، عشان المضرب يكون جاهز لما تنزل."
+   },
+   "cue": {
+    "en": "Racket up early.",
+    "ar": "ارفع المضرب بدري."
+   },
+   "alternative_decision": {
+    "en": "If you are late, play a controlled bandeja or let the ball come off the glass.",
+    "ar": "إذا تأخرت العب بانديخا هادية، أو خل الكورة تضرب الزجاج."
+   },
+   "drills": [
+    "gkb.d.smash.shadow",
+    "gkb.d.smash.catch_high"
+   ],
+   "metric": "gkb.k.side_turn",
+   "sources": [
+    "lta_overheads",
+    "pv_hellopadel_smash",
+    "pv_otronivel_grip"
+   ],
+   "evidence": "adapted",
+   "origin": "ai_drafted",
+   "version": "0.2.1",
+   "content_hash": "0f7acf90e0fa",
+   "review": {
+    "status": "not_reviewed",
+    "reviewer": null,
+    "date": null
+   },
+   "open_coach_question": false
+  },
+  {
+   "id": "gkb.m.smash.off_balance",
+   "category": "smash",
+   "techniques": [
+    "gkb.t.flat_smash",
+    "gkb.t.kick_smash"
+   ],
+   "name": {
+    "en": "Losing balance after the smash",
+    "ar": "تفقد توازنك بعد السماش"
+   },
+   "phase": "recovery",
+   "indicator": {
+    "id": "gkb.i.smash.off_balance",
+    "text": {
+     "en": "After contact the trunk is bent over, closer to flat than to standing.",
+     "ar": "بعد الضربة جذعك منحني أكثر من ما هو واقف."
+    },
+    "camera": [
+     "net_post_open_side",
+     "behind_court"
+    ],
+    "needs": [
+     "pose"
+    ],
+    "do_not_judge_when": {
+     "en": "The player's body is partly hidden or out of frame.",
+     "ar": "جسم اللاعب مو ظاهر كامل."
+    }
+   },
+   "indicators": [
+    "off_balance"
+   ],
+   "likely_causes": [
+    {
+     "en": "The feet were not set before the shot.",
+     "ar": "رجولك ما كانت ثابتة قبل الضربة."
+    },
+    {
+     "en": "The ball was too far from you.",
+     "ar": "الكورة كانت بعيدة عنك."
+    }
+   ],
+   "correction": {
+    "en": "Take small steps until the ball is within reach, set your feet, then hit so you land balanced.",
+    "ar": "خذ خطوات صغيرة لين تصير الكورة قريبة، ثبّت رجولك، وبعدها اضرب عشان تنزل متوازن."
+   },
+   "cue": {
+    "en": "Land balanced.",
+    "ar": "انزل متوازن."
+   },
+   "alternative_decision": {
+    "en": "If you cannot get set, play a bandeja instead of a smash.",
+    "ar": "إذا ما قدرت تثبت العب بانديخا بدل السماش."
+   },
+   "drills": [
+    "gkb.d.smash.catch_high",
+    "gkb.d.smash.shadow"
+   ],
+   "metric": "gkb.k.set_feet",
+   "sources": [
+    "tps_tactics",
+    "padelunderground_smash"
+   ],
+   "evidence": "adapted",
+   "origin": "ai_drafted",
+   "version": "0.2.1",
+   "content_hash": "a204ae6b08a3",
    "review": {
     "status": "not_reviewed",
     "reviewer": null,
@@ -932,7 +1087,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "73d7dcd875c6",
    "review": {
     "status": "not_reviewed",
@@ -1007,7 +1162,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "d11c279a47ef",
    "review": {
     "status": "not_reviewed",
@@ -1075,7 +1230,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "3b9a35c738f7",
    "review": {
     "status": "not_reviewed",
@@ -1140,7 +1295,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "2ed1f056bb10",
    "review": {
     "status": "not_reviewed",
@@ -1205,7 +1360,7 @@
    ],
    "evidence": "research_and_coach",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "6e8301045988",
    "review": {
     "status": "not_reviewed",
@@ -1275,7 +1430,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "72d2672f9c0a",
    "review": {
     "status": "not_reviewed",
@@ -1348,7 +1503,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "9b0ea7a61875",
    "review": {
     "status": "not_reviewed",
@@ -1421,7 +1576,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "f43162cf4da3",
    "review": {
     "status": "not_reviewed",
@@ -1495,7 +1650,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "15b6bf66e277",
    "review": {
     "status": "not_reviewed",
@@ -1566,7 +1721,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "00db44548b6a",
    "review": {
     "status": "not_reviewed",
@@ -1645,7 +1800,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "6da0b98aac2b",
    "review": {
     "status": "not_reviewed",
@@ -1714,7 +1869,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "156f09d37626",
    "review": {
     "status": "not_reviewed",
@@ -1784,7 +1939,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "9a03f3f66865",
    "review": {
     "status": "not_reviewed",
@@ -1858,7 +2013,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "f44ed985ac36",
    "review": {
     "status": "not_reviewed",
@@ -1928,7 +2083,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "46e2714b0791",
    "review": {
     "status": "not_reviewed",
@@ -1994,7 +2149,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "998428a3aaa7",
    "review": {
     "status": "not_reviewed",
@@ -2061,7 +2216,7 @@
    ],
    "evidence": "research_and_coach",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "e28f3d9e8065",
    "review": {
     "status": "not_reviewed",
@@ -2133,7 +2288,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "860352e8a4db",
    "review": {
     "status": "not_reviewed",
@@ -2202,7 +2357,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "026b70c7bc8d",
    "review": {
     "status": "not_reviewed",
@@ -2275,7 +2430,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "425dcf07c319",
    "review": {
     "status": "not_reviewed",
@@ -2347,7 +2502,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "3ec23599856a",
    "review": {
     "status": "not_reviewed",
@@ -2412,7 +2567,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "23f0541d7921",
    "review": {
     "status": "not_reviewed",
@@ -2481,7 +2636,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "4fa3cef2f6a5",
    "review": {
     "status": "not_reviewed",
@@ -2551,7 +2706,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "63bef2cfdaca",
    "review": {
     "status": "not_reviewed",
@@ -2622,7 +2777,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "00aaf32f6b66",
    "review": {
     "status": "not_reviewed",
@@ -2688,7 +2843,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "0a3f7833e1c2",
    "review": {
     "status": "not_reviewed",
@@ -2763,7 +2918,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "df06d34d138d",
    "review": {
     "status": "not_reviewed",
@@ -2833,7 +2988,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "0d59b7a643f1",
    "review": {
     "status": "not_reviewed",
@@ -2901,7 +3056,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "27aacfc3d0bf",
    "review": {
     "status": "not_reviewed",
@@ -2970,7 +3125,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "a4537a2a163f",
    "review": {
     "status": "not_reviewed",
@@ -3045,7 +3200,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "4ccb9d569665",
    "review": {
     "status": "not_reviewed",
@@ -3112,7 +3267,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "5b4c42fb1762",
    "review": {
     "status": "not_reviewed",
@@ -3182,7 +3337,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "55bd09985be3",
    "review": {
     "status": "not_reviewed",
@@ -3247,7 +3402,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "c0b3749ca78e",
    "review": {
     "status": "not_reviewed",
@@ -3322,7 +3477,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "52b2cb8b8d8e",
    "review": {
     "status": "not_reviewed",
@@ -3396,7 +3551,7 @@
    ],
    "evidence": "adapted",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "2ccd45e67935",
    "review": {
     "status": "not_reviewed",
@@ -3469,7 +3624,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "0a379d29d519",
    "review": {
     "status": "not_reviewed",
@@ -3544,7 +3699,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "2bf05412d7e5",
    "review": {
     "status": "not_reviewed",
@@ -3619,7 +3774,7 @@
    ],
    "evidence": "adapted",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "fb73282df77f",
    "review": {
     "status": "not_reviewed",
@@ -3693,7 +3848,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "e5cfd47949da",
    "review": {
     "status": "not_reviewed",
@@ -3762,7 +3917,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "206d971dae4b",
    "review": {
     "status": "not_reviewed",
@@ -3836,7 +3991,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "f9e8935de230",
    "review": {
     "status": "not_reviewed",
@@ -3909,7 +4064,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "94ff0fe0c31c",
    "review": {
     "status": "not_reviewed",
@@ -3984,7 +4139,7 @@
    ],
    "evidence": "adapted",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "2f04caa59a7e",
    "review": {
     "status": "not_reviewed",
@@ -4059,7 +4214,7 @@
    ],
    "evidence": "adapted",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "08f73ecc0123",
    "review": {
     "status": "not_reviewed",
@@ -4128,7 +4283,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "ad2e29f430bb",
    "review": {
     "status": "not_reviewed",
@@ -4201,7 +4356,7 @@
    ],
    "evidence": "adapted",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "0d5ae5aff687",
    "review": {
     "status": "not_reviewed",
@@ -4275,7 +4430,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "b82319c8fc03",
    "review": {
     "status": "not_reviewed",
@@ -4348,7 +4503,7 @@
    ],
    "evidence": "adapted",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "14b0d4a232c9",
    "review": {
     "status": "not_reviewed",
@@ -4422,7 +4577,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "27fa02ec1a38",
    "review": {
     "status": "not_reviewed",
@@ -4494,7 +4649,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "b25f56ed9516",
    "review": {
     "status": "not_reviewed",
@@ -4566,7 +4721,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "076bb768911c",
    "review": {
     "status": "not_reviewed",
@@ -4643,7 +4798,7 @@
    ],
    "evidence": "research_and_coach",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "0ed3ea6ba5b3",
    "review": {
     "status": "not_reviewed",
@@ -4718,7 +4873,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "03387b1b4963",
    "review": {
     "status": "not_reviewed",
@@ -4776,7 +4931,7 @@
    ],
    "evidence": "research_and_coach",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "feff886e934e",
    "review": {
     "status": "not_reviewed",
@@ -4835,7 +4990,7 @@
    ],
    "evidence": "research_and_coach",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "2ea1bca911d2",
    "review": {
     "status": "not_reviewed",
@@ -4895,7 +5050,7 @@
    ],
    "evidence": "multi_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "dd6580ba5d76",
    "review": {
     "status": "not_reviewed",
@@ -4953,7 +5108,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "7bf59f3476e8",
    "review": {
     "status": "not_reviewed",
@@ -5013,7 +5168,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "c928dd6cccb7",
    "review": {
     "status": "not_reviewed",
@@ -5072,7 +5227,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "a28302b33a66",
    "review": {
     "status": "not_reviewed",
@@ -5148,7 +5303,7 @@
    ],
    "evidence": "research_and_coach",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "6866a1ae5cd3",
    "review": {
     "status": "not_reviewed",
@@ -5207,7 +5362,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "5066a1d81201",
    "review": {
     "status": "not_reviewed",
@@ -5267,7 +5422,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "01802ce9d456",
    "review": {
     "status": "not_reviewed",
@@ -5325,7 +5480,7 @@
    ],
    "evidence": "single_source",
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "bc8fc8859090",
    "review": {
     "status": "not_reviewed",
@@ -5351,7 +5506,7 @@
     "court"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "61843ed8144d",
    "review": {
     "status": "not_reviewed",
@@ -5375,7 +5530,7 @@
     "court"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "bbe47aba5b10",
    "review": {
     "status": "not_reviewed",
@@ -5399,7 +5554,7 @@
     "ball"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "55805e296def",
    "review": {
     "status": "not_reviewed",
@@ -5422,7 +5577,7 @@
     "pose"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "083f05394195",
    "review": {
     "status": "not_reviewed",
@@ -5446,7 +5601,7 @@
     "court"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "6f27b7852d02",
    "review": {
     "status": "not_reviewed",
@@ -5470,7 +5625,7 @@
     "court"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "3d2d9b398529",
    "review": {
     "status": "not_reviewed",
@@ -5494,7 +5649,7 @@
     "court"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "d204a6c3cca9",
    "review": {
     "status": "not_reviewed",
@@ -5517,7 +5672,7 @@
     "human"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "0738f5b84b68",
    "review": {
     "status": "not_reviewed",
@@ -5540,7 +5695,7 @@
     "human"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "b4fb5129ea44",
    "review": {
     "status": "not_reviewed",
@@ -5564,7 +5719,7 @@
     "court"
    ],
    "origin": "ai_drafted",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "content_hash": "0ce8257de811",
    "review": {
     "status": "not_reviewed",

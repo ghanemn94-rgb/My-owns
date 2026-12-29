@@ -46,8 +46,9 @@ def skeleton(t: float, bad: bool) -> np.ndarray:
     P = {"nose": (cx, top), "left_eye": (cx - 5, top - 5), "right_eye": (cx + 5, top - 5), "left_ear": (cx - 10, top), "right_ear": (cx + 10, top), "left_shoulder": (cx - half, top + 50), "right_shoulder": (cx + half, top + 50),
          "left_hip": (cx - 25, top + 150), "right_hip": (cx + 25, top + 150), "left_knee": (cx - 28, top + 220), "right_knee": (cx + 28, top + 220), "left_ankle": (cx - 30, top + 290), "right_ankle": (cx + 30, top + 290)}
     up = ease(-0.15, 0.0) * (1 - ease(0.05, 0.35))          # يد المضرب تطلع بسرعة وتنزل
-    P["right_wrist"] = (cx + 60, top + 60 - 130 * up)
-    P["right_elbow"] = (cx + 55, top + 65 - 60 * up)
+    ready = 0 if bad else 45 * prep         # السليم يرفع المضرب بدري
+    P["right_wrist"] = (cx + 60 - 40 * up, top + 105 - ready - (175 - ready) * up)
+    P["right_elbow"] = (cx + 55, top + 85 - 20 * bool(ready) - 60 * up)
     P["left_wrist"] = (cx - 55, top + (120 if bad else 120 - 150 * prep))
     P["left_elbow"] = (cx - 50, top + (90 if bad else 90 - 60 * prep))
     for n, q in P.items():
