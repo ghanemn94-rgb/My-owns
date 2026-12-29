@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from markupsafe import escape
 
 from padel import brand
+from padel.coach import level
 from padel.report import render
 from padel.storage import MatchFiles
 from web import app as webapp
@@ -249,10 +250,13 @@ def test_report_clips_corrections_and_progress(done, tmp_path):
     db.update_match("local", m2, status="done", summary=s | dict(metrics=s["metrics"] | {"net_pct": 25.0}))
     h = c.get(f"/players/{pid}/progress").text
     assert "أقرب للهدف" in h and "25%" in h and "قبل وبعد" not in h     # الثانية بدون ملفات: ما نعرض مقاطع
-    lv = dict(ok=True, low=3.0, high=4.0, confidence=70, axes=[], note="")
+    lv = level.official(dict(app_level=3.27))
     db.update_match("local", m2, summary=s | dict(level=lv))
     f.write_json("report.json", rep | dict(level=lv))
-    assert all("3.0–4.0" in c.get(u).text for u in ("/", f"/m/{mid}", f"/players/{pid}/progress"))
+    assert all("3.27" in c.get(u).text for u in (f"/m/{mid}", f"/players/{pid}/progress"))
+    f.write_json("report.json", rep | dict(level=dict(ok=True, low=3.0, high=4.0, confidence=70, axes=[], note="")))       # تقرير قديم بمستوى مقدّر
+    h = c.get(f"/m/{mid}").text
+    assert "3.0–4.0" not in h and "ما كتبت مستواك في Playtomic" in h
     shutil.copytree(f.dir, MatchFiles("local", m2, tmp_path).dir)
     h = c.get(f"/players/{pid}/progress").text
     assert "قبل وبعد" in h and f"/m/{mid}/video#t=" in h and f"/m/{m2}/video#t=" in h and "ما تحسنت للحين" in h
@@ -447,7 +451,8 @@ def test_four_sections_hold_everything(done):
     """التقرير صار أربعة أقسام: كل معلومة لازم تبقى في قسمها."""
     c, _, _, _, mid, f, _ = done
     r = f.read_json("report.json")
-    r["level"] = dict(ok=True, low=3.0, high=4.0, confidence=70, note="تقدير أولي", axes=[dict(key="consistency", name="الثبات", value=None), dict(key="net", name="الشبكة", value=3.4)])
+    r["level"] = level.official(dict(app_level=3.4))
+    r["skills"] = [dict(key="consistency", name="الثبات", ok=False), dict(key="net", name="الشبكة", ok=True)]
     r["heatmap"] = r["pro_heatmap"] = [[1.0] * 8 for _ in range(8)]      # مباراة الاختبار بدون ملعب، فنحط أرقام المكان هنا
     spare = dict(desc="من وقت اللعب", unit="%", better="up", n=900, lo=20.0, hi=40.0, target=None, status="good")
     r["compare"] += [spare | dict(key=k, name=n, value=v, pro=p) for k, n, v, p in (("net_pct", "وقتك عند الشبكة", 38.0, 31.0), ("mid_pct", "وقتك بنص الملعب", 33.0, 30.0), ("back_pct", "وقتك في الخلف", 29.0, 39.0))]
@@ -455,11 +460,11 @@ def test_four_sections_hold_everything(done):
     T, h = r["text"], c.get(f"/m/{mid}").text
     at = [h.index(f'<section id="{k}"') for k in ("level", "plan", "match", "clips")] + [h.index('<section class="part end"')]
     assert at == sorted(at) and re.findall(r"<h2>([^<]+)</h2>", h[at[0]:]) == ["مستواك", "خطتك", "مباراتك", "مقاطعك"]
-    level, plan, match_, clips, end = (h[a:b] for a, b in zip(at, at[1:] + [len(h)]))
+    lev, plan, match_, clips, end = (h[a:b] for a, b in zip(at, at[1:] + [len(h)]))
     has = lambda part, *xs: [str(x) for x in xs if x not in (None, "") and str(escape(x)) not in part]
-    assert not has(level, f'{r["level"]["low"]:.1f}–{r["level"]["high"]:.1f}', r["level"]["confidence"], r["level"]["note"], T["summary"], T["level_reason"], *(a["name"] for a in r["level"]["axes"]))
-    assert not has(level, *(x for s in T["strengths"] for x in (s["title"], s["text"])))
-    assert not has(level, *(x for m in r["compare"] for x in (m["name"], m["desc"], render.fmt(m["value"], m["unit"]), m["pro"] is not None and render.fmt(m["pro"], m["unit"]) or "")))
+    assert not has(lev, "3.4", "Intermediate", "أنت كتبته", T["summary"], *(a["name"] for a in r["skills"]))
+    assert not has(lev, *(x for s in T["strengths"] for x in (s["title"], s["text"])))
+    assert not has(lev, *(x for m in r["compare"] for x in (m["name"], m["desc"], render.fmt(m["value"], m["unit"]), m["pro"] is not None and render.fmt(m["pro"], m["unit"]) or "")))
     assert not has(plan, *(p[k] for p in T["priorities"] for k in ("title", "why", "fix", "cue")), *r["plan"]["notes"])
     assert not has(plan, *(x for w in r["plan"]["weeks"] for x in (w["focus"], w["match_goal"])), *(d["name"] for w in r["plan"]["weeks"] for s in w["sessions"] for d in s["drills"]))
     assert not has(match_, r["my_shots"], render.clock(r["play_s"]), "عند الشبكة", "بنص الملعب", "في الخلف", T["partner"], T["fitness"], *r["causes"], *(g["name"] for g in r["groups"].values()))

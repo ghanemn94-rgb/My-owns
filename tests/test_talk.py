@@ -15,7 +15,7 @@ import pytest
 import soundfile as sf
 
 from padel import cli, clips, config, ingest, mouth, studio, talkvideo, voice
-from padel.coach import demo, plan, talk
+from padel.coach import demo, level, plan, talk
 from padel.report import render
 from padel.storage import MatchFiles
 from padel.studio import tone as nabra
@@ -25,7 +25,7 @@ from padel.studio import worker
 def report(**kw):
     P = dict(title="جهّز المضرب بدري", why="تكرر تأخر التجهيز 8 مرات. الكرة تجيك قريبة. وقتك في الخلف 29%.", fix="لف كتفك أول ما تعرف جهة الكرة", cue="لف بدري", drills=["shadow_prep"], evidence=[])
     x = dict(headline="شغلك على الشبكة زين", summary="", strengths=[dict(title="حضور عند الشبكة", text="تقضي هناك 38% من وقتك.", evidence=[])], priorities=[P])
-    r = dict(name="سالم", text=x, level=dict(ok=True, low=3.0, high=4.5), clips=[dict(id="c01", kind="best", title="أ"), dict(id="c03", kind="mistake", title=P["title"])],
+    r = dict(name="سالم", text=x, level=level.official(dict(app_level=3.5)), clips=[dict(id="c01", kind="best", title="أ"), dict(id="c03", kind="mistake", title=P["title"])],
              plan=plan.build([P], dict(days_per_week=2), {}))
     return r | kw
 
@@ -77,7 +77,7 @@ def test_reports_do_not_all_sound_the_same():
 
 
 def test_script_survives_thin_reports():
-    r = report(level=dict(ok=False, why="ما فيه محلل"), clips=[], name="Sam <b>")
+    r = report(level=dict(ok=True, low=3.0, high=4.5), clips=[], name="Sam <b>")
     r["text"] |= dict(headline="", strengths=[], priorities=[])
     S = talk.script(r)
     assert [s["kind"] for s in S] == ["hello", "drill", "bye"] and "Sam" not in S[0]["text"] and not S[0]["join"]

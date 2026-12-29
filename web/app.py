@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from padel import benchmark, clips, config, ingest
-from padel.coach import chat
+from padel.coach import chat, level
 from padel.coach.claude import Budget, Claude, CoachError, OverBudget, available
 from padel.coach.progress import before_after, closer
 from padel.coach.schema import BETTERS, CAUSES
@@ -103,7 +103,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     env = render.env([HERE / "templates"])
     env.filters["day"] = i18n.day
-    env.globals.update(METRICS=METRICS, GRADES=GRADES, LABELS=LABELS, ai=available, t=i18n.t, num=i18n.num, both=i18n.both, lang=i18n.LANG.get, LANGS=i18n.LANGS, many_users=many_users)
+    env.globals.update(METRICS=METRICS, GRADES=GRADES, LABELS=LABELS, ai=available, t=i18n.t, num=i18n.num, both=i18n.both, lang=i18n.LANG.get, LANGS=i18n.LANGS, official=level.official, many_users=many_users)
 
     def page(name: str, status: int = 200, **ctx) -> HTMLResponse:
         return HTMLResponse(env.get_template(name).render(base="/static", **ctx), status)
@@ -206,9 +206,12 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
 
     @app.post("/players/{pid}")
     async def player_save(pid: str, req: Request):
-        d = read_form(await req.form(), PLAYER_QUESTIONS)
+        form = await req.form()
+        d = read_form(form, PLAYER_QUESTIONS)
         try:
             p = Profile(**d).model_dump()
+            if p["age"] is not None and p["age"] < 13 and form.get("guardian") != "1":
+                return page("player.html", 422, qs=PLAYER_QUESTIONS, v=d, pid=None if pid == "new" else pid, child=True, error=i18n.t("اللاعب أصغر من 13 سنة، فلازم موافقة ولي أمره.", "This player is under 13, so a parent or guardian has to agree."))
         except ValidationError as e:
             return page("player.html", 422, qs=PLAYER_QUESTIONS, v=d, pid=None if pid == "new" else pid, error=bad(e, PLAYER_QUESTIONS))
         if pid == "new":

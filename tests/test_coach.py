@@ -31,7 +31,7 @@ def reviews(q=3, cause="late_preparation", n=20):
 
 
 def report(**kw):
-    base = dict(headline="شغلك على الشبكة", summary="وقتك عند الشبكة {{me.net_pct}} وهدفك {{goal.net_pct}}.", partner="", fitness="", level_reason="",
+    base = dict(headline="شغلك على الشبكة", summary="وقتك عند الشبكة {{me.net_pct}} وهدفك {{goal.net_pct}}.", partner="", fitness="",
                 strengths=[Item(title="ثبات", text="زين", evidence=["r001"])], strokes=[], tactics=[],
                 priorities=[Priority(title="تجهيز", why="تكرر {{cause.late_preparation}} مرات", fix="جهز بدري", cue="بدري", drills=["shadow_prep"], evidence=["s00"])])
     return ReportText(**(base | kw))
@@ -90,12 +90,11 @@ class FakeAsk:
 
 def test_compose_retries_then_drops_unproven():
     A, R, T, facts, c = ctx()
-    lv = level.estimate(A, T)
     f = FakeAsk(report(summary="زدت 50"), report())
-    rt, notes = write.compose(f, A, R, T, facts, c, lv, PROFILE, {})
+    rt, notes = write.compose(f, A, R, T, facts, c, PROFILE, {})
     assert f.calls == 2 and notes == [] and "me.net_pct" in rt.summary
     f = FakeAsk(report(summary="زدت 50"), report(summary="زدت 50"))
-    rt, notes = write.compose(f, A, R, T, facts, c, lv, PROFILE, {})
+    rt, notes = write.compose(f, A, R, T, facts, c, PROFILE, {})
     assert rt.summary == "" and notes
 
 
@@ -109,17 +108,14 @@ def test_offline_report_passes_same_checks():
         assert write._errors(rt, facts, write.evidence_ids(A, {}), set(plan.allowed(PROFILE))) == []
 
 
-def test_level_range_and_weight_never_matters():
-    A = analysis()
-    lo = level.estimate(A, F.tally(A, reviews(2)))
-    hi = level.estimate(A, F.tally(A, reviews(5, "none")))
-    assert lo["ok"] and lo["high"] < hi["high"] and lo["low"] < lo["high"] <= 7
-    assert all(x * 2 == int(x * 2) for v in (lo, hi) for x in (v["low"], v["high"])) and lo["low"] <= lo["mid"] <= lo["high"]
-    assert not level.estimate(analysis("D"), F.tally(A, reviews()))["ok"]
-    assert not level.estimate(A, F.tally(A, reviews(n=3)))["ok"]
-    assert not level.estimate(A, None)["ok"]
-    import inspect
-    assert "weight_kg" not in inspect.getsource(level) and "profile" not in inspect.signature(level.estimate).parameters
+def test_level_is_only_the_players_own_playtomic_number():
+    name = lambda v: (level.official(dict(app_level=v))["name"] or {}).get("en")
+    assert [name(v) for v in (0, 0.99, 1, 1.49, 1.5, 2.45, 2.5, 3.5, 4.5, 5.4, 5.6, 5.8, 6, 7)] == ["Initiation", "Initiation", "Beginner", "Beginner", "Initiation Intermediate", "Initiation Intermediate", "Intermediate",
+        "Intermediate High", "Intermediate Advanced", "Competition", "Competition", None, "Professional", "Professional"]
+    assert [level.text(level.official(dict(app_level=v))) for v in (3, 3.5, 3.27)] == ["3.0", "3.5", "3.27"]
+    assert not level.official({})["ok"] and level.official(dict(app_level=0))["ok"]
+    assert not level.shown(dict(ok=True, low=3.0, high=4.0, confidence=70))["ok"]      # تقدير من تقرير قديم ما ينعرض
+    assert {s["key"]: s["ok"] for s in level.skills(F.tally(analysis(), reviews(n=3)))}["lob"] in (True, False) and level.skills(None) == []
 
 
 def test_before_after_compares_the_same_problem():

@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from zlib import crc32
 
+from . import level
+
 MAX_WORDS = 92      # تقريبًا 35 ثانية كلام
 SAY = dict(         # أكثر من صيغة عشان ما يتكرر نفس الكلام كل تقرير
     good=("وشفت شغلك، وأكثر شيء عجبني: {}.", "وفيها شيء كويس: {}.", "وشغلك فيها كويس، وأحلى شيء: {}."),
@@ -12,7 +14,7 @@ SAY = dict(         # أكثر من صيغة عشان ما يتكرر نفس ا�
     fix=("الحل سهل: {}.", "وحلها بسيط: {}.", "المفروض تسوي كذا: {}."),
     cue=("قل لنفسك وأنت تلعب: {}!", "وأنت تلعب ذكّر نفسك: {}!", "خلها في بالك وأنت تلعب: {}!"),
     drill=("وهالأسبوع ابدأ بتمرين {}.", "وأول تمرين لك هالأسبوع: {}.", "وابدأ هالأسبوع بتمرين {}."),
-    level=("مستواك الحين تقريبًا {}.", "وأشوف مستواك الحين تقريبًا {}.", "ومستواك تقريبًا {}."),
+    level=("مستواك في بلايتوميك {}.", "ومستواك الحين في بلايتوميك {}.", "ومستواك عندهم في بلايتوميك {}."),
     bye=("يلا، أنتظر مباراتك الجاية!", "المشكلة لو تشتغل عليها، بتنحل. بالتوفيق!", "اشتغل على تمرينك، والمباراة الجاية نشوف الفرق!"),
 )
 ONES = ["صفر", "واحد", "اثنين", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر",
@@ -118,9 +120,9 @@ def script(r: dict, demo: bool = False) -> list[dict]:
     d = next((d for w in r["plan"]["weeks"] for s in w["sessions"] for d in s["drills"]), None)
     if d:
         S.append(dict(kind="drill", text=ready("drill", d["name"].strip(" .؟!")), big=f"{d['minutes']} د", sub=d["name"]))
-    if r["level"].get("ok"):
-        lo, hi = (f"{r['level'][k]:g}" for k in ("low", "high"))
-        S.append(dict(kind="level", join=bool(d), text=ready("level", lo if lo == hi else f"بين {lo} و{hi}"), big=f"{r['level']['low']:.1f} – {r['level']['high']:.1f}", sub="من 7، تقدير أولي"))
+    lv = level.shown(r["level"])
+    if lv["ok"]:
+        S.append(dict(kind="level", join=bool(d), text=ready("level", f"{lv['value']:g}"), big=level.text(lv), sub="من 7 في Playtomic، مثل ما كتبته"))
     S.append(dict(kind="bye", join=S[-1]["kind"] in ("drill", "level"), text=ready("bye") if p else SAY["bye"][0]))
     _fit(S)
     for s in S:

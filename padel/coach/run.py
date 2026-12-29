@@ -23,7 +23,7 @@ def who_text(profile: dict, analysis: dict) -> str:
     return " ".join(bits)
 
 
-def missing(analysis: dict, T: dict | None, lv: dict) -> list[str]:
+def missing(analysis: dict, T: dict | None, sk: list[dict]) -> list[str]:
     out = []
     if analysis["grade_info"]["missing"]:
         out.append(analysis["grade_info"]["missing"])
@@ -33,11 +33,7 @@ def missing(analysis: dict, T: dict | None, lv: dict) -> list[str]:
     else:
         if T["known"] < T["rallies"]:
             out.append(f"{T['rallies'] - T['known']} من {T['rallies']} نقطة ما قدرنا نتأكد كيف انتهت.")
-        for a in lv.get("axes", []):
-            if a["value"] is None:
-                out.append(f"{a['name']}: ما شفنا ضربات كافية.")
-    if not lv["ok"]:
-        out.append(lv["why"])
+        out += [f"{a['name']}: ما شفنا ضربات كافية." for a in sk if not a["ok"]]
     out.append("دوران الكرة وسرعتها ونقطة ارتدادها: ما نقيسها من كاميرا وحدة.")
     if analysis["mix"]:
         out.append("نوع الضربة وتوقيتها تقديرية لين نقيس دقتها على مباراة معلّمة يدويًا.")
@@ -66,14 +62,14 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
                 s["note"] = "" if F.check_text(s["note"], {}) else s["note"]
         F.apply_corrections(R, corrections or [])
         T = F.tally(A, R)
-    lv = level.estimate(A, T)
+    lv, sk = level.official(profile), level.skills(T)
     facts = F.build(A, T)
     cands = F.candidates(A, T)
     tick("نكتب التقرير", 0.72)
     rt = None
     if on and T and T["shots"]:
         try:
-            rt, more = write.compose(client, A, R, T, facts, cands, lv, profile, context)
+            rt, more = write.compose(client, A, R, T, facts, cands, profile, context)
             notes += more
         except (CoachError, OverBudget) as e:
             notes.append(f"النص الكامل ما انكتب: {e} طلعنا لك تقرير من القياسات.")
@@ -90,12 +86,12 @@ def coach(files: MatchFiles, profile: dict, context: dict, corrections: list[dic
     C = clips.choose(A, R, T, d["priorities"])
     clips.make(files, C)
     out = dict(
-        made=date.today().isoformat(), name=profile["name"], side=A["side"], side_name=SIDE[A["side"]], text=d, level=lv, grade=A["grade"], grade_info=A["grade_info"],
+        made=date.today().isoformat(), name=profile["name"], side=A["side"], side_name=SIDE[A["side"]], text=d, level=lv, skills=sk, grade=A["grade"], grade_info=A["grade_info"],
         compare=A["compare"], heatmap=A["heatmap"], pro_heatmap=A["pro_heatmap"], fatigue=A["fatigue"], play_s=A["play_s"], duration=A["duration"],
         rallies=len(A["rallies"]), my_shots=A["my_shots"], ai=bool(on and T), clips=C, goal=GOALS.get(profile.get("goal") or ""),
         tally=T and {k: (len(v) if isinstance(v, list) else v) for k, v in T.items() if k in ("won", "lost", "my_winners", "my_unforced", "my_forced", "kinds", "rallies", "known", "shots")},
         groups=T and T["groups"], causes=T and {F.CAUSES[k]: len(v) for k, v in sorted(T["causes"].items(), key=lambda x: -len(x[1]))},
-        plan=plan.build(d["priorities"], profile, A["fatigue"]), missing=missing(A, T, lv), notes=notes, ask=A["ask"],
+        plan=plan.build(d["priorities"], profile, A["fatigue"]), missing=missing(A, T, sk), notes=notes, ask=A["ask"],
         studies=[dict(text=s["text"], doi=s["doi"]) for s in benchmark.studies() if s.get("side") in (None, A["side"])],
         spans={e: clips.span(A, e) for it in d["strengths"] + d["priorities"] + d["strokes"] + d["tactics"] for e in it["evidence"]},
         points=[dict(id=x["id"], t0=x["t0"], t1=x["t1"], n=len(x["shots"]), won=None if not T else True if x["id"] in T["won"] else False if x["id"] in T["lost"] else None,

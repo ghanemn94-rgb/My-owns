@@ -16,7 +16,7 @@ def level(profile: dict) -> int:
     """وين نبدأ في الصعوبة. من خبرته هو، والأقل إذا ما نعرف."""
     a = profile.get("app_level")
     if a is not None:
-        return 0 if a < 2 else 1 if a < 4 else 2
+        return 0 if a < 2.5 else 1 if a < 4.5 else 2      # حدود Playtomic: من 2.5 متوسط، ومن 4.5 متوسط متقدم
     return {"lt1": 0, "1": 0, "2": 1, "3": 1, "4plus": 1}.get(profile.get("weekly"), 0)
 
 

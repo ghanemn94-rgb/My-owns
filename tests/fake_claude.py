@@ -29,4 +29,4 @@ class FakeClaude:
                           priorities=[Priority(title="جهّز المضرب بدري", why="تكرر تأخر التجهيز {{cause.late_preparation}} مرات، والكرة تجيك قريبة من جسمك.", fix="لف كتفك أول ما تعرف جهة الكرة.", cue="لف بدري", drills=["shadow_prep"], evidence=ids[:3]),
                                       Priority(title="اختر اللوب وأنت مضغوط", why="ضربت بقوة وأنت راجع لورا.", fix="ارفع الكرة عالية وعميقة وتقدم مع شريكك.", cue="مضغوط؟ لوب", drills=["lob_pressure"], evidence=ids[3:5])],
                           strokes=[Stroke(kind="forehand", good="تماس قدام الجسم.", improve="انزل ركبتك أكثر.", evidence=ids[:1]), Stroke(kind="lob", good="", improve="ارفعها أعلى فوق الخصم.", evidence=ids[2:3])],
-                          tactics=[Item(title="بعد الإرسال", text="تتأخر في التقدم للشبكة.", evidence=rs[1:3])], partner="تتحركون سوا أغلب الوقت.", fitness="حركتك ثابتة من البداية للنهاية.", level_reason="ثباتك جيد، والتجهيز يحدّك.")
+                          tactics=[Item(title="بعد الإرسال", text="تتأخر في التقدم للشبكة.", evidence=rs[1:3])], partner="تتحركون سوا أغلب الوقت.", fitness="حركتك ثابتة من البداية للنهاية.")

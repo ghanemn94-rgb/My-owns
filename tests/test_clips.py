@@ -249,6 +249,14 @@ def test_whole_journey(ctx, raw):
     assert not db.matches("local", kind="all") and not db.drill_log("local", pid)
 
 
+def test_children_need_a_guardian(ctx):
+    c, db, *_ = ctx
+    kid = dict(name="طفل", side="right", hand="right", age="10")
+    r = c.post("/players/new", data=kid, follow_redirects=False)
+    assert r.status_code == 422 and "ولي أمره" in r.text and not db.players("local")
+    assert c.post("/players/new", data=kid | dict(guardian="1"), follow_redirects=False).status_code == 303
+
+
 def test_failure_can_be_fixed_without_uploading_again(ctx, raw):
     c, db, w, _ = ctx
     cid = upload(c, w, db, player(c), raw[False])

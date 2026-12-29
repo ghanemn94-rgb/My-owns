@@ -13,6 +13,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from .. import brand
+from ..coach import level
 from ..coach.facts import GROUPS, fmt
 
 HERE = Path(__file__).parent
@@ -80,8 +81,8 @@ def bar(v: float, top: float) -> Markup:
 
 
 SKILLS = {      # المهارة: كيف حسبناها، ومجموعة الضربات اللي تخصها
-    "consistency": ("من أخطائك السهلة مقابل عدد ضرباتك.", None), "decision": ("من الضربات اللي كان لها حل أفضل.", None), "glass": ("من جودة ضرباتك بعد الزجاج.", "glass"),
-    "net": ("من جودة الفولي.", "volley"), "overhead": ("من جودة ضرباتك فوق الراس.", "overhead"), "lob": ("من جودة اللوب.", "lob")}
+    "consistency": ("نشوفها من أخطائك السهلة مقابل عدد ضرباتك.", None), "decision": ("نشوفه من الضربات اللي كان لها حل أفضل.", None), "glass": ("نشوفه من ضرباتك بعد الزجاج.", "glass"),
+    "net": ("نشوفها من الفولي.", "volley"), "overhead": ("نشوفها من ضرباتك فوق الراس.", "overhead"), "lob": ("نشوفه من اللوب.", "lob")}
 
 
 def skill(r: dict, key: str) -> dict:
@@ -97,7 +98,7 @@ def many(n: int, one: str, two: str, few: str) -> str:
 
 def env(extra: list[Path] = ()) -> Environment:
     e = Environment(loader=FileSystemLoader([str(HERE), str(STATIC), *map(str, extra)]), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
-    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, day=day, skill=skill, many=many, flight=flight, brand=brand)
+    e.globals.update(fmt=fmt, range_plot=range_plot, court_map=court_map, bar=bar, clock=clock, day=day, skill=skill, shown=level.shown, lvtext=level.text, many=many, flight=flight, brand=brand)
     return e
 
 

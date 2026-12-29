@@ -87,5 +87,4 @@ class ReportText(S):
     tactics: list[Item]
     partner: str
     fitness: str
-    level_reason: str
     talk: Talk | None = None

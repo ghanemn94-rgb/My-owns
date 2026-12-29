@@ -4,6 +4,7 @@
 {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
 <form method="post" action="/players/{{ pid or 'new' }}">
 {% set ns = namespace(g='') %}{% for q in qs %}{% if q.group != ns.g %}<h2>{{ t(q.group) }}</h2>{% set ns.g = q.group %}{% endif %}{{ F.field(q, v.get(q.key)) }}{% endfor %}
+{% if child %}<label class="check"><input type="checkbox" name="guardian" value="1"> {{ t('أنا ولي أمره وأوافق على تصويره وتحليله', 'I am the parent or guardian and I agree to filming and analysis') }}</label>{% endif %}
 <button class="btn hot wide">{{ t('احفظ وكمّل', 'Save and continue') }}</button></form>
 {% if pid %}<h2>{{ t('حذف', 'Delete') }}</h2><form method="post" action="/players/{{ pid }}/delete" data-confirm="{{ t('نحذف اللاعب وكل مبارياته وفيديوهاته نهائيًا. متأكد؟', 'This deletes the player with every video and report, for good. Are you sure?') }}"><button class="btn bad">{{ t('احذف اللاعب وكل بياناته', 'Delete player and all data') }}</button></form>{% endif %}{% endblock %}
 {% block js %}<script src="{{ base }}/ui.js"></script>{% endblock %}

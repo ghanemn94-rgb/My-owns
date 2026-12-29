@@ -25,7 +25,7 @@
 {% include "head.html" %}<link rel="stylesheet" href="{{ base }}/report.css">
 {% if not pdf %}<meta name="theme-color" content="{{ brand.NIGHT }}"><script src="{{ base }}/cover.js"></script><script src="{{ base }}/report.js"></script>{% if chat %}<script src="{{ base }}/chat.js"></script>{% endif %}{% endif %}
 </head>
-{% set T = r.text %}{% set first = T.priorities[0] if T.priorities %}{% set O = ' open' if pdf else '' %}{% set lvl = '%.1f–%.1f'|format(r.level.low, r.level.high) if r.level.ok %}{% set head = T.headline or 'تقرير مباراتك' %}
+{% set T = r.text %}{% set first = T.priorities[0] if T.priorities %}{% set O = ' open' if pdf else '' %}{% set L = shown(r.level) %}{% set lvl = lvtext(L) if L.ok %}{% set head = T.headline or 'تقرير مباراتك' %}
 <body{{ ' class="print"'|safe if pdf }}{% if m %} data-mid="{{ m.id }}"{% endif %}>
 <header class="hero{{ ' dark shot' if not pdf }}{{ ' alone' if not talk }}">
 {{ photo('coach-tall.webp', 'coach-wide.webp', 768, 1392) if talk else photo('court.webp', 'court-wide.webp', 1080, 1828) }}
@@ -36,19 +36,18 @@
 {% if not static %}<div class="say" data-on="working"{{ ' hidden' if talk.state != 'working' }}><i class="spin" aria-hidden="true"></i><p aria-live="polite"><b>الكوتش يجهز كلامه</b><small class="pc">كمل تقريرك، وبنقول لك لما يجهز</small></p></div>
 <form class="say" data-on="none"{{ ' hidden' if talk.state not in ('none', 'failed') }} method="post" action="{{ media }}/coach"><p><b>{{ 'الفيديو ما كمل' if talk.state == 'failed' else 'خل الكوتش يشرح لك' }}</b><small>كوتش آلي</small></p><button class="btn hot">{{ 'جرب مرة ثانية' if talk.state == 'failed' else 'جهّزه' }}</button></form>{% endif %}
 </div>{% endif %}
-<p class="lvl">{% if r.level.ok %}<strong class="n">{{ lvl }}</strong><small>مستواك من 7</small>{% else %}<strong class="n">{{ r.my_shots }}</strong><small>ضربة لك في {{ many(r.rallies, 'نقطة', 'نقطتين', 'نقاط') }}</small>{% endif %}</p></div>
+<p class="lvl">{% if L.ok %}<strong class="n">{{ lvl }}</strong><small>مستواك في Playtomic</small>{% else %}<strong class="n">{{ r.my_shots }}</strong><small>ضربة لك في {{ many(r.rallies, 'نقطة', 'نقطتين', 'نقاط') }}</small>{% endif %}</p></div>
 {% if chat and not pdf %}<button type="button" class="askc" data-chat{{ ' hidden' if static }}><span>اسأل كوتشك عن مباراتك</span>{{ arrow('M19 12H5m7-7l-7 7 7 7') }}</button>{% endif %}
 <p class="who">{{ r.name }}، جهة {{ r.side_name }}، <bdi>{{ day(r.made) }}</bdi>{% if note %}<span class="demo">{{ note }}</span>{% endif %}</p></div></header>
 <main>
 {% if r.ask and not pdf and not static %}<section class="ask w"><p><b>نحتاج تأكيدك.</b> ما كنا متأكدين أي واحد أنت في {{ many(r.ask|length, 'نقطة', 'نقطتين', 'نقاط') }}.</p><a class="btn full" href="{{ media }}/setup?t={{ r.ask[0].t }}">حدد نفسك فيها</a></section>{% endif %}
 
 <section id="level" class="part"><div class="w two">
-<div class="lead"><h2>مستواك</h2>{% if r.level.ok %}<strong class="n giant">{{ lvl }}</strong><p>من 7، وبثقة {{ r.level.confidence }}%</p>{% else %}<p>{{ r.level.why }}</p>{% endif %}
-{% if T.summary %}<p class="big">{{ T.summary }}</p>{% endif %}{% if r.level.ok %}<p>{{ T.level_reason }}</p>{% endif %}</div>
-{% if r.level.ok %}<div class="skills">{% for a in r.level.axes %}{% set k = skill(r, a.key) %}{% set v = '%.1f'|format(a.value) if a.value is not none else '؟' %}<details class="sk" name="skill"{{ O }}><summary style="--v:{{ '%.0f'|format(100 * (a.value or 0) / 7) }}%"><b>{{ a.name }}</b><strong class="n">{{ v }}</strong>{% if a.value %}<i aria-hidden="true"><b>{{ a.name }}</b><strong class="n">{{ v }}</strong></i>{% endif %}</summary>
-<div><p>{% if a.value is none %}ما شفنا ضربات كافية نحكم عليها.{% else %}حسبناها {{ k.how }}{% endif %}{% if k.group %} شفنا منها {{ k.group.n }}، ومتوسط جودتها {{ '%.1f'|format(k.group.quality) }} من 5.{% endif %}</p>
-{% if not pdf %}{% for s in k.strokes %}<p><b>{{ r.labels[s.kind] }}:</b> {{ s.good }} {{ s.improve }}</p>{{ ev(s.evidence) }}{% endfor %}{% endif %}</div></details>{% endfor %}
-<p class="mut">{{ 'اضغط على المهارة وشف تفاصيلها. ' if not pdf }}{{ r.level.note }}</p></div>{% endif %}</div>
+<div class="lead"><h2>مستواك</h2>{% if L.ok %}<strong class="n giant">{{ lvl }}</strong><p>من 7 في Playtomic{% if L.name %}، فئة {{ L.name.ar }} (<bdi>{{ L.name.en }}</bdi>){% endif %}.{% if L.about %} {{ L.about.ar }}.{% endif %}</p><p class="mut">أنت كتبته من حسابك وقت التحليل. ما نقدّر مستواك من الفيديو.</p>{% else %}<p>{{ L.why }}</p>{% endif %}
+{% if T.summary %}<p class="big">{{ T.summary }}</p>{% endif %}</div>
+{% if r.skills %}<div class="skills">{% for a in r.skills %}{% set k = skill(r, a.key) %}<details class="sk" name="skill"{{ O }}><summary><b>{{ a.name }}</b>{% if k.group %}<span>{{ many(k.group.n, 'ضربة', 'ضربتين', 'ضربات') }}</span>{% endif %}</summary>
+<div>{% if not a.ok %}<p>ما شفنا ضربات كافية نحكم عليها.</p>{% else %}<p>{{ k.how }}</p>{% if not pdf %}{% for s in k.strokes %}<p><b>{{ r.labels[s.kind] }}:</b> {{ s.good }} {{ s.improve }}</p>{{ ev(s.evidence) }}{% endfor %}{% endif %}{% endif %}</div></details>{% endfor %}
+{% if not pdf %}<p class="mut">اضغط على المهارة وشف تفاصيلها.</p>{% endif %}</div>{% endif %}</div>
 <div class="w folds">
 {% if T.strengths %}<details class="fold" id="best"{{ O }}>{{ row('أقوى ما عندك', T.strengths[0].title) }}<div class="in cols">{% for s in T.strengths %}<article><h3>{{ s.title }}</h3><p>{{ s.text }}</p>{{ ev(s.evidence) }}</article>{% endfor %}</div></details>{% endif %}
 {% if r.compare %}{% set good = r.compare|selectattr('status', 'equalto', 'good')|list|length %}<details class="fold" id="nums"{{ O }}>{{ row('أنت ضد المحترف', 'أرقام بمستوى محترفين جهتك', good) if good else row('أنت ضد المحترف', 'رقم من مباراتك', r.compare|length) }}<div class="in">
