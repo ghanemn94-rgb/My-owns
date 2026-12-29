@@ -24,6 +24,7 @@ from . import i18n, library_pages, whatif
 from .i18n import LANG, t
 
 SIDES = ("ar", "en")
+GONE = "الفيديو انحذف بعد المدة المختارة. التقرير باقي."
 
 
 @dataclass
@@ -107,7 +108,7 @@ def add(app: FastAPI, k: Kit) -> None:
         if m["status"] == "uploading":
             return page("clip_upload.html", m=m, p=p, W=W)
         v = f.read_json("view.json")
-        if v and (m["status"] == "setup" or edit and m["status"] in ("done", "failed")):
+        if v and (m["status"] == "setup" or edit and m["status"] in ("done", "failed") and f.has("video.mp4")):
             su = m["setup"]
             data = dict(id=cid, size=v["size"], duration=v["duration"], fps=v["fps"], long=v["long"], tap=(su.get("taps") or [None])[-1], key=su.get("key"), max=run.MAX_S, min=run.MIN_S)
             return page("clip_setup.html", m=m, p=p, v=v, data=data, W=W, tips=[camera.TIPS[c["key"]] for c in v["checks"] if not c["ok"]])
@@ -115,7 +116,7 @@ def add(app: FastAPI, k: Kit) -> None:
         if m["status"] == "done" and r:
             r["shot_t"] = {s["id"]: s["t"] for s in r["shots"]}
             old = [c for c in clips_of(m["player_id"]) if c["status"] == "done" and c["created_at"] < m["created_at"] and not dna.comparable(c["summary"], m["summary"])]
-            return page("clip.html", m=m, p=p, r=r, W=W, K=K, cards=whatif.cards(r, p["profile"]["side"]), prev=old[-1] if old else None, change=dna.change(old[-1]["summary"], m["summary"]) if old else [],
+            return page("clip.html", gone=not f.has("video.mp4"), m=m, p=p, r=r, W=W, K=K, cards=whatif.cards(r, p["profile"]["side"]), prev=old[-1] if old else None, both_here=bool(old) and f.has("video.mp4") and MatchFiles(me(), old[-1]["id"], db.path.parent).has("video.mp4"), change=dna.change(old[-1]["summary"], m["summary"]) if old else [],
                         tips=[camera.TIPS[c["key"]] for c in r["camera"] if not c["ok"]])
         return page("wait.html", m=m, p=p, has_video=f.has("view.json"), clip=True)
 
@@ -135,6 +136,8 @@ def add(app: FastAPI, k: Kit) -> None:
         v = f.read_json("view.json")
         if not v:
             raise HTTPException(409, "الفيديو مو جاهز")
+        if not f.has("video.mp4"):
+            raise HTTPException(409, GONE)
         if v["long"]:
             raise HTTPException(422, "اختر من ثانيتين إلى 60 ثانية.")
         if max(s.tap.t, s.key or 0) > v["duration"] + 0.1:
@@ -147,7 +150,9 @@ def add(app: FastAPI, k: Kit) -> None:
     @app.post("/c/{cid}/drop")
     def clip_drop(cid: str, at: float = Form(...)):
         """اللاعب قال: هذي مو ضربة."""
-        m, _ = clip(cid, "done")
+        m, f = clip(cid, "done")
+        if not f.has("video.mp4"):
+            raise HTTPException(409, GONE)
         su = m["setup"]
         db.update_match(me(), cid, setup=su | dict(key=None, exact=False, drop=[*(su.get("drop") or []), at]))
         db.add_correction(me(), cid, f"s{int(at * 100):07d}", "is_shot", "yes", "no")
@@ -162,6 +167,8 @@ def add(app: FastAPI, k: Kit) -> None:
         q, r = f.path(f"fix-{g}.mp4"), f.read_json("report.json")
 
         def make() -> None:
+            if not q.exists() and not f.has("video.mp4"):
+                raise HTTPException(404, GONE)
             if not q.exists() and not show.make(f, f.read_json("clip.json"), r, lang=g):
                 raise HTTPException(404, "ما فيه فيديو لهذا المقطع")
 
@@ -194,6 +201,8 @@ def add(app: FastAPI, k: Kit) -> None:
 
         def make() -> None:
             if not q.exists():
+                if not (fa.has("video.mp4") and fb.has("video.mp4")):
+                    raise HTTPException(404, GONE)
                 show.versus((fa, fa.read_json("clip.json"), ma["summary"]["best"]), (fb, fb.read_json("clip.json"), mb["summary"]["best"]), q, g, (i18n.t("قبل", "Before"), i18n.t("بعد", "After")))
 
         try:

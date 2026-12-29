@@ -164,6 +164,7 @@ def test_wrong_court_is_questioned_before_we_start(ctx, tmp_path, monkeypatch):
     assert r.status_code == 422 and r.json()["doubt"] and db.match("local", mid)["status"] == "setup"
     assert send(sure=True).status_code == 200 and db.match("local", mid)["setup"]["court_conf"] == 0.1
     db.update_match("local", mid, status="done")
+    f.path("video.mp4").write_bytes(b"x")       # الفيديو موجود، فالتعديل مسموح
     again = {k: [p[0] + 5, p[1]] for k, p in pts.items()}
     assert send(court_points=again).status_code == 200 and db.match("local", mid)["setup"]["court_conf"] == 0.9
     db.update_match("local", mid, status="done")
@@ -216,6 +217,21 @@ def done(ctx, tmp_path):
     w.run(db.next_job())
     assert db.match("local", mid)["status"] == "done", db.match("local", mid)["error"]
     return c, db, w, pid, mid, f, run
+
+
+def test_report_stays_after_the_video_is_deleted(done):
+    from padel import care
+    c, db, w, pid, mid, f, _ = done
+    before = c.get(f"/m/{mid}").text
+    assert "شوف النقطة" in before and f"/m/{mid}/fix" in before
+    with db._conn() as x:
+        x.execute("UPDATE match SET created_at=created_at-?", (40 * 86400,))
+    db.keepers = lambda *a: [("local", 30)]
+    assert care.sweep(db) == 1 and not list(f.dir.rglob("*.mp4")) and f.has("report.json")
+    h = c.get(f"/m/{mid}")
+    assert h.status_code == 200 and "انحذف بعد المدة" in h.text
+    assert not any(x in h.text for x in ("data-t0", "شوف النقطة", f"/m/{mid}/fix", f"/m/{mid}/setup", f"/m/{mid}/coach", f"/m/{mid}/clip/"))
+    assert c.post(f"/m/{mid}/rerun", data=dict(job="analyze")).status_code == 409
 
 
 def test_report_clips_corrections_and_progress(done, tmp_path):

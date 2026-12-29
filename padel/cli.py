@@ -40,12 +40,37 @@ def account(x: argparse.Namespace) -> None:
         except ValueError as e:
             raise SystemExit(str(e))
         return
+    if x.do == "link":
+        if not config.URL:
+            print("اكتب رابط التطبيق في PADEL_URL عشان يطلع الرابط كامل.")
+        print(f"رابط ينفع مرة وحدة خلال يوم. أرسله لصاحب الحساب بس:\n{auth.reset_link(db, u['id'], 86400)}")
+        return
     p = getpass.getpass("كلمة السر الجديدة: ")
     if len(p) < auth.MIN_PASS:
         raise SystemExit("كلمة السر لازم تكون 10 خانات أو أكثر.")
     db.update_user(u["id"], pass_hash=auth.hash_pass(p))
     db.end_sessions(u["id"])
     print("تغيرت، وطلع من كل الأجهزة.")
+
+
+def backup(x: argparse.Namespace) -> None:
+    from . import care
+    from .db import DB
+
+    try:
+        print(f"انحفظت النسخة وتأكدنا منها: {care.backup(DB(), x.folder, x.videos, x.keep)}")
+    except (ValueError, OSError) as e:
+        raise SystemExit(f"ما انحفظت النسخة. {e}")
+
+
+def restore(x: argparse.Namespace) -> None:
+    from . import care
+
+    try:
+        n = care.restore(x.copy, x.folder)
+    except (ValueError, OSError) as e:
+        raise SystemExit(f"ما رجعت النسخة. {e}")
+    print(f"رجعت: {n['player']} لاعب و{n['match']} فيديو. شغّل التطبيق عليها بـ PADEL_DATA_DIR={x.folder}")
 
 
 def usage(x: argparse.Namespace) -> None:
@@ -122,10 +147,19 @@ def main() -> None:
     v.add_argument("--port", type=int, default=8000)
     v.add_argument("--accounts", action="store_true", help="كل شخص بحسابه. رمز PADEL_PASSCODE يصير رمز الدعوة للتسجيل")
     v.set_defaults(fn=serve)
-    c = s.add_parser("account", help="claim: ينقل بياناتك الحالية لحسابك. password: كلمة سر جديدة")
-    c.add_argument("do", choices=["claim", "password"])
+    c = s.add_parser("account", help="claim: ينقل بياناتك الحالية لحسابك. password: كلمة سر جديدة. link: رابط يغير منه كلمة سره بنفسه")
+    c.add_argument("do", choices=["claim", "password", "link"])
     c.add_argument("email")
     c.set_defaults(fn=account)
+    b = s.add_parser("backup", help="نسخة احتياطية في مجلد برا بيانات التطبيق")
+    b.add_argument("folder", type=Path)
+    b.add_argument("--videos", action="store_true", help="مع الفيديوهات. بدونها النسخة أصغر بكثير، والتقارير كلها فيها")
+    b.add_argument("--keep", type=int, default=14, help="كم نسخة تبقى، والأقدم تنحذف. صفر: ما ينحذف شيء")
+    b.set_defaults(fn=backup)
+    r = s.add_parser("restore", help="يرجع نسخة لمجلد فاضي. ما يكتب فوق شيء")
+    r.add_argument("copy", type=Path)
+    r.add_argument("folder", type=Path)
+    r.set_defaults(fn=restore)
     g = s.add_parser("usage", help="تكلفة التشغيل الفعلية")
     g.add_argument("--days", type=int, default=30)
     g.set_defaults(fn=usage)

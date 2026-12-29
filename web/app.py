@@ -37,6 +37,7 @@ from padel.storage import MatchFiles
 from padel.view import COURT_SURE, GRADES, MIN_MATCH_S, auto_conf, check_court, grade
 
 from . import accounts, auth, clip_pages, i18n, library_pages, md
+from .clip_pages import GONE
 from .jobs import MAX_BYTES, Worker, check_space, drive_id
 
 HERE = Path(__file__).parent
@@ -120,7 +121,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         if many_users:
             u = await run_in_threadpool(db.session_user, auth.token_hash(req.cookies.get(auth.COOKIE, "")))
             WHO.set(u["id"] if u else "nobody")
-            if not u and not req.url.path.startswith(("/static/", "/login", "/signup", "/lang", "/privacy")):
+            if not u and not req.url.path.startswith(("/static/", "/login", "/signup", "/lang", "/privacy", "/forgot", "/reset")):
                 return RedirectResponse("/login", 303)
         req.state.user = u
         want = req.cookies.get("lang") or (u or {}).get("lang")
@@ -217,10 +218,16 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
                 return page("player.html", 422, qs=PLAYER_QUESTIONS, v=d, pid=None if pid == "new" else pid, child=True, error=i18n.t("اللاعب أصغر من 13 سنة، فلازم موافقة ولي أمره.", "This player is under 13, so a parent or guardian has to agree."))
         except ValidationError as e:
             return page("player.html", 422, qs=PLAYER_QUESTIONS, v=d, pid=None if pid == "new" else pid, error=bad(e, PLAYER_QUESTIONS))
-        if pid == "new":
-            return RedirectResponse(f"/new?player={db.add_player(me(), p)}", 303)
-        person(pid)
-        db.update_player(me(), pid, p)
+        new = pid == "new"
+        if new:
+            pid = db.add_player(me(), p)
+        else:
+            person(pid)
+            db.update_player(me(), pid, p)
+        if p["age"] is not None and p["age"] < 13:
+            db.add_consent(me(), "guardian", True, pid)
+        if new:
+            return RedirectResponse(f"/new?player={pid}", 303)
         return RedirectResponse("/", 303)
 
     @app.post("/players/{pid}/delete")
@@ -349,8 +356,11 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         if m["status"] == "setup":
             return RedirectResponse(f"/m/{mid}/setup", 303)
         if m["status"] == "done" and (r := f.read_json("report.json")):
-            r["ask"] = open_asks(m, r)
-            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, can_fix=f.has("reviews_final.json"), ai_on=available(), talk=worker.talk_state(me(), mid), chat=chat.pack(r) if available() else None))
+            gone = not f.has("video.mp4")
+            r["ask"] = [] if gone else open_asks(m, r)
+            if gone:        # انحذف بعد المدة: التقرير يبقى بدون أزرار "شوفها"
+                r |= dict(clips=[], spans={})
+            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, gone=gone, can_fix=f.has("reviews_final.json") and not gone, ai_on=available() and not gone, talk=None if gone else worker.talk_state(me(), mid), chat=chat.pack(r) if available() else None))
         return page("wait.html", m=m, p=p, has_video=f.has("video.mp4"))
 
     @app.get("/m/{mid}/status")
@@ -399,6 +409,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         m, f = full(mid)
         if m["status"] in ("uploading", "running", "queued") or not f.has("view.json"):
             raise HTTPException(409, "الفيديو مو جاهز")
+        if m["status"] == "done" and not f.has("video.mp4"):
+            raise HTTPException(409, GONE)
         v = f.read_json("view.json")
         pts, was = {k: list(p) for k, p in s.court_points.items()}, m["setup"]
         same = bool(was) and bool(was.get("no_court")) == s.no_court and (s.no_court or was.get("court_points") == pts)
@@ -433,6 +445,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         m, f = need(mid)
         if m["status"] not in ("done", "failed") or job not in ("analyze", "coach", "prepare"):
             raise HTTPException(409, "ما نقدر نعيد الحين")
+        if m["status"] == "done" and not f.has("video.mp4"):
+            raise HTTPException(409, GONE)
         if job == "coach" and not f.has("analysis.json"):
             job = "analyze"
         if job == "analyze" and not m["setup"]:
@@ -569,7 +583,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             info = await run_in_threadpool(attach, f, raw, file.filename or "", m["context"])
         except ValueError as e:
             raise HTTPException(422, str(e))
-        if m["status"] == "done":
+        if m["status"] == "done" and f.has("video.mp4"):
             db.queue(me(), mid, "analyze")
             worker.wake()
         return info

@@ -8,6 +8,7 @@ AI padel coach. Python 3.12+, FastAPI, SQLite, Jinja, plain JavaScript. Start wi
 pip install -e '.[dev]'
 padel serve --accounts      # with accounts; without the flag, one owner
 padel usage --days 30       # AI spending
+padel backup FOLDER         # checked copy; `padel restore COPY EMPTY_FOLDER` brings it back
 python -m pytest -q tests/test_clips.py     # run files in parallel; the whole suite is slow
 python tools/economics.py   # cost tables
 ```

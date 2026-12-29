@@ -19,6 +19,16 @@ MONTH_USD = float(os.environ.get("PADEL_MONTH_USD", "130"))    # سقف الذك
 ACCOUNTS = os.environ.get("PADEL_ACCOUNTS", "") == "1"         # حسابات ببريد وكلمة سر. بدونها نسخة شخصية بمالك واحد
 DAILY_CLIPS = int(os.environ.get("PADEL_DAILY_CLIPS", "20"))    # مقاطع لكل حساب باليوم
 
+KEEP_DAYS = int(os.environ.get("PADEL_KEEP_DAYS", "0"))         # النسخة الشخصية: بعد كم يوم ينحذف الفيديو ويبقى التقرير. صفر يعني ما ينحذف
+BACKUP_DIR = os.environ.get("PADEL_BACKUP_DIR", "")             # إذا انكتب مجلد، ناخذ نسخة كل يوم
+BACKUP_KEEP = int(os.environ.get("PADEL_BACKUP_KEEP", "14"))    # كم نسخة تبقى
+BACKUP_VIDEOS = os.environ.get("PADEL_BACKUP_VIDEOS", "") == "1"
+
+URL = os.environ.get("PADEL_URL", "").rstrip("/")               # رابط التطبيق في الإيميلات. ما ناخذه من الطلب لأنه يتزور
+MAIL = os.environ.get("PADEL_MAIL", "")
+MAIL_FROM = os.environ.get("PADEL_MAIL_FROM", "")
+TERMS = "2026-12-29"                                            # نسخة نص الموافقات. تتغير كل ما تغير النص
+
 PROXY_WIDTH = 1920
 PROXY_FPS = 30
 POSE_FPS = 15

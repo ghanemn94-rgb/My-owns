@@ -9,6 +9,7 @@ import secrets
 import time
 from collections import deque
 
+from padel import config
 from padel.db import DB
 
 COOKIE, DAYS = "grow", 60
@@ -64,6 +65,13 @@ def open_session(db: DB, uid: str) -> str:
     t = secrets.token_urlsafe(32)
     db.add_session(uid, token_hash(t), DAYS)
     return t
+
+
+def reset_link(db: DB, uid: str, seconds: float) -> str:
+    """رابط ينفع مرة وحدة. في القاعدة بصمته بس، والعنوان من الإعدادات."""
+    t = secrets.token_urlsafe(32)
+    db.add_reset(uid, token_hash(t), seconds)
+    return f"{config.URL}/reset?k={t}"
 
 
 def login(db: DB, email: str, password: str) -> dict | None:

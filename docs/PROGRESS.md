@@ -13,7 +13,7 @@ Test evidence is in `tests/`. Actual cost covers paid services only; it was SAR 
 | 1 | Plan | 2 weeks, adapts to log | Main | – | Verified | Changes with evidence | test_clips | – | 0 | 2026-12-29 |
 | 1 | Coach | History chat, 2 languages | Main | Key | Implemented | 20 of 20 | fake client | API key | SAR 2 | |
 | 1 | Progress loop | Comparison film | Main | – | Verified on synthetic | Real pair | test_clips | Real clips | 0 | |
-| 1 | Accounts | Sign up, export, delete | Main | – | Verified | Reset email | test_clips | Email | 0 | |
+| 1 | Accounts | Sign up, export, delete, auto-delete, reset | Main | – | Verified | Real mail service | test_clips, test_care | Email service | 0 | |
 | 1 | Playtomic level | Official number only | Main | – | Verified | No estimate anywhere | test_coach, test_web | – | 0 | 2026-12-29 |
 | 1 | Knowledge | 3 shots, version 0.2.0 | Knowledge thread | – | Draft, not reviewed | Sources on each item | build.py | – | 0 | 2026-12-29 |
 | 1 | Coaching library | 7 connected databases, search, admin | Database thread | – | Verified, not reviewed by a coach | Counts in docs/data | test_library | – | 0 | 2026-12-29 |

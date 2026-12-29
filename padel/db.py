@@ -98,6 +98,16 @@ CREATE INDEX IF NOT EXISTS kb_link_dst ON kb_link(dst, rel);
 CREATE INDEX IF NOT EXISTS kb_item_source_src ON kb_item_source(source_id);
 CREATE INDEX IF NOT EXISTS kb_revision_item ON kb_revision(item_id, created_at);
 CREATE VIRTUAL TABLE IF NOT EXISTS kb_fts USING fts5(id UNINDEXED, kind UNINDEXED, name, words, tokenize='unicode61 remove_diacritics 2');
+""", """
+ALTER TABLE user ADD COLUMN keep_days INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS reset (
+  token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE, expires_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS consent (
+  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, player_id TEXT REFERENCES player(id) ON DELETE CASCADE,
+  created_at REAL NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('terms','training','guardian')), agreed INTEGER NOT NULL, version TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS consent_owner ON consent(owner_id, created_at);
 """]
 
 _JSON = {"profile", "context", "setup", "summary"}
@@ -227,7 +237,7 @@ class DB:
         return dict(r) if r else None
 
     def update_user(self, uid: str, **f: Any) -> None:
-        if bad := set(f) - {"pass_hash", "lang", "train_ok", "train_at"}:
+        if bad := set(f) - {"pass_hash", "lang", "train_ok", "train_at", "keep_days"}:
             raise ValueError(f"حقول غير معروفة: {bad}")
         with self._conn() as c:
             c.execute(f"UPDATE user SET {','.join(k + '=?' for k in f)} WHERE id=?", (*f.values(), uid))
@@ -247,11 +257,45 @@ class DB:
         with self._conn() as c:
             c.execute("DELETE FROM session WHERE user_id=?" + (" AND token_hash=?" if token_hash else ""), (uid, token_hash) if token_hash else (uid,))
 
+    def add_reset(self, uid: str, token_hash: str, seconds: float) -> None:
+        """رابط واحد شغال لكل حساب: الجديد يلغي اللي قبله."""
+        with self._conn() as c:
+            c.execute("DELETE FROM reset WHERE user_id=? OR expires_at<?", (uid, time.time()))
+            c.execute("INSERT INTO reset VALUES (?,?,?)", (token_hash, uid, time.time() + seconds))
+
+    def reset_ok(self, token_hash: str) -> bool:
+        with self._conn() as c:
+            return c.execute("SELECT 1 FROM reset WHERE token_hash=? AND expires_at>?", (token_hash, time.time())).fetchone() is not None
+
+    def use_reset(self, token_hash: str, pass_hash: str) -> str | None:
+        """يغير كلمة السر ويطلع كل الأجهزة. الرابط ينفع مرة وحدة."""
+        with self._conn() as c:
+            r = c.execute("DELETE FROM reset WHERE token_hash=? AND expires_at>? RETURNING user_id", (token_hash, time.time())).fetchone()
+            if not r:
+                return None
+            c.execute("UPDATE user SET pass_hash=? WHERE id=?", (pass_hash, r[0]))
+            c.execute("DELETE FROM session WHERE user_id=?", (r[0],))
+        return r[0]
+
+    def add_consent(self, owner: str, kind: str, agreed: bool, player: str | None = None) -> None:
+        with self._conn() as c:
+            c.execute("INSERT INTO consent VALUES (?,?,?,?,?,?,?)", (new_id(), owner, player, time.time(), kind, int(agreed), config.TERMS))
+
+    def consents(self, owner: str) -> list[dict]:
+        with self._conn() as c:
+            return [dict(r) for r in c.execute("SELECT player_id, created_at, kind, agreed, version FROM consent WHERE owner_id=? ORDER BY created_at", (owner,))]
+
+    def keepers(self, owner: str, days: int) -> list[tuple[str, int]]:
+        """مين اختار حذف تلقائي، وبعد كم يوم."""
+        with self._conn() as c:
+            return [(r[0], r[1]) for r in c.execute("SELECT id, keep_days FROM user WHERE keep_days>0")] + ([(owner, days)] if days > 0 else [])
+
     def delete_user(self, uid: str) -> None:
         for p in self.players(uid):
             self.delete_player(uid, p["id"])
         with self._conn() as c:
             c.execute("UPDATE usage_event SET owner_id='deleted', ref='' WHERE owner_id=?", (uid,))      # التكلفة تبقى بدون صاحبها
+            c.execute("DELETE FROM consent WHERE owner_id=?", (uid,))
             c.execute("DELETE FROM user WHERE id=?", (uid,))
         self._vacuum()
 
@@ -266,7 +310,7 @@ class DB:
         try:
             with self._conn() as c:
                 n = c.execute("UPDATE player SET owner_id=? WHERE owner_id=?", (new, old)).rowcount
-                for t in ("match", "correction", "usage_event", "training_log", "chat"):
+                for t in ("match", "correction", "usage_event", "training_log", "chat", "consent"):
                     c.execute(f"UPDATE {t} SET owner_id=? WHERE owner_id=?", (new, old))
         except sqlite3.Error:
             if moved:

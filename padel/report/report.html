@@ -40,6 +40,7 @@
 {% if chat and not pdf %}<button type="button" class="askc" data-chat{{ ' hidden' if static }}><span>اسأل كوتشك عن مباراتك</span>{{ arrow('M19 12H5m7-7l-7 7 7 7') }}</button>{% endif %}
 <p class="who">{{ r.name }}، جهة {{ r.side_name }}، <bdi>{{ day(r.made) }}</bdi>{% if note %}<span class="demo">{{ note }}</span>{% endif %}</p></div></header>
 <main>
+{% if gone %}<section class="ask w"><p>فيديو هذي المباراة انحذف بعد المدة المختارة. تقريرك وأرقامه باقية.</p></section>{% endif %}
 {% if r.ask and not pdf and not static %}<section class="ask w"><p><b>نحتاج تأكيدك.</b> ما كنا متأكدين أي واحد أنت في {{ many(r.ask|length, 'نقطة', 'نقطتين', 'نقاط') }}.</p><a class="btn full" href="{{ media }}/setup?t={{ r.ask[0].t }}">حدد نفسك فيها</a></section>{% endif %}
 
 <section id="level" class="part"><div class="w two">
@@ -82,9 +83,9 @@
 <div class="{{ 'shot ' if not pdf }}score">{{ photo('wall.webp', '', 1152, 896) }}<div class="w"><h2>مباراتك</h2>
 {% if r.points %}<p class="won9">{% if r.tally %}<strong class="n giant">{{ '%s/%s'|format(r.tally.won, r.points|length) }}</strong><span>نقاط كسبتوها</span>{% else %}<strong class="n giant">{{ r.points|length }}</strong><span>نقاط لعبتوها</span>{% endif %}</p>{% endif %}</div></div>
 {% if r.points %}<div class="w points" id="points"><h3>نقطة بنقطة</h3>
-{{ path(r.points, not pdf) }}
+{{ path(r.points, not pdf and not gone) }}
 <p class="legend">{% if r.ai %}<span><i class="m won"></i>كسبتوها{{ " %d"|format(r.tally.won) if r.tally }}</span><span><i class="m lost"></i>خسرتوها{{ " %d"|format(r.tally.lost) if r.tally }}</span>{% if r.points|selectattr('won', 'none')|list %}<span><i class="m unk"></i>ما تأكدنا</span>{% endif %}{% endif %}<span>كل ما علت النطة، زادت الضربات</span></p>
-{% if not pdf %}<div class="point" id="point" hidden><div aria-live="polite"><b></b><p></p></div><div class="actions"><button type="button" class="btn full t">شوف النقطة</button><button type="button" class="btn" data-step="-1">السابقة</button><button type="button" class="btn" data-step="1">التالية</button></div></div>{% endif %}
+{% if not pdf and not gone %}<div class="point" id="point" hidden><div aria-live="polite"><b></b><p></p></div><div class="actions"><button type="button" class="btn full t">شوف النقطة</button><button type="button" class="btn" data-step="-1">السابقة</button><button type="button" class="btn" data-step="1">التالية</button></div></div>{% endif %}
 <dl class="facts"><div><dd class="n">{{ r.my_shots }}</dd><dt>ضرباتك</dt></div><div><dd class="n">{{ clock(r.play_s) }}</dd><dt>وقت اللعب</dt></div><div><dd class="n">{{ (r.points|map(attribute='n')|max) }}</dd><dt>ضربات أطول نقطة</dt></div></dl></div>{% endif %}
 {% if r.heatmap %}{% set C = {} %}{% for c in r.compare %}{% set _ = C.update({c.key: c}) %}{% endfor %}<div class="w court" id="court"><div class="ct"><h3>مكانك في الملعب{% if C.net_pct and C.net_pct.approx %} <small class="ap">تقريبي</small>{% endif %}</h3>
 <div class="seg js-only" role="group" aria-label="خريطة مين"><button type="button" data-map="me" aria-pressed="true">أنت</button><button type="button" data-map="pro" aria-pressed="false">محترف {{ r.side_name }}</button></div>
@@ -107,7 +108,7 @@
 <div class="w clips" tabindex="0" role="group" aria-label="مقاطعك">{% for c in r.clips %}<article>{{ cover(c) }}{% if not static %}<a class="link" href="{{ media }}/clip/{{ c.id }}?share=1" download>نزّل نسخة طولية للمشاركة</a>{% endif %}</article>{% endfor %}</div></section>{% endif %}
 
 <section class="part end"><div class="w two"><div><h3>وش ما قدرنا نقيسه</h3><ul><li>تصويرك فئة {{ r.grade }}.</li>{% for x in r.missing + r.notes %}<li>{{ x }}</li>{% endfor %}</ul>
-{% if not pdf and m %}<p class="wrong"><b>فيه شيء غلط؟</b></p><div class="actions">{% if can_fix %}<a class="btn full" href="{{ media }}/fix">صحح الضربات والنقاط</a>{% endif %}<a class="btn" href="{{ media }}/setup">عدّل الملعب أو مكانك</a></div>{% endif %}</div>
+{% if not pdf and m and not gone %}<p class="wrong"><b>فيه شيء غلط؟</b></p><div class="actions">{% if can_fix %}<a class="btn full" href="{{ media }}/fix">صحح الضربات والنقاط</a>{% endif %}{% if not gone %}<a class="btn" href="{{ media }}/setup">عدّل الملعب أو مكانك</a>{% endif %}</div>{% endif %}</div>
 <div class="folds">
 <details class="fold" id="src"{{ O }}>{{ row('المصادر', 'من وين جبنا المقارنة والنصايح') }}<div class="in src"><ul>{% for s in r.studies %}<li>{{ s.text }} <a href="https://doi.org/{{ s.doi }}" dir="ltr">doi</a></li>{% endfor %}
 <li>مرجع المحترفين: <span dir="ltr">{{ r.source }}</span>{% for u in r.pro_clips %} · <a href="{{ u }}">مباراة {{ loop.index }}</a>{% endfor %}</li></ul>

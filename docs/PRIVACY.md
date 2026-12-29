@@ -10,7 +10,7 @@ Not legal advice. From secondary sources read on 2026-12-29; the official SDAIA 
 | Joints of the chosen player | Private folder | No |
 | Up to 3 strips of stills per clip, measurements | – | To Claude, only when a key is set |
 | Profile, injuries | Database | Injuries go to the coach only when the player asks a question |
-| Email, password hash | Database | No |
+| Email, password hash | Database | Email goes to the mail service, only when a reset is asked for and one is set |
 
 ## Controls
 
@@ -18,11 +18,15 @@ Not legal advice. From secondary sources read on 2026-12-29; the official SDAIA 
 |---|---|
 | Owner check on every page and file | Done, tested |
 | Consent before upload; separate, optional consent for training models | Done. Training consent is off by default |
-| Guardian agreement under 13 | Done; date and wording not stored yet |
+| Guardian agreement under 13 | Done; stored with date and wording version |
+| Agreements (terms, training, guardian) | Logged with date and version, included in the export |
+| Automatic deletion of old videos | Done, tested on synthetic data. The person chooses the period; off by default |
+| Backups | Done. Video is left out unless asked. Deleted data can stay in old copies until they rotate out (14 by default) |
+| Password reset by email | Built; single use, 30 minutes. Off until a mail service is set |
 | Export and delete | Done, tested |
 | Upload limits, login slow-down, spending limits | Done |
 | Signed links | Not needed while files are served through the owner check |
-| Automatic deletion, face blur, audit log, encryption at rest | **Missing** |
+| Face blur, audit log, encryption at rest | **Missing** |
 | Row security in the database | Not available in SQLite; comes with Postgres |
 
 ## Saudi law (PDPL), as reported

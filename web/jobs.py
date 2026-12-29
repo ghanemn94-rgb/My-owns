@@ -13,7 +13,7 @@ from collections import deque
 from functools import lru_cache
 from pathlib import Path
 
-from padel import config, dna, pipeline, talkvideo
+from padel import care, config, dna, pipeline, talkvideo
 from padel.clip import ai as clip_ai, run as clip_run
 from padel.coach import run as coach_run
 from padel.coach.claude import CoachError
@@ -39,6 +39,7 @@ class Worker:
         self.db, self.vision, self.client, self.say = db, vision, client, say
         self.talks: deque[tuple[str, str]] = deque()        # فيديوهات الكوتش بالانتظار
         self._talk: dict[tuple[str, str], dict] = {}
+        self.care = care.Daily(db)
         self._wake, self._stop = threading.Event(), threading.Event()
         self._t = threading.Thread(target=self._loop, daemon=True, name="padel-worker")
 
@@ -61,6 +62,7 @@ class Worker:
             elif self.talks:        # التحليل أول، والفيديو لما نفضى
                 self.talk(*self.talks.popleft())
             else:
+                self.care.run()
                 self._wake.wait(5)
                 self._wake.clear()
 
