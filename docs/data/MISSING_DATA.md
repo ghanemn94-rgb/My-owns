@@ -2,12 +2,11 @@
 
 | What | Why | What would fix it |
 |---|---|---|
-| Coach review: 0 of 714 | The owner chose no coach | Nothing planned. The label stays visible |
+| Coach review: 0 of 747 | The owner chose no coach | Nothing planned. The label stays visible |
 | Watched teaching videos: 0 of 259 | YouTube blocks automated viewing. We did not go around it | A person watches and confirms the match in `/admin/kb` |
 | Our own reference videos: 0 | Nothing filmed | Half a day of filming |
 | Video data cleared for training: 0 | No free set has clear rights to its footage | Our own matches, with consent |
-| Studies: 17 of 50 | Indexes blocked here; many papers are behind a paywall | Allow the free indexes |
-| Five study titles not confirmed | Read as abstracts through search | Same |
+| Studies read in full: 11 of 50 | 38 were read as abstracts. Some are behind a paywall | Read the open ones in full |
 | Studies on amateurs, women and Saudi players | Most papers cover professional men | Not in our hands. The coach is told not to apply those numbers to the player |
 | Mistakes 106, causes 37, corrections 106, drills 80, scenarios 37 | We stopped where sources started repeating | More sources, not more wording |
 | Passing shot, and smash out over the back (x4) | No source good enough was found | One clear source each |

@@ -38,7 +38,7 @@ Date: 2026-12-29. Budget: SAR 0. Spent: SAR 0.
 
 ## Next, in order
 
-1. More studies: 33 short of the target. The free research indexes are not reachable from the build machine until the owner allows them.
+1. Read the open studies in full. 50 are in, 11 were read in full.
 2. Drills with a second source: 65 of 80 rest on one publisher.
 3. Film our own reference clips. See `../CONTENT_LIBRARY.md`.
 4. Record amateur matches with written training consent. The drafts are ready.

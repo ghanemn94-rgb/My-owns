@@ -58,7 +58,7 @@ def report(store: Store) -> dict:
     rel += Counter((l["dst"], "<" + l["rel"]) for l in d["links"] if l["src"] in ids and l["dst"] in ids)
     by = lambda k: [x for x in live if x["kind"] == k]
     need = {"mistake": ("affects", "caused_by", "fixed_by"), "correction": ("practised_by",), "drill": ("trains",), "scenario": ("involves", "exposes"), "study": ("informs",), "technique": ("<affects", "<trains", "shown_in")}
-    gaps = {k: {r: [x["id"] for x in by(k) if not rel[x["id"], r]] for r in R} for k, R in need.items()}
+    gaps = {k: {r: [x["id"] for x in by(k) if not rel[x["id"], r] and not (k == "study" and x["body"].get("topic"))] for r in R} for k, R in need.items()}
     words = [x for x in live if x["kind"] not in ("video", "dataset")]
     lang = [x["id"] for x in words if not AR.search(x["name"]["ar"]) or any(not p["ar"].strip() or not p["en"].strip() or not AR.search(p["ar"]) and len(p["en"]) > 12 for p in _pairs(x["body"]))]
     # نسبة مئوية لازم وراها دراسة أو مصدر يقولها

@@ -92,6 +92,9 @@ def packet(store: Store, q: str, profile: dict, weak: list[str] = (), back: list
         say(d, f"drill '{e(d['name'])}' / '{d['name']['ar']}', {b['players']} player(s), {b['duration_min']} min: {' '.join(map(e, b['steps']))} Dose: {e(b['dosage'])}. Done right when: {e(b['success_criteria'])}")
     for s in take("scenario", 1):
         say(s, f"situation '{e(s['name'])}': " + " ".join(f"{'SUGGESTED' if o['recommended'] else 'Option'}: {e(o['name']).rstrip('.')}. {e(o['why'])} Cost: {e(o['trade_off'])}" for o in s["body"]["options"]))
+    for s in [] if tech else take("study", 2):      # سؤال عن إصابة أو تعب ذهني: الجواب دراسة، مو ضربة
+        if s["body"].get("found"):
+            say(s, f"study '{e(s['name'])}', {s['body']['who']} players: {e(s['body']['found'])} Limits: {e(s['body']['limits'])}")
     for i in [x["id"] for x in T] or tech:
         for s in store.near(i, "informs", back=True, limit=6):
             if s["body"].get("found") and "k9" not in ids:

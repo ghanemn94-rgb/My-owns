@@ -135,7 +135,7 @@ class Build:
         V = json.loads((HERE / "videos.json").read_text(encoding="utf-8"))
         self.maker = {p.split(":", 1)[1]: v["by"].strip() for v in V["videos"] for p in v["pages"] if p.startswith("pg:")}
         for s in read(HERE / "studies.txt"):
-            self.source("doi:" + s["doi"], kind="research", publisher=s["name"]["en"][:60], title=s["name"]["en"], url="https://doi.org/" + s["doi"], licence=s["licence"], cls="B" if s["licence"].startswith("CC BY") else "D", access=dict(full="full_page", data="file").get(s["read"], "abstract"))
+            self.source("doi:" + s["doi"], kind="research", publisher=s["name"]["en"][:60], title=s["name"]["en"], url="https://doi.org/" + s["doi"], licence=s["licence"], cls="D" if not s["licence"].startswith("CC BY") else "C" if "-N" in s["licence"] else "B", access=dict(full="full_page", data="file").get(s["read"], "abstract"))
         self.old()
         cat = {}
         for x in read(HERE / "techniques.txt"):
@@ -161,7 +161,7 @@ class Build:
             self.add("scenario", x["id"], x["name"], dict(state=dict(p.split("=") for p in x["state"]), options=opt), x["src"], first(x), links=[("involves", "technique", i) for i in x["of"]] + [("exposes", "mistake", i) for i in x["mistakes"]])
         for x in read(HERE / "studies.txt"):
             body = {k: v for k, v in x.items() if k not in ("id", "name", "of")}
-            self.add("study", x["id"], x["name"], body, ["doi:" + x["doi"]], first(x), evidence="study_" + x["read"], origin="summarised", links=[("informs", "technique", i) for i in x["of"]])
+            self.add("study", x["id"], x["name"], body, ["doi:" + x["doi"]], first(x) if x.get("of") else dict(body="fitness").get(x["topic"], "general"), evidence="study_" + x["read"], origin="summarised", links=[("informs", "technique", i) for i in x.get("of", [])])
         for v in V["videos"]:
             body = dict(url="https://www.youtube.com/watch?v=" + v["yt"], creator=v["by"].strip(), platform="YouTube", licence="Standard YouTube licence, not separately checked", cls="D", use="link", embed_ok=True, checked_on=V["checked"], pages=[self.src(p) for p in v["pages"]], watched=False, matched_by="title")
             here = self.source("yt:" + v["yt"], kind="video", publisher=v["by"].strip(), title=v["title"], url=body["url"], licence="Standard YouTube licence, not separately checked", cls="D", access="link_only")

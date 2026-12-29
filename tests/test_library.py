@@ -141,6 +141,16 @@ def test_packet_marks_what_was_seen_and_how_sure(lib):
     assert "gkb.t.chiquita" in coach.packet(lib, "وكيف أتمرن؟", {}, (), ["كيف ألعب التشيكيتا"])[1].values()
 
 
+def test_injury_and_mind_questions_get_studies(lib):
+    for q, want in (("كيف أتجنب إصابة الكوع", "gkb.e."), ("هل التعب الذهني يأثر على لعبي", "gkb.e.mental_fatigue"), ("التواء الكاحل", "gkb.e.ankle_saudi"), ("وش أكثر إصابات البادل", "gkb.e.injury_review")):
+        text, ids, _ = coach.packet(lib, q, {})
+        assert any(i.startswith(want) for i in ids.values()) and "abstract only" in text and "Limits:" in text, q
+
+
+def test_non_commercial_papers_are_not_marked_reusable():
+    assert not [s for s in library().sources.values() if s["cls"] in ("A", "B") and "-N" in s["licence"]]
+
+
 def test_library_marks_become_links():
     s = history.pin("ارفعها أعلى [k1]. وتقدم [k9] [c1].", {"k1": "gkb.m.lob.short"})
     assert s == "ارفعها أعلى [gkb.m.lob.short]. وتقدم [c1]."

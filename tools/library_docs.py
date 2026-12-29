@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import csv
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -27,8 +27,9 @@ def main() -> None:
         again = s.sync(force=True)
         r = report(s)
     k, b = r["kinds"], library()
-    urls = list(csv.DictReader((OUT / "url_check.csv").open()))
-    ok = sum(u["http"] == "200" for u in urls)
+    urls = [x["http"] for x in json.loads((OUT / "url_check.json").read_text())["links"].values()]
+    ok = sum(u == 200 for u in urls)
+    doi = sum(u in (301, 302, 303, 307, 308) for u in urls)
     ids = lambda L: ", ".join(f"`{x}`" for x in L) or "none"
 
     m = "\n".join(f"| {NAME[i]} | {x['target'] or '–'} | {x['n']} | {x['sourced'] if i not in ('cause', 'video', 'metric', 'plan', 'dataset') else '–'} | {x['reviewed']} | {max(0, x['target'] - x['n']) if x['target'] else '–'} |" for i, x in k.items())
@@ -68,7 +69,7 @@ def main() -> None:
 | Licence class does not match its text | {ids(r['licence_mismatch'])} |
 | Data in the repository with unclear rights | {ids(r['restricted_downloaded'])}. It was there before this work |
 | Source classes | {', '.join(f'{a}: {c}' for a, c in r['licence'].items())} |
-| Article and study links | {len(urls)} tried, {ok} answered 200, {sum(u['http'] not in ('', '200') for u in urls)} refuse automated reading, {sum(not u['http'] for u in urls)} not reachable from the build machine (`url_check.csv`) |
+| Article and study links | {len(urls)} tried, {ok} pages answered 200, {doi} study DOIs are registered and forward to the publisher, {sum((u or 0) >= 400 for u in urls)} refuse automated reading, {sum(not u for u in urls)} not reachable (`url_check.json`) |
 | Video links | {k['video']['n']} answered YouTube's public embed check on 2026-12-29 |
 
 The near-duplicate pair comes from the older knowledge base and was left as it is.
