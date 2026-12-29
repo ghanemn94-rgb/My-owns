@@ -689,6 +689,20 @@ def test_slow_replay_is_the_same_shot_and_a_different_one_is_not():
     assert scenes.repeats(other, [2.0, 6.0], [], [3.8]) == {}
 
 
+def test_another_scene_needs_your_clothes_more_than_once():
+    """في فيديو ممنتج حقيقي: لقطة وحدة تشابهت فيها الألوان، فأخذنا ضربة لاعب ثاني."""
+    from padel.clip.follow import follow_all
+
+    me, him, far = np.zeros(96), np.zeros(96), np.zeros(96)
+    me[0], him[1], far[2] = 1.0, 1.0, 3.0
+    box = lambda x: [x, 200.0, x + 60, 400.0]
+    def scene(a, second):
+        return [(a + i / 10, np.array([box(300 + i), box(700)]), np.array([second(i), far])) for i in range(30)]
+    D = scene(0, lambda i: me) + scene(3.05, lambda i: me) + scene(6.1, lambda i: me if i == 7 else him)
+    T, B, _, lost = follow_all(D, dict(t=1.0, x=.33, y=.45), (1000, 600), [3.0, 6.05])
+    assert len(lost) == 1 and lost[0][0] > 6 and T.max() < 6.05 and T.max() > 3.05
+
+
 def test_phases_come_in_order_around_the_contact():
     from padel.clip import phases
 

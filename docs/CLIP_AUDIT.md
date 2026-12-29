@@ -10,6 +10,7 @@ Phase 1 of the owner's corrective directive. Accuracy evidence is in [accuracy.m
 | Type came from one frame | Only the arm angle at contact was used | Ball or arm place, follow-through direction and jump are weighed; disagreement gives "probably" and only shared checks |
 | A slow replay could count as another shot | Cuts and replays were unknown | `clip/scenes.py` finds cuts, freezes and replays |
 | A shot was read as a bandeja 0.13 s early | Green chairs behind the player were taken for the ball, and repeated frames looked like a change of speed | `clip/ball.py` ignores ball-coloured things that stay put, and drops repeated frames |
+| A shot of another player was counted in an edited clip | One frame with similar clothes colour was enough to pick a player in a new scene | The match must repeat in a tenth of the scene, else the scene is left out and the page says so |
 | Praise on faulty shots | "No fault found" was worded as praise | One measured point at a time, never the whole shot |
 | Notes did not explain | Knowledge had cause and fix, no effect | `effect` on all 44 mistakes; each note says what, when, what came before, cause, effect, fix, cue, drill, goal |
 

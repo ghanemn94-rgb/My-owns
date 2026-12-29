@@ -157,17 +157,21 @@ def follow_all(D: list, tap: dict, size: tuple[int, int], cuts: list[float]) -> 
     for i, P in enumerate(parts):
         if i == home or not P:
             continue
-        best = None
+        best, times = None, 0
         for t, B, L in P if ref is not None else []:
             d = np.where(np.isfinite(L).all(1), np.linalg.norm(L - ref, axis=1), np.inf) if len(L) else np.zeros(0)
             if not len(d) or d.min() > 0.62:
                 continue
             o = np.argsort(d)
             clear = d[o[1]] - d[o[0]] if len(o) > 1 else 0.2        # الإضاءة تغيّر اللون بين المشاهد: نقبل فرق أكبر إذا الباقين أبعد بكثير
-            if clear > (0.1 if d[o[0]] <= 0.45 else 0.3) and (best is None or d[o[0]] < best[0]):
+            if clear <= (0.1 if d[o[0]] <= 0.45 else 0.3):
+                continue
+            times += 1
+            if (best is None or d[o[0]] < best[0]):
                 b = B[o[0]]
                 best = (d[o[0]], dict(t=t, x=float((b[0] + b[2]) / 2 / size[0]), y=float((b[1] + b[3]) / 2 / size[1])))
-        got = follow(P, best[1], size) if best else None
+        # لقطة وحدة تشبهك ممكن تكون لغيرك. نبي الشبه يتكرر في عُشر المشهد على الأقل
+        got = follow(P, best[1], size) if best and times >= max(2, 0.1 * len(P)) else None
         if got is None:
             lost.append([round(float(P[0][0]), 2), round(float(P[-1][0]), 2)])
         else:
