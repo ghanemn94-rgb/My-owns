@@ -25,8 +25,18 @@ TIPS = {
 }
 
 
-def inspect(video: Path, info: Info, source_fps: float, n: int = 20) -> dict:
-    """قبل ما نعرف مين اللاعب."""
+def _steady(video: Path, a: float, b: float, n: int = 10) -> bool:
+    """مشهد واحد من مقطع ممنتج: الكاميرا ثابتة فيه؟ حدود الأشياء في الخلفية لازم تبقى مكانها. الكتابة فوق الفيديو تخرّب مقارنة النقاط، فنقارن البكسلات."""
+    fr = [cv2.resize(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY), (640, 360), interpolation=cv2.INTER_AREA).astype(np.int16) for _, f in sparse_frames(video, np.linspace(a + 0.1 * (b - a), b - 0.1 * (b - a), n).tolist())]
+    if len(fr) < 3:
+        return False
+    ref = np.median(np.array(fr), 0).astype(np.float32)
+    edge = np.hypot(cv2.Sobel(ref, cv2.CV_32F, 1, 0), cv2.Sobel(ref, cv2.CV_32F, 0, 1)) > 80
+    return bool(edge.sum() > 200 and np.median([(np.abs(f - ref)[edge] < 18).mean() for f in fr]) > 0.7)
+
+
+def inspect(video: Path, info: Info, source_fps: float, n: int = 20, cuts: list[float] | None = None) -> dict:
+    """قبل ما نعرف مين اللاعب. cuts: أوقات تغير المشهد إذا المقطع ممنتج."""
     fr = [f for _, f in sparse_frames(video, np.linspace(info.duration * 0.03, info.duration * 0.97, n).tolist())]
     if not fr:
         raise ValueError("الفيديو ما فيه لقطات مقروءة")
@@ -39,6 +49,10 @@ def inspect(video: Path, info: Info, source_fps: float, n: int = 20) -> dict:
     v = dict(light=float(np.mean([g.mean() for g in small])), glare=float(100 * np.mean([(g >= 253).mean() for g in small])),
              steady=float(100 * moved.mean()), sharp=float(np.median([cv2.Laplacian(g, cv2.CV_64F).var() for g in small])), fps=float(source_fps))
     fixed = bool(moved.mean() < 0.15 and not nudged)
+    if cuts:            # تغير المشهد مو حركة كاميرا
+        E = [0.0, *cuts, info.duration]
+        fixed = all(_steady(video, a, b) for a, b in zip(E, E[1:]) if b - a > 1.0)
+        v["steady"] = 0.0 if fixed else 100.0
     ok = dict(light=v["light"] >= 55, glare=v["glare"] < 12, steady=fixed, sharp=v["sharp"] >= 25, fps=v["fps"] >= 49)
     return dict(fixed=fixed, checks=[dict(key=k, ok=bool(ok[k]), value=round(v[k], 1)) for k in ok])
 

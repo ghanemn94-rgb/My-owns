@@ -60,6 +60,15 @@ def test_no_fault_found_is_never_shown_as_praise(ran):
     assert "حلوة" not in str(show.SAY) and "whole shot" in show.SAY["good"]["en"]
 
 
+def test_close_call_is_pointed_at_but_not_called_a_mistake(ran):
+    f, A, r = ran[False]
+    A = json.loads(json.dumps(A))
+    A["shots"][0]["checks"]["late_racket"] |= dict(v="unknown", why="close", t=1.5)
+    for lang in ("ar", "en"):
+        S = [x for x in show.stops(A, r, A["shots"][0]["id"], lang) if x["key"]]
+        assert [x["key"] for x in S] == ["late_racket"] and S[0]["near"] and not S[0].get("bad") and show.SAY["close"][lang] in S[0]["say"]
+
+
 def _smash(hand="up", free="up", arm="up", after="stand", back=0.0, lift=0.0, brief=False, turn_late=False):
     """سماش من ورا اللاعب، ضربته عند 2.0، ونغيّر فيه شيء واحد كل مرة."""
     from padel.clip.follow import Person
@@ -77,7 +86,7 @@ def _smash(hand="up", free="up", arm="up", after="stand", back=0.0, lift=0.0, br
             P |= dict(left_shoulder=(80, 165), right_shoulder=(90, 175), nose=(50, 160))
         up = ease(-0.15, -0.02) * (1 - ease(0.06, 0.3))
         rest = (230, 95 if hand == "up" and d > -1 else 175)
-        hit = (215, 5) if arm == "up" else (310, 95)
+        hit = dict(up=(215, 5), wide=(300, 35)).get(arm, (310, 95))
         P["right_wrist"] = tuple(np.array(rest) * (1 - up) + np.array(hit) * up)
         f = prep * (1 - ease(-0.1, 0.1)) if free == "up" else 0.0
         if brief:
@@ -151,7 +160,7 @@ def test_film_speaks_each_note_and_still_comes_out_if_the_voice_fails(ran, monke
     monkeypatch.setattr("padel.voice.speak", tone)
     m = show.make(f, A, r, lang="en")
     i = ingest.probe(f.path("fix-en.mp4"))
-    assert m["voice"] and len(said) == m["stops"] + 3 and all(x == "en" for x, _ in said) and sum("Instead" in t for _, t in said) == m["stops"]
+    assert m["voice"] and len(said) == m["stops"] + 3 and all(x == "en" for x, _ in said) and sum("Next time:" in t for _, t in said) == m["stops"] and len({t for _, t in said}) == len(said)
     assert i.has_audio and abs(i.duration - m["s"]) < 0.5
     x = ingest.load_audio(f.path("fix-en.mp4"))
     rate = len(x) / i.duration
@@ -228,11 +237,11 @@ SMASH = [(0, 60), (1.6, 60), (1.8, -50), (2.0, -50), (2.2, 100), (4, 100)]
 
 
 def test_overhead_is_found_when_the_hand_is_fastest_after_contact():
-    from padel.clip import measure, moment
+    from padel.clip import kind, moment
     p = _swing(SMASH)
     s = moment.swings(p, "right", np.zeros(0))
     t = max(s, key=lambda q: q["speed"])["t"]
-    assert t > 2.02 and measure.kind_of(p, t, "right") == "overhead"
+    assert t > 2.02 and kind.level(p, t, "right") == "overhead"
     assert abs(moment.contact(p, "right", t, np.zeros(0), over=True)["t"] - 2.0) <= 0.05
 
 
@@ -246,9 +255,9 @@ def test_late_sound_does_not_move_the_contact():
 
 
 def test_a_ground_shot_that_finishes_high_is_not_an_overhead():
-    from padel.clip import measure
-    assert measure.kind_of(_swing([(0, 80), (1.9, 95), (2.0, 60), (2.1, 5), (4, 5)]), 2.0, "right") == "low"
-    assert measure.kind_of(_swing([(0, 40), (1.8, 15), (2.0, 15), (2.1, 60), (4, 60)]), 2.0, "right") == "unknown"
+    from padel.clip import kind
+    assert kind.level(_swing([(0, 80), (1.9, 95), (2.0, 60), (2.1, 5), (4, 5)]), 2.0, "right") == "low"
+    assert kind.level(_swing([(0, 40), (1.8, 15), (2.0, 15), (2.1, 60), (4, 60)]), 2.0, "right") == "unknown"
 
 
 def test_high_camera_is_noticed_and_height_is_not_judged():
@@ -320,7 +329,7 @@ def row(i, shot="smash", net="up", **v):
 
 def test_dna_needs_two_clips_before_it_says_recurring():
     one = dna.build([row(1, no_free_hand=3)])
-    assert not one["weak"] and [r["key"] for r in one["early"]] == ["no_free_hand"] and one["gaps"] == ["bandeja", "volley"]
+    assert not one["weak"] and [r["key"] for r in one["early"]] == ["no_free_hand"] and one["gaps"] == ["bandeja", "vibora", "volley"]
     two = dna.build([row(1, no_free_hand=3, not_side_on=0), row(2, no_free_hand=2, not_side_on=0)])
     assert [r["key"] for r in two["weak"]] == ["no_free_hand"] and two["weak"][0]["proof"] == ["c1", "c2"] and [r["key"] for r in two["strong"]] == ["not_side_on"]
 
@@ -618,15 +627,90 @@ def test_camera_tips_cover_every_check():
     assert time.time()
 
 
-def test_type_is_worked_out_not_asked():
-    """النوع من مكان الكرة أو الذراع: فوقك سماش، وعلى جنبك بانديخا، والقريب من الحد تخمين نقوله."""
-    from padel.clip import measure as M
+def _flip(p):
+    """نفس الحركة بالمراية: لاعب أعسر."""
+    from padel.clip.follow import Person
+    k = p.kps.copy()
+    k[..., 0] = 400 - k[..., 0]
+    for a in (1, 3, 5, 7, 9, 11, 13, 15):
+        k[:, [a, a + 1]] = k[:, [a + 1, a]]
+    return Person(p.t, k)
 
-    assert M.name_it("overhead", 10, True) == ("smash", True)
-    assert M.name_it("overhead", 65, True) == ("bandeja", True)
-    assert M.name_it("overhead", 48, True) == ("smash", False) and M.name_it("overhead", 53, True) == ("bandeja", False)
-    assert M.name_it("overhead", 10, False) == ("smash", False)          # الزاوية ما تبين
-    assert M.name_it("low", 80, True) == ("volley", False)               # ما نفرقه عن الأرضية
+
+def test_type_is_worked_out_not_asked():
+    """النوع من أكثر من دليل، والقريب من الحد تخمين نقوله."""
+    from padel.clip import kind
+
+    look = lambda side, clear=True, **k: kind.name(_smash(**k), 2.0, "right", "up", side, clear)
+    a, b, c = look(10), look(65, arm="wide"), look(50)
+    assert (a["kind"], a["sure"], a["ask"]) == ("smash", True, False)
+    assert (b["kind"], b["sure"]) == ("bandeja", True)
+    assert not c["sure"] and c["ask"] and {"smash", "bandeja"} == {c["kind"], c["alts"][0]["kind"]}
+    assert not look(10, clear=False)["sure"]
+    # الفيبورا نفس جسم البانديخا، فتبقى بديل مع السبب، وما نقولها من عندنا
+    assert {"kind": "vibora", "why": "racket_path"} in b["alts"] and "racket_path" in b["missing"]
+    assert not any("%" in str(x) or "conf" in x for x in (a, b, c))
+
+
+def test_left_handed_player_gets_the_same_type():
+    from padel.clip import kind, measure
+
+    for arm, side in (("up", 10), ("wide", 65)):
+        p = _smash(arm=arm)
+        a, b = kind.name(p, 2.0, "right", "up", side, True), kind.name(_flip(p), 2.0, "left", "up", side, True)
+        assert (a["kind"], a["sure"], [e["key"] for e in a["signs"]]) == (b["kind"], b["sure"], [e["key"] for e in b["signs"]])
+    ck = lambda p, h: {k: v["v"] for k, v in measure.measure(p, 2.0, "smash", h, "up", True, True)["checks"].items()}
+    assert ck(_smash(hand="low"), "right") == ck(_flip(_smash(hand="low")), "left")
+
+
+def test_hidden_or_cut_movement_is_not_guessed():
+    from padel.clip import measure
+    from padel.clip.follow import Person
+
+    p = _smash()
+    k = p.kps.copy()
+    k[:, [9, 10], 2] = 0.1                  # اليدين ما تبان
+    c = measure.measure(Person(p.t, k), 2.0, "smash", "right", "up", True, True)["checks"]
+    assert c["late_racket"]["v"] == c["no_free_hand"]["v"] == "unknown"
+    c = measure.measure(p.cut(1.9, 2.05), 2.0, "smash", "right", "up", True, True)["checks"]      # بدون تجهيز ولا تكملة
+    assert "issue" not in {x["v"] for x in c.values()}
+
+
+def test_slow_replay_is_the_same_shot_and_a_different_one_is_not():
+    from padel.clip import scenes
+    from padel.clip.follow import Person
+
+    a, b = _smash(), _smash(free="down", arm="side", after="fall", back=60.0)
+    slow = Person((a.t - 0.5) * 4 + 4.0, a.kps)
+    both = Person(np.r_[a.t, slow.t], np.concatenate([a.kps, slow.kps]))
+    assert scenes.repeats(both, [2.0, 10.0], [], [3.8]) == {10.0: 2.0}
+    assert scenes.repeats(both, [2.0, 10.0], [], []) == {}          # تصوير متواصل: ضربتين
+    other = Person(np.r_[a.t, b.t + 4], np.concatenate([a.kps, b.kps]))
+    assert scenes.repeats(other, [2.0, 6.0], [], [3.8]) == {}
+
+
+def test_phases_come_in_order_around_the_contact():
+    from padel.clip import phases
+
+    P = phases.split(_smash(), 2.0, "right")
+    assert P["contact"] == [2.0, 2.0] and P["swing"][1] == 2.0 and P["finish"][0] == 2.0 and P["swing"][0] < 2.0
+    assert all(a <= b for a, b in P.values())
+
+
+def test_paid_voice_stays_off_without_a_key(monkeypatch):
+    from padel import voice
+
+    for n in ("OPENAI_API_KEY", "ELEVENLABS_API_KEY"):
+        monkeypatch.delenv(n, raising=False)
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: pytest.fail("network"))
+    for who in ("openai", "elevenlabs", "other"):
+        monkeypatch.setenv("PADEL_VOICE_PROVIDER", who)
+        with pytest.raises(RuntimeError):
+            voice.speak("هلا")
+
+
+def test_shot_names_get_vowels_for_the_voice_only():
+    assert "بَانْدِيخَا" in show.sound("والبانديخا هنا") and show.sound("والبانديخا").startswith("وال") and show.sound("السماشات") == "السماشات"
 
 
 def test_each_shot_judged_by_its_own_type():

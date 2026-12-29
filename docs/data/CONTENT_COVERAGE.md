@@ -5,9 +5,9 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Category | Target | Imported | Two or more independent publishers | Reviewed by a person | Remaining |
 |---|---|---|---|---|---|
 | Techniques | 25 | 48 | 45 | 0 | 0 |
-| Mistakes | 250 | 170 | 138 | 0 | 80 |
+| Mistakes | 250 | 172 | 139 | 0 | 78 |
 | Root causes | 250 | 52 | – | 0 | 198 |
-| Corrections | 250 | 170 | 138 | 0 | 80 |
+| Corrections | 250 | 172 | 139 | 0 | 78 |
 | Drills | 150 | 152 | 73 | 0 | 0 |
 | Tactical scenarios | 100 | 73 | 52 | 0 | 27 |
 | Metrics | – | 10 | – | 0 | – |
@@ -25,7 +25,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 
 | Technique | Group | Mistakes | Drills | Scenarios | Studies | Video links | Two publishers |
 |---|---|---|---|---|---|---|---|
-| Bandeja | bandeja | 21 | 19 | 9 | 3 | 17 | yes |
+| Bandeja | bandeja | 23 | 19 | 9 | 3 | 17 | yes |
 | Back glass defence | glass | 11 | 16 | 5 | 2 | 15 | yes |
 | Corner defence | glass | 9 | 3 | 3 | 1 | 11 | yes |
 | Counter-wall (boast) | glass | 1 | 1 | 0 | 0 | 2 | yes |

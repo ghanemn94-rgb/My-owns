@@ -46,7 +46,7 @@ class Tap(BaseModel):
 
 class ClipSetup(BaseModel):
     tap: Tap
-    shot: Literal["auto", "smash", "bandeja", "volley"] = "auto"
+    shot: Literal["auto", "smash", "bandeja", "vibora", "volley"] = "auto"
     net: Literal["up", "down", "left", "right"]
     key: float | None = Field(default=None, ge=0)
 
@@ -161,7 +161,7 @@ def add(app: FastAPI, k: Kit) -> None:
         return RedirectResponse(f"/c/{cid}", 303)
 
     @app.post("/c/{cid}/kind")
-    def clip_kind(cid: str, at: float = Form(...), kind: Literal["smash", "bandeja", "volley"] = Form(...)):
+    def clip_kind(cid: str, at: float = Form(...), kind: Literal["smash", "bandeja", "vibora", "volley"] = Form(...)):
         """النوع نعرفه لحالنا. هذا بس إذا اللاعب شاف إنه غلط."""
         m, f = clip(cid, "done")
         if not f.has("video.mp4"):
@@ -257,7 +257,7 @@ def add(app: FastAPI, k: Kit) -> None:
     @app.post("/players/{pid}/log")
     def log_drill(pid: str, drill: str = Form(...), feel: str = Form(...)):
         k.person(pid)
-        if drill not in {d["id"] for d in K.kb()["drills"]} or feel not in training.FEELS:
+        if not (K.index().get(drill) or {}).get("steps") or feel not in training.FEELS:
             raise HTTPException(422, "تمرين غير معروف")
         db.log_drill(me(), pid, drill, feel)
         return RedirectResponse(f"/players/{pid}/plan", 303)

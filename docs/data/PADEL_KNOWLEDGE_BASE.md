@@ -60,7 +60,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `t.high_volley` | volley | High volley | الفولي العالي | multi source |
 | `t.low_volley` | volley | Low volley | الفولي الواطي | multi source |
 
-## Mistakes (170)
+## Mistakes (172)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
@@ -73,9 +73,11 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.bandeja.free_arm_down` | bandeja | Free hand stays down | اليد الثانية نازلة | multi source |
 | `m.bandeja.too_hard` | bandeja | Hitting it like a smash | تضربها كأنها سماش | multi source |
 | `m.bandeja.moving_back` | bandeja | Hitting while still moving back | تضرب وأنت لسه ترجع | multi source |
+| `m.bandeja.off_balance` | bandeja | Losing balance after the bandeja | تفقد توازنك بعد البانديخا | adapted |
 | `m.bandeja.no_recovery` | bandeja | Not returning to the net | ما ترجع للشبكة | multi source |
 | `m.bandeja.partner_split` | bandeja | Partners on different lines | أنت وخويك مو على خط واحد | single source |
 | `m.overhead.two_preps` | bandeja | Preparing the overhead twice | تجهز الضربة العالية مرتين | single source |
+| `m.bandeja.late_racket` | bandeja | Racket comes up late | المضرب يرتفع متأخر | multi source |
 | `m.bandeja.backpedal` | bandeja | Running backwards facing the net | الرجوع لورا ووجهك للشبكة | multi source |
 | `m.bandeja.too_under` | bandeja | Standing right under the ball | واقف تحت الكورة بالضبط | multi source |
 | `m.bandeja.late_turn` | bandeja | Turning late | اللف متأخر | multi source |

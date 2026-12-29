@@ -4,7 +4,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 
 | Check | Result |
 |---|---|
-| Items, links, sources | 997, 2836, 761 |
+| Items, links, sources | 1001, 2850, 761 |
 | Mistakes without a cause, correction or technique | 0 |
 | Corrections without a drill | 0 |
 | Techniques without a drill | none |
@@ -12,7 +12,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Missing Arabic or English | none |
 | Items without a source | none |
 | Percentages without a source | none |
-| Near-duplicate pairs | `gkb.m.bandeja.free_arm_down` and `gkb.m.smash.free_arm_down` |
+| Near-duplicate pairs | none |
 | Sources disagree | `gkb.t.kick_smash`. The app shows both views |
 | Licence class does not match its text | none |
 | Data in the repository with unclear rights | `gkb.b.padeltracker100`. It was there before this work |

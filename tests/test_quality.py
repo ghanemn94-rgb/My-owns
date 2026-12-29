@@ -162,3 +162,19 @@ def test_progress_needs_a_clear_difference():
     assert not x["better"] and not x["clear"]
     B["compare"] = benchmark.compare(m, "left", approx={"net_pct": ["me"]})
     assert progress.before_after(A, None, P, B, None, "left") == []
+
+
+def test_clip_scores_count_wrong_quiet_and_missed_apart():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
+    from clip_eval import score
+
+    c = lambda **k: {a: dict(v=v) for a, v in k.items()}
+    R = {"a": dict(shots=[dict(t=1.0, kind="bandeja", sure=True, checks=c(x="issue", y="ok", z="unknown")), dict(t=3.0, kind="smash", sure=True, checks=c(x="issue")), dict(t=9.0, kind="smash", sure=False, checks={})])}
+    L = [dict(clip="a", t="1.1", kind="bandeja", faults="x y z"), dict(clip="a", t="3.0", kind="bandeja", faults=""), dict(clip="a", t="6.0", kind="smash", faults="")]
+    r = score(L, R)
+    assert (r["missed_shots"], r["extra_shots"], r["wrong_but_certain"]) == (1, 1, 1) and r["confusion"] == {"bandeja>bandeja": 1, "bandeja>smash": 1}
+    f = r["faults"]
+    assert (f["false_corrections"], f["said_ok_but_wrong"], f["said_unknown"], f["precision"]["n"], f["precision"]["of"]) == (1, 1, 1, 1, 2)
+    assert r["type"]["rate"] is None          # عدد قليل، فما نقول نسبة

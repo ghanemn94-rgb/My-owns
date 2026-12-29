@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from . import knowledge as K
 
-SHOTS = ("smash", "bandeja", "volley")
+SHOTS = ("smash", "bandeja", "vibora", "volley")
 LAST = 5            # نحكم على آخر 5 مقاطع لكل ضربة، والقديم للتاريخ
 
 

@@ -48,8 +48,11 @@ def _body(k: np.ndarray, shape: tuple, h: float) -> np.ndarray:
 def spots(ims: list[np.ndarray], h: float, K: list[np.ndarray]) -> list[np.ndarray]:
     """لكل لقطة: مراكز الأجسام الصغيرة المتحركة بلون الكرة، برا جسم اللاعب."""
     back, out = np.median(np.array(ims[:: max(1, len(ims) // 15)]), 0).astype(np.uint8), []
-    for im, k in zip(ims, K):
-        m = cv2.inRange(cv2.cvtColor(im, cv2.COLOR_BGR2HSV), LOW, HIGH)
+    M = [cv2.inRange(cv2.cvtColor(im, cv2.COLOR_BGR2HSV), LOW, HIGH) for im in ims]
+    # كرسي أو شنطة بنفس اللون: يبقى في مكانه أغلب الوقت، ويطلع كأنه يتحرك إذا مر اللاعب قدامه
+    stay = cv2.dilate((sum((m > 0).astype(np.uint16) for m in M) > max(3, 0.2 * len(M))).astype(np.uint8), np.ones((5, 5), np.uint8))
+    for im, k, m in zip(ims, K, M):
+        m[stay > 0] = 0
         m[cv2.absdiff(im, back).max(2) <= 25] = 0
         m[_body(k, m.shape, h) > 0] = 0
         _, _, st, ce = cv2.connectedComponentsWithStats(m)
@@ -171,12 +174,16 @@ def judge(t: np.ndarray, L: list, W: np.ndarray, h: float, near: float) -> dict:
     return dict(v="unknown", t=None, x=None, y=None, why="ball", path=[])
 
 
-def see(video: Path, p: Person, near: float, hand: str, fixed: bool) -> dict:
+def see(video: Path, p: Person, near: float, hand: str, fixed: bool, span: tuple[float, float] = (0.0, 1e9)) -> dict:
+    """span: المشهد اللي فيه الضربة، عشان ما نخلط مشهدين."""
     none = dict(v="unknown", t=None, x=None, y=None, why="camera", path=[])
     h = p.cut(near - 1.5, near + 1.5).tall
     if not fixed or not np.isfinite(h) or h < 40:
         return none if not fixed else none | dict(why="far")
-    F = list(frames(video, 60, max(0.0, near - BEFORE), near + AFTER))
+    F = list(frames(video, 60, max(span[0], near - BEFORE), min(span[1] - 0.05, near + AFTER)))
+    # فيديو تحول من 25 إلى 30 لقطة فيه لقطات مكررة، والكرة تبان واقفة فيها. نشيلها
+    d = np.array([float(cv2.absdiff(a[1], b[1]).mean()) for a, b in zip(F, F[1:])])
+    F = [x for x, keep in zip(F, [True, *(d > 0.1 * np.median(d))]) if keep] if len(d) and np.median(d) > 0 else F
     if len(F) < 12:
         return none | dict(why="short")
     t = np.array([a for a, _ in F])

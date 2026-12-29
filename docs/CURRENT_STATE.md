@@ -31,7 +31,7 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | Clip upload, resume, trim, choose yourself | Working and verified | Tests and a phone-sized browser run |
 | Camera advice | Implemented, real phones untested | Synthetic clips |
 | Measurements for smash, volley, bandeja | Implemented, accuracy on real padel unknown | Synthetic clips with known truth; pose models run on AI-generated badminton clips |
-| Shot type worked out from the video | Implemented. 6 of 6 real overheads agree with Claude's own viewing, but the rules were tuned on the same clips | [accuracy.md](accuracy.md) |
+| Shot type worked out from several signs, with alternatives (audit: [CLIP_AUDIT.md](CLIP_AUDIT.md)) | Implemented. 6 of 6 real overheads agree with Claude's own viewing, but the rules were tuned on the same clips | [accuracy.md](accuracy.md) |
 | Correct movement drawn beside the player's shot | Working. An illustration from the guide, not footage | `tests/test_model.py`, looked at by eye |
 | Correction film, side-by-side comparison | Working and verified on those clips | Tests, looked at by eye |
 | Player DNA, plan, training log | Working and verified | Tests |

@@ -99,7 +99,7 @@ class ClipContext(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     kind: Literal["clip"] = "clip"
-    shot: Literal["auto", "smash", "bandeja", "volley"] = "auto"
+    shot: Literal["auto", "smash", "bandeja", "vibora", "volley"] = "auto"
     net: Literal["up", "down", "left", "right"] = "up"
     lang: Literal["ar", "en"] = "ar"
     consent: bool = False

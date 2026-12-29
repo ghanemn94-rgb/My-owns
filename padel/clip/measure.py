@@ -10,29 +10,33 @@ import numpy as np
 
 from ..shots import _angle
 from ..tracks import I
+from . import kind as kind_of
 from .follow import Person
 
 EPS = 0.05              # نسبة من طولك. أقل فرق نصدقه، لأن مكان المفصل نفسه يغلط بهذا القدر تقريبًا
 HEAD = 0.07             # من الأنف لفوق الراس
 SEEN = 0.5              # ثقة المفصل
 # الحد 45 درجة: أقرب للأفقي ولا للواقف. كاميرا عالية (لين 45 درجة) تقصّر الارتفاع، فالزاوية الحقيقية 45 تطلع 55 في الصورة
-TILT = (45, 55)
+TILT = kind_of.TILT
 READY = (-0.9, -0.2)    # التجهيز يخلص قبل ما تبدأ اليد تضرب. لفة أو يد تطلع مع الضربة نفسها مو تجهيز
 HELD = 0.3              # لازم يثبت 0.3 من وقت التجهيز، يعني حول 0.2 ثانية. لحظة وحدة ما تكفي
-OVERHEAD = ("smash", "bandeja")
+OVERHEAD = kind_of.OVERHEAD
 NET = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 
 # المفتاح: لأي ضربة، وأي مرحلة، ووش المفاصل اللي نعلّم عليها في الفيديو
 INDICATORS: dict[str, dict] = {
     "not_side_on": dict(shots=OVERHEAD, phase="prep", joints=["left_shoulder", "right_shoulder"]),
     "no_free_hand": dict(shots=OVERHEAD, phase="prep", joints=["free_wrist"]),
-    "late_racket": dict(shots=("smash",), phase="prep", joints=["hit_wrist"]),
+    "late_racket": dict(shots=("smash", "bandeja"), phase="prep", joints=["hit_wrist"]),
     "moving_back": dict(shots=OVERHEAD, phase="contact", joints=["left_ankle", "right_ankle"]),
     "low_contact": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
     "wide_contact": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
     "missed_ball": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
     "one_leg": dict(shots=("smash",), phase="finish", joints=["left_ankle", "right_ankle"]),
-    "off_balance": dict(shots=("smash",), phase="finish", joints=["left_shoulder", "right_shoulder"]),
+    "off_balance": dict(shots=("smash", "bandeja"), phase="finish", joints=["left_shoulder", "right_shoulder"]),
+    "chest_open": dict(shots=("vibora",), phase="contact", joints=["left_shoulder", "right_shoulder"]),
+    "above_head": dict(shots=("bandeja", "vibora"), phase="contact", joints=["hit_wrist"]),
+    "low_elbow": dict(shots=("bandeja",), phase="contact", joints=["hit_elbow"]),
     "hand_low_ready": dict(shots=("volley",), phase="prep", joints=["hit_wrist"]),
     "high_backswing": dict(shots=("volley",), phase="prep", joints=["hit_wrist"]),
     "no_recovery": dict(shots=("bandeja",), phase="finish", joints=["left_ankle", "right_ankle"]),
@@ -45,7 +49,7 @@ MEASURES = {
 
 def _joint(name: str, hand: str) -> int:
     free = "left" if hand == "right" else "right"
-    return I[{"hit_wrist": f"{hand}_wrist", "free_wrist": f"{free}_wrist"}.get(name, name)]
+    return I[{"hit_wrist": f"{hand}_wrist", "free_wrist": f"{free}_wrist", "hit_elbow": f"{hand}_elbow"}.get(name, name)]
 
 
 def joints_of(key: str, hand: str) -> list[int]:
@@ -135,6 +139,20 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
         side = float(np.degrees(np.arctan2(np.abs(c[1][:, H, 0] - c[1][:, [LS, RS], 0].mean(1)), y(c[1], LS, RS) - c[1][:, H, 1])).min())
     clear = net not in ("left", "right") and not (high and net == "down")
     put("wide_contact", -side if clear and side is not None else None, -TILT[1], -TILT[0], at=t, why="hidden" if clear else "view")
+    # بانديخا أو فيبورا والكرة فوق راسك تمام: ما يبقى للمضرب مكان
+    put("above_head", side if clear else None, 20, 30, at=t, why="hidden" if clear else "view")
+    # الكوع تحت خط الكتوف لحظة الضربة. ناخذ أعلى لحظة، والكاميرا العالية تنزل اللي وراك فنطلب فرق أكبر
+    E = _joint("hit_elbow", hand)
+    c = part(-0.1, 0.04, E, LS, RS)
+    put("low_elbow", float(np.quantile((y(c[1], LS, RS) - c[1][:, E, 1]) / h, 0.8)) if c else None, -EPS - (0.03 if high else 0.0), at=t)
+    # الكتوف لحظة الضربة: مواجهة للشبكة ولا للحين على الجنب؟
+    c = part(-0.06, 0.03, LS, RS)
+    near = np.abs(p.kps[:, LS, 0] - p.kps[:, RS, 0]) / h
+    ref = float(np.nanpercentile(near, 95)) if np.isfinite(near).any() else 0.0
+    if net in ("left", "right"):
+        put("chest_open", None, why="view")
+    else:
+        put("chest_open", float(np.degrees(np.arccos(min(1.0, float(np.median(np.abs(c[1][:, LS, 0] - c[1][:, RS, 0]))) / h / ref)))) if c and ref >= 0.15 else None, 20, 35, at=t, why="ref")
     q = part(0.25, 0.7, LS, RS, LH, RH)
     if q:
         u = (q[1][:, [LS, RS], :2].mean(1) - q[1][:, [LH, RH], :2].mean(1))
@@ -209,46 +227,21 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
     return dict(checks=checks, values={k: round(v, 2) for k, v in values.items() if np.isfinite(v)}, tall=round(h, 1), side=None if side is None else round(side, 1), clear=clear)
 
 
-def kind_of(p: Person, t: float, hand: str) -> str:
-    """فوق الراس أو تحته، هذا كل اللي نقدر نعرفه من الجسم. السماش والبانديخا تفرقهم name_it."""
-    q = p.cut(t - 0.25, t + 0.12)       # أسرع لحظة تجي بعد الضربة، واليد وقتها نزلت
-    H, N = _joint("hit_wrist", hand), I["nose"]
-    if not len(q.t) or not np.isfinite(q.kps[:, [H, N], 1]).any():
-        return "unknown"
-    if np.nanmax(q.kps[:, N, 1] - q.kps[:, H, 1]) > EPS * q.tall:
-        return "overhead"
-    # فوق الكتف وتحت الراس: بانديخا أو فولي عالي أو تصوير من فوق. ما نقدر نجزم.
-    # نشوف قبل أسرع لحظة بس، لأن الضربة العادية ترفع اليد بعدها
-    q = q.cut(t - 0.25, t + 0.001)
-    if not len(q.t):
-        return "low"
-    y = q.kps[:, [I["left_shoulder"], I["right_shoulder"]], 1].mean(1) - q.kps[:, H, 1]
-    return "unknown" if np.isfinite(y).any() and np.nanmax(y) > EPS * q.tall else "low"
-
-
-def name_it(level: str, side: float | None, clear: bool) -> tuple[str, bool]:
-    """(نوع الضربة، متأكدين؟) من مكان الكرة أو الذراع لحظة الضربة. السماش فوقك، والبانديخا على جنبك.
-    الفولي ما نفرقه عن الضربة الأرضية من الجسم بس، والفيبورا تشبه البانديخا، فالتخمين ينقال إنه تخمين."""
-    if level == "low":
-        return "volley", False
-    if side is None:
-        return "smash", False
-    return "smash" if side <= sum(TILT) / 2 else "bandeja", clear and not TILT[0] <= side <= TILT[1]
-
-
 def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None) -> dict:
     """نفس measure، بس shot يقدر يكون auto: نعرف النوع أول، وبعدها نحكم بقواعده."""
     if shot != "auto":
         return measure(p, t, shot, hand, net, fixed, high, ball) | dict(kind=shot, sure=True, by="you")
     first = measure(p, t, "smash", hand, net, fixed, high, ball)
-    kind, sure = name_it(kind_of(p, t, hand), first["side"], first["clear"])
+    who = kind_of.name(p, t, hand, net, first["side"], first["clear"], high, ball)
+    kind, sure = who["kind"], who["sure"]
     out = first if kind == "smash" else measure(p, t, kind, hand, net, fixed, high, ball)
-    out["checks"].pop("wide_contact", None)         # النوع نفسه طلع من هالزاوية، فما نحكم عليها مرتين
+    for k in ("wide_contact", "above_head"):        # النوع نفسه طلع من هالزاوية، فما نحكم عليها مرتين
+        out["checks"].pop(k, None)
     if not sure and kind in OVERHEAD:
         for k, c in out["checks"].items():
             if k not in BOTH and k != "missed_ball" and c["v"] != "unknown":
                 c |= dict(v="unknown", why="type")
-    return out | dict(kind=kind, sure=sure, by="app")
+    return out | dict(kind=kind, sure=sure, by="app", who=who)
 
 
 def groups(A: dict) -> dict[str, list[dict]]:

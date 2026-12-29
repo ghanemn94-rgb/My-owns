@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-SHOTS = ("smash", "bandeja")
+SHOTS = ("smash", "bandeja", "vibora")
 SHOULDER, HIP, TRUNK, THIGH, SHIN, UPPER, FORE = 0.19, 0.115, 0.50, 0.45, 0.45, 0.30, 0.28
 TALL = 1.75
 START, END = -1.1, 0.95
@@ -31,15 +31,15 @@ SMASH = {
 }
 BANDEJA = SMASH | {
     -0.35: (0, -.14, .84, 65, 88, 0, 0, 0, .24, -.32, .18, -.02, .50, .34, .10, -.42, 0, -.06, .22, 0, .05, -.10, .98),
-    -0.13: (0, -.06, .87, 55, 65, 0, 0, .02, .36, -.24, .20, -.06, .46, .16, .11, -.40, 0, -.07, .22, 0, .25, -.45, .80),
-    0.00: (0, .00, .89, 40, 42, 0, 0, .05, .52, .12, .16, -.18, .30, -.05, .12, -.34, .03, -.08, .24, 0, .62, .25, .62),
+    -0.13: (0, -.06, .87, 55, 65, 0, 0, .02, .36, -.24, .26, -.06, .46, .16, .11, -.40, 0, -.07, .22, 0, .25, -.45, .80),
+    0.00: (0, .00, .89, 40, 42, 0, 0, .05, .50, .12, .25, -.18, .30, -.05, .12, -.34, .03, -.08, .24, 0, .62, .25, .62),
     0.15: (0, .10, .88, 15, 12, 0, 0, .08, .22, .50, -.06, -.26, .20, -.10, .14, -.10, .05, -.12, .25, 0, .10, .85, .10),
 }
 
 
 @lru_cache
 def _curve(shot: str):
-    K = BANDEJA if shot == "bandeja" else SMASH
+    K = BANDEJA if shot in ("bandeja", "vibora") else SMASH
     t = sorted(K)
     return PchipInterpolator(t, np.array([K[x] for x in t], float))
 
@@ -94,7 +94,7 @@ def look(J: dict, net: str, hand: str, high: bool) -> tuple[dict, dict]:
     return P, D
 
 
-NEAR, FAR, SHORTS, SKIN, WHITE, HOT, NIGHT = (238, 187, 205), (196, 140, 165), (92, 40, 74), (176, 196, 226), (250, 250, 250), (63, 242, 221), (33, 3, 25)        # BGR
+NEAR, FAR, SHORTS, SKIN, WHITE, HOT, NIGHT, GREEN = (238, 187, 205), (196, 140, 165), (92, 40, 74), (176, 196, 226), (250, 250, 250), (63, 242, 221), (33, 3, 25), (128, 222, 74)        # BGR
 
 
 def _limb(im: np.ndarray, a: np.ndarray, b: np.ndarray, ra: float, rb: float, col: tuple) -> None:
@@ -172,5 +172,5 @@ def draw(im: np.ndarray, shot: str, d: float, net: str, hand: str, high: bool, f
         c = tuple(int(v) for v in P[n])
         r = int(0.11 * s * (1.6 - 0.6 * a))
         cv2.circle(im, c, r, NIGHT, max(3, int(0.03 * s)), cv2.LINE_AA)
-        cv2.circle(im, c, r, HOT, max(2, int(0.016 * s)), cv2.LINE_AA)
+        cv2.circle(im, c, r, GREEN, max(2, int(0.02 * s)), cv2.LINE_AA)
     return P
