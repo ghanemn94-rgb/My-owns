@@ -35,7 +35,7 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | Player DNA, plan, training log | Working and verified | Tests |
 | AI clip review and history coach | Implemented, **never run live** | Fake client only; no API key here |
 | Official Playtomic level | Working and verified as player-entered | Tests. The app no longer estimates any level |
-| Coaching library, search, sessions, admin page | Working and verified | `tests/test_library.py`. 992 items, none reviewed by a coach. See [data/](data/README.md) |
+| Coaching library, search, sessions, admin page | Working and verified | `tests/test_library.py`. 991 items, none reviewed by a coach. See [data/](data/README.md) |
 | Library inside the coach chat | Implemented, **never run live** | Fake client only |
 | Supabase files for the library | Ran on a local Postgres only | `supabase/test.sql` |
 | Full match pipeline | As before | See [accuracy.md](accuracy.md). No real phone match yet |

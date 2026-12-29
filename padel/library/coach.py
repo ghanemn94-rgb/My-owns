@@ -13,7 +13,7 @@ from .store import EVIDENCE, Store
 MOST = 5200      # حرف. تقريباً 1300 وحدة، عشان السؤال ما يغلى
 TAG = {
     "research_and_coach": "research and coaches", "multi_source": "two or more coaches agree", "single_source": "one coach only", "conflicting": "sources disagree", "adapted": "adapted by the app",
-    "app_design": "app suggestion, no source", "ai_linked": "possible cause, not confirmed", "study_full": "study", "study_data": "counted by the app from open data", "study_abstract": "study, abstract only", "admin": "added by the app owner", "title_match": "not verified",
+    "app_design": "app suggestion, no source", "ai_linked": "possible cause, not confirmed", "study_full": "study", "study_data": "counted by the app from open data", "study_abstract": "study, abstract only", "admin": "added by the app owner", "title_match": "not verified", "summary_match": "written summary read, not watched",
 }
 HOME = ("home", "glass")
 
@@ -102,7 +102,7 @@ def packet(store: Store, q: str, profile: dict, weak: list[str] = (), back: list
                 break
     for i in tech[:1] or [x["id"] for x in T[:1]]:
         for v in store.near(i, "shown_in", limit=2):
-            say(v, f"video to watch, by {v['body']['creator']}, matched by title and not watched by us: {v['name']['en']}")
+            say(v, f"video to watch, by {v['body']['creator']}, matched by {'its title' if v['body'].get('matched_by') == 'title' else 'a written summary'} and not watched by us: {v['name']['en']}")
     if not L:
         return "", {}, "general"
     kind = "mistake" if errs and (seen or not T) else "shot"

@@ -12,13 +12,13 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Tactical scenarios | 100 | 73 | 52 | 0 | 27 |
 | Metrics | – | 10 | – | 0 | – |
 | Studies | 50 | 50 | 11 | 0 | 0 |
-| Video links | 100 | 259 | – | 0 | 0 |
+| Video links | 100 | 258 | – | 0 | 0 |
 | Session and plan templates | – | 8 | – | 0 | – |
 | Datasets assessed | – | 6 | – | 0 | – |
 
 - For studies, the fourth column counts papers read in full. The rest were read as abstracts.
 - "Reviewed by a person" is 0 because no coach has reviewed anything. The owner chose this.
-- Videos are links matched by title. **None was watched**, so they are not evidence for any item.
+- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for 8). **None was watched**, so they are not evidence for any item.
 - The targets were not filled with reworded copies. What is short stays short.
 
 ## By technique
@@ -27,49 +27,49 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 |---|---|---|---|---|---|---|---|
 | Bandeja | bandeja | 21 | 19 | 9 | 3 | 17 | yes |
 | Back glass defence | glass | 11 | 16 | 5 | 2 | 15 | yes |
-| Corner defence | glass | 9 | 3 | 3 | 1 | 9 | yes |
+| Corner defence | glass | 9 | 3 | 3 | 1 | 11 | yes |
 | Counter-wall (boast) | glass | 1 | 1 | 0 | 0 | 2 | yes |
 | Double glass | glass | 4 | 4 | 1 | 1 | 3 | yes |
-| Backhand | ground | 11 | 21 | 2 | 2 | 17 | yes |
+| Backhand | ground | 11 | 21 | 2 | 2 | 11 | yes |
 | Defensive backhand | ground | 7 | 6 | 2 | 0 | 0 | yes |
 | Defensive forehand | ground | 7 | 5 | 3 | 0 | 0 | yes |
 | Flat groundstroke | ground | 10 | 4 | 3 | 0 | 0 | yes |
-| Forehand | ground | 8 | 24 | 2 | 2 | 14 | yes |
-| Slice groundstroke | ground | 5 | 2 | 0 | 0 | 0 | yes |
-| Attacking lob | lob | 7 | 10 | 7 | 1 | 0 | yes |
-| Backhand lob | lob | 9 | 5 | 3 | 1 | 21 | yes |
-| Defensive lob | lob | 4 | 3 | 6 | 1 | 0 | yes |
-| Forehand lob | lob | 9 | 6 | 3 | 2 | 22 | yes |
-| Adjustment steps | movement | 11 | 27 | 0 | 6 | 38 | yes |
+| Forehand | ground | 8 | 24 | 2 | 2 | 9 | yes |
+| Slice groundstroke | ground | 5 | 2 | 0 | 0 | 1 | yes |
+| Attacking lob | lob | 7 | 10 | 7 | 1 | 2 | yes |
+| Backhand lob | lob | 9 | 5 | 3 | 1 | 11 | yes |
+| Defensive lob | lob | 4 | 3 | 6 | 1 | 3 | yes |
+| Forehand lob | lob | 9 | 6 | 3 | 2 | 11 | yes |
+| Adjustment steps | movement | 11 | 27 | 0 | 6 | 37 | yes |
 | Recovery after the shot | movement | 4 | 10 | 1 | 3 | 0 | yes |
 | Side movement | movement | 4 | 6 | 0 | 0 | 0 | yes |
-| Split step | movement | 4 | 5 | 0 | 1 | 3 | yes |
-| Gancho (hook) | overhead | 1 | 1 | 1 | 0 | 2 | no |
+| Split step | movement | 4 | 5 | 0 | 1 | 2 | yes |
+| Gancho (hook) | overhead | 1 | 1 | 1 | 0 | 3 | no |
 | Rulo | overhead | 2 | 1 | 0 | 0 | 5 | yes |
-| Covering the middle | position | 4 | 7 | 8 | 1 | 3 | yes |
-| Crossing the middle zone | position | 12 | 9 | 2 | 3 | 12 | yes |
-| Moving as a pair | position | 11 | 16 | 17 | 0 | 12 | yes |
-| Net position | position | 14 | 14 | 8 | 4 | 36 | yes |
-| Position at the back | position | 9 | 10 | 8 | 1 | 43 | yes |
-| Lob return | return | 4 | 4 | 2 | 1 | 1 | yes |
-| Low return to the feet | return | 5 | 3 | 2 | 0 | 0 | yes |
-| Return of serve | return | 11 | 7 | 6 | 6 | 18 | no |
-| Serve | serve | 12 | 8 | 7 | 8 | 23 | yes |
-| Slice serve | serve | 6 | 3 | 2 | 2 | 3 | yes |
-| Controlled smash to the fence | smash | 2 | 4 | 2 | 2 | 7 | yes |
-| Flat smash | smash | 16 | 7 | 4 | 4 | 11 | yes |
-| Kick smash (topspin) | smash | 13 | 6 | 4 | 1 | 4 | no |
+| Covering the middle | position | 4 | 7 | 8 | 1 | 7 | yes |
+| Crossing the middle zone | position | 12 | 9 | 2 | 3 | 13 | yes |
+| Moving as a pair | position | 11 | 16 | 17 | 0 | 16 | yes |
+| Net position | position | 14 | 14 | 8 | 4 | 21 | yes |
+| Position at the back | position | 9 | 10 | 8 | 1 | 24 | yes |
+| Lob return | return | 4 | 4 | 2 | 1 | 2 | yes |
+| Low return to the feet | return | 5 | 3 | 2 | 0 | 1 | yes |
+| Return of serve | return | 11 | 7 | 6 | 6 | 17 | no |
+| Serve | serve | 12 | 8 | 7 | 8 | 18 | yes |
+| Slice serve | serve | 6 | 3 | 2 | 2 | 2 | yes |
+| Controlled smash to the fence | smash | 2 | 4 | 2 | 2 | 6 | yes |
+| Flat smash | smash | 16 | 7 | 4 | 4 | 10 | yes |
+| Kick smash (topspin) | smash | 13 | 6 | 4 | 1 | 5 | no |
 | Smash out over the side fence (x3) | smash | 2 | 1 | 0 | 2 | 4 | yes |
-| Approach to the net | transition | 12 | 14 | 7 | 1 | 0 | yes |
-| Bajada | transition | 5 | 5 | 2 | 1 | 11 | yes |
-| Chiquita | transition | 8 | 10 | 10 | 0 | 15 | yes |
-| Counterattack | transition | 5 | 6 | 5 | 5 | 9 | yes |
+| Approach to the net | transition | 12 | 14 | 7 | 1 | 6 | yes |
+| Bajada | transition | 5 | 5 | 2 | 1 | 14 | yes |
+| Chiquita | transition | 8 | 10 | 10 | 0 | 17 | yes |
+| Counterattack | transition | 5 | 6 | 5 | 5 | 3 | yes |
 | Drop shot | transition | 2 | 2 | 0 | 1 | 7 | yes |
-| Vibora | vibora | 8 | 9 | 2 | 1 | 15 | yes |
-| Attacking volley | volley | 6 | 4 | 4 | 2 | 3 | yes |
-| Backhand volley | volley | 19 | 24 | 6 | 3 | 23 | yes |
+| Vibora | vibora | 8 | 9 | 2 | 1 | 17 | yes |
+| Attacking volley | volley | 6 | 4 | 4 | 2 | 5 | yes |
+| Backhand volley | volley | 19 | 24 | 6 | 3 | 20 | yes |
 | Block volley | volley | 3 | 4 | 3 | 0 | 5 | yes |
 | Drop volley | volley | 2 | 4 | 1 | 0 | 7 | yes |
-| Forehand volley | volley | 18 | 28 | 6 | 4 | 23 | yes |
-| High volley | volley | 2 | 1 | 2 | 0 | 0 | yes |
+| Forehand volley | volley | 18 | 28 | 6 | 4 | 21 | yes |
+| High volley | volley | 2 | 1 | 2 | 0 | 2 | yes |
 | Low volley | volley | 2 | 3 | 3 | 0 | 0 | yes |
