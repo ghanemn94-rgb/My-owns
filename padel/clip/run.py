@@ -13,13 +13,14 @@ import numpy as np
 from .. import audio, ingest
 from ..players import RTM, Vision
 from ..storage import MatchFiles
-from . import ai, camera, measure, moment, show
+from . import ai, ball, camera, measure, moment, show
 from .advice import advise
 from .follow import BASE_FPS, FAST_FPS, Person, follow, merge, people, poses
 
 Tick = Callable[[str, float], None]
 MIN_S, MAX_S, LONG_S = 2.0, 60.0, 900.0
 SHOTS = ("smash", "bandeja", "volley")
+ASK = ("auto", *SHOTS)   # auto: التطبيق يعرف النوع لحاله، وهذا الأساس
 MOST = 6                # أكثر عدد ضربات في المقطع
 WIN = 1.6               # ثانية قبل الضربة وبعدها بكل اللقطات
 
@@ -64,7 +65,7 @@ def trim(files: MatchFiles, a: float, b: float) -> dict:
 
 
 def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision: Vision | None = None, tick: Tick = lambda s, p: None) -> dict:
-    """setup: {taps:[{t,x,y}], key: ثانية الضربة أو None, exact, drop:[أوقات حركات مو ضربات]}. يحفظ clip.json."""
+    """setup: {taps:[{t,x,y}], key: ثانية الضربة أو None, exact, drop:[أوقات حركات مو ضربات], kinds:[{t, kind} تصحيح اللاعب للنوع]}. يحفظ clip.json."""
     began = time.time()
     video, view = files.path("video.mp4"), files.read_json("view.json")
     size, dur, hand = tuple(view["size"]), view["duration"], profile["hand"]
@@ -93,11 +94,13 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     else:
         cand = [s for s in moment.swings(base, hand, on, 40) if all(abs(s["t"] - d) > 0.6 for d in drop)]
         # نحكم على نفس نوع الضربة بس: اللي فوق الراس مع اللي فوق الراس
-        want = "low" if shot == "volley" else "overhead"
-        cand = [s for s in cand if measure.kind_of(base, s["t"], hand) in (want, "unknown")]
+        level = {s["t"]: measure.kind_of(base, s["t"], hand) for s in cand}
+        above = [s for s in cand if level[s["t"]] == "overhead"]
+        low = shot == "volley" or shot == "auto" and not above
+        cand = [s for s in cand if level[s["t"]] in ("low" if low else "overhead", "unknown")]
         near = sorted(s["t"] for s in sorted(cand, key=lambda s: (-s["sound"], -s["speed"]))[:MOST])
     if not near:
-        raise ingest.BadVideo("ما لقينا الضربة لحالنا. حدد لحظة الضربة بنفسك، وتأكد إن نوع الضربة صح.")
+        raise ingest.BadVideo("ما لقينا الضربة لحالنا. حدد لحظة الضربة بنفسك، وتأكد إن جسمك باين كامل.")
     fast = []
     for i, t in enumerate(near):
         fast.append(poses(video, vis, T, B, max(0.0, t - WIN), min(dur, t + WIN), min(FAST_FPS, view["fps"]), lambda p, i=i: tick("ندقق في لحظة الضربة", 0.68 + 0.28 * (i + p) / len(near))))
@@ -106,10 +109,15 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
 
     S = []
     for t, f in zip(near, fast):
-        c = moment.contact(f, hand, t, on, bool(setup.get("exact")) and key is not None, shot in measure.OVERHEAD)
-        S.append(dict(id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.measure(f, c["t"], shot, hand, net, view["fixed"], high))
+        c = moment.contact(f, hand, t, on, bool(setup.get("exact")) and key is not None, shot in measure.OVERHEAD or shot == "auto" and measure.kind_of(f, t, hand) != "low")
+        b = ball.see(video, person, c["t"], hand, view["fixed"])
+        if b["v"] == "hit" and c["how"] != "you":           # تغير مسار الكرة أدق من سرعة اليد
+            c = dict(t=b["t"], how="ball", conf=0.9)
+        S.append(dict(id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
     seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0
-    out = dict(kind="clip", shot=shot, net=net, hand=hand, size=list(size), duration=dur, fps=view["fps"], shots=S, summary=measure.summary(S), camera=view["checks"] + camera.player(person, size) + ([dict(key="height", ok=not high, value=eye)] if eye is not None else []),
+    G = measure.groups(dict(shots=S, shot=shot))
+    shot = next(iter(G))
+    out = dict(kind="clip", shot=shot, kinds={k: measure.summary(g) for k, g in G.items()}, net=net, hand=hand, size=list(size), duration=dur, fps=view["fps"], shots=S, summary=measure.summary(G[shot]), camera=view["checks"] + camera.player(person, size) + ([dict(key="height", ok=not high, value=eye)] if eye is not None else []),
                seen=round(seen, 2), mixed=round(mixed, 2), fixed=view["fixed"], others=max((len(b) for _, b, _ in D), default=1), seconds=round(time.time() - began, 1))
     files.write_json("clip.json", out)
     tick("خلصنا القياس", 1.0)
@@ -123,7 +131,7 @@ def coach(files: MatchFiles, profile: dict, context: dict, client=None, tick: Ti
     before = client.budget.spent if client else 0.0
     review, note = ai.review(files, A, profile, client)
     r = advise(A, profile, review, past or [])
-    r |= dict(kind="clip", made=date.today().isoformat(), name=profile["name"], shot=A["shot"], shots=A["shots"], camera=A["camera"], seconds=A["seconds"], seen=A["seen"], mixed=A["mixed"],
+    r |= dict(kind="clip", made=date.today().isoformat(), name=profile["name"], shot=A["shot"], kinds=list(measure.groups(A)), shots=A["shots"], camera=A["camera"], seconds=A["seconds"], seen=A["seen"], mixed=A["mixed"],
               ai=review is not None, note=note, cost=round(client.budget.spent - before, 4) if client else 0.0)
     tick("نجهز فيديو التصحيح", 0.4)
     r["film"] = show.make(files, A, r, lambda p: tick("نجهز فيديو التصحيح", 0.4 + 0.58 * p))

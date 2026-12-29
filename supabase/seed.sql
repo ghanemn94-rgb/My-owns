@@ -951,6 +951,7 @@ insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,o
 ('gkb.c.smash.half_commit','correction','smash',null,'تشك؟ بانديخا.','Doubt means bandeja.','{"fix": {"en": "Name the shot while the lob is rising. If you are not sure, it is a bandeja.", "ar": "سمّ الضربة واللوب لسه طالع. إذا شاك، فهي بانديخا."}, "cue": {"en": "Doubt means bandeja.", "ar": "تشك؟ بانديخا."}, "alternative": {"en": "A calm bandeja and keep the net.", "ar": "بانديخا هادية وخلك على الشبكة."}}','multi_source','ai_drafted','66a67237d4b70016'),
 ('gkb.c.smash.kick_flat','correction','smash',null,'امسح لفوق.','Brush up.','{"fix": {"en": "Slow down and brush up the back of the ball first. Add pace later.", "ar": "خفف وامسح الكورة من تحت لفوق أول، والقوة بعدين."}, "cue": {"en": "Brush up.", "ar": "امسح لفوق."}, "alternative": {"en": "Use a flat smash or a bandeja until the spin is reliable.", "ar": "العب مسطح أو بانديخا لين تتقن اللف."}}','multi_source','ai_drafted','96cef4c4a34e24e8'),
 ('gkb.c.smash.late_racket','correction','smash',null,'ارفع المضرب بدري.','Racket up early.','{"fix": {"en": "Lift both arms as you turn, before you run to the ball, so the racket is ready when it drops.", "ar": "ارفع يدينك مع اللفة وقبل ما تركض للكورة، عشان المضرب يكون جاهز لما تنزل."}, "cue": {"en": "Racket up early.", "ar": "ارفع المضرب بدري."}, "alternative": {"en": "If you are late, play a controlled bandeja or let the ball come off the glass.", "ar": "إذا تأخرت العب بانديخا هادية، أو خل الكورة تضرب الزجاج."}}','adapted','ai_drafted','98621910accc0ff4'),
+('gkb.c.smash.missed_ball','correction','smash',null,'عينك عليها لين المضرب.','Watch it onto the racket.','{"fix": {"en": "Get the racket up early, point at the ball, and wait until it is within reach before you swing. Slow the swing down until you hit it clean.", "ar": "ارفع المضرب بدري، وأشّر على الكورة، وانتظرها لين توصلك قبل ما تضرب. هدّ الحركة لين تضربها نظيفة."}, "cue": {"en": "Watch it onto the racket.", "ar": "عينك عليها لين المضرب."}, "alternative": {"en": "If you are not sure of the timing, let the ball come off the glass.", "ar": "إذا ما أنت متأكد من التوقيت خل الكورة تضرب الزجاج."}}','adapted','ai_drafted','de6507a9eee4b378'),
 ('gkb.c.smash.moving_back','correction','smash',null,'اثبت وبعدين اسمش.','Set, then smash.','{"fix": {"en": "Move first, set your feet, then hit. If you cannot set, do not smash.", "ar": "تحرك أول، ثبّت رجولك، وبعدها اضرب. إذا ما قدرت تثبت لا تسمش."}, "cue": {"en": "Set, then smash.", "ar": "اثبت وبعدين اسمش."}, "alternative": {"en": "Play a bandeja, or let the ball come off the back glass.", "ar": "العب بانديخا، أو خل الكورة تضرب الزجاج الخلفي."}}','multi_source','ai_drafted','6a103b7bf2e535ce'),
 ('gkb.c.smash.no_exit','correction','smash',null,'تطلع، أو بتحكم.','Out, or controlled.','{"fix": {"en": "Use full power only when you can send it out or they are stuck at the back.", "ar": "استخدم كل القوة بس إذا تقدر تطلعها أو هم محشورين ورا."}, "cue": {"en": "Out, or controlled.", "ar": "تطلع، أو بتحكم."}, "alternative": {"en": "A controlled smash to the service line, or a bandeja.", "ar": "سماش بتحكم على خط الإرسال، أو بانديخا."}}','multi_source','ai_drafted','97351b0b44e0fdec'),
 ('gkb.c.smash.no_recovery','correction','smash',null,'اضرب وتحرك.','Hit and move.','{"fix": {"en": "Take the first step back to position as soon as you land.", "ar": "أول ما تنزل خذ خطوة لمكانك."}, "cue": {"en": "Hit and move.", "ar": "اضرب وتحرك."}, "alternative": null}','multi_source','ai_drafted','8c9f86f52b627543'),
@@ -968,10 +969,10 @@ insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,o
 ('gkb.c.vibora.wrong_ball','correction','vibora',null,'العمق يقرر.','Depth decides.','{"fix": {"en": "Choose by depth: vibora to press, bandeja to keep the net, glass when it is behind you.", "ar": "اختر حسب العمق: فيبورا للضغط، بانديخا عشان الشبكة، والزجاج إذا صارت وراك."}, "cue": {"en": "Depth decides.", "ar": "العمق يقرر."}, "alternative": {"en": "Bandeja down the line, or a bajada after the glass.", "ar": "بانديخا مستقيمة، أو باخادا بعد الزجاج."}}','multi_source','ai_drafted','6b9e9169efc57dc8'),
 ('gkb.c.volley.attack_hard_ball','correction','volley',null,'صد، دفع، أو هجوم؟','Block, push or attack?','{"fix": {"en": "Match the shot to the ball: block fast, push medium, attack slow.", "ar": "اختر حسب الكورة: السريعة صد، المتوسطة ادفع، البطيئة هاجم."}, "cue": {"en": "Block, push or attack?", "ar": "صد، دفع، أو هجوم؟"}, "alternative": {"en": "Block it deep and wait for an easier ball.", "ar": "صدّها عميقة وانتظر كورة أسهل."}}','multi_source','ai_drafted','5a509b4a994cff28'),
 ('gkb.c.volley.bh_loose_wrist','correction','volley',null,'ثبّت معصمك.','Firm wrist.','{"fix": {"en": "Guide the racket back with the free hand and keep the wrist firm.", "ar": "رجّع المضرب بمساعدة يدك الثانية وثبّت معصمك."}, "cue": {"en": "Firm wrist.", "ar": "ثبّت معصمك."}, "alternative": {"en": "Block it deep. Backhand volleys cause many errors even for professionals.", "ar": "صدّها عميقة، حتى المحترفين يغلطون فيها كثير."}}','multi_source','ai_drafted','b9cd13ae7d141c11'),
-('gkb.c.volley.big_backswing','correction','volley',null,'صد وادفع.','Block and push.','{"fix": {"en": "Take the racket back only with the shoulder turn, then push.", "ar": "خل المضرب يرجع مع لفة كتفك بس، وبعدها ادفع."}, "cue": {"en": "Block and push.", "ar": "صد وادفع."}, "alternative": null}','multi_source','ai_drafted','da2bb6babcacfd2f'),
-('gkb.c.volley.big_block','correction','volley',null,'جدار، مو سوط.','Wall, not whip.','{"fix": {"en": "Show the face early and just meet the ball.", "ar": "ورّ وجه المضرب بدري وبس قابل الكورة."}, "cue": {"en": "Wall, not whip.", "ar": "جدار، مو سوط."}, "alternative": {"en": "Take a step back if every ball beats you.", "ar": "ارجع خطوة إذا كل كورة تسبقك."}}','multi_source','ai_drafted','9819cd710d3c573e')
+('gkb.c.volley.big_backswing','correction','volley',null,'صد وادفع.','Block and push.','{"fix": {"en": "Take the racket back only with the shoulder turn, then push.", "ar": "خل المضرب يرجع مع لفة كتفك بس، وبعدها ادفع."}, "cue": {"en": "Block and push.", "ar": "صد وادفع."}, "alternative": null}','multi_source','ai_drafted','da2bb6babcacfd2f')
 on conflict (id) do update set category=excluded.category,level=excluded.level,name_ar=excluded.name_ar,name_en=excluded.name_en,body=excluded.body,evidence=excluded.evidence,origin=excluded.origin,content_hash=excluded.content_hash,version=padel.kb_item.version+1,status='unreviewed',reviewer=null,reviewed_at=null,updated_at=now() where not padel.kb_item.locked and padel.kb_item.content_hash<>excluded.content_hash;
 insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,origin,content_hash) values
+('gkb.c.volley.big_block','correction','volley',null,'جدار، مو سوط.','Wall, not whip.','{"fix": {"en": "Show the face early and just meet the ball.", "ar": "ورّ وجه المضرب بدري وبس قابل الكورة."}, "cue": {"en": "Wall, not whip.", "ar": "جدار، مو سوط."}, "alternative": {"en": "Take a step back if every ball beats you.", "ar": "ارجع خطوة إذا كل كورة تسبقك."}}','multi_source','ai_drafted','9819cd710d3c573e'),
 ('gkb.c.volley.block_easy','correction','volley',null,'سهلة؟ ادخل عليها.','Easy ball, step in.','{"fix": {"en": "High, slow and in balance: step in and hit it to a place.", "ar": "عالية وبطيئة وأنت متوازن: ادخل عليها واضربها لمكان."}, "cue": {"en": "Easy ball, step in.", "ar": "سهلة؟ ادخل عليها."}, "alternative": {"en": "If you are not balanced, push it deep.", "ar": "إذا مو متوازن، ادفعها عميقة."}}','multi_source','ai_drafted','bf25c6e5ee7bc125'),
 ('gkb.c.volley.change_line','correction','volley',null,'كورة عادية، نفس الخط.','Neutral ball, same line.','{"fix": {"en": "Send it back where it came from until you get a ball to attack.", "ar": "رجّعها من وين جات لين تجيك كورة تنفع للهجوم."}, "cue": {"en": "Neutral ball, same line.", "ar": "كورة عادية، نفس الخط."}, "alternative": {"en": "Play to the middle if you are not sure.", "ar": "العب على النص إذا منت متأكد."}}','single_source','ai_drafted','bac6a1da7ce3a43c'),
 ('gkb.c.volley.drop_chop','correction','volley',null,'كأنك تمسكها بالمضرب.','Catch it on the racket.','{"fix": {"en": "Absorb the speed with a soft, small movement and finish it.", "ar": "امتص السرعة بحركة صغيرة وهادية وكملها."}, "cue": {"en": "Catch it on the racket.", "ar": "كأنك تمسكها بالمضرب."}, "alternative": {"en": "Volley deep if the ball is fast or you are far from the net.", "ar": "فولي عميق إذا الكورة سريعة أو أنت بعيد عن الشبكة."}}','multi_source','ai_drafted','4724cd336daf538b'),
@@ -1170,10 +1171,10 @@ insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,o
 ('gkb.m.bajada.low_attack','mistake','transition',null,'تهاجم باخادا بعد ما نزلت','Attacking a bajada that has dropped','{"phase": "contact", "indicator": {"text": {"en": "The ball is hit hard from below shoulder height and goes into the net or up.", "ar": "تضرب بقوة والكورة أوطى من كتفك، وتروح في الشبكة أو تطلع عالية."}, "camera": ["behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden, too small, or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل أو صغير في الصورة."}}, "indicators": []}','multi_source','ai_drafted','ac3b2da7cbfd3370'),
 ('gkb.m.bajada.risky_target','mistake','transition',null,'باخادا على الخطوط','Bajada at the lines','{"phase": "decision", "indicator": {"text": {"en": "Attacks off the glass often miss near the side lines.", "ar": "هجماتك بعد الزجاج تطلع كثير عند الخطوط."}, "camera": ["behind_court"], "needs": ["ball", "court"], "do_not_judge_when": {"en": "The ball or the court lines are not clear. The app does not track the ball in short clips yet, so this comes from a person or a full match.", "ar": "الكورة أو خطوط الملعب مو واضحة. التطبيق ما يتتبع الكورة في المقاطع القصيرة للحين، فهذا نعرفه من شخص أو من مباراة كاملة."}}, "indicators": []}','single_source','ai_drafted','ee5ef2446b719d37'),
 ('gkb.m.bajada.stay','mistake','transition',null,'تبقى ورا بعد باخادا زينة','Staying back after a good bajada','{"phase": "recover", "indicator": {"text": {"en": "The bajada lands well and the pair is still at the back when the weak reply comes.", "ar": "الباخادا نزلت زينة وأنتم لسه ورا والرد ضعيف."}, "camera": ["behind_court"], "needs": ["pose", "court"], "do_not_judge_when": {"en": "The court lines are not visible, so position is unknown.", "ar": "خطوط الملعب مو باينة، فما نعرف مكانك."}}, "indicators": []}','multi_source','ai_drafted','37bece0772f2a419'),
-('gkb.m.bajada.swing_up','mistake','transition',null,'ترفع الباخادا لفوق','Lifting the bajada','{"phase": "racket", "indicator": {"text": {"en": "The racket travels upwards through a ball that is already falling.", "ar": "المضرب يطلع لفوق والكورة أصلاً نازلة."}, "camera": ["behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden, too small, or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل أو صغير في الصورة."}}, "indicators": []}','single_source','ai_drafted','c615af9f07b16987'),
-('gkb.m.bandeja.backpedal','mistake','bandeja',null,'الرجوع لورا ووجهك للشبكة','Running backwards facing the net','{"phase": "feet", "indicator": {"id": "gkb.i.bandeja.backpedal", "text": {"en": "The player steps straight back with the chest to the net.", "ar": "ترجع لورا على طول وصدرك للشبكة."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل."}}, "indicators": [], "likely_causes": [{"en": "No side turn before moving.", "ar": "تحركت قبل ما تلف."}], "alternative_decision": null, "open_coach_question": false}','multi_source','ai_drafted','f2070080b1155ada')
+('gkb.m.bajada.swing_up','mistake','transition',null,'ترفع الباخادا لفوق','Lifting the bajada','{"phase": "racket", "indicator": {"text": {"en": "The racket travels upwards through a ball that is already falling.", "ar": "المضرب يطلع لفوق والكورة أصلاً نازلة."}, "camera": ["behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden, too small, or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل أو صغير في الصورة."}}, "indicators": []}','single_source','ai_drafted','c615af9f07b16987')
 on conflict (id) do update set category=excluded.category,level=excluded.level,name_ar=excluded.name_ar,name_en=excluded.name_en,body=excluded.body,evidence=excluded.evidence,origin=excluded.origin,content_hash=excluded.content_hash,version=padel.kb_item.version+1,status='unreviewed',reviewer=null,reviewed_at=null,updated_at=now() where not padel.kb_item.locked and padel.kb_item.content_hash<>excluded.content_hash;
 insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,origin,content_hash) values
+('gkb.m.bandeja.backpedal','mistake','bandeja',null,'الرجوع لورا ووجهك للشبكة','Running backwards facing the net','{"phase": "feet", "indicator": {"id": "gkb.i.bandeja.backpedal", "text": {"en": "The player steps straight back with the chest to the net.", "ar": "ترجع لورا على طول وصدرك للشبكة."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل."}}, "indicators": [], "likely_causes": [{"en": "No side turn before moving.", "ar": "تحركت قبل ما تلف."}], "alternative_decision": null, "open_coach_question": false}','multi_source','ai_drafted','f2070080b1155ada'),
 ('gkb.m.bandeja.contact_behind','mistake','bandeja',null,'ضرب الكورة ورا الجسم','Contact behind the body','{"phase": "contact", "indicator": {"id": "gkb.i.bandeja.contact_behind", "text": {"en": "At contact the ball is clearly behind the body and the weight falls back.", "ar": "وقت الضربة الكورة ورا جسمك ووزنك راجع لورا."}, "camera": ["net_post_open_side"], "needs": ["pose", "ball"], "do_not_judge_when": {"en": "The contact frame is blurred or the ball is hidden.", "ar": "لحظة الضربة مو واضحة أو الكورة مغطاة."}}, "indicators": [], "likely_causes": [{"en": "Watched the previous shot instead of moving.", "ar": "تفرجت على ضربتك السابقة بدل ما تتحرك."}, {"en": "Not enough space made behind the ball.", "ar": "ما رجعت ورا الكورة كفاية."}], "alternative_decision": {"en": "If you cannot get behind it, use the back glass.", "ar": "إذا ما قدرت، خلها للزجاج."}, "open_coach_question": false}','multi_source','ai_drafted','a50c06d595bad592'),
 ('gkb.m.bandeja.contact_high','mistake','bandeja',null,'ضرب الكورة عالي','Contact too high','{"phase": "contact", "indicator": {"id": "gkb.i.bandeja.contact_high", "text": {"en": "The arm is fully stretched above the head, as in a smash.", "ar": "ذراعك ممدودة فوق راسك مثل السماش."}, "camera": ["net_post_open_side"], "needs": ["pose", "ball"], "do_not_judge_when": {"en": "The contact frame is blurred or the ball is hidden.", "ar": "لحظة الضربة مو واضحة أو الكورة مغطاة."}}, "indicators": [], "likely_causes": [{"en": "Rushing to hit.", "ar": "مستعجل على الضربة."}], "alternative_decision": null, "open_coach_question": false}','multi_source','ai_drafted','cdf332c1973604f6'),
 ('gkb.m.bandeja.free_arm_down','mistake','bandeja',null,'اليد الثانية نازلة','Free hand stays down','{"phase": "preparation", "indicator": {"id": "gkb.i.bandeja.free_arm_down", "text": {"en": "The non-racket arm hangs low while the ball is dropping.", "ar": "يدك الثانية نازلة والكورة جاية."}, "camera": ["net_post_open_side"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل."}}, "indicators": ["no_free_hand"], "likely_causes": [{"en": "Attention is only on the racket.", "ar": "تركيزك على المضرب بس."}], "alternative_decision": null, "open_coach_question": false}','multi_source','ai_drafted','43d09396807a24db'),
@@ -1292,11 +1293,12 @@ insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,o
 ('gkb.m.smash.half_commit','mistake','smash',null,'تغير رأيك وأنت تضرب','Changing your mind in the middle of the swing','{"phase": "decision", "indicator": {"text": {"en": "The swing slows down half-way and the ball sits up or goes into the net.", "ar": "الحركة تبطئ في نصها، والكورة ترتفع أو تروح في الشبكة."}, "camera": ["behind_court", "net_post_open_side"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden, too small, or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل أو صغير في الصورة."}}, "indicators": []}','multi_source','ai_drafted','190db848bbf1296e'),
 ('gkb.m.smash.kick_flat','mistake','smash',null,'الكيك بدون مسح للكورة','No brush on the kick smash','{"phase": "swing", "indicator": {"id": "gkb.i.smash.kick_flat", "text": {"en": "The ball travels flat and stays low after the bounce.", "ar": "الكورة تطلع مسطحة وما تنط بعد الأرض."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["ball"], "do_not_judge_when": {"en": "The contact frame is blurred or the ball is hidden.", "ar": "لحظة الضربة مو واضحة أو الكورة مغطاة."}}, "indicators": [], "likely_causes": [{"en": "Swinging straight through the ball.", "ar": "تضرب الكورة على طول."}, {"en": "Trying to hit hard before learning the spin.", "ar": "تبغى قوة قبل ما تتقن اللف."}], "alternative_decision": {"en": "Use a flat smash or a bandeja until the spin is reliable.", "ar": "العب مسطح أو بانديخا لين تتقن اللف."}, "open_coach_question": false}','multi_source','ai_drafted','a967ec09390adc77'),
 ('gkb.m.smash.late_racket','mistake','smash',null,'رفع يد المضرب متأخر','Racket hand goes up late','{"phase": "preparation", "indicator": {"id": "gkb.i.smash.late_racket", "text": {"en": "The racket hand is still in the lower half of the trunk just before the swing starts.", "ar": "يد المضرب لسه تحت نص جذعك قبل الضربة بلحظات."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل."}}, "indicators": ["late_racket"], "likely_causes": [{"en": "The lob was read late.", "ar": "قرأت اللوب متأخر."}, {"en": "You run to the ball first and lift the racket after.", "ar": "تركض للكورة أول وترفع المضرب بعدين."}], "alternative_decision": {"en": "If you are late, play a controlled bandeja or let the ball come off the glass.", "ar": "إذا تأخرت العب بانديخا هادية، أو خل الكورة تضرب الزجاج."}, "open_coach_question": false}','adapted','ai_drafted','651db25661b1b0f2'),
+('gkb.m.smash.missed_ball','mistake','smash',null,'المضرب ما لمس الكورة','Swinging and missing the ball','{"phase": "contact", "indicator": {"id": "gkb.i.smash.missed_ball", "text": {"en": "The ball keeps the same path after the racket passes.", "ar": "الكورة كملت على نفس خطها بعد ما مر المضرب."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose", "ball"], "do_not_judge_when": {"en": "The ball cannot be followed clearly through the shot.", "ar": "الكورة ما تبان بوضوح وقت الضربة."}}, "indicators": ["missed_ball"], "likely_causes": [{"en": "The racket was prepared late, so the swing was rushed.", "ar": "جهزت المضرب متأخر فاستعجلت الحركة."}, {"en": "The drop of the ball was misjudged.", "ar": "ما قدرت نزول الكورة صح."}], "alternative_decision": {"en": "If you are not sure of the timing, let the ball come off the glass.", "ar": "إذا ما أنت متأكد من التوقيت خل الكورة تضرب الزجاج."}, "open_coach_question": false}','adapted','ai_drafted','dfe7414180ddae61'),
 ('gkb.m.smash.moving_back','mistake','smash',null,'السماش وأنت ترجع لورا','Smashing while moving backwards','{"phase": "feet", "indicator": {"id": "gkb.i.smash.moving_back", "text": {"en": "The hips are still travelling away from the net at contact.", "ar": "جسمك لسه يرجع لورا لحظة الضربة."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose", "court"], "do_not_judge_when": {"en": "The player''s body is partly hidden or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل."}}, "indicators": ["moving_back"], "likely_causes": [{"en": "The lob was read late.", "ar": "قرأت اللوب متأخر."}, {"en": "The ball was too deep for a smash.", "ar": "اللوب أعمق من إنه ينسمش."}], "alternative_decision": {"en": "Play a bandeja, or let the ball come off the back glass.", "ar": "العب بانديخا، أو خل الكورة تضرب الزجاج الخلفي."}, "open_coach_question": false}','multi_source','ai_drafted','e9a91f6d6e0169ef'),
 ('gkb.m.smash.no_exit','mistake','smash',null,'كل القوة والكورة ما تطلع من الملعب','Full power with no way out of the court','{"phase": "decision", "indicator": {"text": {"en": "A hard smash comes back off the glass high into the middle of the court.", "ar": "سماش قوي يرجع من الزجاج عالي لنص الملعب."}, "camera": ["behind_court"], "needs": ["ball", "court"], "do_not_judge_when": {"en": "The ball or the court lines are not clear. The app does not track the ball in short clips yet, so this comes from a person or a full match.", "ar": "الكورة أو خطوط الملعب مو واضحة. التطبيق ما يتتبع الكورة في المقاطع القصيرة للحين، فهذا نعرفه من شخص أو من مباراة كاملة."}}, "indicators": []}','multi_source','ai_drafted','60001b0123bcbd9c'),
 ('gkb.m.smash.no_recovery','mistake','smash',null,'تتفرج على السماش','Watching the smash','{"phase": "recovery", "indicator": {"id": "gkb.i.smash.no_recovery", "text": {"en": "The player stands still after landing while the ball comes back.", "ar": "توقف بعد الضربة والكورة راجعة."}, "camera": ["behind_court"], "needs": ["pose", "court"], "do_not_judge_when": {"en": "The camera does not show the court lines.", "ar": "خطوط الملعب مو ظاهرة في التصوير."}}, "indicators": [], "likely_causes": [{"en": "Expecting the point to be over.", "ar": "تحسب النقطة خلصت."}, {"en": "Landing off balance.", "ar": "نزلت مو متوازن."}], "alternative_decision": null, "open_coach_question": false}','multi_source','ai_drafted','f600e1cf934df9dc'),
 ('gkb.m.smash.no_side_turn','mistake','smash',null,'الوقوف بوجهك للشبكة','Facing the net','{"phase": "preparation", "indicator": {"id": "gkb.i.smash.no_side_turn", "text": {"en": "The chest faces the net while the racket goes up.", "ar": "صدرك باتجاه الشبكة وأنت ترفع المضرب."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل."}}, "indicators": ["not_side_on"], "likely_causes": [{"en": "Preparing with the arm only.", "ar": "تجهز بذراعك بس."}, {"en": "Late reaction to the lob.", "ar": "ردة فعل متأخرة على اللوب."}], "alternative_decision": null, "open_coach_question": false}','multi_source','ai_drafted','fb6d0f21f2c8ed70'),
-('gkb.m.smash.off_balance','mistake','smash',null,'تفقد توازنك بعد السماش','Losing balance after the smash','{"phase": "recovery", "indicator": {"id": "gkb.i.smash.off_balance", "text": {"en": "After contact the trunk is bent over, closer to flat than to standing.", "ar": "بعد الضربة جذعك منحني أكثر من ما هو واقف."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل."}}, "indicators": ["off_balance"], "likely_causes": [{"en": "The feet were not set before the shot.", "ar": "رجولك ما كانت ثابتة قبل الضربة."}, {"en": "The ball was too far from you.", "ar": "الكورة كانت بعيدة عنك."}], "alternative_decision": {"en": "If you cannot get set, play a bandeja instead of a smash.", "ar": "إذا ما قدرت تثبت العب بانديخا بدل السماش."}, "open_coach_question": false}','adapted','ai_drafted','e969e47f0ea8bb97'),
+('gkb.m.smash.off_balance','mistake','smash',null,'تفقد توازنك بعد السماش','Losing balance after the smash','{"phase": "recovery", "indicator": {"id": "gkb.i.smash.off_balance", "text": {"en": "After contact the trunk is bent over, closer to flat than to standing.", "ar": "بعد الضربة جذعك منحني أكثر من ما هو واقف."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل."}}, "indicators": ["off_balance", "one_leg"], "likely_causes": [{"en": "The feet were not set before the shot.", "ar": "رجولك ما كانت ثابتة قبل الضربة."}, {"en": "The ball was too far from you.", "ar": "الكورة كانت بعيدة عنك."}], "alternative_decision": {"en": "If you cannot get set, play a bandeja instead of a smash.", "ar": "إذا ما قدرت تثبت العب بانديخا بدل السماش."}, "open_coach_question": false}','adapted','ai_drafted','a6be0fb3c4e1aa57'),
 ('gkb.m.smash.over_hitting','mistake','smash',null,'الضرب بكل قوتك كل مرة','Swinging at full power every time','{"phase": "swing", "indicator": {"id": "gkb.i.smash.over_hitting", "text": {"en": "Balance is lost after contact, and hard smashes often miss.", "ar": "تفقد توازنك بعد الضربة، والسماش القوي كثير يطلع برا."}, "camera": ["net_post_open_side", "behind_court"], "needs": ["pose", "ball"], "do_not_judge_when": {"en": "There are only one or two clips. A pattern needs more.", "ar": "عندك لقطة أو لقطتين بس، والحكم يحتاج أكثر."}}, "indicators": [], "likely_causes": [{"en": "Believing that power wins the point.", "ar": "تحسب إن القوة هي اللي تكسب."}, {"en": "A tense arm and grip.", "ar": "ذراعك ومسكتك مشدودة."}], "alternative_decision": {"en": "Place it at the feet or into a corner with less pace.", "ar": "حطها عند الرجول أو الزاوية بقوة أقل."}, "open_coach_question": false}','multi_source','ai_drafted','05382e336ab69668'),
 ('gkb.m.smash.predictable','mistake','smash',null,'السماش لنفس المكان دايم','Always smashing to the same place','{"phase": "decision", "indicator": {"id": "gkb.i.smash.predictable", "text": {"en": "Most smashes land in one zone and opponents wait there.", "ar": "أغلب السماش ينزل في مكان واحد والخصم ينتظره."}, "camera": ["behind_court"], "needs": ["ball", "court"], "do_not_judge_when": {"en": "There are only one or two clips. A pattern needs more.", "ar": "عندك لقطة أو لقطتين بس، والحكم يحتاج أكثر."}}, "indicators": [], "likely_causes": [{"en": "No target chosen before the swing.", "ar": "ما تختار هدف قبل الضربة."}], "alternative_decision": null, "open_coach_question": false}','research_and_coach','ai_drafted','ca43b310173b4b3e'),
 ('gkb.m.smash.too_early','mistake','smash',null,'تضرب قبل ما تنزل لك الكورة','Swinging before the ball drops to you','{"phase": "contact", "indicator": {"text": {"en": "The player reaches up and swings while the ball is still too high.", "ar": "تمد نفسك وتضرب والكورة لسه عالية."}, "camera": ["behind_court", "net_post_open_side"], "needs": ["pose"], "do_not_judge_when": {"en": "The player''s body is partly hidden, too small, or out of frame.", "ar": "جسم اللاعب مو ظاهر كامل أو صغير في الصورة."}}, "indicators": []}','single_source','ai_drafted','a406a1efaffac00c'),
@@ -1371,11 +1373,11 @@ insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,o
 ('gkb.s.bandeja.medium_lob','scenario','bandeja',null,'لوب متوسط وتلحق عليه قبل الأرض.','Medium lob, you can reach it before the bounce.','{"situation": {"en": "Medium lob, you can reach it before the bounce.", "ar": "لوب متوسط وتلحق عليه قبل الأرض."}, "options": [{"id": "gkb.o.bandeja.medium_lob.1", "recommended": true, "name": {"en": "Bandeja deep, then back to the net.", "ar": "بانديخا عميقة وبعدها للشبكة."}, "why": {"en": "Professionals keep the point going with about nine in ten bandejas.", "ar": "المحترفين تستمر النقطة معهم في تسع من كل عشر بانديخات تقريباً."}, "trade_off": {"en": "It seldom wins the point directly.", "ar": "نادراً تكسب منها النقطة مباشرة."}}, {"id": "gkb.o.bandeja.medium_lob.2", "recommended": false, "name": {"en": "Smash if it is shorter than you thought.", "ar": "سماش إذا طلع أقصر من اللي توقعت."}, "why": {"en": "A short lob near the net is a real chance to finish.", "ar": "اللوب القصير قريب الشبكة فرصة حقيقية تنهي."}, "trade_off": {"en": "You need to be balanced.", "ar": "لازم تكون متوازن."}}, {"id": "gkb.o.bandeja.medium_lob.3", "recommended": false, "name": {"en": "Leave it for the glass if it is deeper.", "ar": "خله للزجاج إذا طلع أعمق."}, "why": {"en": "You play the next ball in balance.", "ar": "تلعب الكورة الجاية وأنت متوازن."}, "trade_off": {"en": "You give up the net for now.", "ar": "تتنازل عن الشبكة مؤقتاً."}}], "related_mistakes": ["gkb.m.bandeja.wrong_ball", "gkb.m.bandeja.too_hard"], "open_coach_question": false}','research_and_coach','ai_drafted','6dce73aa4912c381'),
 ('gkb.s.bandeja.middle_lob','scenario','bandeja',null,'لوب في الوسط بينك وبين خويك.','Lob down the middle between you and your partner.','{"situation": {"en": "Lob down the middle between you and your partner.", "ar": "لوب في الوسط بينك وبين خويك."}, "options": [{"id": "gkb.o.bandeja.middle_lob.1", "recommended": true, "name": {"en": "The player agreed before the match calls it early and takes it.", "ar": "اللي اتفقتوا عليه قبل المباراة ينادي بدري وياخذها."}, "why": {"en": "A clear call avoids both going or both leaving it.", "ar": "النداء الواضح يمنع إنكم تروحون لها مع بعض أو تتركونها."}, "trade_off": {"en": "The other player must cover the open side.", "ar": "الثاني لازم يغطي الجهة المفتوحة."}}, {"id": "gkb.o.bandeja.middle_lob.2", "recommended": false, "name": {"en": "Often the player with the forehand side to the middle.", "ar": "غالباً اللي الفورهاند عنده جهة الوسط."}, "why": {"en": "The ball is on their stronger side.", "ar": "الكورة تكون على جهته الأقوى."}, "trade_off": {"en": "It may pull them out of their side.", "ar": "ممكن تطلعه من جهته."}}], "related_mistakes": ["gkb.m.bandeja.partner_split"], "open_coach_question": false}','single_source','ai_drafted','bb24c08762aec6c3'),
 ('gkb.s.bandeja.off_balance','scenario','bandeja',null,'وصلت متأخر ومو متوازن تحت اللوب.','You are late and off balance under the lob.','{"situation": {"en": "You are late and off balance under the lob.", "ar": "وصلت متأخر ومو متوازن تحت اللوب."}, "options": [{"id": "gkb.o.bandeja.off_balance.1", "recommended": true, "name": {"en": "Slow the shot down and aim deep.", "ar": "خفف الضربة وصوّب عميق."}, "why": {"en": "Depth and time matter more than speed here.", "ar": "العمق والوقت هنا أهم من السرعة."}, "trade_off": {"en": "A soft ball that lands short can be attacked.", "ar": "إذا نزلت قصيرة وخفيفة ممكن الخصم يهاجمها."}}, {"id": "gkb.o.bandeja.off_balance.2", "recommended": false, "name": {"en": "Let it pass to the back glass.", "ar": "خلها تعدي للزجاج الخلفي."}, "why": {"en": "You get time and balance back.", "ar": "ترجع لك توازنك ووقتك."}, "trade_off": {"en": "Opponents can take the net.", "ar": "الخصم ممكن ياخذ الشبكة."}}], "related_mistakes": ["gkb.m.bandeja.contact_behind", "gkb.m.bandeja.too_hard"], "open_coach_question": false}','single_source','ai_drafted','0f0f5befc75dca28'),
-('gkb.s.bandeja.stuck_middle','scenario','bandeja',null,'لعبت البانديخا وما تلحق ترجع للشبكة.','You hit the bandeja but cannot reach the net in time.','{"situation": {"en": "You hit the bandeja but cannot reach the net in time.", "ar": "لعبت البانديخا وما تلحق ترجع للشبكة."}, "options": [{"id": "gkb.o.bandeja.stuck_middle.1", "recommended": true, "name": {"en": "Take a split step, then decide with your partner to move up or drop back together.", "ar": "سو نطة خفيفة، وقرر مع خويك تتقدمون أو ترجعون مع بعض."}, "why": {"en": "Being on different lines leaves big gaps.", "ar": "إذا كنتوا مو على خط واحد تفتح مساحات كبيرة."}, "trade_off": {"en": "Dropping back gives up the net.", "ar": "الرجوع يعني تتنازل عن الشبكة."}}, {"id": "gkb.o.bandeja.stuck_middle.2", "recommended": false, "name": {"en": "Hit the next one slower and deeper to gain time.", "ar": "خل الجاية أبطأ وأعمق عشان تاخذ وقت."}, "why": {"en": "A slower ball gives you more time to recover.", "ar": "الكورة الأبطأ تعطيك وقت أكثر ترجع."}, "trade_off": {"en": "If it is short it can be attacked.", "ar": "إذا نزلت قصيرة ممكن تنهاجم."}}], "related_mistakes": ["gkb.m.bandeja.no_recovery", "gkb.m.bandeja.partner_split"], "open_coach_question": false}','single_source','ai_drafted','20414914975632cb'),
-('gkb.s.mind.big_point','scenario','serve',null,'نقطة وحدة تحسم الشوط','One point decides the game','{"state": {"me": "back", "opp": "both_back", "height": "mid", "depth": "mid", "time": "enough"}, "options": [{"id": "gkb.s.mind.big_point.1", "recommended": true, "name": {"en": "Agree on the first ball before you start", "ar": "اتفقوا على أول كورة قبل البداية"}, "why": {"en": "A plan made early holds up better under pressure.", "ar": "الخطة من بدري تثبت أكثر تحت الضغط."}, "trade_off": {"en": "You may need to adjust.", "ar": "ممكن تحتاجون تعدلون."}}, {"id": "gkb.s.mind.big_point.2", "recommended": false, "name": {"en": "Use the pattern that worked today", "ar": "العبوا اللي نفع اليوم"}, "why": {"en": "You trust it.", "ar": "تثقون فيه."}, "trade_off": {"en": "They may expect it.", "ar": "ممكن يتوقعونه."}}, {"id": "gkb.s.mind.big_point.3", "recommended": false, "name": {"en": "Try something new", "ar": "تجربون شي جديد"}, "why": {"en": "It may surprise them.", "ar": "ممكن يفاجئهم."}, "trade_off": {"en": "You have not tested it.", "ar": "ما جربتوه."}}]}','multi_source','ai_drafted','18975068359c5be1'),
-('gkb.s.mind.losing_run','scenario','lob',null,'خسرتوا كم شوط بسرعة','You lost several games quickly','{"state": {"me": "back", "opp": "both_net", "height": "mid", "depth": "mid", "time": "enough"}, "options": [{"id": "gkb.s.mind.losing_run.1", "recommended": true, "name": {"en": "Slow the match: higher lobs and fewer risks", "ar": "هدوا اللعب: لوب أعلى ومخاطرة أقل"}, "why": {"en": "It breaks their rhythm.", "ar": "يكسر إيقاعهم."}, "trade_off": {"en": "Points get longer.", "ar": "النقاط تطول."}}, {"id": "gkb.s.mind.losing_run.2", "recommended": false, "name": {"en": "Change one target together", "ar": "غيّروا هدف واحد سوا"}, "why": {"en": "A clear new plan.", "ar": "خطة جديدة واضحة."}, "trade_off": {"en": "Give it a few points.", "ar": "عطوها كم نقطة."}}, {"id": "gkb.s.mind.losing_run.3", "recommended": false, "name": {"en": "Speed everything up", "ar": "تسرعون كل شي"}, "why": {"en": "You want to catch up.", "ar": "تبون تلحقون."}, "trade_off": {"en": "It suits the pair that is winning.", "ar": "ينفع اللي فايز."}}]}','multi_source','ai_drafted','b8a3e0886f1f80b9')
+('gkb.s.bandeja.stuck_middle','scenario','bandeja',null,'لعبت البانديخا وما تلحق ترجع للشبكة.','You hit the bandeja but cannot reach the net in time.','{"situation": {"en": "You hit the bandeja but cannot reach the net in time.", "ar": "لعبت البانديخا وما تلحق ترجع للشبكة."}, "options": [{"id": "gkb.o.bandeja.stuck_middle.1", "recommended": true, "name": {"en": "Take a split step, then decide with your partner to move up or drop back together.", "ar": "سو نطة خفيفة، وقرر مع خويك تتقدمون أو ترجعون مع بعض."}, "why": {"en": "Being on different lines leaves big gaps.", "ar": "إذا كنتوا مو على خط واحد تفتح مساحات كبيرة."}, "trade_off": {"en": "Dropping back gives up the net.", "ar": "الرجوع يعني تتنازل عن الشبكة."}}, {"id": "gkb.o.bandeja.stuck_middle.2", "recommended": false, "name": {"en": "Hit the next one slower and deeper to gain time.", "ar": "خل الجاية أبطأ وأعمق عشان تاخذ وقت."}, "why": {"en": "A slower ball gives you more time to recover.", "ar": "الكورة الأبطأ تعطيك وقت أكثر ترجع."}, "trade_off": {"en": "If it is short it can be attacked.", "ar": "إذا نزلت قصيرة ممكن تنهاجم."}}], "related_mistakes": ["gkb.m.bandeja.no_recovery", "gkb.m.bandeja.partner_split"], "open_coach_question": false}','single_source','ai_drafted','20414914975632cb')
 on conflict (id) do update set category=excluded.category,level=excluded.level,name_ar=excluded.name_ar,name_en=excluded.name_en,body=excluded.body,evidence=excluded.evidence,origin=excluded.origin,content_hash=excluded.content_hash,version=padel.kb_item.version+1,status='unreviewed',reviewer=null,reviewed_at=null,updated_at=now() where not padel.kb_item.locked and padel.kb_item.content_hash<>excluded.content_hash;
 insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,origin,content_hash) values
+('gkb.s.mind.big_point','scenario','serve',null,'نقطة وحدة تحسم الشوط','One point decides the game','{"state": {"me": "back", "opp": "both_back", "height": "mid", "depth": "mid", "time": "enough"}, "options": [{"id": "gkb.s.mind.big_point.1", "recommended": true, "name": {"en": "Agree on the first ball before you start", "ar": "اتفقوا على أول كورة قبل البداية"}, "why": {"en": "A plan made early holds up better under pressure.", "ar": "الخطة من بدري تثبت أكثر تحت الضغط."}, "trade_off": {"en": "You may need to adjust.", "ar": "ممكن تحتاجون تعدلون."}}, {"id": "gkb.s.mind.big_point.2", "recommended": false, "name": {"en": "Use the pattern that worked today", "ar": "العبوا اللي نفع اليوم"}, "why": {"en": "You trust it.", "ar": "تثقون فيه."}, "trade_off": {"en": "They may expect it.", "ar": "ممكن يتوقعونه."}}, {"id": "gkb.s.mind.big_point.3", "recommended": false, "name": {"en": "Try something new", "ar": "تجربون شي جديد"}, "why": {"en": "It may surprise them.", "ar": "ممكن يفاجئهم."}, "trade_off": {"en": "You have not tested it.", "ar": "ما جربتوه."}}]}','multi_source','ai_drafted','18975068359c5be1'),
+('gkb.s.mind.losing_run','scenario','lob',null,'خسرتوا كم شوط بسرعة','You lost several games quickly','{"state": {"me": "back", "opp": "both_net", "height": "mid", "depth": "mid", "time": "enough"}, "options": [{"id": "gkb.s.mind.losing_run.1", "recommended": true, "name": {"en": "Slow the match: higher lobs and fewer risks", "ar": "هدوا اللعب: لوب أعلى ومخاطرة أقل"}, "why": {"en": "It breaks their rhythm.", "ar": "يكسر إيقاعهم."}, "trade_off": {"en": "Points get longer.", "ar": "النقاط تطول."}}, {"id": "gkb.s.mind.losing_run.2", "recommended": false, "name": {"en": "Change one target together", "ar": "غيّروا هدف واحد سوا"}, "why": {"en": "A clear new plan.", "ar": "خطة جديدة واضحة."}, "trade_off": {"en": "Give it a few points.", "ar": "عطوها كم نقطة."}}, {"id": "gkb.s.mind.losing_run.3", "recommended": false, "name": {"en": "Speed everything up", "ar": "تسرعون كل شي"}, "why": {"en": "You want to catch up.", "ar": "تبون تلحقون."}, "trade_off": {"en": "It suits the pair that is winning.", "ar": "ينفع اللي فايز."}}]}','multi_source','ai_drafted','b8a3e0886f1f80b9'),
 ('gkb.s.mind.pattern_not_working','scenario','transition',null,'خطتكم خسرت نقطتين ورا بعض','Your plan lost two points in a row','{"state": {"me": "mid", "opp": "both_net", "height": "mid", "depth": "mid", "time": "enough"}, "options": [{"id": "gkb.s.mind.pattern_not_working.1", "recommended": true, "name": {"en": "Keep the plan and play one more safe ball", "ar": "كملوا الخطة والعبوا كورة آمنة زيادة"}, "why": {"en": "Two points are too few to judge.", "ar": "نقطتين قليلة عشان تحكم."}, "trade_off": {"en": "If it is really wrong you lose a little more.", "ar": "إذا كانت غلط فعلاً تخسرون شوي زيادة."}}, {"id": "gkb.s.mind.pattern_not_working.2", "recommended": false, "name": {"en": "Change one thing at the break", "ar": "غيّروا شي واحد وقت الراحة"}, "why": {"en": "You both know what changed.", "ar": "الاثنين يعرفون وش تغير."}, "trade_off": {"en": "You must agree on it.", "ar": "لازم تتفقون."}}, {"id": "gkb.s.mind.pattern_not_working.3", "recommended": false, "name": {"en": "Hit harder", "ar": "اضربوا أقوى"}, "why": {"en": "It feels active.", "ar": "تحس إنك تسوي شي."}, "trade_off": {"en": "It usually adds errors.", "ar": "غالباً تزيد الأخطاء."}}]}','single_source','ai_drafted','a05542cd790b5c1a'),
 ('gkb.s.net.ball_in_corner','scenario','position',null,'الفولي حقكم راح عميق على الزاوية','Your volley went deep into a corner','{"state": {"me": "net", "opp": "both_back", "height": "low", "depth": "deep", "time": "enough"}, "options": [{"id": "gkb.s.net.ball_in_corner.1", "recommended": true, "name": {"en": "Both shift towards the ball", "ar": "تحركوا الاثنين لجهة الكورة"}, "why": {"en": "You close the straight ball and the middle.", "ar": "تسكرون المستقيم والنص."}, "trade_off": {"en": "The far sharp angle stays open.", "ar": "الزاوية البعيدة تبقى مفتوحة."}}, {"id": "gkb.s.net.ball_in_corner.2", "recommended": false, "name": {"en": "Stay in your halves", "ar": "كل واحد يثبت مكانه"}, "why": {"en": "Simple when you are not used to moving together.", "ar": "سهل إذا ما تعودتوا تتحركون سوا."}, "trade_off": {"en": "The gap in the middle is easy to find.", "ar": "فراغ النص سهل يلقونه."}}]}','single_source','ai_drafted','9c42ecbb88309603'),
 ('gkb.s.net.chiquita_received','scenario','volley',null,'لعبوا تشيكيتا على رجولك','They play a chiquita at your feet','{"state": {"me": "net", "opp": "moving_in", "height": "low", "depth": "short", "time": "little"}, "options": [{"id": "gkb.s.net.chiquita_received.1", "recommended": true, "name": {"en": "Flat, soft block at their feet", "ar": "صدة هادية ومسطحة على رجولهم"}, "why": {"en": "They are moving in and must lift it.", "ar": "هم يتقدمون ويضطرون يرفعونها."}, "trade_off": {"en": "Needs a low body and calm hands.", "ar": "تحتاج جسم منخفض ويد هادية."}}, {"id": "gkb.s.net.chiquita_received.2", "recommended": false, "name": {"en": "Lob volley", "ar": "فولي لوب"}, "why": {"en": "Sends them back again.", "ar": "يرجعهم ورا."}, "trade_off": {"en": "Short ones are punished.", "ar": "القصير ينضرب."}}, {"id": "gkb.s.net.chiquita_received.3", "recommended": false, "name": {"en": "Sliced ball upwards", "ar": "قص لفوق"}, "why": {"en": "Easy to do under stress.", "ar": "سهل وقت الضغط."}, "trade_off": {"en": "It sits up for them.", "ar": "يطلع سهل عليهم."}}]}','single_source','ai_drafted','c912f8c81e56c186'),
@@ -1573,11 +1575,11 @@ insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,o
 ('gkb.v.F3epnqrV2Kk','video','general',null,'Make 0 Mistakes In Your Padel Game By Following These 15 Steps','Make 0 Mistakes In Your Padel Game By Following These 15 Steps','{"url": "https://www.youtube.com/watch?v=F3epnqrV2Kk", "creator": "Otro Nivel Padel", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["pg:consistency-and-error-reduction-in-padel"], "watched": false, "matched_by": "summary"}','summary_match','link','7f32b6b60ba0f9c5'),
 ('gkb.v.FFTmcb7zn3Y','video','transition',null,'The Best Video to Understand the CHIQUITA in PADEL','The Best Video to Understand the CHIQUITA in PADEL','{"url": "https://www.youtube.com/watch?v=FFTmcb7zn3Y", "creator": "Dani Hoyo Padel Coach", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["pg:chiquita-technique-soft-lob-to-the-opponents-feet"], "watched": false, "matched_by": "summary"}','summary_match','link','5a43166c17d23ca4'),
 ('gkb.v.FaAk36d5WoQ','video','volley',null,'Padel Volleys: Use Slice or Flat?','Padel Volleys: Use Slice or Flat?','{"url": "https://www.youtube.com/watch?v=FaAk36d5WoQ", "creator": "The Padel School", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["tps:padel-volleys-use-slice-or-flat"], "watched": false, "matched_by": "page"}','summary_match','link','ae0b1c02c1276a74'),
-('gkb.v.Fln3X6oEE7U','video','smash',null,'3 Tips: Padel Smash Ball Out','3 Tips: Padel Smash Ball Out','{"url": "https://www.youtube.com/watch?v=Fln3X6oEE7U", "creator": "The Padel School", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["tps:how-to-smash-the-ball-out"], "watched": false, "matched_by": "title"}','title_match','link','f9b0edf3d0f74b12'),
-('gkb.v.G4oCvsqVYHA','video','smash',null,'¿SMASH A LA REJA? TE DOY 3 VARIANTES','¿SMASH A LA REJA? TE DOY 3 VARIANTES','{"url": "https://www.youtube.com/watch?v=G4oCvsqVYHA", "creator": "Rodri Ovide", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["pg:smash-to-the-fence-three-variations-for-shorter-players"], "watched": false, "matched_by": "summary"}','summary_match','link','239a546170f8128d'),
-('gkb.v.G9yH7UkvWFo','video','position',null,'Stop Staying Silent: How Communication Wins Points','Stop Staying Silent: How Communication Wins Points','{"url": "https://www.youtube.com/watch?v=G9yH7UkvWFo", "creator": "The Padel School", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["pg:on-court-communication-tactical-calls-and-timing"], "watched": false, "matched_by": "summary"}','summary_match','link','3c7584cab7cc4b2f')
+('gkb.v.Fln3X6oEE7U','video','smash',null,'3 Tips: Padel Smash Ball Out','3 Tips: Padel Smash Ball Out','{"url": "https://www.youtube.com/watch?v=Fln3X6oEE7U", "creator": "The Padel School", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["tps:how-to-smash-the-ball-out"], "watched": false, "matched_by": "title"}','title_match','link','f9b0edf3d0f74b12')
 on conflict (id) do update set category=excluded.category,level=excluded.level,name_ar=excluded.name_ar,name_en=excluded.name_en,body=excluded.body,evidence=excluded.evidence,origin=excluded.origin,content_hash=excluded.content_hash,version=padel.kb_item.version+1,status='unreviewed',reviewer=null,reviewed_at=null,updated_at=now() where not padel.kb_item.locked and padel.kb_item.content_hash<>excluded.content_hash;
 insert into padel.kb_item(id,kind,category,level,name_ar,name_en,body,evidence,origin,content_hash) values
+('gkb.v.G4oCvsqVYHA','video','smash',null,'¿SMASH A LA REJA? TE DOY 3 VARIANTES','¿SMASH A LA REJA? TE DOY 3 VARIANTES','{"url": "https://www.youtube.com/watch?v=G4oCvsqVYHA", "creator": "Rodri Ovide", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["pg:smash-to-the-fence-three-variations-for-shorter-players"], "watched": false, "matched_by": "summary"}','summary_match','link','239a546170f8128d'),
+('gkb.v.G9yH7UkvWFo','video','position',null,'Stop Staying Silent: How Communication Wins Points','Stop Staying Silent: How Communication Wins Points','{"url": "https://www.youtube.com/watch?v=G9yH7UkvWFo", "creator": "The Padel School", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["pg:on-court-communication-tactical-calls-and-timing"], "watched": false, "matched_by": "summary"}','summary_match','link','3c7584cab7cc4b2f'),
 ('gkb.v.GCwsNlN6w2I','video','bandeja',null,'How to Hit a Better Bandeja? Padel Tips!!','How to Hit a Better Bandeja? Padel Tips!!','{"url": "https://www.youtube.com/watch?v=GCwsNlN6w2I", "creator": "The Padel School", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["tps:the-bandeja-from-scratch"], "watched": false, "matched_by": "page"}','summary_match','link','a7ae88c57b311d2b'),
 ('gkb.v.GmBD24JRzKw','video','general',null,'Padel tactic that INSTANTLY improves your MATCHES!','Padel tactic that INSTANTLY improves your MATCHES!','{"url": "https://www.youtube.com/watch?v=GmBD24JRzKw", "creator": "The Padel School", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["tps:padel-tactics-that-instantly-improves-your-matches"], "watched": false, "matched_by": "page"}','summary_match','link','56b55b1cd4ebf817'),
 ('gkb.v.Gnjo3TnYxNI','video','position',null,'I Went to SOUTH KOREA to teach NEW COACHES - Padel Vlog #2','I Went to SOUTH KOREA to teach NEW COACHES - Padel Vlog #2','{"url": "https://www.youtube.com/watch?v=Gnjo3TnYxNI", "creator": "Dani Hoyo Padel Coach", "platform": "YouTube", "licence": "Standard YouTube licence, not separately checked", "cls": "D", "use": "link", "embed_ok": true, "checked_on": "2026-12-29", "pages": ["pv_danihoyo_align"], "watched": false, "matched_by": "summary"}','summary_match','link','2742dcb38bf7851a'),
@@ -2068,6 +2070,8 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.c.smash.late_racket','lta_overheads'),
 ('gkb.c.smash.late_racket','pv_hellopadel_smash'),
 ('gkb.c.smash.late_racket','pv_otronivel_grip'),
+('gkb.c.smash.missed_ball','padelunderground_smash'),
+('gkb.c.smash.missed_ball','pv_hellopadel_smash'),
 ('gkb.c.smash.moving_back','padelmesh_kick'),
 ('gkb.c.smash.moving_back','tps_tactics'),
 ('gkb.c.smash.no_exit','pg:tactical-shot-selection-avoid-hitting-at-opponents'),
@@ -2174,11 +2178,11 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.d.bandeja.exchange','pg:volley-and-bandeja-transition-drill'),
 ('gkb.d.bandeja.keep_net','lta_overheads'),
 ('gkb.d.bandeja.keep_net','pg:net-position-drill-holding-the-net-against-lobs'),
-('gkb.d.bandeja.keep_net','pp:news/how-to-hit-a-better-bandeja'),
-('gkb.d.bandeja.roller','pg:forced-learning-drills-for-technique'),
-('gkb.d.bandeja.shadow','padelplay_solo')
+('gkb.d.bandeja.keep_net','pp:news/how-to-hit-a-better-bandeja')
 on conflict do nothing;
 insert into padel.kb_item_source(item_id,source_id) values
+('gkb.d.bandeja.roller','pg:forced-learning-drills-for-technique'),
+('gkb.d.bandeja.shadow','padelplay_solo'),
 ('gkb.d.bandeja.shadow','tps_podcast_bandeja'),
 ('gkb.d.bandeja.shadow','trypadelup_bandeja'),
 ('gkb.d.bandeja.stop_at_two','pg:bandeja-consistency-high-pressure-drill'),
@@ -2376,11 +2380,11 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.d.vibora.side_target','pk:what-is-vibora'),
 ('gkb.d.vibora.side_target','pp:news/padel-vibora'),
 ('gkb.d.vibora.walk','pg:attacking-overheads-and-court-communication'),
-('gkb.d.vibora.walk','pg:vibora-technique-body-rotation-and-contact-point-1'),
-('gkb.d.vibora.walk','pg:vibora-technique-consistency-and-court-recovery'),
-('gkb.d.volley.armpit','pg:volley-technique-drills-for-contact-and-control')
+('gkb.d.vibora.walk','pg:vibora-technique-body-rotation-and-contact-point-1')
 on conflict do nothing;
 insert into padel.kb_item_source(item_id,source_id) values
+('gkb.d.vibora.walk','pg:vibora-technique-consistency-and-court-recovery'),
+('gkb.d.volley.armpit','pg:volley-technique-drills-for-contact-and-control'),
 ('gkb.d.volley.block','lta_volleys'),
 ('gkb.d.volley.block','pv_otronivel_volley'),
 ('gkb.d.volley.block','pv_rodriovide_block'),
@@ -2578,11 +2582,11 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.m.mind.lines','ltat:how-to-get-started-playing-padel/padel-match-tactics'),
 ('gkb.m.mind.lines','pu:technique/padel-tactics'),
 ('gkb.m.mind.lines','sp:how-to-win-points-in-padel-as-a-beginner'),
-('gkb.m.mind.one_speed','sp:how-to-win-points-in-padel-as-a-beginner'),
-('gkb.m.mind.one_speed','tpu:advanced-padel-strategy-tactics'),
-('gkb.m.mind.wrong_player','sp:how-to-win-points-in-padel-as-a-beginner')
+('gkb.m.mind.one_speed','sp:how-to-win-points-in-padel-as-a-beginner')
 on conflict do nothing;
 insert into padel.kb_item_source(item_id,source_id) values
+('gkb.m.mind.one_speed','tpu:advanced-padel-strategy-tactics'),
+('gkb.m.mind.wrong_player','sp:how-to-win-points-in-padel-as-a-beginner'),
 ('gkb.m.mind.wrong_player','tpu:advanced-padel-strategy-tactics'),
 ('gkb.m.move.backpedal','pg:bandeja-technique-footwork-and-contact-point'),
 ('gkb.m.move.backpedal','pg:common-padel-mistakes-net-footwork-and-overheads'),
@@ -2716,6 +2720,8 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.m.smash.late_racket','lta_overheads'),
 ('gkb.m.smash.late_racket','pv_hellopadel_smash'),
 ('gkb.m.smash.late_racket','pv_otronivel_grip'),
+('gkb.m.smash.missed_ball','padelunderground_smash'),
+('gkb.m.smash.missed_ball','pv_hellopadel_smash'),
 ('gkb.m.smash.moving_back','padelmesh_kick'),
 ('gkb.m.smash.moving_back','tps_tactics'),
 ('gkb.m.smash.no_exit','pg:tactical-shot-selection-avoid-hitting-at-opponents'),
@@ -2778,13 +2784,13 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.m.volley.grip_change','oc:padel-serve-and-volley'),
 ('gkb.m.volley.grip_change','pk:padel-volley'),
 ('gkb.m.volley.grip_change','sp:how-to-win-points-in-padel-as-a-beginner'),
-('gkb.m.volley.late_contact','lta_volleys'),
+('gkb.m.volley.late_contact','lta_volleys')
+on conflict do nothing;
+insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.m.volley.late_contact','pv_padeldrive_volley'),
 ('gkb.m.volley.late_contact','pv_rodriovide_block'),
 ('gkb.m.volley.late_contact','tps_volley'),
-('gkb.m.volley.lets_it_dip','pg:specific-court-movement-and-footwork-drills')
-on conflict do nothing;
-insert into padel.kb_item_source(item_id,source_id) values
+('gkb.m.volley.lets_it_dip','pg:specific-court-movement-and-footwork-drills'),
 ('gkb.m.volley.lets_it_dip','pk:padel-volley'),
 ('gkb.m.volley.lift_low','pg:defensive-blocking-and-volley-technique'),
 ('gkb.m.volley.lift_low','pg:tactical-adjustments-eight-common-match-mistakes'),
@@ -2980,13 +2986,13 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.e.eyes','doi:10.1038/s41433-026-04447-8'),
 ('gkb.e.gaze','doi:10.3390/s23031438'),
 ('gkb.e.injury_review','doi:10.1136/bmjsem-2023-001607'),
-('gkb.e.keep_net','doi:10.1177/00315125231194026'),
+('gkb.e.keep_net','doi:10.1177/00315125231194026')
+on conflict do nothing;
+insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.e.last_shot_sex','doi:10.1177/00315125241303276'),
 ('gkb.e.last_two','doi:10.1123/ijspp.2025-0191'),
 ('gkb.e.levels_rally','doi:10.3390/sports13030075'),
-('gkb.e.madinah','doi:10.3390/healthcare13040367')
-on conflict do nothing;
-insert into padel.kb_item_source(item_id,source_id) values
+('gkb.e.madinah','doi:10.3390/healthcare13040367'),
 ('gkb.e.martin_miguel_2023','doi:10.5114/jhk/168640'),
 ('gkb.e.matches_in_a_row','doi:10.3390/ijerph18179059'),
 ('gkb.e.mental_fatigue','doi:10.1002/ejsc.12039'),
@@ -3182,13 +3188,13 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.t.split_step','tps:how-to-move-your-feet'),
 ('gkb.t.split_step','tpu:padel-footwork-drills'),
 ('gkb.t.transition_position','pg:common-padel-mistakes-net-footwork-and-overheads'),
-('gkb.t.transition_position','tps:when-to-move-forward-in-padel'),
+('gkb.t.transition_position','tps:when-to-move-forward-in-padel')
+on conflict do nothing;
+insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.t.transition_position','tpu:common-padel-mistakes'),
 ('gkb.t.vibora','pg:vibora-technique-consistency-and-court-recovery'),
 ('gkb.t.vibora','pg:vibora-technique-footwork-and-body-position'),
-('gkb.t.vibora','tps:improve-your-vibora-with-these-tips')
-on conflict do nothing;
-insert into padel.kb_item_source(item_id,source_id) values
+('gkb.t.vibora','tps:improve-your-vibora-with-these-tips'),
 ('gkb.t.vibora','tps:the-vibora-technique'),
 ('gkb.t.vibora','tpu:padel-vibora-shot'),
 ('gkb.v.-0KPtvNQwSU','tps:padel-vs-squash'),
@@ -3384,13 +3390,13 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.v.LtNQIfTGf48','yt:LtNQIfTGf48'),
 ('gkb.v.MjmdN0_hIss','tps:the-padel-return'),
 ('gkb.v.MjmdN0_hIss','yt:MjmdN0_hIss'),
-('gkb.v.MnstPv--2fk','tps:how-to-deal-with-lobs'),
+('gkb.v.MnstPv--2fk','tps:how-to-deal-with-lobs')
+on conflict do nothing;
+insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.v.MnstPv--2fk','yt:MnstPv--2fk'),
 ('gkb.v.MqA878NV2Wo','tps:which-smash-should-you-use'),
 ('gkb.v.MqA878NV2Wo','yt:MqA878NV2Wo'),
-('gkb.v.NTsO_14uGN0','pg:back-glass-defence-move-behind-the-rebound')
-on conflict do nothing;
-insert into padel.kb_item_source(item_id,source_id) values
+('gkb.v.NTsO_14uGN0','pg:back-glass-defence-move-behind-the-rebound'),
 ('gkb.v.NTsO_14uGN0','yt:NTsO_14uGN0'),
 ('gkb.v.NURVt7cE3CY','pg:drop-shot-technique-absorbing-pace-and-impact-point'),
 ('gkb.v.NURVt7cE3CY','yt:NURVt7cE3CY'),
@@ -3586,13 +3592,13 @@ insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.v.lG1heZGqz-U','yt:lG1heZGqz-U'),
 ('gkb.v.lk2X0bD5YdI','pg:forehand-overhead-technique-on-the-deuce-side'),
 ('gkb.v.lk2X0bD5YdI','yt:lk2X0bD5YdI'),
-('gkb.v.lnBja27oDDA','pg:specific-court-movement-and-footwork-drills'),
+('gkb.v.lnBja27oDDA','pg:specific-court-movement-and-footwork-drills')
+on conflict do nothing;
+insert into padel.kb_item_source(item_id,source_id) values
 ('gkb.v.lnBja27oDDA','yt:lnBja27oDDA'),
 ('gkb.v.ltr1Yhogf-o','pg:dropshot-technique-wrist-control-and-deception'),
 ('gkb.v.ltr1Yhogf-o','yt:ltr1Yhogf-o'),
-('gkb.v.mA--lsQTiDo','pg:defence-and-shot-disguise-pace-and-variation')
-on conflict do nothing;
-insert into padel.kb_item_source(item_id,source_id) values
+('gkb.v.mA--lsQTiDo','pg:defence-and-shot-disguise-pace-and-variation'),
 ('gkb.v.mA--lsQTiDo','yt:mA--lsQTiDo'),
 ('gkb.v.mDz9y8q1OLU','pg:vibora-technique-body-rotation-and-contact-point-1'),
 ('gkb.v.mDz9y8q1OLU','yt:mDz9y8q1OLU'),
@@ -3967,6 +3973,8 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.c.smash.kick_flat','correction','practised_by','gkb.d.smash.kick_brush','drill'),
 ('gkb.c.smash.late_racket','correction','practised_by','gkb.d.smash.catch_high','drill'),
 ('gkb.c.smash.late_racket','correction','practised_by','gkb.d.smash.shadow','drill'),
+('gkb.c.smash.missed_ball','correction','practised_by','gkb.d.smash.catch_high','drill'),
+('gkb.c.smash.missed_ball','correction','practised_by','gkb.d.smash.shadow','drill'),
 ('gkb.c.smash.moving_back','correction','practised_by','gkb.d.smash.catch_high','drill'),
 ('gkb.c.smash.moving_back','correction','practised_by','gkb.d.smash.choose_shot','drill'),
 ('gkb.c.smash.no_exit','correction','practised_by','gkb.d.match.smash_choice','drill'),
@@ -4125,11 +4133,11 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.d.glass.trap','drill','measured_by','gkb.k.in_court','metric'),
 ('gkb.d.glass.trap','drill','trains','gkb.t.backhand','technique'),
 ('gkb.d.glass.trap','drill','trains','gkb.t.forehand','technique'),
-('gkb.d.glass.two_feeds','drill','measured_by','gkb.k.contact_front','metric'),
-('gkb.d.glass.two_feeds','drill','trains','gkb.t.back_glass','technique'),
-('gkb.d.glass.two_feeds','drill','trains','gkb.t.corner_defence','technique')
+('gkb.d.glass.two_feeds','drill','measured_by','gkb.k.contact_front','metric')
 on conflict do nothing;
 insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.d.glass.two_feeds','drill','trains','gkb.t.back_glass','technique'),
+('gkb.d.glass.two_feeds','drill','trains','gkb.t.corner_defence','technique'),
 ('gkb.d.glass.two_feeds','drill','trains','gkb.t.double_glass','technique'),
 ('gkb.d.ground.back_half','drill','measured_by','gkb.k.streak','metric'),
 ('gkb.d.ground.back_half','drill','trains','gkb.t.back_glass','technique'),
@@ -4327,11 +4335,11 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.d.net.two_v_one','drill','trains','gkb.t.chiquita','technique'),
 ('gkb.d.net.two_v_one','drill','trains','gkb.t.net_position','technique'),
 ('gkb.d.overhead.cross_step','drill','measured_by','gkb.k.set_feet','metric'),
-('gkb.d.overhead.cross_step','drill','trains','gkb.t.bandeja','technique'),
-('gkb.d.overhead.cross_step','drill','trains','gkb.t.footwork','technique'),
-('gkb.d.overhead.cross_step','drill','trains','gkb.t.gancho','technique')
+('gkb.d.overhead.cross_step','drill','trains','gkb.t.bandeja','technique')
 on conflict do nothing;
 insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.d.overhead.cross_step','drill','trains','gkb.t.footwork','technique'),
+('gkb.d.overhead.cross_step','drill','trains','gkb.t.gancho','technique'),
 ('gkb.d.overhead.cross_step','drill','trains','gkb.t.vibora','technique'),
 ('gkb.d.overhead.three_depths','drill','measured_by','gkb.k.shot_choice','metric'),
 ('gkb.d.overhead.three_depths','drill','trains','gkb.t.bandeja','technique'),
@@ -4529,11 +4537,11 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.d.volley.split','drill','measured_by','gkb.k.racket_ready','metric'),
 ('gkb.d.volley.split','drill','trains','gkb.t.backhand_volley','technique'),
 ('gkb.d.volley.split','drill','trains','gkb.t.forehand_volley','technique'),
-('gkb.d.volley.stay_deep','drill','measured_by','gkb.k.set_feet','metric'),
-('gkb.d.volley.stay_deep','drill','trains','gkb.t.backhand_volley','technique'),
-('gkb.d.volley.stay_deep','drill','trains','gkb.t.forehand_volley','technique')
+('gkb.d.volley.stay_deep','drill','measured_by','gkb.k.set_feet','metric')
 on conflict do nothing;
 insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.d.volley.stay_deep','drill','trains','gkb.t.backhand_volley','technique'),
+('gkb.d.volley.stay_deep','drill','trains','gkb.t.forehand_volley','technique'),
 ('gkb.d.volley.stay_deep','drill','trains','gkb.t.transition_position','technique'),
 ('gkb.d.volley.stick','drill','measured_by','gkb.k.contact_front','metric'),
 ('gkb.d.volley.stick','drill','trains','gkb.t.backhand_volley','technique'),
@@ -4731,11 +4739,11 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.m.bandeja.late_turn','mistake','fixed_by','gkb.c.bandeja.late_turn','correction'),
 ('gkb.m.bandeja.late_turn','mistake','measured_by','gkb.k.side_turn','metric'),
 ('gkb.m.bandeja.low_elbow','mistake','affects','gkb.t.bandeja','technique'),
-('gkb.m.bandeja.low_elbow','mistake','caused_by','gkb.r.late_racket','cause'),
-('gkb.m.bandeja.low_elbow','mistake','caused_by','gkb.r.tennis_habit','cause'),
-('gkb.m.bandeja.low_elbow','mistake','fixed_by','gkb.c.bandeja.low_elbow','correction')
+('gkb.m.bandeja.low_elbow','mistake','caused_by','gkb.r.late_racket','cause')
 on conflict do nothing;
 insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.m.bandeja.low_elbow','mistake','caused_by','gkb.r.tennis_habit','cause'),
+('gkb.m.bandeja.low_elbow','mistake','fixed_by','gkb.c.bandeja.low_elbow','correction'),
 ('gkb.m.bandeja.low_elbow','mistake','measured_by','gkb.k.depth','metric'),
 ('gkb.m.bandeja.moving_back','mistake','affects','gkb.t.bandeja','technique'),
 ('gkb.m.bandeja.moving_back','mistake','caused_by','gkb.r.waits_for_ball','cause'),
@@ -4933,11 +4941,11 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.m.glass.side_cross','mistake','measured_by','gkb.k.in_court','metric'),
 ('gkb.m.glass.side_late','mistake','affects','gkb.t.back_glass','technique'),
 ('gkb.m.glass.side_late','mistake','affects','gkb.t.corner_defence','technique'),
-('gkb.m.glass.side_late','mistake','caused_by','gkb.r.glass_angle','cause'),
-('gkb.m.glass.side_late','mistake','caused_by','gkb.r.no_space','cause'),
-('gkb.m.glass.side_late','mistake','caused_by','gkb.r.waits_for_ball','cause')
+('gkb.m.glass.side_late','mistake','caused_by','gkb.r.glass_angle','cause')
 on conflict do nothing;
 insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.m.glass.side_late','mistake','caused_by','gkb.r.no_space','cause'),
+('gkb.m.glass.side_late','mistake','caused_by','gkb.r.waits_for_ball','cause'),
 ('gkb.m.glass.side_late','mistake','fixed_by','gkb.c.glass.side_late','correction'),
 ('gkb.m.glass.side_late','mistake','measured_by','gkb.k.contact_front','metric'),
 ('gkb.m.glass.snatch','mistake','affects','gkb.t.back_glass','technique'),
@@ -5135,11 +5143,11 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.m.move.backpedal','mistake','affects','gkb.t.footwork','technique'),
 ('gkb.m.move.backpedal','mistake','affects','gkb.t.recovery','technique'),
 ('gkb.m.move.backpedal','mistake','affects','gkb.t.transition_position','technique'),
-('gkb.m.move.backpedal','mistake','caused_by','gkb.r.flat_feet','cause'),
-('gkb.m.move.backpedal','mistake','caused_by','gkb.r.late_read','cause'),
-('gkb.m.move.backpedal','mistake','caused_by','gkb.r.no_space','cause')
+('gkb.m.move.backpedal','mistake','caused_by','gkb.r.flat_feet','cause')
 on conflict do nothing;
 insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.m.move.backpedal','mistake','caused_by','gkb.r.late_read','cause'),
+('gkb.m.move.backpedal','mistake','caused_by','gkb.r.no_space','cause'),
 ('gkb.m.move.backpedal','mistake','fixed_by','gkb.c.move.backpedal','correction'),
 ('gkb.m.move.backpedal','mistake','measured_by','gkb.k.set_feet','metric'),
 ('gkb.m.move.cross_at_net','mistake','affects','gkb.t.footwork','technique'),
@@ -5337,11 +5345,11 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.m.place.stay_back','mistake','measured_by','gkb.k.pair_level','metric'),
 ('gkb.m.return.advance_weak','mistake','affects','gkb.t.approach','technique'),
 ('gkb.m.return.advance_weak','mistake','affects','gkb.t.return','technique'),
-('gkb.m.return.advance_weak','mistake','affects','gkb.t.transition_position','technique'),
-('gkb.m.return.advance_weak','mistake','caused_by','gkb.r.ball_watching','cause'),
-('gkb.m.return.advance_weak','mistake','caused_by','gkb.r.expects_end','cause')
+('gkb.m.return.advance_weak','mistake','affects','gkb.t.transition_position','technique')
 on conflict do nothing;
 insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.m.return.advance_weak','mistake','caused_by','gkb.r.ball_watching','cause'),
+('gkb.m.return.advance_weak','mistake','caused_by','gkb.r.expects_end','cause'),
 ('gkb.m.return.advance_weak','mistake','caused_by','gkb.r.one_answer','cause'),
 ('gkb.m.return.advance_weak','mistake','fixed_by','gkb.c.return.advance_weak','correction'),
 ('gkb.m.return.advance_weak','mistake','measured_by','gkb.k.shot_choice','metric'),
@@ -5539,11 +5547,17 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.m.smash.late_racket','mistake','caused_by','gkb.r.late_read','cause'),
 ('gkb.m.smash.late_racket','mistake','fixed_by','gkb.c.smash.late_racket','correction'),
 ('gkb.m.smash.late_racket','mistake','measured_by','gkb.k.side_turn','metric'),
-('gkb.m.smash.moving_back','mistake','affects','gkb.t.flat_smash','technique'),
-('gkb.m.smash.moving_back','mistake','affects','gkb.t.kick_smash','technique'),
-('gkb.m.smash.moving_back','mistake','caused_by','gkb.r.late_read','cause')
+('gkb.m.smash.missed_ball','mistake','affects','gkb.t.flat_smash','technique')
 on conflict do nothing;
 insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.m.smash.missed_ball','mistake','affects','gkb.t.kick_smash','technique'),
+('gkb.m.smash.missed_ball','mistake','caused_by','gkb.r.late_racket','cause'),
+('gkb.m.smash.missed_ball','mistake','caused_by','gkb.r.wrong_depth_read','cause'),
+('gkb.m.smash.missed_ball','mistake','fixed_by','gkb.c.smash.missed_ball','correction'),
+('gkb.m.smash.missed_ball','mistake','measured_by','gkb.k.contact_front','metric'),
+('gkb.m.smash.moving_back','mistake','affects','gkb.t.flat_smash','technique'),
+('gkb.m.smash.moving_back','mistake','affects','gkb.t.kick_smash','technique'),
+('gkb.m.smash.moving_back','mistake','caused_by','gkb.r.late_read','cause'),
 ('gkb.m.smash.moving_back','mistake','caused_by','gkb.r.wrong_depth_read','cause'),
 ('gkb.m.smash.moving_back','mistake','fixed_by','gkb.c.smash.moving_back','correction'),
 ('gkb.m.smash.moving_back','mistake','measured_by','gkb.k.set_feet','metric'),
@@ -5735,7 +5749,9 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.m.volley.lift_low','mistake','caused_by','gkb.r.racket_face','cause'),
 ('gkb.m.volley.lift_low','mistake','caused_by','gkb.r.upright_legs','cause'),
 ('gkb.m.volley.lift_low','mistake','fixed_by','gkb.c.volley.lift_low','correction'),
-('gkb.m.volley.lift_low','mistake','measured_by','gkb.k.in_court','metric'),
+('gkb.m.volley.lift_low','mistake','measured_by','gkb.k.in_court','metric')
+on conflict do nothing;
+insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.m.volley.no_shoulder_turn','mistake','affects','gkb.t.forehand_volley','technique'),
 ('gkb.m.volley.no_shoulder_turn','mistake','caused_by','gkb.r.late_read','cause'),
 ('gkb.m.volley.no_shoulder_turn','mistake','caused_by','gkb.r.unsure_place','cause'),
@@ -5743,9 +5759,7 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.m.volley.no_shoulder_turn','mistake','measured_by','gkb.k.side_turn','metric'),
 ('gkb.m.volley.racket_flat_ready','mistake','affects','gkb.t.backhand_volley','technique'),
 ('gkb.m.volley.racket_flat_ready','mistake','affects','gkb.t.forehand_volley','technique'),
-('gkb.m.volley.racket_flat_ready','mistake','caused_by','gkb.r.unsure_place','cause')
-on conflict do nothing;
-insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.m.volley.racket_flat_ready','mistake','caused_by','gkb.r.unsure_place','cause'),
 ('gkb.m.volley.racket_flat_ready','mistake','caused_by','gkb.r.wrong_grip','cause'),
 ('gkb.m.volley.racket_flat_ready','mistake','fixed_by','gkb.c.volley.racket_flat_ready','correction'),
 ('gkb.m.volley.racket_flat_ready','mistake','measured_by','gkb.k.racket_ready','metric'),
@@ -5937,7 +5951,9 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.s.mind.pattern_not_working','scenario','exposes','gkb.m.mind.attack_early','mistake'),
 ('gkb.s.mind.pattern_not_working','scenario','exposes','gkb.m.mind.change_plan','mistake'),
 ('gkb.s.mind.pattern_not_working','scenario','involves','gkb.t.counterattack','technique'),
-('gkb.s.mind.pattern_not_working','scenario','involves','gkb.t.net_position','technique'),
+('gkb.s.mind.pattern_not_working','scenario','involves','gkb.t.net_position','technique')
+on conflict do nothing;
+insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.s.net.ball_in_corner','scenario','exposes','gkb.m.move.no_return','mistake'),
 ('gkb.s.net.ball_in_corner','scenario','exposes','gkb.m.place.open_middle','mistake'),
 ('gkb.s.net.ball_in_corner','scenario','involves','gkb.t.middle_coverage','technique'),
@@ -5945,9 +5961,7 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.s.net.ball_in_corner','scenario','involves','gkb.t.partner_sync','technique'),
 ('gkb.s.net.chiquita_received','scenario','exposes','gkb.m.slice.floating','mistake'),
 ('gkb.s.net.chiquita_received','scenario','exposes','gkb.m.volley.lift_low','mistake'),
-('gkb.s.net.chiquita_received','scenario','involves','gkb.t.block_volley','technique')
-on conflict do nothing;
-insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.s.net.chiquita_received','scenario','involves','gkb.t.block_volley','technique'),
 ('gkb.s.net.chiquita_received','scenario','involves','gkb.t.low_volley','technique'),
 ('gkb.s.net.easy_high','scenario','exposes','gkb.m.mind.attack_early','mistake'),
 ('gkb.s.net.easy_high','scenario','exposes','gkb.m.volley.drop_shown','mistake'),
@@ -6139,7 +6153,9 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.back_glass','technique','shown_in','gkb.v.vivBMnKUpvQ','video'),
 ('gkb.t.backhand','technique','shown_in','gkb.v.3BQksGQizKk','video'),
 ('gkb.t.backhand','technique','shown_in','gkb.v.3WKIEsIHdiM','video'),
-('gkb.t.backhand','technique','shown_in','gkb.v.51K-qcgYyVs','video'),
+('gkb.t.backhand','technique','shown_in','gkb.v.51K-qcgYyVs','video')
+on conflict do nothing;
+insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.backhand','technique','shown_in','gkb.v.6fs1v1ufaE8','video'),
 ('gkb.t.backhand','technique','shown_in','gkb.v.9qt7AdRodgA','video'),
 ('gkb.t.backhand','technique','shown_in','gkb.v.IvHzJS8-5Bw','video'),
@@ -6147,9 +6163,7 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.backhand','technique','shown_in','gkb.v.aDJGdBZo3eo','video'),
 ('gkb.t.backhand','technique','shown_in','gkb.v.jExDBdzpG3g','video'),
 ('gkb.t.backhand','technique','shown_in','gkb.v.r-aNjv7C_bU','video'),
-('gkb.t.backhand','technique','shown_in','gkb.v.rjy3e3WoS2U','video')
-on conflict do nothing;
-insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.t.backhand','technique','shown_in','gkb.v.rjy3e3WoS2U','video'),
 ('gkb.t.backhand_lob','technique','alternative','gkb.t.chiquita','technique'),
 ('gkb.t.backhand_lob','technique','requires','gkb.t.backhand','technique'),
 ('gkb.t.backhand_lob','technique','shown_in','gkb.v.3dzag7521pU','video'),
@@ -6341,7 +6355,9 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.footwork','technique','requires','gkb.t.split_step','technique'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.0BsTOKOujIs','video'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.0Dz9pgD10OU','video'),
-('gkb.t.footwork','technique','shown_in','gkb.v.3WKIEsIHdiM','video'),
+('gkb.t.footwork','technique','shown_in','gkb.v.3WKIEsIHdiM','video')
+on conflict do nothing;
+insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.footwork','technique','shown_in','gkb.v.77VVlM7aVZc','video'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.7MqOuBUw-1I','video'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.ERq8n7pxcu0','video'),
@@ -6349,9 +6365,7 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.footwork','technique','shown_in','gkb.v.EzrFmrtZfC8','video'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.IxWQtWYvYw8','video'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.KJjWJhDue1c','video'),
-('gkb.t.footwork','technique','shown_in','gkb.v.Lfsv3qu6dNo','video')
-on conflict do nothing;
-insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.t.footwork','technique','shown_in','gkb.v.Lfsv3qu6dNo','video'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.UFQsrB5Gyy8','video'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.WUsbyep8G8o','video'),
 ('gkb.t.footwork','technique','shown_in','gkb.v.XcdGy4dO0FY','video'),
@@ -6543,7 +6557,9 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.smash_x3','technique','shown_in','gkb.v.3AjrSbf4i6s','video'),
 ('gkb.t.smash_x3','technique','shown_in','gkb.v.Fln3X6oEE7U','video'),
 ('gkb.t.smash_x3','technique','shown_in','gkb.v.b8289u5oW9o','video'),
-('gkb.t.smash_x3','technique','shown_in','gkb.v.cAIXNdG3qsE','video'),
+('gkb.t.smash_x3','technique','shown_in','gkb.v.cAIXNdG3qsE','video')
+on conflict do nothing;
+insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.split_step','technique','shown_in','gkb.v.-sFhMGUyVdM','video'),
 ('gkb.t.split_step','technique','shown_in','gkb.v.6pkpAB8lE4c','video'),
 ('gkb.t.transition_position','technique','requires','gkb.t.split_step','technique'),
@@ -6551,9 +6567,7 @@ insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
 ('gkb.t.transition_position','technique','shown_in','gkb.v.2Gzi1zjcy8s','video'),
 ('gkb.t.transition_position','technique','shown_in','gkb.v.ClFqQlEHldw','video'),
 ('gkb.t.transition_position','technique','shown_in','gkb.v.DAHAL-5fbIA','video'),
-('gkb.t.transition_position','technique','shown_in','gkb.v.U1hYd1FYUUY','video')
-on conflict do nothing;
-insert into padel.kb_link(src,src_kind,rel,dst,dst_kind) values
+('gkb.t.transition_position','technique','shown_in','gkb.v.U1hYd1FYUUY','video'),
 ('gkb.t.transition_position','technique','shown_in','gkb.v.WS_EFqEcUoY','video'),
 ('gkb.t.transition_position','technique','shown_in','gkb.v.ecgmIdICaWw','video'),
 ('gkb.t.transition_position','technique','shown_in','gkb.v.fwsM83k04RI','video'),

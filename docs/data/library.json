@@ -6305,6 +6305,44 @@
    ]
   },
   {
+   "id": "gkb.c.smash.missed_ball",
+   "kind": "correction",
+   "category": "smash",
+   "level": null,
+   "body": {
+    "fix": {
+     "en": "Get the racket up early, point at the ball, and wait until it is within reach before you swing. Slow the swing down until you hit it clean.",
+     "ar": "ارفع المضرب بدري، وأشّر على الكورة، وانتظرها لين توصلك قبل ما تضرب. هدّ الحركة لين تضربها نظيفة."
+    },
+    "cue": {
+     "en": "Watch it onto the racket.",
+     "ar": "عينك عليها لين المضرب."
+    },
+    "alternative": {
+     "en": "If you are not sure of the timing, let the ball come off the glass.",
+     "ar": "إذا ما أنت متأكد من التوقيت خل الكورة تضرب الزجاج."
+    }
+   },
+   "evidence": "adapted",
+   "origin": "ai_drafted",
+   "version": 1,
+   "content_hash": "de6507a9eee4b378",
+   "status": "unreviewed",
+   "reviewer": null,
+   "reviewed_at": null,
+   "note": "",
+   "locked": 0,
+   "active": 1,
+   "name": {
+    "ar": "عينك عليها لين المضرب.",
+    "en": "Watch it onto the racket."
+   },
+   "sources": [
+    "padelunderground_smash",
+    "pv_hellopadel_smash"
+   ]
+  },
+  {
    "id": "gkb.c.smash.moving_back",
    "kind": "correction",
    "category": "smash",
@@ -25156,6 +25194,70 @@
    ]
   },
   {
+   "id": "gkb.m.smash.missed_ball",
+   "kind": "mistake",
+   "category": "smash",
+   "level": null,
+   "body": {
+    "phase": "contact",
+    "indicator": {
+     "id": "gkb.i.smash.missed_ball",
+     "text": {
+      "en": "The ball keeps the same path after the racket passes.",
+      "ar": "الكورة كملت على نفس خطها بعد ما مر المضرب."
+     },
+     "camera": [
+      "net_post_open_side",
+      "behind_court"
+     ],
+     "needs": [
+      "pose",
+      "ball"
+     ],
+     "do_not_judge_when": {
+      "en": "The ball cannot be followed clearly through the shot.",
+      "ar": "الكورة ما تبان بوضوح وقت الضربة."
+     }
+    },
+    "indicators": [
+     "missed_ball"
+    ],
+    "likely_causes": [
+     {
+      "en": "The racket was prepared late, so the swing was rushed.",
+      "ar": "جهزت المضرب متأخر فاستعجلت الحركة."
+     },
+     {
+      "en": "The drop of the ball was misjudged.",
+      "ar": "ما قدرت نزول الكورة صح."
+     }
+    ],
+    "alternative_decision": {
+     "en": "If you are not sure of the timing, let the ball come off the glass.",
+     "ar": "إذا ما أنت متأكد من التوقيت خل الكورة تضرب الزجاج."
+    },
+    "open_coach_question": false
+   },
+   "evidence": "adapted",
+   "origin": "ai_drafted",
+   "version": 1,
+   "content_hash": "dfe7414180ddae61",
+   "status": "unreviewed",
+   "reviewer": null,
+   "reviewed_at": null,
+   "note": "",
+   "locked": 0,
+   "active": 1,
+   "name": {
+    "ar": "المضرب ما لمس الكورة",
+    "en": "Swinging and missing the ball"
+   },
+   "sources": [
+    "padelunderground_smash",
+    "pv_hellopadel_smash"
+   ]
+  },
+  {
    "id": "gkb.m.smash.moving_back",
    "kind": "mistake",
    "category": "smash",
@@ -25409,7 +25511,8 @@
      }
     },
     "indicators": [
-     "off_balance"
+     "off_balance",
+     "one_leg"
     ],
     "likely_causes": [
      {
@@ -25430,7 +25533,7 @@
    "evidence": "adapted",
    "origin": "ai_drafted",
    "version": 1,
-   "content_hash": "e969e47f0ea8bb97",
+   "content_hash": "a6be0fb3c4e1aa57",
    "status": "unreviewed",
    "reviewer": null,
    "reviewed_at": null,
@@ -50817,6 +50920,16 @@
    "dst": "gkb.d.smash.shadow"
   },
   {
+   "src": "gkb.c.smash.missed_ball",
+   "rel": "practised_by",
+   "dst": "gkb.d.smash.catch_high"
+  },
+  {
+   "src": "gkb.c.smash.missed_ball",
+   "rel": "practised_by",
+   "dst": "gkb.d.smash.shadow"
+  },
+  {
    "src": "gkb.c.smash.moving_back",
    "rel": "practised_by",
    "dst": "gkb.d.smash.catch_high"
@@ -58607,6 +58720,36 @@
    "dst": "gkb.k.side_turn"
   },
   {
+   "src": "gkb.m.smash.missed_ball",
+   "rel": "affects",
+   "dst": "gkb.t.flat_smash"
+  },
+  {
+   "src": "gkb.m.smash.missed_ball",
+   "rel": "affects",
+   "dst": "gkb.t.kick_smash"
+  },
+  {
+   "src": "gkb.m.smash.missed_ball",
+   "rel": "caused_by",
+   "dst": "gkb.r.late_racket"
+  },
+  {
+   "src": "gkb.m.smash.missed_ball",
+   "rel": "caused_by",
+   "dst": "gkb.r.wrong_depth_read"
+  },
+  {
+   "src": "gkb.m.smash.missed_ball",
+   "rel": "fixed_by",
+   "dst": "gkb.c.smash.missed_ball"
+  },
+  {
+   "src": "gkb.m.smash.missed_ball",
+   "rel": "measured_by",
+   "dst": "gkb.k.contact_front"
+  },
+  {
    "src": "gkb.m.smash.moving_back",
    "rel": "affects",
    "dst": "gkb.t.flat_smash"
@@ -64736,7 +64879,7 @@
    "access": "full_page",
    "http": null,
    "checked_at": null,
-   "used": 16
+   "used": 18
   },
   {
    "id": "pb:how-to-play-off-walls-padel",
@@ -68467,7 +68610,7 @@
    "access": "video_summary",
    "http": null,
    "checked_at": null,
-   "used": 7
+   "used": 9
   },
   {
    "id": "pv_otronivel_bhvolley",

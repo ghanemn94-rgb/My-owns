@@ -15,7 +15,7 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | Framework | Python 3.12+, FastAPI, Jinja pages, plain JavaScript |
 | Database | SQLite, 8 tables. **No Supabase in the repository** |
 | Storage | Local disk, private to the owner |
-| Vision | YOLOX and RTMPose through rtmlib, OpenCV, FFmpeg. No ball tracking |
+| Vision | YOLOX and RTMPose through rtmlib, OpenCV, FFmpeg. No ball tracking at the audit; since then the ball is followed around contact in short clips (fixed camera only) |
 | AI provider | Claude only. No Gemini or OpenAI |
 | Video | Real FFmpeg and Pillow rendering of the player's own clip |
 | Voice | Supertonic for the drawn coach, VoxCPM2 for the realistic one. Both run locally |
@@ -31,6 +31,8 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | Clip upload, resume, trim, choose yourself | Working and verified | Tests and a phone-sized browser run |
 | Camera advice | Implemented, real phones untested | Synthetic clips |
 | Measurements for smash, volley, bandeja | Implemented, accuracy on real padel unknown | Synthetic clips with known truth; pose models run on AI-generated badminton clips |
+| Shot type worked out from the video | Implemented. 6 of 6 real overheads agree with Claude's own viewing, but the rules were tuned on the same clips | [accuracy.md](accuracy.md) |
+| Correct movement drawn beside the player's shot | Working. An illustration from the guide, not footage | `tests/test_model.py`, looked at by eye |
 | Correction film, side-by-side comparison | Working and verified on those clips | Tests, looked at by eye |
 | Player DNA, plan, training log | Working and verified | Tests |
 | AI clip review and history coach | Implemented, **never run live** | Fake client only; no API key here |

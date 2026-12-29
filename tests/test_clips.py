@@ -72,7 +72,7 @@ def _smash(hand="up", free="up", arm="up", after="stand", back=0.0, lift=0.0, br
         prep = ease(-1.2, -0.95)
         half = 40 * (1 - 0.85 * (ease(-0.2, -0.1) * (1 - ease(-0.05, 0)) if turn_late else prep * (1 - ease(-0.05, 0.1))))
         move = back * ease(-0.4, 0.05)
-        P = dict(nose=(200, 60), left_shoulder=(200 - half, 100), right_shoulder=(200 + half, 100), left_hip=(180, 190), right_hip=(220, 190), left_knee=(180, 260), right_knee=(220, 260), left_ankle=(180, 330), right_ankle=(220, 330 - lift * ease(-0.1, 0)))
+        P = dict(nose=(200, 60), left_shoulder=(200 - half, 100), right_shoulder=(200 + half, 100), left_hip=(180, 190), right_hip=(220, 190), left_knee=(180, 260), right_knee=(220, 260), left_ankle=(180, 170 if after == "kick" and 0.05 < d < 0.35 else 330), right_ankle=(220, 330 - lift * ease(-0.1, 0)))
         if after == "fall" and d > 0.15:
             P |= dict(left_shoulder=(80, 165), right_shoulder=(90, 175), nose=(50, 160))
         up = ease(-0.15, -0.02) * (1 - ease(0.06, 0.3))
@@ -89,7 +89,7 @@ def _smash(hand="up", free="up", arm="up", after="stand", back=0.0, lift=0.0, br
 
 
 @pytest.mark.parametrize("change,key", [(dict(hand="low"), "late_racket"), (dict(free="down"), "no_free_hand"), (dict(brief=True), "no_free_hand"), (dict(turn_late=True), "not_side_on"),
-                                        (dict(arm="side"), "wide_contact"), (dict(after="fall"), "off_balance"), (dict(back=60.0), "moving_back")])
+                                        (dict(arm="side"), "wide_contact"), (dict(after="fall"), "off_balance"), (dict(after="kick"), "one_leg"), (dict(back=60.0), "moving_back")])
 def test_each_fault_is_caught_alone(change, key):
     from padel.clip import measure
     look = lambda **c: {k: x["v"] for k, x in measure.measure(_smash(**c), 2.0, "smash", "right", "up", True, True)["checks"].items()}
@@ -103,6 +103,15 @@ def test_a_lifted_foot_is_not_a_step_and_side_views_do_not_judge_the_arm():
     look = lambda net, **c: measure.measure(_smash(**c), 2.0, "smash", "right", net, True, True)["checks"]
     assert look("up", back=60.0, lift=60.0)["moving_back"]["v"] == "issue"
     assert look("left", arm="side")["wide_contact"]["why"] == look("down", arm="side")["wide_contact"]["why"] == "view"
+
+
+def test_the_ball_decides_when_it_is_seen():
+    from padel.clip import measure
+    look = lambda b, **c: measure.measure(_smash(**c), 2.0, "smash", "right", "up", True, True, b)["checks"]
+    assert look(dict(v="miss", why=""))["missed_ball"]["v"] == "issue"
+    assert look(dict(v="unknown", why="ball"))["missed_ball"]["why"] == look(None)["missed_ball"]["why"] == "ball"
+    side = look(dict(v="hit", why="", x=330.0, y=90.0))
+    assert side["missed_ball"]["v"] == "ok" and side["wide_contact"]["v"] == "issue"
 
 
 def test_a_fault_in_one_shot_is_not_hidden_by_the_others(ran):
@@ -142,7 +151,7 @@ def test_film_speaks_each_note_and_still_comes_out_if_the_voice_fails(ran, monke
     monkeypatch.setattr("padel.voice.speak", tone)
     m = show.make(f, A, r, lang="en")
     i = ingest.probe(f.path("fix-en.mp4"))
-    assert m["voice"] and len(said) == m["stops"] and all(x == "en" and "Next time" in t for x, t in said)
+    assert m["voice"] and len(said) == m["stops"] + 3 and all(x == "en" for x, _ in said) and sum("Instead" in t for _, t in said) == m["stops"]
     assert i.has_audio and abs(i.duration - m["s"]) < 0.5
     x = ingest.load_audio(f.path("fix-en.mp4"))
     rate = len(x) / i.duration
@@ -367,8 +376,8 @@ def player(c, **k):
     return c.post("/players/new", data=dict(name="سالم", side="right", hand="right") | k, follow_redirects=False).headers["location"].split("player=")[1]
 
 
-def upload(c, w, db, pid, path, shot="smash"):
-    r = c.post(f"/clip/new?player={pid}", data=dict(shot=shot, consent="1"), follow_redirects=False)
+def upload(c, w, db, pid, path):
+    r = c.post(f"/clip/new?player={pid}", data=dict(consent="1"), follow_redirects=False)
     cid = r.headers["location"].split("/")[-1]
     b = path.read_bytes()
     assert c.put(f"/m/{cid}/chunk?offset=0&total={len(b)}", content=b).json()["done"]
@@ -388,7 +397,7 @@ def test_whole_journey(ctx, raw):
     """حساب شخصي، رفع، تحديد، تقرير، فيديو، تمرين، خطة، مقطع ثاني، مقارنة، حذف."""
     c, db, w, _ = ctx
     pid = player(c)
-    assert c.post(f"/clip/new?player={pid}", data=dict(shot="smash")).status_code == 422       # بدون موافقة
+    assert c.post(f"/clip/new?player={pid}", data={}).status_code == 422       # بدون موافقة
     a = upload(c, w, db, pid, raw[True])
     page = c.get(f"/c/{a}").text
     assert "أي واحد أنت؟" in page and "60 لقطة بالثانية" in page and c.get(f"/m/{a}/video", headers={"Range": "bytes=0-99"}).status_code == 206
@@ -485,8 +494,8 @@ def test_daily_limit(ctx, monkeypatch):
     c, *_ = ctx
     pid = player(c)
     monkeypatch.setattr(config, "DAILY_CLIPS", 1)
-    assert c.post(f"/clip/new?player={pid}", data=dict(shot="volley", consent="1"), follow_redirects=False).status_code == 303
-    assert c.post(f"/clip/new?player={pid}", data=dict(shot="volley", consent="1")).status_code == 422
+    assert c.post(f"/clip/new?player={pid}", data=dict(consent="1"), follow_redirects=False).status_code == 303
+    assert c.post(f"/clip/new?player={pid}", data=dict(consent="1")).status_code == 422
 
 
 def test_coach_knows_the_history_and_marks_strange_numbers(ctx, raw, monkeypatch):
@@ -607,3 +616,49 @@ def test_old_database_is_upgraded_without_losing_rows(tmp_path):
 def test_camera_tips_cover_every_check():
     assert set(camera.TIPS) >= {"light", "glare", "steady", "sharp", "fps", "size", "frame"} and all(set(x) == {"ar", "en"} for x in camera.TIPS.values())
     assert time.time()
+
+
+def test_type_is_worked_out_not_asked():
+    """النوع من مكان الكرة أو الذراع: فوقك سماش، وعلى جنبك بانديخا، والقريب من الحد تخمين نقوله."""
+    from padel.clip import measure as M
+
+    assert M.name_it("overhead", 10, True) == ("smash", True)
+    assert M.name_it("overhead", 65, True) == ("bandeja", True)
+    assert M.name_it("overhead", 48, True) == ("smash", False) and M.name_it("overhead", 53, True) == ("bandeja", False)
+    assert M.name_it("overhead", 10, False) == ("smash", False)          # الزاوية ما تبين
+    assert M.name_it("low", 80, True) == ("volley", False)               # ما نفرقه عن الأرضية
+
+
+def test_each_shot_judged_by_its_own_type():
+    from padel.clip import advice
+    from padel.clip import measure as M
+
+    ok, bad = dict(v="ok", why="", t=1.0), dict(v="issue", why="", t=1.0)
+    S = [dict(id="a", kind="bandeja", sure=True, conf=.9, checks=dict(not_side_on=ok, no_recovery=bad)), dict(id="b", kind="bandeja", sure=True, conf=.9, checks=dict(not_side_on=ok, no_recovery=bad)),
+         dict(id="c", kind="smash", sure=True, conf=.9, checks=dict(not_side_on=bad))]
+    A = dict(shot="bandeja", shots=S, mixed=0.0, summary=M.summary(S[:2]))
+    assert list(M.groups(A)) == ["bandeja", "smash"]
+    r = advice.advise(A, PROF, None, [])
+    got = {i["mistake"]: i["shot"] for i in r["priorities"]}
+    assert got == {"gkb.m.bandeja.no_recovery": "bandeja", "gkb.m.smash.no_side_turn": "smash"}
+
+
+def test_player_can_correct_the_type(ctx, raw):
+    """ما نسأل عن النوع أبدًا، بس اللاعب يقدر يصححه بعد التقرير."""
+    c, db, w, _ = ctx
+    pid = player(c)
+    assert 'name="shot"' not in c.get(f"/clip/new?player={pid}").text
+    cid = upload(c, w, db, pid, raw[True])
+    assert 'name="shot"' not in c.get(f"/c/{cid}").text
+    c.post(f"/c/{cid}/setup", json=dict(tap=dict(t=1, x=.5, y=.6), net="up"))
+    w.run(db.next_job())
+    m = db.match("local", cid)
+    assert m["status"] == "done", m["error"]
+    s = MatchFiles("local", cid, db.path.parent).read_json("report.json")["shots"][0]
+    assert s["by"] == "app" and s["kind"] in ("smash", "bandeja")
+    new = "bandeja" if s["kind"] == "smash" else "smash"
+    assert c.post(f"/c/{cid}/kind", data=dict(at=99, kind=new)).status_code == 404
+    assert c.post(f"/c/{cid}/kind", data=dict(at=s["t"], kind=new), follow_redirects=False).status_code == 303
+    w.run(db.next_job())
+    x = next(q for q in MatchFiles("local", cid, db.path.parent).read_json("report.json")["shots"] if abs(q["t"] - s["t"]) < 0.4)
+    assert x["kind"] == new and x["by"] == "you"

@@ -46,7 +46,7 @@ class Tap(BaseModel):
 
 class ClipSetup(BaseModel):
     tap: Tap
-    shot: Literal["smash", "bandeja", "volley"]
+    shot: Literal["auto", "smash", "bandeja", "volley"] = "auto"
     net: Literal["up", "down", "left", "right"]
     key: float | None = Field(default=None, ge=0)
 
@@ -85,19 +85,19 @@ def add(app: FastAPI, k: Kit) -> None:
 
     @app.get("/clip/new")
     def clip_new(player: str):
-        return page("clip_new.html", p=k.person(player), v=None, error="", W=W)
+        return page("clip_new.html", p=k.person(player), error="", W=W)
 
     @app.post("/clip/new")
-    def clip_create(player: str, shot: str = Form(""), consent: str = Form("")):
+    def clip_create(player: str, consent: str = Form("")):
         p = k.person(player)
-        err = "" if shot in run.SHOTS else t("اختر نوع الضربة.", "Choose the shot type.")
-        if not err and consent != "1":
+        err = ""
+        if consent != "1":
             err = t("لازم تأكد إن اللي في المقطع موافقين.", "You need to confirm that everyone in the clip agrees.")
         if not err and sum(m["created_at"] > time.time() - 86400 for m in db.matches(me(), kind="clip")) >= config.DAILY_CLIPS:
             err = t("وصلت حد المقاطع لليوم. كمّل بكرة.", "You reached today's clip limit. Continue tomorrow.")
         if err:
-            return page("clip_new.html", 422, p=p, v=shot, error=err, W=W)
-        cid = db.add_match(me(), player, ClipContext(shot=shot, lang=LANG.get(), consent=True).model_dump())
+            return page("clip_new.html", 422, p=p, error=err, W=W)
+        cid = db.add_match(me(), player, ClipContext(lang=LANG.get(), consent=True).model_dump())
         MatchFiles(me(), cid, db.path.parent).ensure()
         return RedirectResponse(f"/c/{cid}", 303)
 
@@ -160,6 +160,22 @@ def add(app: FastAPI, k: Kit) -> None:
         k.worker.wake()
         return RedirectResponse(f"/c/{cid}", 303)
 
+    @app.post("/c/{cid}/kind")
+    def clip_kind(cid: str, at: float = Form(...), kind: Literal["smash", "bandeja", "volley"] = Form(...)):
+        """النوع نعرفه لحالنا. هذا بس إذا اللاعب شاف إنه غلط."""
+        m, f = clip(cid, "done")
+        if not f.has("video.mp4"):
+            raise HTTPException(409, GONE)
+        s = next((s for s in (f.read_json("report.json") or {}).get("shots", []) if abs(s["t"] - at) < 0.05), None)
+        if s is None:
+            raise HTTPException(404, "الضربة غير موجودة")
+        su = m["setup"]
+        db.update_match(me(), cid, setup=su | dict(kinds=[*(x for x in su.get("kinds") or [] if abs(x["t"] - at) >= 0.4), dict(t=at, kind=kind)]))
+        db.add_correction(me(), cid, s["id"], "kind", s.get("kind") or m["context"]["shot"], kind)
+        db.queue(me(), cid, "analyze")
+        k.worker.wake()
+        return RedirectResponse(f"/c/{cid}", 303)
+
     @app.get("/c/{cid}/film")
     def film(cid: str, lang: str = "", dl: bool = False):
         m, f = clip(cid, "done")
@@ -173,7 +189,7 @@ def add(app: FastAPI, k: Kit) -> None:
                 raise HTTPException(404, "ما فيه فيديو لهذا المقطع")
 
         once(f"{cid}/{g}", make)
-        return FileResponse(q, media_type="video/mp4", filename=f"grow-padel-{m['context']['shot']}.mp4" if dl else None)
+        return FileResponse(q, media_type="video/mp4", filename=f"grow-padel-{r['shot']}.mp4" if dl else None)
 
     @app.get("/c/{cid}/poster")
     def poster(cid: str):

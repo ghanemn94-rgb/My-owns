@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ t('حلّل ضربة', 'Analyse a shot') }}{% endblock %}
-{% block body %}<h1>{{ t('أي ضربة نحلل؟', 'Which shot shall we analyse?') }}</h1>
-<p class="mut">{{ t('نوع واحد في كل مقطع. كرر الضربة 3 مرات أو أكثر، فالحكم من ضربة وحدة يكون أولي بس.', 'One type per clip. Repeat the shot three times or more, because one shot only gives an early sign.') }}</p>
+{% block body %}<h1>{{ t('ورنا ضربتك', 'Show us your shot') }}</h1>
+<p class="mut">{{ t('سماش أو بانديخا أو فولي، نعرف نوعها من الفيديو. كررها 3 مرات أو أكثر، فالحكم من ضربة وحدة يكون أولي بس.', 'Smash, bandeja or volley: we work out the type from the video. Repeat it three times or more, because one shot only gives an early sign.') }}</p>
 {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
-<form method="post" action="/clip/new?player={{ p.id }}"><fieldset class="field"><legend class="sr">{{ t('نوع الضربة', 'Shot type') }}</legend><div class="opts">{% for k, x in W.SHOT.items() %}<label><input type="radio" name="shot" value="{{ k }}" required{{ ' checked' if v == k }}><span>{{ both(x) }}</span></label>{% endfor %}</div></fieldset>
+<form method="post" action="/clip/new?player={{ p.id }}">
 <div class="note"><p><b>{{ t('الخصوصية', 'Privacy') }}</b></p><p>{{ t('الفيديو يبقى على سيرفر التطبيق.', 'The video stays on the app server.') }} {% if ai() %}{{ t('صور من الضربة تنرسل لـ Claude عشان يحللها، والشركة تحتفظ بها 30 يوم.', 'Still frames of the shot are sent to Claude for the review, and that company keeps them for 30 days.') }}{% else %}{{ t('المحلل الذكي مو مشغّل، فما ينرسل شيء برا.', 'The AI reviewer is off, so nothing leaves the server.') }}{% endif %} {{ t('ما نستخدم فيديوك لتدريب أي نموذج إلا إذا وافقت لحالها، وتقدر تحذفه في أي وقت.', 'We never use your video to train a model unless you agree separately, and you can delete it at any time.') }}</p>
 <label class="check"><input type="checkbox" name="consent" value="1" required> {{ t('اللي في المقطع موافقين على التصوير والتحليل', 'Everyone in the clip agrees to be filmed and analysed') }}</label></div>
 <button class="btn hot wide">{{ t('التالي', 'Next') }}</button></form>{% endblock %}

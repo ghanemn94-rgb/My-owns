@@ -16,7 +16,7 @@ EN = {
     "ما قدرنا نقص المقطع. جرب مرة ثانية.": "We could not trim the clip. Try again.",
     "اضغط على نفسك في الصورة أول.": "Tap yourself in the picture first.",
     "ما لقينا شخص في المكان اللي ضغطت عليه. اختر لقطة أنت واضح فيها واضغط على وسط جسمك.": "We found nobody where you tapped. Pick a frame where you are clear and tap the middle of your body.",
-    "ما لقينا الضربة لحالنا. حدد لحظة الضربة بنفسك، وتأكد إن نوع الضربة صح.": "We could not find the shot on our own. Mark the moment of contact yourself, and check the shot type.",
+    "ما لقينا الضربة لحالنا. حدد لحظة الضربة بنفسك، وتأكد إن جسمك باين كامل.": "We could not find the shot on our own. Mark the moment of contact yourself, and make sure your whole body is visible.",
     "الفيديو انحذف بعد المدة المختارة. التقرير باقي.": "The video was deleted after the chosen time. The report is still here.",
     "الفيديو مو جاهز": "The video is not ready", "الفيديو مرفوع من قبل": "The video is already uploaded",
     "صار خطأ غير متوقع. جرب مرة ثانية، وإذا تكرر أرسل لنا وقت المحاولة.": "Something unexpected went wrong. Try again, and if it repeats tell us when you tried.",

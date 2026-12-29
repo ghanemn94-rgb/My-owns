@@ -30,11 +30,14 @@ INDICATORS: dict[str, dict] = {
     "moving_back": dict(shots=OVERHEAD, phase="contact", joints=["left_ankle", "right_ankle"]),
     "low_contact": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
     "wide_contact": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
+    "missed_ball": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
+    "one_leg": dict(shots=("smash",), phase="finish", joints=["left_ankle", "right_ankle"]),
     "off_balance": dict(shots=("smash",), phase="finish", joints=["left_shoulder", "right_shoulder"]),
     "hand_low_ready": dict(shots=("volley",), phase="prep", joints=["hit_wrist"]),
     "high_backswing": dict(shots=("volley",), phase="prep", joints=["hit_wrist"]),
     "no_recovery": dict(shots=("bandeja",), phase="finish", joints=["left_ankle", "right_ankle"]),
 }
+BOTH = ("not_side_on", "no_free_hand", "moving_back")      # صح للسماش والبانديخا، فنحكم عليها حتى لو ما تأكدنا من النوع
 MEASURES = {
     "contact_h": "× طولك", "elbow_deg": "°", "knee_deg": "°", "hand_up_s": "ث", "lean_deg": "°", "speed": "طول/ث",
 }
@@ -49,14 +52,14 @@ def joints_of(key: str, hand: str) -> list[int]:
     return [_joint(j, hand) for j in INDICATORS[key]["joints"]]
 
 
-def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False) -> dict:
+def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None) -> dict:
     """high: الكاميرا عالية، فالارتفاع في الصورة مو الارتفاع الحقيقي. يرجع {checks: {المؤشر: {v: ok|issue|unknown, why, t}}, values: {القياس: رقم}, tall}."""
     h = p.cut(t - 1.5, t + 1.5).tall
     checks: dict[str, dict] = {}
     values: dict[str, float] = {}
     if not np.isfinite(h) or h < 40:
         why = "far" if np.isfinite(h) else "hidden"
-        return dict(checks={k: dict(v="unknown", why=why, t=t) for k, d in INDICATORS.items() if shot in d["shots"]}, values={}, tall=0.0)
+        return dict(checks={k: dict(v="unknown", why=why, t=t) for k, d in INDICATORS.items() if shot in d["shots"]}, values={}, tall=0.0, side=None, clear=False)
     H, F = _joint("hit_wrist", hand), _joint("free_wrist", hand)
 
     def part(a: float, b: float, *js: int, most: float = 0.6) -> tuple[np.ndarray, np.ndarray] | None:
@@ -116,16 +119,22 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
     # الضربة
     c = part(-0.05, 0.05, H, N)
     put("low_contact", float(np.median(c[1][:, N, 1] - c[1][:, H, 1]) / h) if c and not high else None, 0.0, HEAD + EPS, why="high_view" if high else "hidden")
-    # ذراعك فوق ولا على الجنب؟ نأخذ أعلى لحظة حول الضربة. من الجنب ما نفرق بين قدامك وعلى جنبك، ومن قدام وفوق مد الذراع لقدام ينزلها في الصورة
-    if net in ("left", "right") or (high and net == "down"):
-        put("wide_contact", None, why="view")
+    # هل المضرب لمس الكرة؟ من مسار الكرة نفسها
+    if ball and ball["v"] in ("hit", "miss"):
+        put("missed_ball", 1.0 if ball["v"] == "hit" else -1.0)
     else:
-        c = part(-0.12, 0.05, H, LS, RS, most=0.4)
-        if c:
-            a = np.degrees(np.arctan2(np.abs(c[1][:, H, 0] - c[1][:, [LS, RS], 0].mean(1)), y(c[1], LS, RS) - c[1][:, H, 1]))
-            put("wide_contact", -float(a.min()), -TILT[1], -TILT[0], at=t)
-        else:
-            put("wide_contact", None)
+        put("missed_ball", None, why=(ball or {}).get("why") or "ball")
+    # ذراعك فوق ولا على الجنب؟ نأخذ أعلى لحظة حول الضربة. من الجنب ما نفرق بين قدامك وعلى جنبك، ومن قدام وفوق مد الذراع لقدام ينزلها في الصورة
+    side = None         # 0 = فوقك تمام، و90 = على جنبك
+    c = part(-0.12, 0.05, H, LS, RS, most=0.4)
+    s = part(-0.08, 0.08, LS, RS, most=0.3) if ball and ball["v"] == "hit" else None
+    if s:               # مكان الكرة نفسها أدق من اتجاه الذراع
+        m = np.median(s[1][:, [LS, RS], :2].mean(1), 0)
+        side = float(np.degrees(np.arctan2(abs(ball["x"] - m[0]), m[1] - ball["y"])))
+    elif c:
+        side = float(np.degrees(np.arctan2(np.abs(c[1][:, H, 0] - c[1][:, [LS, RS], 0].mean(1)), y(c[1], LS, RS) - c[1][:, H, 1])).min())
+    clear = net not in ("left", "right") and not (high and net == "down")
+    put("wide_contact", -side if clear and side is not None else None, -TILT[1], -TILT[0], at=t, why="hidden" if clear else "view")
     q = part(0.25, 0.7, LS, RS, LH, RH)
     if q:
         u = (q[1][:, [LS, RS], :2].mean(1) - q[1][:, [LH, RH], :2].mean(1))
@@ -133,6 +142,15 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
         put("off_balance", -float(np.median(a)), -TILT[1], -TILT[0], at=q[0][int(a.argmax())])
     else:
         put("off_balance", None, why="hidden" if len(p.t) and p.t[-1] >= t + 0.7 else "short")
+    # رجل مرفوعة فوق ركبة الثانية مدة بعد الضربة. من فوق وورا، الرجل الممدودة لقدام تطلع في الصورة أعلى من حقيقتها، فنطلب فرق أكبر
+    LK, RK = I["left_knee"], I["right_knee"]
+    q = part(0.05, 0.5, LA, RA, LK, RK, most=0.4)
+    if q:
+        d = np.maximum(q[1][:, RK, 1] - q[1][:, LA, 1], q[1][:, LK, 1] - q[1][:, RA, 1]) / h
+        k = max(2, int(np.ceil(0.12 / max(float(np.median(np.diff(q[0]))), 1e-3))))
+        put("one_leg", -float(np.sort(d)[-min(k, len(d))]), -EPS - (0.2 if high else 0.0), EPS, at=q[0][int(d.argmax())])
+    else:
+        put("one_leg", None)
     ux = np.array(NET[net], float)
 
     def moved(a: float, b: float) -> float | None:
@@ -147,6 +165,8 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
         q = part(a, b, LA, RA)
         return None if q is None else float(np.quantile(q[1][:, [LA, RA], 1].max(1), 0.9))
 
+    # كاميرا واطية ورا اللاعب أو قدامه: القرب من الشبكة ما يبان في الصورة
+    flat = net in ("up", "down") and not high
     if net in ("up", "down"):
         A, B, C = stood(-0.45, -0.25), stood(-0.05, 0.12), stood(0.12, 0.45)
         m = (B - A) * ux[1] / h if fixed and A is not None and B is not None else None
@@ -155,10 +175,10 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
             m = -EPS * 1.5
     else:
         m = moved(-0.35, 0.0) if fixed else None
-    put("moving_back", None if m is None else m + EPS, -EPS, 0.0, why="camera" if not fixed else "hidden")
+    put("moving_back", None if m is None or flat else m + EPS, -EPS, 0.0, why="camera" if not fixed else "view" if flat else "hidden")
     end = p.t[-1] - t if len(p.t) else 0.0
     m = moved(0.15, min(1.5, end - 0.1)) if fixed and end >= 1.0 else None
-    put("no_recovery", m, EPS, 2 * EPS, at=t + min(1.0, max(0.0, end)), why="camera" if not fixed else "short" if end < 1.0 else "hidden")
+    put("no_recovery", None if flat else m, EPS, 2 * EPS, at=t + min(1.0, max(0.0, end)), why="camera" if not fixed else "view" if flat else "short" if end < 1.0 else "hidden")
 
     # قياسات بدون حكم
     A = [I[f"{hand}_shoulder"], I[f"{hand}_elbow"], H]
@@ -186,11 +206,11 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
     v = hand_speed(p.cut(t - 0.4, t + 0.3), hand)
     if np.isfinite(v).any():
         values["speed"] = float(np.nanmax(v))
-    return dict(checks=checks, values={k: round(v, 2) for k, v in values.items() if np.isfinite(v)}, tall=round(h, 1))
+    return dict(checks=checks, values={k: round(v, 2) for k, v in values.items() if np.isfinite(v)}, tall=round(h, 1), side=None if side is None else round(side, 1), clear=clear)
 
 
 def kind_of(p: Person, t: float, hand: str) -> str:
-    """فوق الراس أو تحته، هذا كل اللي نقدر نعرفه من الجسم. السماش والبانديخا يفرقهم اللاعب أو المحلل."""
+    """فوق الراس أو تحته، هذا كل اللي نقدر نعرفه من الجسم. السماش والبانديخا تفرقهم name_it."""
     q = p.cut(t - 0.25, t + 0.12)       # أسرع لحظة تجي بعد الضربة، واليد وقتها نزلت
     H, N = _joint("hit_wrist", hand), I["nose"]
     if not len(q.t) or not np.isfinite(q.kps[:, [H, N], 1]).any():
@@ -204,6 +224,39 @@ def kind_of(p: Person, t: float, hand: str) -> str:
         return "low"
     y = q.kps[:, [I["left_shoulder"], I["right_shoulder"]], 1].mean(1) - q.kps[:, H, 1]
     return "unknown" if np.isfinite(y).any() and np.nanmax(y) > EPS * q.tall else "low"
+
+
+def name_it(level: str, side: float | None, clear: bool) -> tuple[str, bool]:
+    """(نوع الضربة، متأكدين؟) من مكان الكرة أو الذراع لحظة الضربة. السماش فوقك، والبانديخا على جنبك.
+    الفولي ما نفرقه عن الضربة الأرضية من الجسم بس، والفيبورا تشبه البانديخا، فالتخمين ينقال إنه تخمين."""
+    if level == "low":
+        return "volley", False
+    if side is None:
+        return "smash", False
+    return "smash" if side <= sum(TILT) / 2 else "bandeja", clear and not TILT[0] <= side <= TILT[1]
+
+
+def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None) -> dict:
+    """نفس measure، بس shot يقدر يكون auto: نعرف النوع أول، وبعدها نحكم بقواعده."""
+    if shot != "auto":
+        return measure(p, t, shot, hand, net, fixed, high, ball) | dict(kind=shot, sure=True, by="you")
+    first = measure(p, t, "smash", hand, net, fixed, high, ball)
+    kind, sure = name_it(kind_of(p, t, hand), first["side"], first["clear"])
+    out = first if kind == "smash" else measure(p, t, kind, hand, net, fixed, high, ball)
+    out["checks"].pop("wide_contact", None)         # النوع نفسه طلع من هالزاوية، فما نحكم عليها مرتين
+    if not sure and kind in OVERHEAD:
+        for k, c in out["checks"].items():
+            if k not in BOTH and k != "missed_ball" and c["v"] != "unknown":
+                c |= dict(v="unknown", why="type")
+    return out | dict(kind=kind, sure=sure, by="app")
+
+
+def groups(A: dict) -> dict[str, list[dict]]:
+    """ضربات المقطع حسب نوعها، والأكثر أول. المقاطع القديمة كلها نوع واحد."""
+    G: dict[str, list[dict]] = {}
+    for s in A["shots"]:
+        G.setdefault(s.get("kind") or A["shot"], []).append(s)
+    return dict(sorted(G.items(), key=lambda g: (-sum(s.get("sure", True) for s in g[1]), -len(g[1]))))
 
 
 def summary(shots: list[dict]) -> dict[str, dict]:

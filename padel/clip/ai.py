@@ -15,6 +15,7 @@ from ..coach.facts import check_text
 from ..coach.images import to_block
 from ..ingest import frames
 from ..storage import MatchFiles
+from . import measure
 from .follow import Person
 
 USD = 0.35                      # أعلى تكلفة لمقطع واحد
@@ -25,7 +26,7 @@ RULES = """You are an expert padel coach reviewing one amateur player's {shot} f
 
 Rules:
 1. Judge only what is visible in the frames. The ball is small and often invisible. If unsure, leave the finding out or set sure=low.
-2. `mistake` must be an id from the list. Never invent one. At most three findings, most important first. No findings is a good answer, but never call the shot good: the ball and the racket are not measured.
+2. `mistake` must be an id from the list. Never invent one. At most three findings, most important first. No findings is a good answer, but never call the shot good: the racket is not measured.
 3. The code measurements are facts. Do not contradict them. Add what they cannot see.
 4. Write no numbers, percentages, angles or speeds in any text.
 5. `story`: two or three short sentences on what happened before the mistake and how it may have led to it. Say "may have", never blame only the last movement.
@@ -93,7 +94,7 @@ def review(files: MatchFiles, A: dict, profile: dict, client=None) -> tuple[dict
     lang = lang if lang in LANG else "ar"
     M = K.mistakes(A["shot"])
     p = Person.load(files.path("person.npz"))
-    pick = sorted(A["shots"], key=lambda s: -s["conf"])[:MOST]
+    pick = sorted(measure.groups(A)[A["shot"]], key=lambda s: -s["conf"])[:MOST]
     data = dict(hand=profile["hand"], net_direction_in_image=A["net"], measurements={f"shot {i}": {k: v["v"] for k, v in s["checks"].items()} for i, s in enumerate(pick, 1)},
                 mistakes=[dict(id=m["id"], name=m["name"]["en"], visible=m["indicator"]["text"]["en"]) for m in M],
                 scenarios=[dict(id=s["id"], situation=s["situation"]["en"], options=[dict(id=o["id"], name=o["name"]["en"]) for o in s["options"]]) for s in K.scenarios(A["shot"])])

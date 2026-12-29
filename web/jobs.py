@@ -164,7 +164,7 @@ class Worker:
         for q in [*files.dir.glob("fix-*.mp4"), *files.dir.glob("vs-*.mp4")]:
             q.unlink()
         A = clip_run.analyze(files, p, m["context"], m["setup"], self.vision, lambda s, q: tick(s, q, 0, 0.7))
-        past = [r for c in self.db.matches(owner, m["player_id"], "clip") if c["id"] != mid and c["status"] == "done" and c["created_at"] < m["created_at"] and c["summary"]["shot"] == A["shot"]
+        past = [r for c in self.db.matches(owner, m["player_id"], "clip") if c["id"] != mid and c["status"] == "done" and c["created_at"] < m["created_at"]
                 and (r := MatchFiles(owner, c["id"], self.db.path.parent).read_json("report.json"))]
         n = time.localtime()
         left = config.MONTH_USD - self.db.spent(time.mktime((n.tm_year, n.tm_mon, 1, 0, 0, 0, 0, 0, -1)))["usd"]

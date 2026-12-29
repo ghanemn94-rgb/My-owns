@@ -10,9 +10,12 @@ LAST = 5            # نحكم على آخر 5 مقاطع لكل ضربة، وا
 
 def summarize(A: dict, r: dict) -> dict:
     """اللي ينحفظ مع المقطع في القاعدة، ويكفي لكل الصفحات."""
-    V = {k: [s["values"][k] for s in A["shots"] if s["values"].get(k) is not None] for k in {k for s in A["shots"] for k in s["values"]}}
-    return dict(kind="clip", shot=A["shot"], net=A["net"], hand=A["hand"], fixed=A["fixed"], fps=A["fps"], n=len(A["shots"]), best=(r.get("film") or {}).get("shot") or A["shots"][0]["id"],
-                checks={k: {x: c[x] for x in ("v", "ok", "issue", "seen", "why")} for k, c in A["summary"].items()}, priorities=[dict(mistake=p["mistake"], key=p["key"], sure=p["sure"]) for p in r["priorities"]],
+    from .clip.measure import groups
+
+    S = groups(A)[A["shot"]]         # النوع الأكثر في المقطع. الباقي في التقرير بس
+    V = {k: [s["values"][k] for s in S if s["values"].get(k) is not None] for k in {k for s in S for k in s["values"]}}
+    return dict(kind="clip", shot=A["shot"], net=A["net"], hand=A["hand"], fixed=A["fixed"], fps=A["fps"], n=len(S), best=(r.get("film") or {}).get("shot") or A["shots"][0]["id"],
+                checks={k: {x: c[x] for x in ("v", "ok", "issue", "seen", "why")} for k, c in A["summary"].items()}, priorities=[dict(mistake=p["mistake"], key=p["key"], sure=p["sure"]) for p in r["priorities"] if p.get("shot", A["shot"]) == A["shot"]],
                 values={k: round(sorted(v)[len(v) // 2], 2) for k, v in V.items()}, ai=r["ai"], cost=r["cost"])
 
 

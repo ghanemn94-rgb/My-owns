@@ -29,7 +29,7 @@ if (go) {
   $('mark').onclick = () => { v.pause(); key = want ?? v.currentTime; mark(); };
   un.onclick = () => { key = null; mark(); };
   mark(); ready();
-  go.onclick = () => send(`/c/${D.id}/setup`, JSON.stringify({ tap, key, net: net(), shot: document.querySelector('input[name=shot]:checked').value }), go);
+  go.onclick = () => send(`/c/${D.id}/setup`, JSON.stringify({ tap, key, net: net() }), go);
 } else {
   let a = 0, b = Math.min(D.duration, D.max);
   const A = $('cutA'), B = $('cutB'), cut = $('cut'), put = () => { A.querySelector('bdi').textContent = show(a); B.querySelector('bdi').textContent = show(b); cut.disabled = b - a < D.min || b - a > D.max + 0.01; };
