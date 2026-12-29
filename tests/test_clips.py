@@ -118,6 +118,56 @@ def test_a_silent_move_does_not_hide_a_shot_with_sound():
     assert any(s["sound"] and abs(s["t"] - 4.0) < 0.2 for s in got)
 
 
+def _swing(path, fps=25.0):
+    """path: [(الوقت، ارتفاع الرسغ)] والكتف على 30 والأنف على 0."""
+    p, w = _arm([], fps=fps, dur=4.0)
+    p.kps[:, w, 1] = np.interp(p.t, *zip(*path))
+    return p
+
+
+# مثل ما شفناها في مقاطع حقيقية: اليد أعلى شي عند الضربة، وأسرع شي بعدها وهي نازلة
+SMASH = [(0, 60), (1.6, 60), (1.8, -50), (2.0, -50), (2.2, 100), (4, 100)]
+
+
+def test_overhead_is_found_when_the_hand_is_fastest_after_contact():
+    from padel.clip import measure, moment
+    p = _swing(SMASH)
+    s = moment.swings(p, "right", np.zeros(0))
+    t = max(s, key=lambda q: q["speed"])["t"]
+    assert t > 2.02 and measure.kind_of(p, t, "right") == "overhead"
+    assert abs(moment.contact(p, "right", t, np.zeros(0), over=True)["t"] - 2.0) <= 0.05
+
+
+def test_late_sound_does_not_move_the_contact():
+    from padel.clip import moment
+    p = _swing(SMASH)
+    c = moment.contact(p, "right", 2.1, np.array([2.12]), over=True)
+    assert abs(c["t"] - 2.0) <= 0.05 and c["how"] == "motion"
+    c = moment.contact(p, "right", 2.1, np.array([2.03]), over=True)
+    assert abs(c["t"] - 2.0) <= 0.05 and c["how"] == "sound"
+
+
+def test_a_ground_shot_that_finishes_high_is_not_an_overhead():
+    from padel.clip import measure
+    assert measure.kind_of(_swing([(0, 80), (1.9, 95), (2.0, 60), (2.1, 5), (4, 5)]), 2.0, "right") == "low"
+    assert measure.kind_of(_swing([(0, 40), (1.8, 15), (2.0, 15), (2.1, 60), (4, 60)]), 2.0, "right") == "unknown"
+
+
+def test_high_camera_is_noticed_and_height_is_not_judged():
+    from padel.clip import camera, measure
+    size = (1280, 720)
+    def people(eye):        # أشخاص على أبعاد مختلفة قدام كاميرا ارتفاعها eye بطول الشخص
+        h = np.linspace(80, 330, 60)
+        foot = 60 + eye * h
+        return [(i / 10, np.array([[600, f - q, 600 + q / 3, f]]), None) for i, (q, f) in enumerate(zip(h, foot))]
+    assert camera.height(people(1.0), size) == pytest.approx(1.0, abs=0.05)
+    assert camera.height(people(1.8), size) == pytest.approx(1.8, abs=0.05) and 1.8 > camera.HIGH
+    assert camera.height([(i / 10, np.array([[600, 300, 700, 600]]), None) for i in range(60)], size) is None
+    m = measure.measure(_swing(SMASH), 2.0, "smash", "right", "up", True, high=True)
+    assert m["checks"]["low_contact"]["v"] == "unknown" and m["checks"]["low_contact"]["why"] == "high_view" and "contact_h" not in m["values"]
+    assert measure.measure(_swing(SMASH), 2.0, "smash", "right", "up", True)["checks"]["low_contact"]["v"] == "ok"
+
+
 def test_length_limits_and_trim(tmp_path):
     f = MatchFiles("local", "x", tmp_path).ensure()
     with pytest.raises(ingest.BadVideo):

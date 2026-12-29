@@ -42,8 +42,8 @@ def joints_of(key: str, hand: str) -> list[int]:
     return [_joint(j, hand) for j in INDICATORS[key]["joints"]]
 
 
-def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool) -> dict:
-    """يرجع {checks: {المؤشر: {v: ok|issue|unknown, why, t}}, values: {القياس: رقم}, tall}."""
+def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False) -> dict:
+    """high: الكاميرا عالية، فالارتفاع في الصورة مو الارتفاع الحقيقي. يرجع {checks: {المؤشر: {v: ok|issue|unknown, why, t}}, values: {القياس: رقم}, tall}."""
     h = p.cut(t - 1.5, t + 1.5).tall
     checks: dict[str, dict] = {}
     values: dict[str, float] = {}
@@ -101,7 +101,7 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool) ->
 
     # الضربة
     c = part(-0.05, 0.05, H, N)
-    put("low_contact", float(np.median(c[1][:, N, 1] - c[1][:, H, 1]) / h) if c else None, 0.0, HEAD + EPS)
+    put("low_contact", float(np.median(c[1][:, N, 1] - c[1][:, H, 1]) / h) if c and not high else None, 0.0, HEAD + EPS, why="high_view" if high else "hidden")
     ux = np.array(NET[net], float)
 
     def moved(a: float, b: float) -> float | None:
@@ -121,7 +121,8 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool) ->
     A = [I[f"{hand}_shoulder"], I[f"{hand}_elbow"], H]
     if c := part(-0.05, 0.05, *A, LA, RA):
         K = np.median(c[1], 0)
-        values["contact_h"] = float((K[[LA, RA], 1].max() - K[H, 1]) / h)
+        if not high:
+            values["contact_h"] = float((K[[LA, RA], 1].max() - K[H, 1]) / h)
         values["elbow_deg"] = _angle(*(K[j, :2] for j in A))
     if c := part(-0.05, 0.05, LS, RS, LH, RH):
         K = np.median(c[1], 0)[:, :2]
@@ -147,11 +148,19 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool) ->
 
 def kind_of(p: Person, t: float, hand: str) -> str:
     """فوق الراس أو تحته، هذا كل اللي نقدر نعرفه من الجسم. السماش والبانديخا يفرقهم اللاعب أو المحلل."""
-    q = p.cut(t - 0.12, t + 0.12)
+    q = p.cut(t - 0.25, t + 0.12)       # أسرع لحظة تجي بعد الضربة، واليد وقتها نزلت
     H, N = _joint("hit_wrist", hand), I["nose"]
     if not len(q.t) or not np.isfinite(q.kps[:, [H, N], 1]).any():
         return "unknown"
-    return "overhead" if np.nanmax(q.kps[:, N, 1] - q.kps[:, H, 1]) > EPS * q.tall else "low"
+    if np.nanmax(q.kps[:, N, 1] - q.kps[:, H, 1]) > EPS * q.tall:
+        return "overhead"
+    # فوق الكتف وتحت الراس: بانديخا أو فولي عالي أو تصوير من فوق. ما نقدر نجزم.
+    # نشوف قبل أسرع لحظة بس، لأن الضربة العادية ترفع اليد بعدها
+    q = q.cut(t - 0.25, t + 0.001)
+    if not len(q.t):
+        return "low"
+    y = q.kps[:, [I["left_shoulder"], I["right_shoulder"]], 1].mean(1) - q.kps[:, H, 1]
+    return "unknown" if np.isfinite(y).any() and np.nanmax(y) > EPS * q.tall else "low"
 
 
 def summary(shots: list[dict]) -> dict[str, dict]:

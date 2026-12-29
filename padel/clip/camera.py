@@ -19,6 +19,7 @@ TIPS = {
     "steady": dict(ar=("ثبات الجوال", "الكاميرا تتحرك، فما نقدر نحكم على حركة رجولك. حط الجوال على حامل."), en=("Steadiness", "The camera moves, so we cannot judge your footwork. Put the phone on a stand.")),
     "sharp": dict(ar=("وضوح الصورة", "الصورة مو حادة. نظف العدسة واضغط على اللاعب عشان يثبت الفوكس."), en=("Sharpness", "The picture is soft. Clean the lens and tap the player to lock focus.")),
     "fps": dict(ar=("عدد اللقطات", "صوّر على 60 لقطة بالثانية. الضربة سريعة، و30 تفوّت لحظتها."), en=("Frame rate", "Film at 60 frames per second. A shot is fast and 30 can miss the moment.")),
+    "height": dict(ar=("ارتفاع الكاميرا", "الكاميرا عالية، فما نقدر نحكم على ارتفاع ضربتك. حط الجوال على حامل بارتفاع صدرك تقريبًا."), en=("Camera height", "The camera is high up, so we cannot judge how high you hit the ball. Put the phone on a stand at about chest height.")),
     "size": dict(ar=("قربك من الكاميرا", "أنت صغير في الصورة. قرّب الجوال أو كبّر التصوير."), en=("Distance", "You are small in the picture. Move the phone closer or zoom in.")),
     "frame": dict(ar=("جسمك كامل في الصورة", "جزء من جسمك طالع برا الصورة. خل مسافة فوق راسك وتحت رجولك."), en=("Whole body in frame", "Part of your body leaves the picture. Leave space above your head and below your feet.")),
 }
@@ -40,6 +41,26 @@ def inspect(video: Path, info: Info, source_fps: float, n: int = 20) -> dict:
     fixed = bool(moved.mean() < 0.15 and not nudged)
     ok = dict(light=v["light"] >= 55, glare=v["glare"] < 12, steady=fixed, sharp=v["sharp"] >= 25, fps=v["fps"] >= 49)
     return dict(fixed=fixed, checks=[dict(key=k, ok=bool(ok[k]), value=round(v[k], 1)) for k in ok])
+
+
+HIGH = 1.4              # الكاميرا أعلى من طول اللاعب ونص تقريبًا
+
+
+def height(D: list, size: tuple[int, int]) -> float | None:
+    """ارتفاع الكاميرا بطول الشخص: 1 يعني بمستوى الراس. من كل الناس في الصورة: كل ما كبر الواحد نزلت رجوله،
+    وسرعة هالعلاقة هي ارتفاع الكاميرا. None إذا كلهم على نفس البعد، فما فيه شي نقارن به."""
+    B = np.vstack([np.zeros((0, 4))] + [b[:, :4] for _, b, _ in D if len(b)])
+    B = B[(B[:, 3] < size[1] - 6) & (B[:, 1] > 4) & (B[:, 0] > 4) & (B[:, 2] < size[0] - 4)]
+    h, foot = B[:, 3] - B[:, 1], B[:, 3]
+    if len(B) < 40:
+        return None
+    r = np.random.default_rng(0)
+    i, j = r.integers(0, len(B), (2, 20000))
+    m = np.abs(foot[i] - foot[j]) > 0.08 * size[1]
+    if m.mean() < 0.1:
+        return None
+    slope = float(np.median((h[i] - h[j])[m] / (foot[i] - foot[j])[m]))
+    return round(1 / slope, 2) if 0.2 < slope < 5 else None
 
 
 def player(p: Person, size: tuple[int, int]) -> list[dict]:

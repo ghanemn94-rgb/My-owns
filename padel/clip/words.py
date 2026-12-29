@@ -24,6 +24,7 @@ CHECK = {
 WHY = {      # ليش ما قدرنا نحكم
     "hidden": dict(ar="المفاصل ما كانت باينة", en="the joints were not visible"), "far": dict(ar="أنت بعيد وصغير في الصورة", en="you are far away and small in the picture"),
     "close": dict(ar="قريب من الحد، وما نبي نخمن", en="it was too close to call"), "camera": dict(ar="الكاميرا تتحرك", en="the camera moves"),
+    "high_view": dict(ar="الكاميرا عالية، فالارتفاع ما يبان صح", en="the camera is high up, so height does not show correctly"),
     "view": dict(ar="زاوية التصوير من الجنب ما تبينه", en="a side view does not show it"), "short": dict(ar="المقطع انتهى قبل ما نشوف", en="the clip ended too early"),
     "ref": dict(ar="ما شفناك مواجه للكاميرا عشان نقارن", en="we never saw you face the camera to compare"), "high_ball": dict(ar="الكرة كانت عالية، فرفع اليد طبيعي", en="the ball was high, so a high hand is normal"),
 }

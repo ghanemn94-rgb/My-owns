@@ -7,7 +7,8 @@ import numpy as np
 from ..tracks import I
 from .follow import Person
 
-NEAR_SOUND_S = 0.15
+NEAR_SOUND_S = 0.15    # حركة جنبها صوت
+SAME_S = 0.05           # الصوت والحركة نفس اللحظة. جربناها على مقاطع حقيقية صوتها متأخر 0.12 ثانية عن الصورة
 MIN_SWING = 1.5        # طول/ث. أقل منها مشي أو رفع يد
 SEEN = 0.4             # ثقة الرسغ. السرعة فرق بين لقطتين، فلازم الثنتين باينين
 
@@ -45,16 +46,29 @@ def swings(p: Person, hand: str, sounds: np.ndarray, most: int = 6) -> list[dict
     return sorted(pick[:most], key=lambda q: q["t"])
 
 
-def contact(p: Person, hand: str, near: float, sounds: np.ndarray, exact: bool = False) -> dict:
-    """لحظة الضربة بالضبط حول near. exact: اللاعب وقف على اللقطة بنفسه."""
+def _reach(p: Person, hand: str, i: int) -> int:
+    """فوق الراس، أسرع حركة لليد تجي بعد الضربة وهي نازلة. الضربة قبلها: آخر لقطة واليد في أعلى مكان."""
+    w = p.kps[:, I[f"{hand}_wrist"]]
+    up = (p.kps[:, [I["left_shoulder"], I["right_shoulder"]], 1].mean(1) - w[:, 1]) / p.tall
+    ok = (p.t >= p.t[i] - 0.3) & (p.t <= p.t[i] + 0.1) & (np.nan_to_num(w[:, 2]) > SEEN) & np.isfinite(up)
+    if not ok.any() or up[ok].max() <= 0:
+        return i
+    return int(np.flatnonzero(ok & (up >= up[ok].max() - 0.015))[-1])
+
+
+def contact(p: Person, hand: str, near: float, sounds: np.ndarray, exact: bool = False, over: bool = False) -> dict:
+    """لحظة الضربة بالضبط حول near. exact: اللاعب وقف على اللقطة بنفسه. over: ضربة فوق الراس."""
     if exact:
         return dict(t=float(near), how="you", conf=0.95)
     v = np.where(np.abs(p.t - near) <= 0.35, np.nan_to_num(hand_speed(p, hand), nan=0.0), 0.0)
     if not len(v) or v.max() <= 0:
         return dict(t=float(near), how="guess", conf=0.2)
-    t = float(p.t[int(v.argmax())])
+    i = int(v.argmax())
+    if over:
+        i = _reach(p, hand, i)
+    t = float(p.t[i])
     if len(sounds):
         s = float(sounds[int(np.abs(sounds - t).argmin())])
-        if abs(s - t) <= NEAR_SOUND_S:
-            return dict(t=s, how="sound", conf=0.85)
+        if abs(s - t) <= SAME_S:       # الصوت يوصل بعد الضربة، ما يسبقها
+            return dict(t=min(t, s), how="sound", conf=0.85)
     return dict(t=t, how="motion", conf=0.55)

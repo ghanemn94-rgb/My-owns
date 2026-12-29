@@ -20,6 +20,7 @@ from .follow import BASE_FPS, FAST_FPS, Person, follow, merge, people, poses
 Tick = Callable[[str, float], None]
 MIN_S, MAX_S, LONG_S = 2.0, 60.0, 900.0
 SHOTS = ("smash", "bandeja", "volley")
+MOST = 6                # أكثر عدد ضربات في المقطع
 WIN = 1.6               # ثانية قبل الضربة وبعدها بكل اللقطات
 
 
@@ -81,16 +82,20 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     T, B, mixed = got
     base = poses(video, vis, T, B, 0.0, dur, min(BASE_FPS, view["fps"]), lambda p: tick("نرسم حركة جسمك", 0.4 + 0.25 * p))
 
+    eye = camera.height(D, size) if view["fixed"] else None
+    high = eye is not None and eye > camera.HIGH
+
     tick("ندور على الضربة", 0.66)
     on, _ = audio.onsets(ingest.load_audio(video))
     key, drop = setup.get("key"), setup.get("drop") or []
     if key is not None:
         near = [key]
     else:
-        cand = [s for s in moment.swings(base, hand, on) if all(abs(s["t"] - d) > 0.6 for d in drop)]
+        cand = [s for s in moment.swings(base, hand, on, 40) if all(abs(s["t"] - d) > 0.6 for d in drop)]
         # نحكم على نفس نوع الضربة بس: اللي فوق الراس مع اللي فوق الراس
         want = "low" if shot == "volley" else "overhead"
-        near = [s["t"] for s in cand if measure.kind_of(base, s["t"], hand) in (want, "unknown")]
+        cand = [s for s in cand if measure.kind_of(base, s["t"], hand) in (want, "unknown")]
+        near = sorted(s["t"] for s in sorted(cand, key=lambda s: (-s["sound"], -s["speed"]))[:MOST])
     if not near:
         raise ingest.BadVideo("ما لقينا الضربة لحالنا. حدد لحظة الضربة بنفسك، وتأكد إن نوع الضربة صح.")
     fast = []
@@ -101,10 +106,10 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
 
     S = []
     for t, f in zip(near, fast):
-        c = moment.contact(f, hand, t, on, bool(setup.get("exact")) and key is not None)
-        S.append(dict(id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.measure(f, c["t"], shot, hand, net, view["fixed"]))
+        c = moment.contact(f, hand, t, on, bool(setup.get("exact")) and key is not None, shot in measure.OVERHEAD)
+        S.append(dict(id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.measure(f, c["t"], shot, hand, net, view["fixed"], high))
     seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0
-    out = dict(kind="clip", shot=shot, net=net, hand=hand, size=list(size), duration=dur, fps=view["fps"], shots=S, summary=measure.summary(S), camera=view["checks"] + camera.player(person, size),
+    out = dict(kind="clip", shot=shot, net=net, hand=hand, size=list(size), duration=dur, fps=view["fps"], shots=S, summary=measure.summary(S), camera=view["checks"] + camera.player(person, size) + ([dict(key="height", ok=not high, value=eye)] if eye is not None else []),
                seen=round(seen, 2), mixed=round(mixed, 2), fixed=view["fixed"], others=max((len(b) for _, b, _ in D), default=1), seconds=round(time.time() - began, 1))
     files.write_json("clip.json", out)
     tick("خلصنا القياس", 1.0)

@@ -210,7 +210,8 @@ def stops(A: dict, r: dict, sid: str, lang: str) -> list[dict]:
 def pick(A: dict, r: dict) -> str:
     """الضربة اللي توضح أكثر الملاحظات، وإذا ما فيه فأوضحها."""
     n = lambda s: sum(s["id"] in i["refs"] for i in r["priorities"])
-    return max(A["shots"], key=lambda s: (n(s), s["conf"]))["id"]
+    good = lambda s: sum(s["id"] in g["refs"] and not g.get("mixed") for g in r["strengths"])      # إذا ما فيه ملاحظة، الضربة اللي بان فيها أكثر
+    return max(A["shots"], key=lambda s: (n(s), good(s), s["conf"]))["id"]
 
 
 def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = lambda p: None, lang: str | None = None) -> dict | None:
