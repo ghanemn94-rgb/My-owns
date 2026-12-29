@@ -11,7 +11,7 @@
 | 7 | Slow-down counters are in memory | Reset on restart, one server only | Store them when there are two servers | P2 |
 | 8 | Guardian agreement now stored with date and wording version, from migration 3 on | Earlier agreements have no date | Ask again at the next edit | P2 |
 | 9 | Consent wording version is `TERMS` in `padel/config.py` | Someone must change it when the text changes | Checklist before a release | P2 |
-| 10 | Full-match pages are Arabic only | English users see Arabic | Translate | P1 |
+| 10 | Match reports are stored in Arabic and translated when shown (`padel/lang.py`). The match coach video speaks Arabic only | A new fixed sentence needs a line there | `tests/test_english.py` catches most gaps | P2 |
 | 11 | Code comments are Arabic, documents English | Slower for new developers | Keep; explained in CLAUDE.md | – |
 | 12 | Model weight and dataset licences | Cannot sell before a legal check. Pro reference figures come from PadelTracker100 | Legal view | P0 before sale |
 | 13 | Public repository | Business logic is visible | Owner to decide on private | P1 |

@@ -13,13 +13,13 @@ Readiness columns: yes, part, no, or – when it does not apply.
 | 10.3 Technique analysis | IU | yes | part | yes | part | Real accuracy. Racket and ball not seen. Volley and bandeja have few measurable checks | Label 30 clips and measure | P0 | Real clips | See [AI_PIPELINE.md](AI_PIPELINE.md#evaluation) |
 | 10.4 Root cause | IU | yes | part | yes | part | Live AI run | Run 10 clips with a key | P0 | API key | No made-up claim in 10 reports |
 | 10.5 What If | P | yes | part | yes | yes | Drawn on a court diagram, not over the player's video | Overlay later | P1 | 10.4 | Shows real choice, options, trade-off |
-| 10.6 Correction video | P | yes | – | yes | yes | Voice-over. Reference clip | Add voice, film references | P1 | Filming | Plays on iPhone, text readable, voice matches text |
+| 10.6 Correction video | P | yes | – | yes | yes | Reference clip | Film references | P1 | Filming | Plays on iPhone, text readable, voice matches text |
 | 10.7 Player DNA | WV | yes | – | yes | yes | Tactical tendencies from clips | Wait for more shots | P1 | 10.3 | Every line opens its proof |
 | 10.8 Training plan | WV | yes | – | yes | yes | Demonstration video for drills | Film | P1 | Filming | Plan changes after a new clip and after the log |
 | 10.9 AI coach | IU | yes | yes | yes | part | Live run in Arabic and English | 20 test questions | P0 | API key | 20 of 20 use only the player's data |
 | 10.10 Progress loop | WV | yes | – | yes | yes | Real before and after | Pilot | P0 | Real clips | Refuses to compare different angles |
 | Accounts | WV | yes | – | yes | yes | Password reset by email | Add with hosting | P0 | Email service | Reset works |
-| English and Arabic | P | yes | yes | yes | yes | Full-match pages are Arabic only | Translate | P1 | – | No Arabic in English mode |
+| English and Arabic | P | yes | yes | yes | yes | Coach voice for full matches is Arabic only | Extend | P1 | – | No Arabic in English mode |
 | Privacy controls | P | yes | – | part | yes | Automatic deletion, face blur, audit log | Build | P0 | – | See [PRIVACY.md](PRIVACY.md) |
 | Hosting | M | no | – | – | no | Everything | Needs approval | P0 | Money | Outside user can sign up on HTTPS |
 | Content admin | M | no | – | no | no | Everything | After first filmed clips | P2 | Filming | Upload, tag, approve |

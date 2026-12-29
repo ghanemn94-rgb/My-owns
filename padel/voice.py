@@ -1,4 +1,4 @@
-"""صوت الكوتش: نموذج عربي يشتغل على المعالج، بدون نت بعد أول تنزيل. الترخيص OpenRAIL-M: لازم نوضح إن الصوت آلي."""
+"""صوت الكوتش: نموذج عربي وإنجليزي يشتغل على المعالج، بدون نت بعد أول تنزيل. الترخيص OpenRAIL-M: لازم نوضح إن الصوت آلي."""
 
 from __future__ import annotations
 
@@ -24,10 +24,10 @@ def _load():
     return _engine
 
 
-def speak(text: str, voice: str | None = None) -> np.ndarray:
+def speak(text: str, voice: str | None = None, lang: str = "ar") -> np.ndarray:
     """صوت أحادي بين -1 و1 على 44100."""
     e = _load()
-    w, _ = e.synthesize(text, voice_style=e.get_voice_style(voice or os.environ.get("PADEL_VOICE") or VOICE), total_steps=10, speed=1.0, lang="ar")
+    w, _ = e.synthesize(text, voice_style=e.get_voice_style(voice or os.environ.get("PADEL_VOICE") or VOICE), total_steps=10, speed=1.0, lang=lang)
     x = np.asarray(w, np.float32).reshape(-1)
     loud = np.flatnonzero(np.abs(x) > 0.01)
     return x[max(0, loud[0] - 1500): loud[-1] + 3000] if len(loud) else x

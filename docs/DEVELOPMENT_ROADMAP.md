@@ -15,10 +15,8 @@
 
 ## P1 backlog
 
-- Voice-over in the correction film (local voice, no fee).
 - Filmed drills for the three shots.
 - What If drawn over the player's own video.
-- English for full-match pages.
 - Cost page and alert.
 - Tests on every push.
 

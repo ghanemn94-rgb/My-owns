@@ -98,7 +98,7 @@ flowchart TB
 | Storage | Language and session cookies only. No video is kept in the browser. |
 | Security | Content-Security-Policy, same-origin check on every change, HttpOnly session cookie. |
 | Cost | SAR 0. Stores later: Apple about USD 99 a year, Google about USD 25 once (third-party figures). |
-| Missing | Full-match pages in English. Push notices. |
+| Missing | Push notices. |
 | Priority | P1. |
 | Tests | Chromium at iPhone size passed. **No real iPhone or Android phone tried.** |
 
@@ -254,8 +254,8 @@ flowchart LR
 | Components | `padel/clip/show.py`, the talking coach in `padel/talkvideo.py`. |
 | Security | Films belong to one player and are deleted with the clip. |
 | Cost | SAR 0 per film beyond CPU, about 7 s for a short clip. |
-| Missing | Voice-over in the clip film. Filmed drills. Content admin page. |
-| Priority | P1 voice-over, P1 filming, P2 admin page. |
+| Missing | Filmed drills. Content admin page. |
+| Priority | P1 filming, P2 admin page. |
 | Tests | Film has the right length and size and opens. |
 
 ## 10. Agent orchestration

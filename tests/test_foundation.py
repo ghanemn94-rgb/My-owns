@@ -45,7 +45,7 @@ def test_only_three_required_questions():
 
 def test_questions_match_models():
     assert {q["key"] for q in PLAYER_QUESTIONS} == set(Profile.model_fields)
-    assert {q["key"] for q in MATCH_QUESTIONS} | {"consent"} == set(MatchContext.model_fields)
+    assert {q["key"] for q in MATCH_QUESTIONS} | {"consent", "lang"} == set(MatchContext.model_fields)
 
 
 def test_owner_isolation_and_full_delete():

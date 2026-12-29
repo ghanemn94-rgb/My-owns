@@ -5,7 +5,10 @@
 
 from __future__ import annotations
 
+import logging
+import os
 import subprocess
+import wave
 from pathlib import Path
 from typing import Callable
 
@@ -14,7 +17,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from .. import knowledge as K
-from ..ingest import frames
+from .. import voice
+from ..coach.talk import spoken
+from ..ingest import frames, probe
 from ..storage import MatchFiles
 from ..tracks import I
 from . import words
@@ -29,7 +34,8 @@ BONES = [("left_shoulder", "right_shoulder"), ("left_hip", "right_hip"), ("left_
         [(f"{s}_{a}", f"{s}_{b}") for s in ("left", "right") for a, b in (("shoulder", "elbow"), ("elbow", "wrist"), ("hip", "knee"), ("knee", "ankle"))]
 UP, DOWN = (0, -1), (0, 1)
 ARROW = {"no_free_hand": UP, "low_contact": UP, "hand_low_ready": UP, "high_backswing": DOWN, "moving_back": "net", "no_recovery": "net"}
-SAY = {"play": dict(ar="ضربتك بسرعتها", en="Your shot at full speed"), "slow": dict(ar="نفسها ببطء", en="The same shot, slowly"), "hit": dict(ar="لحظة الضربة", en="Contact"),
+log = logging.getLogger(__name__)
+SAY = {"voice": dict(ar="الشرح بصوت آلي", en="Explained by an AI voice"), "play": dict(ar="ضربتك بسرعتها", en="Your shot at full speed"), "slow": dict(ar="نفسها ببطء", en="The same shot, slowly"), "hit": dict(ar="لحظة الضربة", en="Contact"),
        "good": dict(ar="هذي حلوة، كمّل عليها", en="This is good, keep it"), "fix": dict(ar="المرة الجاية", en="Next time"), "guess": dict(ar="لحظة الضربة تقريبًا", en="Contact, roughly")}
 
 
@@ -192,6 +198,43 @@ def _write(dst: Path, size: tuple[int, int], plan, n: int, tick: Callable[[float
         tmp.unlink(missing_ok=True)
 
 
+def _speech(S: list[dict], lang: str) -> bool:
+    """يقرأ الملاحظة بصوت آلي على جهازنا، ويطوّل الوقفة لين يخلص الكلام. لو ما اشتغل الصوت، الفيديو يطلع بدونه."""
+    if os.environ.get("PADEL_FILM_VOICE", "1") == "0":
+        return False
+    try:
+        for x in S:
+            if x["key"] or x["body"]:
+                text = f"{x['head'].rstrip('. ')}. {x['body']}"
+                x["wav"] = voice.speak(spoken(text) if lang == "ar" else text, lang=lang)
+                x["hold"] = max(x["hold"], len(x["wav"]) / voice.RATE + 0.6)
+    except Exception:
+        log.exception("ما اشتغل صوت فيديو التصحيح")
+        for x in S:
+            x.pop("wav", None)
+    return any("wav" in x for x in S)
+
+
+def _narrate(q: Path, lines: list[tuple[float, np.ndarray]]) -> None:
+    """يحط الكلام فوق صوت المقطع. الصورة ما تنعاد."""
+    info = probe(q)
+    X = np.zeros(int(info.duration * voice.RATE) + 1, np.float32)
+    for at, w in lines:
+        i = int(at * voice.RATE)
+        w = w[:max(0, len(X) - i)]
+        X[i:i + len(w)] += w
+    snd, out = q.with_suffix(".voice.wav"), q.with_suffix(".voice.mp4")
+    try:
+        with wave.open(str(snd), "wb") as f:
+            f.setnchannels(1), f.setsampwidth(2), f.setframerate(voice.RATE)
+            f.writeframes((np.clip(X, -1, 1) * 32767).astype("<i2").tobytes())
+        mix = ["-filter_complex", "[0:a][1:a]amix=inputs=2:duration=longest:normalize=0[a]", "-map", "0:v", "-map", "[a]"] if info.has_audio else ["-map", "0:v", "-map", "1:a"]
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(q), "-i", str(snd), *mix, "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-t", f"{info.duration:.3f}", "-movflags", "+faststart", str(out)], check=True)
+        out.replace(q)
+    finally:
+        snd.unlink(missing_ok=True), out.unlink(missing_ok=True)
+
+
 def stops(A: dict, r: dict, sid: str, lang: str) -> list[dict]:
     """وين نوقف في هالضربة، ووش نقول."""
     s = next(x for x in A["shots"] if x["id"] == sid)
@@ -225,6 +268,7 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
     except LookupError:
         return None
     pen, S = Pen(lang, 720 if size[1] > size[0] else 900), stops(A, r, sid, lang)
+    said, lines = _speech(S, lang), []
     fast = [("play", t) for t in np.arange(sc.a, sc.b, 1 / FPS)]
     plan: list[tuple] = list(fast)
     at = sc.a
@@ -232,6 +276,8 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
         end = min(x["t"], sc.b) if x else sc.b
         plan += [("slow", t) for t in np.arange(at, end, SLOW / FPS)]
         if x:
+            if "wav" in x:
+                lines.append((len(plan) / FPS + 0.2, x["wav"]))
             m = int(x["hold"] * FPS)
             plan += [("stop", end, x, min(1.0, (i + 1) / 8)) for i in range(m)]
         at = max(at, end)
@@ -245,7 +291,7 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
             else:
                 im = sc.frame(q[1])
             if q[0] == "play":
-                yield pen.panel(im, SAY["play"][lang])
+                yield pen.panel(im, SAY["play"][lang], SAY["voice"][lang] if said else "")
             elif q[0] == "slow":
                 yield pen.panel(sc.bones(im, q[1]), SAY["slow"][lang])
             else:
@@ -258,9 +304,15 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
                 yield pen.panel(im, x["head"], x["body"])
 
     _write(files.path(f"fix-{lang}.mp4"), size, draw(), len(plan), tick, (files.path("video.mp4"), sc.a, sc.b - sc.a, 0.0))
+    if lines:
+        try:
+            _narrate(files.path(f"fix-{lang}.mp4"), lines)
+        except (subprocess.CalledProcessError, OSError):
+            log.exception("ما انضاف الصوت، والفيديو طلع بدونه")
+            said = False
     im = sc.bones(sc.frame(s["t"]), s["t"])
     cv2.imwrite(str(files.path("poster.jpg")), im, [cv2.IMWRITE_JPEG_QUALITY, 86])
-    return dict(shot=sid, s=round(len(plan) / FPS, 1), size=list(size), stops=len(S) - 1)
+    return dict(shot=sid, s=round(len(plan) / FPS, 1), size=list(size), stops=len(S) - 1, voice=said)
 
 
 def versus(a: tuple[MatchFiles, dict, str], b: tuple[MatchFiles, dict, str], dst: Path, lang: str, names: tuple[str, str]) -> Path:

@@ -18,7 +18,7 @@ python tools/economics.py   # cost tables
 - `padel/clip/`: one short shot. `padel/pipeline.py` and the rest of `padel/`: full matches.
 - `padel/knowledge/kb.json`: built elsewhere from the coaching files. Do not edit by hand.
 - `padel/dna.py`, `padel/training.py`: profile and plan. `padel/coach/`: AI text and chats.
-- `web/`: pages. `web/i18n.py`: English and Arabic. Code comments are in Arabic.
+- `web/`: pages. `padel/lang.py` (match reports) and `web/i18n.py`: English and Arabic. Code comments are in Arabic.
 
 ## Rules
 

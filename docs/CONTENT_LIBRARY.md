@@ -21,7 +21,7 @@ One for each of the 5 techniques and 18 drills in the knowledge base. Slots are 
 | Kind | State |
 |---|---|
 | Real demonstrations | Missing. We link to coaches' own channels and never copy them |
-| Correction from the player's clip | Works. No voice-over yet |
+| Correction from the player's clip | Works, with a local AI voice on each note |
 | 2D diagrams | Works for What If. 3D later |
 | AI-generated | Off. Not used as a technique reference |
 

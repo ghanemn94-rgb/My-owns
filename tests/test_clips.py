@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from padel import config, dna, ingest, knowledge as K, training
-from padel.clip import ai, camera, run, words
+from padel.clip import ai, camera, run, show, words
 from padel.coach import history
 from padel.coach.claude import Budget
 from padel.storage import MatchFiles
@@ -65,6 +65,31 @@ def test_film_is_made_from_the_players_clip(ran):
     f, A, r = ran[True]
     i = ingest.probe(f.path("fix-ar.mp4"))
     assert r["film"]["stops"] >= 2 and (i.width, i.height) == (720, 1280) and abs(i.duration - r["film"]["s"]) < 0.5 and f.has("poster.jpg")
+
+
+def test_film_speaks_each_note_and_still_comes_out_if_the_voice_fails(ran, monkeypatch):
+    import numpy as np
+
+    f, A, r = ran[True]
+    said = []
+    tone = lambda text, lang: (said.append((lang, text)), 0.5 * np.sin(np.arange(4 * 44100) * 0.1).astype(np.float32))[1]
+    monkeypatch.setenv("PADEL_FILM_VOICE", "1")
+    monkeypatch.setattr("padel.clip.show.FPS", 8)
+    monkeypatch.setattr("padel.voice.speak", tone)
+    m = show.make(f, A, r, lang="en")
+    i = ingest.probe(f.path("fix-en.mp4"))
+    assert m["voice"] and len(said) == m["stops"] and all(x == "en" and "Next time" in t for x, t in said)
+    assert i.has_audio and abs(i.duration - m["s"]) < 0.5
+    x = ingest.load_audio(f.path("fix-en.mp4"))
+    rate = len(x) / i.duration
+    loud = sum(np.abs(x[int(k * rate):int((k + 1) * rate)]).mean() > 0.2 for k in range(int(i.duration)))
+    assert loud >= 3 * m["stops"]        # الكلام كامل داخل الوقفات
+
+    def broken(*a, **k):
+        raise RuntimeError("no model")
+    monkeypatch.setattr("padel.voice.speak", broken)
+    q = show.make(f, A, r, lang="en")
+    assert q["voice"] is False and q["s"] < m["s"] and f.has("fix-en.mp4") and not list(f.dir.glob("*.voice.*"))
 
 
 def test_one_shot_is_only_an_early_sign(ran):
