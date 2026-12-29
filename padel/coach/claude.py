@@ -48,7 +48,7 @@ class Budget:
         self.limit = config.BUDGET_USD if limit is None else limit
         self.spent = 0.0
         self.held = 0.0
-        self.calls = 0
+        self.calls = self.tokens_in = self.tokens_out = 0
         self._lock = threading.Lock()
 
     def hold(self, worst: float) -> float:
@@ -63,6 +63,11 @@ class Budget:
             self.held -= held
             self.spent += actual
             self.calls += 1
+
+    def count(self, a: int, b: int) -> None:
+        with self._lock:
+            self.tokens_in += a
+            self.tokens_out += b
 
 
 class Claude:
@@ -98,6 +103,8 @@ class Claude:
                 messages=messages, output_config={"effort": effort}, **kw,
             )
             cost = usd(r.model, r.usage)
+            g = lambda k: getattr(r.usage, k, 0) or 0
+            self.budget.count(g("input_tokens") + g("cache_creation_input_tokens") + g("cache_read_input_tokens"), g("output_tokens"))
             if r.stop_reason == "refusal":
                 raise CoachError("المحلل رفض هذا الجزء.")
             return r

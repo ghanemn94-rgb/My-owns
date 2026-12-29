@@ -1,9 +1,9 @@
-{% extends "base.html" %}{% import "form.html" as F %}
-{% block title %}بيانات اللاعب{% endblock %}
-{% block body %}<h1>{{ 'بياناتك' if pid else 'نتعرف عليك' }}</h1><p class="mut">المطلوب ثلاثة أسئلة بس. كل ما جاوبت أكثر، صارت الخطة أنسب لك.</p>
+{% extends "base.html" %}{% import "form.html" as F with context %}
+{% block title %}{{ t('بيانات اللاعب', 'Player details') }}{% endblock %}
+{% block body %}<h1>{{ t('بياناتك', 'Your details') if pid else t('نتعرف عليك', 'About you') }}</h1><p class="mut">{{ t('المطلوب ثلاثة أسئلة بس. كل ما جاوبت أكثر، صارت الخطة أنسب لك.', 'Only three questions are required. The more you answer, the better the plan fits you.') }}</p>
 {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
 <form method="post" action="/players/{{ pid or 'new' }}">
-{% set ns = namespace(g='') %}{% for q in qs %}{% if q.group != ns.g %}<h2>{{ q.group }}</h2>{% set ns.g = q.group %}{% endif %}{{ F.field(q, v.get(q.key)) }}{% endfor %}
-<button class="btn hot wide">احفظ وكمّل</button></form>
-{% if pid %}<h2>حذف</h2><form method="post" action="/players/{{ pid }}/delete" data-confirm="نحذف اللاعب وكل مبارياته وفيديوهاته نهائيًا. متأكد؟"><button class="btn bad">احذف اللاعب وكل بياناته</button></form>{% endif %}{% endblock %}
+{% set ns = namespace(g='') %}{% for q in qs %}{% if q.group != ns.g %}<h2>{{ t(q.group) }}</h2>{% set ns.g = q.group %}{% endif %}{{ F.field(q, v.get(q.key)) }}{% endfor %}
+<button class="btn hot wide">{{ t('احفظ وكمّل', 'Save and continue') }}</button></form>
+{% if pid %}<h2>{{ t('حذف', 'Delete') }}</h2><form method="post" action="/players/{{ pid }}/delete" data-confirm="{{ t('نحذف اللاعب وكل مبارياته وفيديوهاته نهائيًا. متأكد؟', 'This deletes the player with every video and report, for good. Are you sure?') }}"><button class="btn bad">{{ t('احذف اللاعب وكل بياناته', 'Delete player and all data') }}</button></form>{% endif %}{% endblock %}
 {% block js %}<script src="{{ base }}/ui.js"></script>{% endblock %}

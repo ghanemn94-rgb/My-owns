@@ -9,8 +9,8 @@ if (job) {
       const p = Math.round(100 * s.progress);
       bar.style.width = pct.textContent = p + '%';
       bar.parentNode.setAttribute('aria-valuenow', p);
-      st.textContent = s.status === 'queued' ? 'بالطابور' : s.stage;
-    } catch { st.textContent = 'النت مقطوع. نحاول مرة ثانية.'; }
+      st.textContent = s.say ?? s.stage;
+    } catch { st.textContent = document.documentElement.lang === 'en' ? 'No connection. Trying again.' : 'النت مقطوع. نحاول مرة ثانية.'; }
     setTimeout(poll, 2500);
   };
   poll();

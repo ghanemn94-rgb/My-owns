@@ -115,7 +115,6 @@ def coach(files: MatchFiles, profile: dict, context: dict, client=None, tick: Ti
     """past: تقارير مقاطعه السابقة لنفس الضربة، عشان نقول وش تكرر."""
     A = files.read_json("clip.json")
     tick("نكتب تقرير ضربتك", 0.05)
-    client = client or ai.client()
     before = client.budget.spent if client else 0.0
     review, note = ai.review(files, A, profile, client)
     r = advise(A, profile, review, past or [])

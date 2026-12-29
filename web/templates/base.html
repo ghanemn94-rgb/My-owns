@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+{% set L = "ar" if only_ar else lang() %}<html lang="{{ L }}" dir="{{ "rtl" if L == "ar" else "ltr" }}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}{% endblock %} · {{ brand.NAME }}</title><meta name="theme-color" content="{% block theme %}{{ brand.THEME }}{% endblock %}">

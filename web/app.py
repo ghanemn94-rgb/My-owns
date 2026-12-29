@@ -9,6 +9,7 @@ import re
 import secrets
 import time
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
@@ -34,11 +35,12 @@ from padel.shots import LABELS
 from padel.storage import MatchFiles
 from padel.view import COURT_SURE, GRADES, MIN_MATCH_S, auto_conf, check_court, grade
 
-from . import md
+from . import accounts, auth, clip_pages, i18n, md
 from .jobs import MAX_BYTES, Worker, check_space, drive_id
 
 HERE = Path(__file__).parent
 COOKIE = "padel"
+WHO: ContextVar[str] = ContextVar("who", default=config.DEFAULT_OWNER)      # صاحب الطلب: من جلسته، أو المالك الوحيد
 HANDLES = ["far_left", "far_right", "near_service_right", "near_service_left"]
 KIND_CHOICES = {k: v for k, v in LABELS.items() if k != "overhead"} | {"not_a_shot": "مو ضربة"}
 OUTCOMES = {"winner": {"us": "إحنا", "them": "هم", "unknown": "ما أدري"},
@@ -78,8 +80,9 @@ class Ask(BaseModel):
     turns: list[Turn] = Field(min_length=1, max_length=chat.MAX_TURNS + 1)
 
 
-def create_app(worker_args: dict | None = None, start_worker: bool = True) -> FastAPI:
-    db = DB()
+def create_app(worker_args: dict | None = None, start_worker: bool = True, with_accounts: bool | None = None) -> FastAPI:
+    many_users = config.ACCOUNTS if with_accounts is None else with_accounts
+    db, me = DB(), WHO.get
     worker = Worker(db, **(worker_args or {}))
     code = os.environ.get("PADEL_PASSCODE", "")
     key_file = db.path.parent / "secret.key"
@@ -99,8 +102,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
     app.state.db, app.state.worker, app.state.chat = db, worker, Claude
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     env = render.env([HERE / "templates"])
-    env.filters["day"] = render.day
-    env.globals.update(METRICS=METRICS, GRADES=GRADES, LABELS=LABELS, ai=available)
+    env.filters["day"] = i18n.day
+    env.globals.update(METRICS=METRICS, GRADES=GRADES, LABELS=LABELS, ai=available, t=i18n.t, num=i18n.num, both=i18n.both, lang=i18n.LANG.get, LANGS=i18n.LANGS, many_users=many_users)
 
     def page(name: str, status: int = 200, **ctx) -> HTMLResponse:
         return HTMLResponse(env.get_template(name).render(base="/static", **ctx), status)
@@ -110,24 +113,41 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         o = req.headers.get("origin")
         if req.method not in ("GET", "HEAD") and o and urlparse(o).netloc != req.headers.get("host"):
             return Response("مصدر الطلب غير مسموح", 403)
-        if code and not req.url.path.startswith(("/static/", "/login")) and not hmac.compare_digest(req.cookies.get(COOKIE, ""), token):
+        u = None
+        if many_users:
+            u = await run_in_threadpool(db.session_user, auth.token_hash(req.cookies.get(auth.COOKIE, "")))
+            WHO.set(u["id"] if u else "nobody")
+            if not u and not req.url.path.startswith(("/static/", "/login", "/signup", "/lang", "/privacy")):
+                return RedirectResponse("/login", 303)
+        req.state.user = u
+        want = req.cookies.get("lang") or (u or {}).get("lang")
+        i18n.LANG.set(want if want in i18n.LANGS else "ar")
+        if not many_users and code and not req.url.path.startswith(("/static/", "/login", "/lang")) and not hmac.compare_digest(req.cookies.get(COOKIE, ""), token):
             return RedirectResponse("/login", 303)
         r = await nxt(req)
         r.headers["X-Content-Type-Options"] = "nosniff"
         r.headers["Referrer-Policy"] = "same-origin"
+        if not req.url.path.startswith("/static/"):
+            r.headers.setdefault("Cache-Control", "private, no-store" if "text/html" in r.headers.get("content-type", "") else "private")
         r.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
         return r
 
-    owner = config.DEFAULT_OWNER   # نسخة الأصدقاء مالك واحد. مع الحسابات يصير من جلسة المستخدم
 
     def need(mid: str) -> tuple[dict, MatchFiles]:
-        m = db.match(owner, mid)
+        m = db.match(me(), mid)
         if not m:
             raise HTTPException(404, "المباراة غير موجودة")
-        return m, MatchFiles(owner, mid, db.path.parent)
+        return m, MatchFiles(me(), mid, db.path.parent)
+
+    def full(mid: str) -> tuple[dict, MatchFiles]:
+        """مباراة كاملة، مو مقطع ضربة."""
+        m, f = need(mid)
+        if m["context"].get("kind") == "clip":
+            raise HTTPException(404, "هذا مقطع ضربة، مو مباراة")
+        return m, f
 
     def person(pid: str) -> dict:
-        p = db.player(owner, pid)
+        p = db.player(me(), pid)
         if not p:
             raise HTTPException(404, "اللاعب غير موجود")
         return p
@@ -135,25 +155,28 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
     @app.exception_handler(HTTPException)
     async def http_err(req: Request, e: HTTPException):
         if "text/html" in req.headers.get("accept", ""):
-            return page("message.html", e.status_code, title="ما ضبطت", text=e.detail)
-        return JSONResponse({"error": e.detail}, e.status_code)
+            return page("message.html", e.status_code, title=i18n.t("ما ضبطت", "That did not work"), text=i18n.t(str(e.detail)))
+        return JSONResponse({"error": i18n.t(str(e.detail))}, e.status_code)
 
-    @app.get("/login")
-    def login():
-        return page("login.html", error="")
+    if many_users:
+        accounts.add(app, db, page, code)
+    else:
+        @app.get("/login")
+        def login():
+            return page("login.html", error="")
 
-    @app.post("/login")
-    def do_login(passcode: str = Form("")):
-        if not code or not hmac.compare_digest(passcode.encode(), code.encode()):
-            return page("login.html", 401, error="الرمز غلط")
-        r = RedirectResponse("/", 303)
-        r.set_cookie(COOKIE, token, httponly=True, samesite="lax", max_age=90 * 86400)
-        return r
+        @app.post("/login")
+        def do_login(passcode: str = Form("")):
+            if not code or not hmac.compare_digest(passcode.encode(), code.encode()):
+                return page("login.html", 401, error="الرمز غلط")
+            r = RedirectResponse("/", 303)
+            r.set_cookie(COOKIE, token, httponly=True, samesite="lax", max_age=90 * 86400)
+            return r
 
     @app.get("/")
     def home():
-        ps = db.players(owner)
-        return page("home.html", players=ps, matches=db.matches(owner), names={p["id"]: p["profile"]["name"] for p in ps})
+        ps = db.players(me())
+        return page("home.html", players=ps, matches=db.matches(me(), kind="all")[:40], names={p["id"]: p["profile"]["name"] for p in ps})
 
     @app.get("/guide")
     def guide():
@@ -171,7 +194,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
 
     def bad(e: ValidationError, questions: list[dict]) -> str:
         names = {q["key"]: q["label"] for q in questions}
-        return "راجع: " + "، ".join(dict.fromkeys(names.get(str(x["loc"][0]), "البيانات") for x in e.errors()))
+        return i18n.t("راجع: ", "Check: ") + i18n.t("، ", ", ").join(dict.fromkeys(i18n.t(names.get(str(x["loc"][0]), "البيانات")) for x in e.errors()))
 
     @app.get("/players/new")
     def player_new():
@@ -189,21 +212,21 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         except ValidationError as e:
             return page("player.html", 422, qs=PLAYER_QUESTIONS, v=d, pid=None if pid == "new" else pid, error=bad(e, PLAYER_QUESTIONS))
         if pid == "new":
-            return RedirectResponse(f"/new?player={db.add_player(owner, p)}", 303)
+            return RedirectResponse(f"/new?player={db.add_player(me(), p)}", 303)
         person(pid)
-        db.update_player(owner, pid, p)
+        db.update_player(me(), pid, p)
         return RedirectResponse("/", 303)
 
     @app.post("/players/{pid}/delete")
     def player_delete(pid: str):
-        if not db.delete_player(owner, pid):
+        if not db.delete_player(me(), pid):
             raise HTTPException(404, "اللاعب غير موجود")
         return RedirectResponse("/", 303)
 
     def _pairs(ms: list[dict], side: str) -> list[dict]:
         if len(ms) < 2:
             return []
-        fa, fb = (MatchFiles(owner, m["id"], db.path.parent) for m in ms[-2:])
+        fa, fb = (MatchFiles(me(), m["id"], db.path.parent) for m in ms[-2:])
         A, B, r = fa.read_json("analysis.json"), fb.read_json("analysis.json"), fa.read_json("report.json")
         if not (A and B and r) or A["side"] != B["side"]:       # جهتين مختلفتين ما تنقارن
             return []
@@ -212,7 +235,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
     @app.get("/players/{pid}/progress")
     def progress(pid: str):
         p = person(pid)
-        ms = [m for m in reversed(db.matches(owner, pid)) if m["status"] == "done"]
+        ms = [m for m in reversed(db.matches(me(), pid)) if m["status"] == "done"]
         show = [k for k, v in METRICS.items() if v[2] in ("up", "down", "pro")]
         series = {k: [(m["created_at"], m["summary"]["metrics"][k]) for m in ms if k in m["summary"].get("metrics", {})] for k in show}
         checks = []
@@ -244,8 +267,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             err = bad(e, MATCH_QUESTIONS)
         if err:
             return page("new.html", 422, p=p, qs=MATCH_QUESTIONS, v=d, error=err)
-        mid = db.add_match(owner, player, c.model_dump())
-        MatchFiles(owner, mid, db.path.parent).ensure()
+        mid = db.add_match(me(), player, c.model_dump())
+        MatchFiles(me(), mid, db.path.parent).ensure()
         return RedirectResponse(f"/m/{mid}", 303)
 
     @app.get("/m/{mid}/offset")
@@ -276,7 +299,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         have += len(data)
         if have == total:
             q.replace(f.path("original"))
-            db.queue(owner, mid, "prepare")
+            db.queue(me(), mid, "prepare")
             worker.wake()
         return {"offset": have, "done": have == total}
 
@@ -288,7 +311,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         if not drive_id(url):
             raise HTTPException(422, "الصق رابط ملف من Google Drive، والمشاركة على (أي شخص معه الرابط).")
         f.ensure().write_json("drive.json", {"url": url.strip()})
-        db.queue(owner, mid, "prepare")
+        db.queue(me(), mid, "prepare")
         worker.wake()
         return RedirectResponse(f"/m/{mid}", 303)
 
@@ -300,7 +323,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             raise HTTPException(409, "المباراة تحت التحليل")
         f.delete_all()
         f.ensure()
-        db.update_match(owner, mid, status="uploading", stage="", progress=0.0, error="", setup={})
+        db.update_match(me(), mid, status="uploading", stage="", progress=0.0, error="", setup={})
         return RedirectResponse(f"/m/{mid}", 303)
 
     # صفحة المباراة حسب حالتها
@@ -312,6 +335,8 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
     @app.get("/m/{mid}")
     def match_page(mid: str):
         m, f = need(mid)
+        if m["context"].get("kind") == "clip":
+            return RedirectResponse(f"/c/{mid}", 303)
         p = person(m["player_id"])
         if m["status"] == "uploading":
             return page("upload.html", m=m, p=p)
@@ -319,13 +344,13 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             return RedirectResponse(f"/m/{mid}/setup", 303)
         if m["status"] == "done" and (r := f.read_json("report.json")):
             r["ask"] = open_asks(m, r)
-            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, can_fix=f.has("reviews_final.json"), ai_on=available(), talk=worker.talk_state(owner, mid), chat=chat.pack(r) if available() else None))
+            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, can_fix=f.has("reviews_final.json"), ai_on=available(), talk=worker.talk_state(me(), mid), chat=chat.pack(r) if available() else None))
         return page("wait.html", m=m, p=p, has_video=f.has("video.mp4"))
 
     @app.get("/m/{mid}/status")
     def status(mid: str):
         m, _ = need(mid)
-        return {k: m[k] for k in ("status", "stage", "progress", "error")}
+        return {k: m[k] for k in ("status", "stage", "progress", "error")} | {"say": i18n.t("بالطابور") if m["status"] == "queued" else i18n.t(m["stage"])}
 
     @app.get("/m/{mid}/frame")
     def frame(mid: str, t: float):
@@ -339,7 +364,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
 
     @app.get("/m/{mid}/setup")
     def setup_page(mid: str, t: float | None = None):
-        m, f = need(mid)
+        m, f = full(mid)
         v = f.read_json("view.json")
         if not v:
             return RedirectResponse(f"/m/{mid}", 303)
@@ -365,7 +390,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
 
     @app.post("/m/{mid}/setup")
     def setup_save(mid: str, s: Setup):
-        m, f = need(mid)
+        m, f = full(mid)
         if m["status"] in ("uploading", "running", "queued") or not f.has("view.json"):
             raise HTTPException(409, "الفيديو مو جاهز")
         v = f.read_json("view.json")
@@ -386,14 +411,14 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
                 return JSONResponse(dict(doubt=True, error="الخطوط ما طابقت خطوط الملعب في الصورة. تأكد إن الخط البعيد على الأرض ورا الشبكة، مو على الشريط الأبيض فوقها. "
                                          "عدّل النقاط، أو كمّل ونكتب أرقام التمركز تقريبية."), 422)
         taps = [t for t in (was.get("taps") or []) if abs(t["t"] - s.tap.t) > 1.0] + [s.tap.model_dump()]
-        db.update_match(owner, mid, setup=dict(court_points=pts, no_court=s.no_court, court_ok=not s.no_court, court_conf=conf, taps=taps))
+        db.update_match(me(), mid, setup=dict(court_points=pts, no_court=s.no_court, court_ok=not s.no_court, court_conf=conf, taps=taps))
         if not same:
             for q in f.path("tracks").glob("*.npz") if f.path("tracks").exists() else []:
                 q.unlink()
         left = open_asks(m, f.read_json("report.json"), taps) if s.more and same else []
         if left:        # نجمع إجاباته كلها، ونحلل مرة وحدة
             return {"next": f"/m/{mid}/setup?t={left[0]['t']}"}
-        db.queue(owner, mid, "analyze")
+        db.queue(me(), mid, "analyze")
         worker.wake()
         return {"next": f"/m/{mid}"}
 
@@ -408,14 +433,14 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             job = "prepare"
         if job == "prepare" and not (f.has("original") or f.has("drive.json")):
             raise HTTPException(409, "ارفع الفيديو من جديد")
-        db.queue(owner, mid, job)
+        db.queue(me(), mid, job)
         worker.wake()
         return RedirectResponse(f"/m/{mid}", 303)
 
     @app.post("/m/{mid}/delete")
     def match_delete(mid: str):
         need(mid)
-        db.delete_match(owner, mid)
+        db.delete_match(me(), mid)
         return RedirectResponse("/", 303)
 
     # الوسائط
@@ -428,7 +453,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
 
     @app.get("/m/{mid}/clip/{cid}")
     async def clip(mid: str, cid: str, share: bool = False):
-        _, f = need(mid)
+        _, f = full(mid)
         r = f.read_json("report.json") or {}
         c = next((c for c in r.get("clips", []) if c["id"] == cid), None)
         if not c or not f.has(f"clips/{cid}.mp4"):
@@ -440,30 +465,30 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
 
     @app.get("/m/{mid}/coach")
     def coach_video(mid: str, dl: bool = False):
-        _, f = need(mid)
+        _, f = full(mid)
         if not f.has("coach.mp4"):
             raise HTTPException(404, "فيديو الكوتش مو جاهز")
         return FileResponse(f.path("coach.mp4"), media_type="video/mp4", filename="padel-coach.mp4" if dl else None)
 
     @app.get("/m/{mid}/coach/status")
     def coach_status(mid: str):
-        need(mid)
-        return worker.talk_state(owner, mid)
+        full(mid)
+        return worker.talk_state(me(), mid)
 
     @app.post("/m/{mid}/coach")
     def coach_make(mid: str):
-        m, f = need(mid)
+        m, f = full(mid)
         if m["status"] != "done" or not f.has("report.json"):
             raise HTTPException(409, "التقرير مو جاهز")
-        if worker.talk_state(owner, mid)["state"] != "working":
-            worker.ask_talk(owner, mid)
+        if worker.talk_state(me(), mid)["state"] != "working":
+            worker.ask_talk(me(), mid)
         return RedirectResponse(f"/m/{mid}", 303)
 
     chats: dict[str, tuple[float, Budget]] = {}       # اللي انصرف على محادثة كل مباراة
 
     @app.post("/m/{mid}/ask")
     def ask_coach(mid: str, b: Ask):
-        m, f = need(mid)
+        m, f = full(mid)
         r = f.read_json("report.json")
         if m["status"] != "done" or not r:
             raise HTTPException(409, "التقرير مو جاهز")
@@ -476,6 +501,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
             past = f.read_json("chat.json", {}).get("usd", 0.0)
             chats.setdefault(mid, (past, Budget(max(0.0, config.CHAT_USD - past))))
         past, budget = chats[mid]
+        was = budget.spent
         try:
             return {"text": chat.reply(app.state.chat(budget), r, turns)}
         except OverBudget:
@@ -483,12 +509,13 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         except (CoachError, ValueError) as e:
             raise HTTPException(502 if isinstance(e, CoachError) else 400, str(e))
         finally:
-            if db.match(owner, mid):
+            db.add_usage(me(), "match_chat", mid, config.CLAUDE_MODEL, usd=max(0.0, budget.spent - was))
+            if db.match(me(), mid):
                 f.write_json("chat.json", {"usd": round(past + budget.spent, 5)})
 
     @app.get("/m/{mid}/pdf")
     def pdf(mid: str):
-        _, f = need(mid)
+        _, f = full(mid)
         r = f.read_json("report.json")
         if not r:
             raise HTTPException(404, "التقرير مو جاهز")
@@ -503,32 +530,32 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
     # التصحيح
     @app.get("/m/{mid}/fix")
     def fix_page(mid: str):
-        m, f = need(mid)
+        m, f = full(mid)
         R, A = f.read_json("reviews_final.json"), f.read_json("analysis.json")
         if not R:       # تقرير بدون المحلل الذكي: ما فيه أحكام تتصحح، فنشرح له بدل صفحة خطأ
             return page("fix.html", m=m, R={}, checked=0)
         span = {r["id"]: (r["t0"], r["t1"]) for r in A["rallies"]}
         times = {s["id"]: s["t"] for r in A["rallies"] for s in r["shots"]}
-        C = db.corrections(owner, mid)
+        C = db.corrections(me(), mid)
         right = sum(c["old"] == c["new"] for c in C)
         return page("fix.html", m=m, R=R, span=span, times=times, kinds=KIND_CHOICES, outcomes=OUTCOMES, causes=CAUSES, betters=BETTERS, done={(c["event_id"], c["field"]) for c in C},
                     checked=len(C), right=right)
 
     @app.post("/m/{mid}/fix")
     def fix_save(mid: str, x: Fix):
-        _, f = need(mid)
+        _, f = full(mid)
         ok = {"kind": KIND_CHOICES} | OUTCOMES
         R = f.read_json("reviews_final.json", {})
         ids = set(R) | {s["id"] for r in R.values() for s in r["shots"]}
         if x.field not in ok or x.new not in ok[x.field] or x.event_id not in ids:
             raise HTTPException(422, "تصحيح غير صالح")
-        db.add_correction(owner, mid, x.event_id, x.field, x.old, x.new)
+        db.add_correction(me(), mid, x.event_id, x.field, x.old, x.new)
         return {"ok": True}
 
     # الساعة
     @app.post("/m/{mid}/sensor")
     async def sensor(mid: str, file: UploadFile):
-        m, f = need(mid)
+        m, f = full(mid)
         from padel.sensors import attach
 
         raw = await file.read(120 << 20)
@@ -537,10 +564,21 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True) -> Fa
         except ValueError as e:
             raise HTTPException(422, str(e))
         if m["status"] == "done":
-            db.queue(owner, mid, "analyze")
+            db.queue(me(), mid, "analyze")
             worker.wake()
         return info
 
+    @app.post("/lang")
+    def set_lang(req: Request, to: str = Form(...), back: str = Form("/")):
+        if to not in i18n.LANGS:
+            raise HTTPException(422, "لغة غير معروفة")
+        if req.state.user:
+            db.update_user(req.state.user["id"], lang=to)
+        r = RedirectResponse(back if re.match(r"^/(?![/\\\\])", back) else "/", 303)
+        r.set_cookie("lang", to, samesite="lax", max_age=365 * 86400)
+        return r
+
+    clip_pages.add(app, clip_pages.Kit(db, worker, me, page, need, person, app.state))
     return app
 
 

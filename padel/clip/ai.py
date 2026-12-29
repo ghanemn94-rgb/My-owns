@@ -59,8 +59,8 @@ class ClipReview(S):
     alternative: Other | None
 
 
-def client() -> Claude | None:
-    return Claude(Budget(USD)) if available() else None
+def client(left: float = USD) -> Claude | None:
+    return Claude(Budget(min(USD, left))) if available() else None
 
 
 def strip(files: MatchFiles, A: dict, s: dict, p: Person) -> np.ndarray | None:

@@ -1,0 +1,61 @@
+"""رسم الملعب لبدائل القرار. رسم توضيحي للموقف من المرجع، مو قياس لمكان اللاعب.
+
+الملعب 10 × 20 متر والشبكة عند 10، وأنت في النص اللي تحت. الأرقام: مكانك، ووين تروح الكرة، ووين تتحرك بعدها.
+"""
+
+from __future__ import annotations
+
+from markupsafe import Markup
+
+from padel import knowledge as K
+
+from .i18n import t
+
+# الموقف: (بعدي عن خلف الملعب y، [لكل خيار: (هدف الكرة x,y أو None)، (مكاني بعدها y)])
+SCENES: dict[str, tuple[float, list[tuple[tuple[float, float] | None, float]]]] = {
+    "gkb.s.smash.short_lob": (12.2, [((2.0, 3.0), 11.8), ((1.6, 1.2), 12.0), ((4.0, 5.5), 11.8)]),
+    "gkb.s.smash.deep_lob": (16.6, [(None, 18.4), ((1.8, 1.4), 12.4), ((5.0, 1.0), 13.0)]),
+    "gkb.s.smash.middle_court": (15.6, [((1.8, 1.4), 12.2), ((2.2, 3.4), 13.0)]),
+    "gkb.s.smash.ball_returns": (14.0, [(None, 12.4), ((2.0, 1.4), 12.0)]),
+    "gkb.s.volley.fast_ball": (12.6, [((3.0, 1.6), 12.2), ((5.0, 3.0), 12.2)]),
+    "gkb.s.volley.slow_high": (13.0, [((1.8, 2.6), 11.6), ((3.0, 1.4), 12.2)]),
+    "gkb.s.volley.low_ball": (13.4, [((3.0, 1.6), 12.4), ((5.0, 2.0), 12.4)]),
+    "gkb.s.volley.lobbed": (12.0, [(None, 13.4), ((3.0, 1.0), 12.4)]),
+    "gkb.s.bandeja.medium_lob": (14.8, [((1.8, 1.3), 12.0), ((2.4, 4.0), 12.6), (None, 18.2)]),
+    "gkb.s.bandeja.off_balance": (16.2, [((2.4, 1.2), 13.2), (None, 18.4)]),
+    "gkb.s.bandeja.stuck_middle": (14.6, [(None, 12.4), ((2.2, 1.2), 12.6)]),
+    "gkb.s.bandeja.middle_lob": (15.2, [((2.2, 1.4), 12.2), ((2.6, 1.4), 12.2)]),
+}
+
+
+def court(sid: str, n: int, side: str) -> Markup:
+    if sid not in SCENES or n >= len(SCENES[sid][1]):
+        return Markup("")
+    y, opts = SCENES[sid]
+    aim, back = opts[n]
+    mx = (lambda x: x) if side == "right" else (lambda x: 10 - x)      # المرسوم للي يلعب يمين، وننعكس للثاني
+    px = lambda x, yy: (round(mx(x) * 20, 1), round(yy * 20, 1))
+    (ax, ay), (bx, by), (cx, cy) = px(7.2, y), px(7.2, back), px(2.8, 13.0)
+    s = [f'<svg class="wi" viewBox="-6 -6 212 412" role="img" aria-label="{t("رسم توضيحي للملعب", "Illustration of the court")}"><g class="cl"><rect x="0" y="0" width="200" height="400" rx="3"/><path d="M0 61H200M0 339H200M100 61V339"/></g><path class="net" d="M-4 200H204"/>']
+    s += [f'<circle class="op" cx="{x}" cy="70" r="10"/>' for x in (55, 145)] + [f'<circle class="mate" cx="{cx}" cy="{cy}" r="10"/>']
+    if aim:
+        tx, ty = px(*aim)
+        s.append(f'<path class="ball" d="M{ax} {ay}Q{(ax + tx) / 2 + 14} {(ay + ty) / 2} {tx} {ty}"/><circle class="aim" cx="{tx}" cy="{ty}" r="13"/><circle class="aimc" cx="{tx}" cy="{ty}" r="4"/>')
+    if abs(by - ay) > 8:
+        d = 1 if by > ay else -1
+        s.append(f'<path class="go" d="M{ax} {ay + 14 * d}V{by - 2 * d}m-7 {-8 * d}l7 {8 * d}l7 {-8 * d}"/>')
+    s.append(f'<circle class="me" cx="{ax}" cy="{ay}" r="12"/></svg>')
+    return Markup("".join(s))
+
+
+def cards(r: dict, side: str) -> list[dict]:
+    """المواقف الممكنة لضربته. اختيار المحلل الذكي أول إذا فيه."""
+    alt = r.get("alternative") or {}
+    ids = sorted(r["scenarios"], key=lambda i: i != alt.get("scenario"))
+    out = []
+    for i in ids:
+        s = K.get(i)
+        O = [dict(o, svg=court(i, n, side), mine=alt.get("option") == o["id"]) for n, o in enumerate(s["options"])]
+        O.sort(key=lambda o: not (o["mine"] or not alt.get("scenario") == i and o["recommended"]))
+        out.append(dict(id=i, situation=s["situation"], options=O, why=alt.get("why", "") if alt.get("scenario") == i else "", picked=alt.get("scenario") == i))
+    return out

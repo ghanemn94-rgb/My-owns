@@ -37,7 +37,7 @@ class Pen:
     """يكتب على الصورة عربي متصل من اليمين، أو إنجليزي من اليسار."""
 
     def __init__(self, lang: str, w: int):
-        self.lang, self.w = lang, w
+        self.lang, self.made = lang, {}
         f = FONTS / f"alexandria-{'latin' if lang == 'en' else 'arabic'}.woff2"
         self.big, self.small = (ImageFont.truetype(str(f), int(w * k), layout_engine=ImageFont.Layout.RAQM) for k in (0.044, 0.033))
         self.big.set_variation_by_axes([600])
@@ -59,26 +59,32 @@ class Pen:
     def _dir(self) -> dict:
         return dict(direction="rtl", language="ar") if self.lang == "ar" else dict(direction="ltr")
 
-    def panel(self, im: np.ndarray, head: str, body: str = "", a: float = 1.0) -> np.ndarray:
-        """شريط تحت الصورة. im بترتيب BGR."""
-        H, W = im.shape[:2]
+    def panel(self, im: np.ndarray, head: str, body: str = "") -> np.ndarray:
+        """شريط تحت الصورة. im بترتيب BGR. نرسم كل جملة مرة وحدة، وبعدها ندمجها في اللقطات."""
+        k = (head, body, im.shape)
+        if k not in self.made:
+            self.made[k] = self._draw(*k)
+        y, color, a = self.made[k]
+        out = im.copy()
+        out[y:y + len(color)] = (out[y:y + len(color)] * (1 - a) + color * a).astype(np.uint8)
+        return out
+
+    def _draw(self, head: str, body: str, shape: tuple) -> tuple[int, np.ndarray, np.ndarray]:
+        H, W = shape[:2]
         m, room = int(W * 0.035), W * 0.86
         rows = [(s, self.big, HOT) for s in self.wrap(head, self.big, room)] + [(s, self.small, (255, 255, 255)) for s in self.wrap(body, self.small, room)]
         lh = [int(f.size * 1.62) for _, f, _ in rows]
         h = sum(lh) + int(m * 1.3)
-        p = Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB)).convert("RGBA")
-        o = Image.new("RGBA", p.size, (0, 0, 0, 0))
+        o = Image.new("RGBA", (W, h), (0, 0, 0, 0))
         d = ImageDraw.Draw(o)
-        y = H - m - h
-        d.rounded_rectangle((m, y, W - m, H - m), radius=int(W * 0.035), fill=(*NIGHT, 226))
-        y += int(m * 0.6)
+        d.rounded_rectangle((m, 0, W - m, h - 1), radius=int(W * 0.035), fill=(*NIGHT, 226))
+        y = int(m * 0.6)
         for (s, f, c), k in zip(rows, lh):
             at, anchor = ((W - 2 * m, y), "ra") if self.lang == "ar" else ((2 * m, y), "la")
             d.text(at, s, font=f, fill=(*c, 255), anchor=anchor, **self._dir())
             y += k
-        if a < 1:
-            o.putalpha(o.getchannel("A").point(lambda v: int(v * a)))
-        return cv2.cvtColor(np.asarray(Image.alpha_composite(p, o).convert("RGB")), cv2.COLOR_RGB2BGR)
+        q = np.asarray(o).astype(np.float32)
+        return H - m - h, q[..., 2::-1], q[..., 3:] / 255
 
 
 class Scene:
@@ -229,18 +235,25 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
             plan += [("stop", end, x, min(1.0, (i + 1) / 8)) for i in range(m)]
         at = max(at, end)
 
+    still: dict[float, np.ndarray] = {}         # الوقفة لقطة وحدة، فما نعيد رسمها
+
     def draw():
         for q in plan:
-            im = sc.frame(q[1])
+            if q[0] == "stop" and q[1] in still:
+                im = still[q[1]]
+            else:
+                im = sc.frame(q[1])
             if q[0] == "play":
                 yield pen.panel(im, SAY["play"][lang])
             elif q[0] == "slow":
                 yield pen.panel(sc.bones(im, q[1]), SAY["slow"][lang])
             else:
                 x = q[2]
-                im = sc.bones(im, q[1])
-                if x["key"]:
-                    im = sc.mark(im, q[1], x["key"], A["hand"], A["net"], q[3]) if not x.get("good") else sc.bones(im, q[1])
+                if q[1] not in still:
+                    still.clear()
+                    im = still[q[1]] = sc.bones(im, q[1])
+                if x["key"] and not x.get("good"):
+                    im = sc.mark(im, q[1], x["key"], A["hand"], A["net"], q[3])
                 yield pen.panel(im, x["head"], x["body"])
 
     _write(files.path(f"fix-{lang}.mp4"), size, draw(), len(plan), tick, (files.path("video.mp4"), sc.a, sc.b - sc.a, 0.0))

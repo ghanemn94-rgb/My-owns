@@ -500,7 +500,7 @@ def test_name_and_colours_come_from_one_place(done, monkeypatch):
 def test_logo_and_icons_are_served(ctx):
     client, _, _ = ctx
     page = client.get("/").text
-    assert brand.NAME == "Grow padel" and "<title>مبارياتي · Grow padel</title>" in page and str(brand.MARK) in page
+    assert brand.NAME == "Grow padel" and "<title>الرئيسية · Grow padel</title>" in page and str(brand.MARK) in page
     r = client.get("/static/manifest.webmanifest")
     m = r.json()
     assert r.status_code == 200 and (m["name"], m["background_color"]) == (brand.NAME, brand.NIGHT) and any(i.get("purpose") == "maskable" for i in m["icons"])

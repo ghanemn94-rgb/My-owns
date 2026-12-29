@@ -7,12 +7,14 @@ import re
 import shutil
 import subprocess
 import threading
+import time
 import urllib.request
 from collections import deque
 from functools import lru_cache
 from pathlib import Path
 
-from padel import pipeline, talkvideo
+from padel import config, dna, pipeline, talkvideo
+from padel.clip import ai as clip_ai, run as clip_run
 from padel.coach import run as coach_run
 from padel.coach.claude import CoachError
 from padel.db import DB
@@ -111,14 +113,18 @@ class Worker:
                 raise Gone
             up(stage=stage, progress=round(a + (b - a) * p, 3))
 
+        clip, began = m["context"].get("kind") == "clip", time.time()
         try:
+            if clip and job != "prepare":
+                self._clip(m, files, up, tick)
+                return
             if job == "prepare":
                 up(status="running", progress=0.0, error="")
                 url = files.read_json("drive.json")
                 if url:
                     fetch_drive(url["url"], files.path("original"), lambda p: tick("ننزّل الفيديو من Drive", p, 0, 0.4))
                     files.path("drive.json").unlink()
-                pipeline.prepare(files, files.path("original"), lambda s, p: tick(s, p, 0.4, 1))
+                (clip_run if clip else pipeline).prepare(files, files.path("original"), lambda s, p: tick(s, p, 0.4, 1))
                 files.path("original").unlink(missing_ok=True)   # عندنا نسخة موحدة، والأصل ياخذ مساحة
                 up(status="setup", stage="", progress=1.0)
                 return
@@ -130,6 +136,7 @@ class Worker:
             r = coach_run.coach(files, p["profile"], m["context"], self.db.corrections(owner, mid), self.client,
                                 lambda s, q: tick(s, q, 0.8 if job != "coach" else 0.0, 1))
             files.path("report.pdf").unlink(missing_ok=True)
+            self.db.add_usage(owner, "match", mid, config.CLAUDE_MODEL if r["ai"] else "", usd=r["cost"], seconds=time.time() - began)
             up(status="done", stage="", progress=1.0, summary=dict(
                 level=r["level"], grade=r["grade"], headline=r["text"]["headline"], metrics={c["key"]: c["value"] for c in r["compare"] if not c.get("approx")},
                 margins={c["key"]: c["margin"] for c in r["compare"] if c.get("margin")},
@@ -145,6 +152,29 @@ class Worker:
                 files.delete_all()
             else:
                 up(status="failed", error="صار خطأ غير متوقع. جرب مرة ثانية، وإذا تكرر أرسل لنا وقت المحاولة.")
+
+    def _clip(self, m: dict, files: MatchFiles, up, tick) -> None:
+        """مقطع ضربة: قياس، بعده المحلل الذكي (إذا فيه مفتاح وباقي من سقف الشهر)، بعده فيديو التصحيح."""
+        owner, mid, began = m["owner_id"], m["id"], time.time()
+        p = self.db.player(owner, m["player_id"])["profile"] | {"lang": m["context"].get("lang", "ar")}
+        up(status="running", progress=0.0, error="")
+        for q in [*files.dir.glob("fix-*.mp4"), *files.dir.glob("vs-*.mp4")]:
+            q.unlink()
+        A = clip_run.analyze(files, p, m["context"], m["setup"], self.vision, lambda s, q: tick(s, q, 0, 0.7))
+        past = [r for c in self.db.matches(owner, m["player_id"], "clip") if c["id"] != mid and c["status"] == "done" and c["created_at"] < m["created_at"] and c["summary"]["shot"] == A["shot"]
+                and (r := MatchFiles(owner, c["id"], self.db.path.parent).read_json("report.json"))]
+        n = time.localtime()
+        left = config.MONTH_USD - self.db.spent(time.mktime((n.tm_year, n.tm_mon, 1, 0, 0, 0, 0, 0, -1)))["usd"]
+        client = self.client or (clip_ai.client(left) if left > 0 else None)
+        b = client.budget if client else None
+        was = (b.spent, b.tokens_in, b.tokens_out) if b else (0, 0, 0)
+        ok = False
+        try:
+            r = clip_run.coach(files, p, m["context"], client, lambda s, q: tick(s, q, 0.7, 1), past)
+            ok = True
+        finally:
+            self.db.add_usage(owner, "clip", mid, config.CLAUDE_MODEL if b else "", *((b.tokens_in - was[1], b.tokens_out - was[2], b.spent - was[0]) if b else (0, 0, 0.0)), time.time() - began, ok)
+        up(status="done", stage="", progress=1.0, summary=dna.summarize(A, r))
 
 
 class Gone(Exception):

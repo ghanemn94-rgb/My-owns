@@ -32,6 +32,33 @@ CREATE INDEX IF NOT EXISTS match_owner ON match(owner_id, created_at);
 CREATE INDEX IF NOT EXISTS correction_match ON correction(owner_id, match_id);
 """
 
+# كل تحديث يضيف بس، وما يمسح شيء. الرقم المحفوظ في الملف (user_version) يقول وين وصلنا
+MIGRATIONS = ["""
+CREATE TABLE IF NOT EXISTS user (
+  id TEXT PRIMARY KEY, created_at REAL NOT NULL, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'ar', train_ok INTEGER NOT NULL DEFAULT 0, train_at REAL
+);
+CREATE TABLE IF NOT EXISTS session (
+  token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE, created_at REAL NOT NULL, expires_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS usage_event (
+  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, created_at REAL NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '',
+  model TEXT NOT NULL DEFAULT '', tokens_in INTEGER NOT NULL DEFAULT 0, tokens_out INTEGER NOT NULL DEFAULT 0,
+  usd REAL NOT NULL DEFAULT 0, seconds REAL NOT NULL DEFAULT 0, ok INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS training_log (
+  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, player_id TEXT NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  created_at REAL NOT NULL, drill TEXT NOT NULL, feel TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS chat (
+  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, player_id TEXT NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  created_at REAL NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS usage_time ON usage_event(created_at);
+CREATE INDEX IF NOT EXISTS log_player ON training_log(owner_id, player_id, created_at);
+CREATE INDEX IF NOT EXISTS chat_player ON chat(owner_id, player_id, created_at);
+"""]
+
 _JSON = {"profile", "context", "setup", "summary"}
 
 
@@ -45,6 +72,8 @@ class DB:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as c:
             c.executescript(SCHEMA)
+            for n in range(c.execute("PRAGMA user_version").fetchone()[0], len(MIGRATIONS)):
+                c.executescript(f"BEGIN;{MIGRATIONS[n]}PRAGMA user_version={n + 1};COMMIT;")
 
     @contextmanager
     def _conn(self) -> Iterator[sqlite3.Connection]:
@@ -98,12 +127,14 @@ class DB:
         with self._conn() as c:
             return self._row(c.execute("SELECT * FROM match WHERE id=? AND owner_id=?", (mid, owner)).fetchone())
 
-    def matches(self, owner: str, player_id: str | None = None) -> list[dict]:
+    def matches(self, owner: str, player_id: str | None = None, kind: str = "match") -> list[dict]:
+        """kind: match أو clip أو all."""
         q, a = "SELECT * FROM match WHERE owner_id=?", [owner]
         if player_id:
             q, a = q + " AND player_id=?", a + [player_id]
         with self._conn() as c:
-            return [self._row(r) for r in c.execute(q + " ORDER BY created_at DESC", a)]
+            rows = [self._row(r) for r in c.execute(q + " ORDER BY created_at DESC", a)]
+        return [r for r in rows if kind == "all" or (r["context"].get("kind") == "clip") == (kind == "clip")]
 
     def update_match(self, owner: str, mid: str, **fields: Any) -> None:
         allowed = {"status", "stage", "progress", "error", "context", "setup", "summary"}
@@ -136,6 +167,112 @@ class DB:
         with self._conn() as c:
             return [dict(r) for r in c.execute("SELECT * FROM correction WHERE owner_id=? AND match_id=? ORDER BY created_at", (owner, mid))]
 
+    # الحسابات. نحفظ بصمة كلمة السر والجلسة، مو نفسها
+    def add_user(self, email: str, pass_hash: str, lang: str) -> str | None:
+        uid = new_id()
+        try:
+            with self._conn() as c:
+                c.execute("INSERT INTO user(id,created_at,email,pass_hash,lang) VALUES (?,?,?,?,?)", (uid, time.time(), email, pass_hash, lang))
+        except sqlite3.IntegrityError:
+            return None
+        return uid
+
+    def user(self, **by: str) -> dict | None:
+        (k, v), = by.items()
+        if k not in ("id", "email"):
+            raise ValueError(k)
+        with self._conn() as c:
+            r = c.execute(f"SELECT * FROM user WHERE {k}=?", (v,)).fetchone()
+        return dict(r) if r else None
+
+    def update_user(self, uid: str, **f: Any) -> None:
+        if bad := set(f) - {"pass_hash", "lang", "train_ok", "train_at"}:
+            raise ValueError(f"حقول غير معروفة: {bad}")
+        with self._conn() as c:
+            c.execute(f"UPDATE user SET {','.join(k + '=?' for k in f)} WHERE id=?", (*f.values(), uid))
+
+    def add_session(self, uid: str, token_hash: str, days: int) -> None:
+        now = time.time()
+        with self._conn() as c:
+            c.execute("DELETE FROM session WHERE expires_at<?", (now,))
+            c.execute("INSERT INTO session VALUES (?,?,?,?)", (token_hash, uid, now, now + days * 86400))
+
+    def session_user(self, token_hash: str) -> dict | None:
+        with self._conn() as c:
+            r = c.execute("SELECT u.* FROM session s JOIN user u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?", (token_hash, time.time())).fetchone()
+        return dict(r) if r else None
+
+    def end_sessions(self, uid: str, token_hash: str | None = None) -> None:
+        with self._conn() as c:
+            c.execute("DELETE FROM session WHERE user_id=?" + (" AND token_hash=?" if token_hash else ""), (uid, token_hash) if token_hash else (uid,))
+
+    def delete_user(self, uid: str) -> None:
+        for p in self.players(uid):
+            self.delete_player(uid, p["id"])
+        with self._conn() as c:
+            c.execute("UPDATE usage_event SET owner_id='deleted', ref='' WHERE owner_id=?", (uid,))      # التكلفة تبقى بدون صاحبها
+            c.execute("DELETE FROM user WHERE id=?", (uid,))
+        self._vacuum()
+
+    def claim(self, old: str, new: str) -> int:
+        """ينقل كل بيانات مالك لحساب. الملفات تنتقل قبل السجلات، ولو فشلت السجلات ترجع."""
+        media = self.path.parent / "media"
+        moved = (media / old).exists()
+        if moved and (media / new).exists():
+            raise ValueError("الحساب فيه ملفات من قبل. انقل لحساب جديد وفاضي.")
+        if moved:
+            (media / old).rename(media / new)
+        try:
+            with self._conn() as c:
+                n = c.execute("UPDATE player SET owner_id=? WHERE owner_id=?", (new, old)).rowcount
+                for t in ("match", "correction", "usage_event", "training_log", "chat"):
+                    c.execute(f"UPDATE {t} SET owner_id=? WHERE owner_id=?", (new, old))
+        except sqlite3.Error:
+            if moved:
+                (media / new).rename(media / old)
+            raise
+        return n
+
+    # التكلفة: كل طلب ذكاء أو تحليل ينحسب
+    def add_usage(self, owner: str, kind: str, ref: str = "", model: str = "", tokens_in: int = 0, tokens_out: int = 0, usd: float = 0.0, seconds: float = 0.0, ok: bool = True) -> None:
+        with self._conn() as c:
+            c.execute("INSERT INTO usage_event VALUES (?,?,?,?,?,?,?,?,?,?,?)", (new_id(), owner, time.time(), kind, ref, model, tokens_in, tokens_out, usd, seconds, int(ok)))
+
+    def spent(self, since: float, owner: str | None = None, kind: str | None = None) -> dict:
+        q, a = "SELECT COUNT(*) n, COALESCE(SUM(usd),0) usd, COALESCE(SUM(seconds),0) seconds FROM usage_event WHERE created_at>=?", [since]
+        for k, v in (("owner_id", owner), ("kind", kind)):
+            if v:
+                q, a = q + f" AND {k}=?", a + [v]
+        with self._conn() as c:
+            return dict(c.execute(q, a).fetchone())
+
+    def usage(self, since: float = 0.0) -> list[dict]:
+        with self._conn() as c:
+            return [dict(r) for r in c.execute("SELECT kind, COUNT(*) n, SUM(ok) ok, SUM(tokens_in) tokens_in, SUM(tokens_out) tokens_out, SUM(usd) usd, SUM(seconds) seconds FROM usage_event WHERE created_at>=? GROUP BY kind ORDER BY kind", (since,))]
+
+    # التمرين والمحادثة
+    def log_drill(self, owner: str, pid: str, drill: str, feel: str) -> None:
+        with self._conn() as c:
+            c.execute("INSERT INTO training_log VALUES (?,?,?,?,?,?)", (new_id(), owner, pid, time.time(), drill, feel))
+
+    def drill_log(self, owner: str, pid: str) -> list[dict]:
+        with self._conn() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM training_log WHERE owner_id=? AND player_id=? ORDER BY created_at", (owner, pid))]
+
+    def add_chat(self, owner: str, pid: str, *turns: tuple[str, str]) -> None:
+        now = time.time()
+        with self._conn() as c:
+            c.executemany("INSERT INTO chat VALUES (?,?,?,?,?,?)", [(new_id(), owner, pid, now + i * 1e-3, r, x) for i, (r, x) in enumerate(turns)])
+
+    def chat(self, owner: str, pid: str, last: int = 40) -> list[dict]:
+        with self._conn() as c:
+            return [dict(r) for r in c.execute("SELECT role, content, created_at FROM chat WHERE owner_id=? AND player_id=? ORDER BY created_at DESC LIMIT ?", (owner, pid, last))][::-1]
+
+    def clear_chat(self, owner: str, pid: str) -> None:
+        with self._conn() as c:
+            c.execute("DELETE FROM chat WHERE owner_id=? AND player_id=?", (owner, pid))
+        self._vacuum()
+
     # الحذف يمسح السجلات والملفات مع بعض
     def delete_match(self, owner: str, mid: str) -> bool:
         if not self.match(owner, mid):
@@ -149,7 +286,7 @@ class DB:
     def delete_player(self, owner: str, pid: str) -> bool:
         if not self.player(owner, pid):
             return False
-        for m in self.matches(owner, pid):
+        for m in self.matches(owner, pid, "all"):
             MatchFiles(owner, m["id"], self.path.parent).delete_all()
         with self._conn() as c:
             c.execute("DELETE FROM player WHERE id=? AND owner_id=?", (pid, owner))

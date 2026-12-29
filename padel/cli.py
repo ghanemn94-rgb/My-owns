@@ -14,8 +14,51 @@ def serve(x: argparse.Namespace) -> None:
     from web.app import create_app, safe_host
 
     safe_host(x.host)
+    if x.accounts:
+        from . import config
+        config.ACCOUNTS = True
     print(f"التطبيق شغال على http://{x.host}:{x.port}")
     uvicorn.run(create_app(), host=x.host, port=x.port, log_level="warning")
+
+
+def account(x: argparse.Namespace) -> None:
+    """بيانات النسخة الشخصية لحساب، أو كلمة سر جديدة لواحد نسيها."""
+    import getpass
+
+    from web import auth
+
+    from . import config
+    from .db import DB
+
+    db = DB()
+    u = db.user(email=auth.clean_email(x.email) or "-")
+    if not u:
+        raise SystemExit("ما فيه حساب بهالبريد. سجّل من التطبيق أول.")
+    if x.do == "claim":
+        try:
+            print(f"انتقل {db.claim(config.DEFAULT_OWNER, u['id'])} لاعب وكل فيديوهاتهم للحساب.")
+        except ValueError as e:
+            raise SystemExit(str(e))
+        return
+    p = getpass.getpass("كلمة السر الجديدة: ")
+    if len(p) < auth.MIN_PASS:
+        raise SystemExit("كلمة السر لازم تكون 10 خانات أو أكثر.")
+    db.update_user(u["id"], pass_hash=auth.hash_pass(p))
+    db.end_sessions(u["id"])
+    print("تغيرت، وطلع من كل الأجهزة.")
+
+
+def usage(x: argparse.Namespace) -> None:
+    """كم كلف التشغيل: عدد، ونجاح، ورموز، ودولار، وثواني معالجة."""
+    import time
+
+    from .db import DB
+
+    rows = DB().usage(time.time() - x.days * 86400)
+    for r in rows:
+        print(f"{r['kind']}: {r['n']} (نجح {r['ok']})، {r['usd']:.4f}$ = {r['usd'] * 3.75:.2f} ريال، رموز {r['tokens_in']}+{r['tokens_out']}، معالجة {r['seconds']:.0f} ث، للواحد {r['usd'] / r['n']:.4f}$ و{r['seconds'] / r['n']:.0f} ث")
+    if not rows:
+        print("ما فيه استخدام مسجل.")
 
 
 def evaluate(x: argparse.Namespace) -> None:
@@ -77,7 +120,15 @@ def main() -> None:
     v = s.add_parser("serve", help="يشغل التطبيق")
     v.add_argument("--host", default="127.0.0.1")
     v.add_argument("--port", type=int, default=8000)
+    v.add_argument("--accounts", action="store_true", help="كل شخص بحسابه. رمز PADEL_PASSCODE يصير رمز الدعوة للتسجيل")
     v.set_defaults(fn=serve)
+    c = s.add_parser("account", help="claim: ينقل بياناتك الحالية لحسابك. password: كلمة سر جديدة")
+    c.add_argument("do", choices=["claim", "password"])
+    c.add_argument("email")
+    c.set_defaults(fn=account)
+    g = s.add_parser("usage", help="تكلفة التشغيل الفعلية")
+    g.add_argument("--days", type=int, default=30)
+    g.set_defaults(fn=usage)
     e = s.add_parser("evaluate", help="يقيس الدقة على مقطع معلّم، بالساعة وبدونها")
     e.add_argument("match")
     e.add_argument("labels", type=Path)

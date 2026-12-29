@@ -52,6 +52,9 @@ class Profile(BaseModel):
     goal: Literal["level_up", "fewer_errors", "win_more", "technique", "fitness", "tournament"] | None = None
     train_days: int | None = Field(default=None, ge=1, le=7)
     racket: Literal["unknown", "round", "teardrop", "diamond"] | None = None
+    minutes: Literal["15", "30", "45", "60"] | None = None          # وقته في التمرين الواحد
+    people: Literal["1", "2", "4"] | None = None                    # كم شخص يقدر يتمرن معه، وهو منهم
+    court: bool | None = None                                       # عنده ملعب للتمرين
 
     @field_validator("started")
     @classmethod
@@ -90,6 +93,17 @@ class MatchContext(BaseModel):
     consent: bool = False
 
 
+class ClipContext(BaseModel):
+    """مقطع ضربة وحدة. net: وين الشبكة في الصورة (up يعني التصوير من وراك)."""
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["clip"] = "clip"
+    shot: Literal["smash", "bandeja", "volley"]
+    net: Literal["up", "down", "left", "right"] = "up"
+    lang: Literal["ar", "en"] = "ar"
+    consent: bool = False
+
+
 # (المفتاح، السؤال، النوع، الخيارات، إجباري، توضيح)
 PLAYER_QUESTIONS: list[dict] = [
     dict(key="name", label="وش اسمك؟", type="text", required=True, group="الأساس"),
@@ -99,8 +113,8 @@ PLAYER_QUESTIONS: list[dict] = [
     dict(key="weekly", label="كم مرة تلعب بالأسبوع؟", type="choice", options=FREQ, group="خبرتك"),
     dict(key="other_sport", label="لعبت رياضة مضرب قبل؟", type="choice", options=OTHER_SPORT, group="خبرتك"),
     dict(key="has_coach", label="عندك مدرب؟", type="bool", group="خبرتك"),
-    dict(key="app_level", label="مستواك في Playtomic أو غيره", type="number", min=0, max=7, step=0.1, group="خبرتك",
-         help="نستخدمه لمعايرة التقييم، وما نعرضه كنتيجة."),
+    dict(key="app_level", label="مستواك في Playtomic", type="number", min=0, max=7, step=0.1, group="خبرتك",
+         help="من 0 إلى 7، وتلقاه في ملفك عندهم. الهواة لين 5.5، و6 إلى 7 للمحترفين. نختار به صعوبة تمارينك."),
     dict(key="age", label="كم عمرك؟", type="number", min=5, max=90, step=1, group="جسمك"),
     dict(key="height_cm", label="طولك (سم)", type="number", min=100, max=230, step=1, group="جسمك"),
     dict(key="weight_kg", label="وزنك (كجم)", type="number", min=25, max=250, step=0.5, group="جسمك",
@@ -109,6 +123,9 @@ PLAYER_QUESTIONS: list[dict] = [
     dict(key="pain_now", label="تحس بألم حاليًا؟", type="bool", group="جسمك"),
     dict(key="goal", label="وش أهم شيء تبيه؟", type="choice", options=GOALS, group="هدفك"),
     dict(key="train_days", label="كم يوم تقدر تتمرن بالأسبوع؟", type="number", min=1, max=7, step=1, group="هدفك"),
+    dict(key="minutes", label="كم دقيقة تقدر تتمرن في المرة؟", type="choice", options={"15": "15", "30": "30", "45": "45", "60": "60"}, group="هدفك"),
+    dict(key="people", label="مين يتمرن معك؟", type="choice", options={"1": "لحالي", "2": "معي واحد", "4": "أربعة"}, group="هدفك"),
+    dict(key="court", label="عندك ملعب للتمرين؟", type="bool", group="هدفك"),
     dict(key="racket", label="شكل مضربك", type="choice", options=RACKETS, group="هدفك"),
 ]
 

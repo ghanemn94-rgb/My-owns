@@ -1,20 +1,24 @@
 {% extends "base.html" %}
-{% block title %}مبارياتي{% endblock %}{% block theme %}{{ brand.NIGHT }}{% endblock %}{% block body_cls %}{{ '' if players else 'full shot dark' }}{% endblock %}
+{% block title %}{{ t('الرئيسية', 'Home') }}{% endblock %}{% block theme %}{{ brand.NIGHT }}{% endblock %}{% block body_cls %}{{ '' if players else 'full shot dark' }}{% endblock %}
+{% macro start(p) %}<a class="btn hot" href="/clip/new?player={{ p.id }}">{{ t('حلّل ضربة', 'Analyse a shot') }}</a><a class="btn" href="/new?player={{ p.id }}">{{ t('مباراة كاملة', 'Full match') }}</a>{% endmacro %}
 {% block nav %}{% if players %}<header class="head shot dark"><picture><source media="(min-width:760px)" srcset="{{ base }}/brand/court-wide.webp"><img src="{{ base }}/brand/court.webp" width="1080" height="1828" alt=""></picture>{% include "nav.html" %}
-<div class="in"><h1>مبارياتي</h1>{% if players|length == 1 %}<p class="actions"><a class="btn hot" href="/new?player={{ players[0].id }}">مباراة جديدة</a></p>{% endif %}</div></header>{% else %}{% include "nav.html" %}{% endif %}{% endblock %}
-{% macro state(m) %}{% if m.status == 'done' %}{{ m.summary.headline }}{% elif m.status == 'failed' %}ما اكتمل: {{ m.error }}{% elif m.status == 'setup' %}باقي تحدد الملعب ونفسك{% elif m.status == 'uploading' %}باقي ترفع الفيديو{% else %}جاري العمل {{ (100 * m.progress)|round|int }}%{% endif %}{% endmacro %}
-{% macro lvl(m) %}{% if m.status == 'done' and m.summary.level.ok %}{% set x = '%.1f–%.1f'|format(m.summary.level.low, m.summary.level.high) %}<strong class="n" aria-label="المستوى {{ x }}">{{ x }}</strong>{% endif %}{% endmacro %}
+<div class="in"><h1>{{ t('هلا', 'Hi') }} {{ players[0].profile.name if players|length == 1 }}</h1>{% if players|length == 1 %}<p class="actions">{{ start(players[0]) }}</p>{% endif %}</div></header>{% else %}{% include "nav.html" %}{% endif %}{% endblock %}
+{% macro state(m) %}{% if m.status == 'done' %}{% if m.context.kind == 'clip' %}{% set b = m.summary.priorities %}{% if b %}{{ num(b|length, 'note') }}{% else %}{{ t('ما طلع غلط واضح', 'No clear mistake found') }}{% endif %}{% else %}{{ m.summary.headline }}{% endif %}{% elif m.status == 'failed' %}{{ t('ما اكتمل: ', 'Not finished: ') }}{{ t(m.error) }}{% elif m.status == 'setup' %}{{ t('باقي تحدد نفسك', 'Mark yourself to continue') }}{% elif m.status == 'uploading' %}{{ t('باقي ترفع الفيديو', 'Upload the video to continue') }}{% else %}{{ t('جاري العمل', 'Working') }} {{ (100 * m.progress)|round|int }}%{% endif %}{% endmacro %}
+{% macro what(m) %}{{ both({'smash': {'ar': 'سماش', 'en': 'Smash'}, 'bandeja': {'ar': 'بانديخا', 'en': 'Bandeja'}, 'volley': {'ar': 'فولي', 'en': 'Volley'}}[m.context.shot]) if m.context.kind == 'clip' else t('مباراة', 'Match') }}{% endmacro %}
+{% macro lvl(m) %}{% if m.status == 'done' and m.summary.level and m.summary.level.ok %}{% set x = '%.1f–%.1f'|format(m.summary.level.low, m.summary.level.high) %}<strong class="n" aria-label="{{ t('المستوى', 'Level') }} {{ x }}">{{ x }}</strong>{% endif %}{% endmacro %}
 {% block body %}
 {% if not players %}
-<div class="intro live">{{ brand.orb(base) }}<div><h1>صوّر مباراتك، ونقول لك وش تحسّن</h1>
-<p class="lead">ترفع الفيديو، تجاوب على كم سؤال، {% if ai() %}ويطلع لك تقرير بمستواك وأخطائك ومقاطعها وخطة 4 أسابيع. والمقارنة بمحترف يلعب في جهتك.{% else %}ويطلع لك تقرير بأرقام حركتك ومكانك في الملعب مقارنة بمحترف يلعب في جهتك، وخطة 4 أسابيع. المستوى والأخطاء يحتاجون مفتاح Claude.{% endif %}</p>
-<p class="actions"><a class="btn hot" href="/players/new">ابدأ</a><a class="btn" href="/guide">كيف أصور؟</a></p></div></div>
+<div class="intro live">{{ brand.orb(base) }}<div><h1>{{ t('صوّر ضربتك، ونقول لك وش تحسّن', 'Film your shot, and we show you what to improve') }}</h1>
+<p class="lead">{{ t('مقطع من 10 إلى 60 ثانية. يطلع لك تقرير من حركة جسمك، وفيديو تصحيح من مقطعك أنت، وتمارين على قدك.', 'A clip of 10 to 60 seconds. You get a report from your own movement, a correction video made from your clip, and drills that fit you.') }}</p>
+<p class="actions"><a class="btn hot" href="/players/new">{{ t('ابدأ', 'Start') }}</a><a class="btn" href="/guide">{{ t('كيف أصور؟', 'How to film') }}</a></p></div></div>
 {% else %}
-{% if matches %}{% set top = matches[0] if matches[0].status == 'done' %}{% if top %}<a class="latest shot dark" href="/m/{{ top.id }}"><img src="{{ base }}/brand/wall.webp" width="1152" height="896" alt="">{{ lvl(top) }}<b>{{ top.summary.headline }}</b><span class="mut">{{ names[top.player_id] }}، {{ top.created_at|day }}</span></a>{% endif %}
-{% set rest = matches[1:] if top else matches %}{% if rest %}<ul class="list">{% for m in rest %}<li><a class="match" href="/m/{{ m.id }}"><span><b>{{ names[m.player_id] }}، <bdi>{{ m.created_at|day }}</bdi></b><span class="mut">{{ state(m) }}</span></span>{{ lvl(m) }}</a></li>{% endfor %}</ul>{% endif %}
-{% else %}<p class="lead">ما فيه مباريات للحين.</p>{% endif %}
-<h2>اللاعبين</h2>
-<ul class="list">{% for p in players %}<li><div><b>{{ p.profile.name }}</b> <span class="mut">جهة {{ {'right':'اليمين','left':'اليسار'}[p.profile.side] }}</span></div>
-<div class="actions tight">{% if players|length > 1 %}<a class="btn hot" href="/new?player={{ p.id }}">مباراة جديدة</a>{% endif %}<a class="link" href="/players/{{ p.id }}/progress">التطور</a><a class="link" href="/players/{{ p.id }}">بياناته</a></div></li>{% endfor %}</ul>
-<p class="actions"><a class="btn full" href="/players/new">أضف لاعب</a></p>
+{% for p in players %}<section class="who">{% if players|length > 1 %}<h2>{{ p.profile.name }}</h2><p class="actions">{{ start(p) }}</p>{% endif %}
+<div class="tiles"><a href="/players/{{ p.id }}/dna"><b>{{ t('ملفك', 'Your profile') }}</b><span>{{ t('وش ثابت ووش يتكرر', 'What holds and what repeats') }}</span></a><a href="/players/{{ p.id }}/plan"><b>{{ t('خطتك', 'Your plan') }}</b><span>{{ t('تمارين من أغلاطك', 'Drills from your mistakes') }}</span></a><a href="/players/{{ p.id }}/coach"><b>{{ t('الكوتش', 'Coach') }}</b><span>{{ t('اسأله عن كل تاريخك', 'Ask about all your history') }}</span></a></div></section>{% endfor %}
+<h2>{{ t('فيديوهاتك', 'Your videos') }}</h2>
+{% if matches %}<ul class="list">{% for m in matches %}<li><a class="match" href="{{ '/c/' if m.context.kind == 'clip' else '/m/' }}{{ m.id }}">{% if m.context.kind == 'clip' and m.status == 'done' %}<img class="th" src="/c/{{ m.id }}/poster" alt="" loading="lazy">{% endif %}<span><b>{{ what(m) }}{% if players|length > 1 %}، {{ names[m.player_id] }}{% endif %}</b><span class="mut"><bdi>{{ m.created_at|day }}</bdi> · {{ state(m) }}</span></span>{{ lvl(m) }}</a></li>{% endfor %}</ul>
+{% else %}<p class="lead">{{ t('ما فيه فيديوهات للحين. ابدأ بمقطع ضربة وحدة.', 'No videos yet. Start with a clip of one shot.') }}</p>{% endif %}
+<h2>{{ t('اللاعبين', 'Players') }}</h2>
+<ul class="list">{% for p in players %}<li><div><b>{{ p.profile.name }}</b> <span class="mut">{{ t('جهة اليمين', 'Right side') if p.profile.side == 'right' else t('جهة اليسار', 'Left side') }}</span></div>
+<div class="actions tight"><a class="link" href="/players/{{ p.id }}/progress">{{ t('تطور المباريات', 'Match progress') }}</a><a class="link" href="/players/{{ p.id }}">{{ t('بياناته', 'Details') }}</a></div></li>{% endfor %}</ul>
+<p class="actions"><a class="btn full" href="/players/new">{{ t('أضف لاعب', 'Add a player') }}</a></p>
 {% endif %}{% endblock %}
