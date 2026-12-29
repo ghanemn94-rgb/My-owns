@@ -1,0 +1,128 @@
+"""من مقطع قصير إلى تقرير ضربة. كل مرحلة تحفظ ناتجها."""
+
+from __future__ import annotations
+
+import subprocess
+import time
+from datetime import date
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+
+from .. import audio, ingest
+from ..players import RTM, Vision
+from ..storage import MatchFiles
+from . import ai, camera, measure, moment, show
+from .advice import advise
+from .follow import BASE_FPS, FAST_FPS, Person, follow, merge, people, poses
+
+Tick = Callable[[str, float], None]
+MIN_S, MAX_S, LONG_S = 2.0, 60.0, 900.0
+SHOTS = ("smash", "bandeja", "volley")
+WIN = 1.6               # ثانية قبل الضربة وبعدها بكل اللقطات
+
+
+def prepare(files: MatchFiles, src: Path, tick: Tick = lambda s, p: None) -> dict:
+    info = ingest.probe(src)
+    if info.duration < MIN_S:
+        raise ingest.BadVideo("المقطع أقصر من ثانيتين. صوّر من قبل الضربة لين بعدها.")
+    if info.duration > LONG_S:
+        raise ingest.BadVideo("المقطع أطول من ربع ساعة. هنا نحلل ضربة وحدة، وللمباراة الكاملة اختر (مباراة).")
+    tick("نجهز المقطع", 0.05)
+    video = files.path("video.mp4")
+    if not video.exists():
+        ingest.make_proxy(src, video, info, lambda p: tick("نجهز المقطع", 0.05 + 0.75 * p), FAST_FPS)
+    return _look(files, info.fps, tick)
+
+
+def _look(files: MatchFiles, source_fps: float, tick: Tick) -> dict:
+    tick("نقيّم التصوير", 0.85)
+    video = files.path("video.mp4")
+    got = ingest.probe(video)
+    v = camera.inspect(video, got, source_fps) | dict(size=[got.width, got.height], duration=round(got.duration, 2), fps=round(got.fps, 2), source_fps=round(source_fps, 1), long=got.duration > MAX_S + 0.5)
+    files.write_json("view.json", v)
+    tick("جاهز للتأكيد", 1.0)
+    return v
+
+
+def trim(files: MatchFiles, a: float, b: float) -> dict:
+    """نخلي بس الجزء اللي اخترته، والباقي ينمسح."""
+    v = files.read_json("view.json")
+    a, b = max(0.0, a), min(v["duration"], b)
+    if not MIN_S <= b - a <= MAX_S + 0.01:
+        raise ValueError("اختر من ثانيتين إلى 60 ثانية.")
+    src, tmp = files.path("video.mp4"), files.path("trim.part.mp4")
+    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.3f}", "-i", str(src), "-t", f"{b - a:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-g", "60",
+                        "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(tmp)], capture_output=True)
+    if r.returncode:
+        tmp.unlink(missing_ok=True)
+        raise ValueError("ما قدرنا نقص المقطع. جرب مرة ثانية.")
+    tmp.replace(src)
+    return _look(files, v["source_fps"], lambda s, p: None)
+
+
+def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision: Vision | None = None, tick: Tick = lambda s, p: None) -> dict:
+    """setup: {taps:[{t,x,y}], key: ثانية الضربة أو None, exact, drop:[أوقات حركات مو ضربات]}. يحفظ clip.json."""
+    began = time.time()
+    video, view = files.path("video.mp4"), files.read_json("view.json")
+    size, dur, hand = tuple(view["size"]), view["duration"], profile["hand"]
+    shot, net = context["shot"], context.get("net") or "up"
+    vis = vision or RTM()
+    tap = (setup.get("taps") or [None])[-1]
+    if not tap:
+        raise ingest.BadVideo("اضغط على نفسك في الصورة أول.")
+
+    tick("ندور عليك في كل لقطة", 0.03)
+    D = people(video, vis, 0.0, dur, lambda p: tick("ندور عليك في كل لقطة", 0.03 + 0.37 * p))
+    got = follow(D, tap, size)
+    if got is None:
+        raise ingest.BadVideo("ما لقينا شخص في المكان اللي ضغطت عليه. اختر لقطة أنت واضح فيها واضغط على وسط جسمك.")
+    T, B, mixed = got
+    base = poses(video, vis, T, B, 0.0, dur, min(BASE_FPS, view["fps"]), lambda p: tick("نرسم حركة جسمك", 0.4 + 0.25 * p))
+
+    tick("ندور على الضربة", 0.66)
+    on, _ = audio.onsets(ingest.load_audio(video))
+    key, drop = setup.get("key"), setup.get("drop") or []
+    if key is not None:
+        near = [key]
+    else:
+        cand = [s for s in moment.swings(base, hand, on) if all(abs(s["t"] - d) > 0.6 for d in drop)]
+        # نحكم على نفس نوع الضربة بس: اللي فوق الراس مع اللي فوق الراس
+        want = "low" if shot == "volley" else "overhead"
+        near = [s["t"] for s in cand if measure.kind_of(base, s["t"], hand) in (want, "unknown")]
+    if not near:
+        raise ingest.BadVideo("ما لقينا الضربة لحالنا. حدد لحظة الضربة بنفسك، وتأكد إن نوع الضربة صح.")
+    fast = []
+    for i, t in enumerate(near):
+        fast.append(poses(video, vis, T, B, max(0.0, t - WIN), min(dur, t + WIN), min(FAST_FPS, view["fps"]), lambda p, i=i: tick("ندقق في لحظة الضربة", 0.68 + 0.28 * (i + p) / len(near))))
+    person = merge(base, fast)
+    person.save(files.path("person.npz"))
+
+    S = []
+    for t, f in zip(near, fast):
+        c = moment.contact(f, hand, t, on, bool(setup.get("exact")) and key is not None)
+        S.append(dict(id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.measure(f, c["t"], shot, hand, net, view["fixed"]))
+    seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0
+    out = dict(kind="clip", shot=shot, net=net, hand=hand, size=list(size), duration=dur, fps=view["fps"], shots=S, summary=measure.summary(S), camera=view["checks"] + camera.player(person, size),
+               seen=round(seen, 2), mixed=round(mixed, 2), fixed=view["fixed"], others=max((len(b) for _, b, _ in D), default=1), seconds=round(time.time() - began, 1))
+    files.write_json("clip.json", out)
+    tick("خلصنا القياس", 1.0)
+    return out
+
+
+def coach(files: MatchFiles, profile: dict, context: dict, client=None, tick: Tick = lambda s, p: None, past: list[dict] | None = None) -> dict:
+    """past: تقارير مقاطعه السابقة لنفس الضربة، عشان نقول وش تكرر."""
+    A = files.read_json("clip.json")
+    tick("نكتب تقرير ضربتك", 0.05)
+    client = client or ai.client()
+    before = client.budget.spent if client else 0.0
+    review, note = ai.review(files, A, profile, client)
+    r = advise(A, profile, review, past or [])
+    r |= dict(kind="clip", made=date.today().isoformat(), name=profile["name"], shot=A["shot"], shots=A["shots"], camera=A["camera"], seconds=A["seconds"], seen=A["seen"], mixed=A["mixed"],
+              ai=review is not None, note=note, cost=round(client.budget.spent - before, 4) if client else 0.0)
+    tick("نجهز فيديو التصحيح", 0.4)
+    r["film"] = show.make(files, A, r, lambda p: tick("نجهز فيديو التصحيح", 0.4 + 0.58 * p))
+    files.write_json("report.json", r)
+    tick("تقريرك جاهز", 1.0)
+    return r

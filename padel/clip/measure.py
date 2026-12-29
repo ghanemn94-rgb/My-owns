@@ -1,0 +1,170 @@
+"""وش نقدر نقول عن الضربة من مفاصلك بس؟ كل حكم هنا نعم أو لا من مكان واضح في الجسم (فوق الكتف، تحت الخصر)،
+مو من رقم اخترناه. القريب من الحد نقول عنه "مو واضح". والقياسات تنعرض بدون حكم.
+
+net: وين الشبكة في الصورة؟ up (التصوير من وراك)، down (من قدامك)، left أو right (من الجنب).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from ..shots import _angle
+from ..tracks import I
+from .follow import Person
+
+EPS = 0.05              # نسبة من طولك. أقل فرق نصدقه، لأن مكان المفصل نفسه يغلط بهذا القدر تقريبًا
+HEAD = 0.07             # من الأنف لفوق الراس
+SEEN = 0.5              # ثقة المفصل
+OVERHEAD = ("smash", "bandeja")
+NET = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
+
+# المفتاح: لأي ضربة، وأي مرحلة، ووش المفاصل اللي نعلّم عليها في الفيديو
+INDICATORS: dict[str, dict] = {
+    "not_side_on": dict(shots=OVERHEAD, phase="prep", joints=["left_shoulder", "right_shoulder"]),
+    "no_free_hand": dict(shots=OVERHEAD, phase="prep", joints=["free_wrist"]),
+    "moving_back": dict(shots=OVERHEAD, phase="contact", joints=["left_ankle", "right_ankle"]),
+    "low_contact": dict(shots=("smash",), phase="contact", joints=["hit_wrist"]),
+    "hand_low_ready": dict(shots=("volley",), phase="prep", joints=["hit_wrist"]),
+    "high_backswing": dict(shots=("volley",), phase="prep", joints=["hit_wrist"]),
+    "no_recovery": dict(shots=("bandeja",), phase="finish", joints=["left_ankle", "right_ankle"]),
+}
+MEASURES = {
+    "contact_h": "× طولك", "elbow_deg": "°", "knee_deg": "°", "hand_up_s": "ث", "lean_deg": "°", "speed": "طول/ث",
+}
+
+
+def _joint(name: str, hand: str) -> int:
+    free = "left" if hand == "right" else "right"
+    return I[{"hit_wrist": f"{hand}_wrist", "free_wrist": f"{free}_wrist"}.get(name, name)]
+
+
+def joints_of(key: str, hand: str) -> list[int]:
+    return [_joint(j, hand) for j in INDICATORS[key]["joints"]]
+
+
+def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool) -> dict:
+    """يرجع {checks: {المؤشر: {v: ok|issue|unknown, why, t}}, values: {القياس: رقم}, tall}."""
+    h = p.cut(t - 1.5, t + 1.5).tall
+    checks: dict[str, dict] = {}
+    values: dict[str, float] = {}
+    if not np.isfinite(h) or h < 40:
+        why = "far" if np.isfinite(h) else "hidden"
+        return dict(checks={k: dict(v="unknown", why=why, t=t) for k, d in INDICATORS.items() if shot in d["shots"]}, values={}, tall=0.0)
+    H, F = _joint("hit_wrist", hand), _joint("free_wrist", hand)
+
+    def part(a: float, b: float, *js: int) -> tuple[np.ndarray, np.ndarray] | None:
+        """(الأوقات، المفاصل) إذا كانت باينة أغلب الوقت."""
+        q = p.cut(t + a, t + b)
+        if not len(q.t):
+            return None
+        ok = (q.kps[:, list(js), 2] > SEEN).all(1) & np.isfinite(q.kps[:, list(js), :2]).all((1, 2))
+        return (q.t[ok], q.kps[ok]) if ok.sum() >= max(2, 0.6 * len(q.t)) else None
+
+    def put(k: str, x: float | None, lo: float = -EPS, hi: float = EPS, at: float = t, why: str = "hidden") -> None:
+        """x فوق hi سليم، وتحت lo ملاحظة، وبينهم مو واضح."""
+        if shot in INDICATORS[k]["shots"]:
+            v = "unknown" if x is None or not np.isfinite(x) else "ok" if x > hi else "issue" if x < lo else "unknown"
+            checks[k] = dict(v=v, t=round(float(at), 3), x=None if x is None or not np.isfinite(x) else round(float(x), 3), why="" if v != "unknown" else why if x is None else "close")
+
+    LS, RS, LH, RH, N = (I[n] for n in ("left_shoulder", "right_shoulder", "left_hip", "right_hip", "nose"))
+    LA, RA = I["left_ankle"], I["right_ankle"]
+    y = lambda K, *js: K[:, list(js), 1].mean(1)
+
+    # التجهيز
+    q = part(-1.2, -0.05, F, LS, RS)
+    if q:
+        d = (y(q[1], LS, RS) - q[1][:, F, 1]) / h
+        put("no_free_hand", float(d.max()), at=q[0][int(d.argmax())])
+    else:
+        put("no_free_hand", None)
+    q = part(-1.0, -0.1, LS, RS)
+    if net in ("left", "right"):
+        put("not_side_on", None, why="view")
+    elif q:
+        near = np.abs(p.kps[:, LS, 0] - p.kps[:, RS, 0]) / h
+        ref = float(np.nanpercentile(near, 95)) if np.isfinite(near).any() else 0.0
+        w = np.abs(q[1][:, LS, 0] - q[1][:, RS, 0]) / h
+        i = int(w.argmin())
+        # أقرب للجنب من المواجهة = أكثر من 45 درجة، والمنطقة بين 40 و50 مو واضحة
+        put("not_side_on", float(np.degrees(np.arccos(min(1.0, w[i] / ref)))) if ref >= 0.15 else None, 40, 50, at=q[0][i], why="ref")
+    else:
+        put("not_side_on", None)
+    q = part(-0.8, -0.35, H, LH, RH)
+    put("hand_low_ready", float(np.median(y(q[1], LH, RH) - q[1][:, H, 1]) / h) if q else None, at=t - 0.5)
+    q, c = part(-0.6, -0.08, H, LS, RS), part(-0.05, 0.05, H, LS, RS)
+    if q and c:
+        d = (y(q[1], LS, RS) - q[1][:, H, 1]) / h
+        hit = float(np.median(y(c[1], LS, RS) - c[1][:, H, 1]) / h)
+        put("high_backswing", None if hit > -EPS else -float(d.max()), at=q[0][int(d.argmax())], why="high_ball")
+    else:
+        put("high_backswing", None)
+
+    # الضربة
+    c = part(-0.05, 0.05, H, N)
+    put("low_contact", float(np.median(c[1][:, N, 1] - c[1][:, H, 1]) / h) if c else None, 0.0, HEAD + EPS)
+    ux = np.array(NET[net], float)
+
+    def moved(a: float, b: float) -> float | None:
+        """كم تحركت رجولك باتجاه الشبكة. موجب = قدام."""
+        A, B = part(a - 0.08, a + 0.08, LA, RA), part(b - 0.08, b + 0.08, LA, RA)
+        if not (A and B):
+            return None
+        return float((np.median(B[1][:, [LA, RA], :2].mean(1), 0) - np.median(A[1][:, [LA, RA], :2].mean(1), 0)) @ ux / h)
+
+    m = moved(-0.35, 0.0) if fixed else None
+    put("moving_back", None if m is None else m + EPS, -EPS, 0.0, why="camera" if not fixed else "hidden")
+    end = p.t[-1] - t if len(p.t) else 0.0
+    m = moved(0.15, min(1.5, end - 0.1)) if fixed and end >= 1.0 else None
+    put("no_recovery", m, EPS, 2 * EPS, at=t + min(1.0, max(0.0, end)), why="camera" if not fixed else "short" if end < 1.0 else "hidden")
+
+    # قياسات بدون حكم
+    A = [I[f"{hand}_shoulder"], I[f"{hand}_elbow"], H]
+    if c := part(-0.05, 0.05, *A, LA, RA):
+        K = np.median(c[1], 0)
+        values["contact_h"] = float((K[[LA, RA], 1].max() - K[H, 1]) / h)
+        values["elbow_deg"] = _angle(*(K[j, :2] for j in A))
+    if c := part(-0.05, 0.05, LS, RS, LH, RH):
+        K = np.median(c[1], 0)[:, :2]
+        u = (K[LS] + K[RS] - K[LH] - K[RH]) / 2
+        values["lean_deg"] = float(np.degrees(np.arctan2(abs(u[0]), -u[1])))
+    legs = [[I[f"{s}_{n}"] for n in ("hip", "knee", "ankle")] for s in ("left", "right")]
+    if q := part(-0.8, 0.0, *sum(legs, [])):
+        values["knee_deg"] = float(min(np.median(np.sort([_angle(*(k[j, :2] for j in L)) for k in q[1]])[:3]) for L in legs))
+    if shot in OVERHEAD and (q := part(-1.4, 0.0, H, LS, RS)):
+        up = (y(q[1], LS, RS) - q[1][:, H, 1]) / h > EPS
+        i = len(up)
+        while i and up[i - 1]:
+            i -= 1
+        if i < len(up):
+            values["hand_up_s"] = float(t - q[0][i])
+    from .moment import hand_speed
+
+    v = hand_speed(p.cut(t - 0.4, t + 0.3), hand)
+    if np.isfinite(v).any():
+        values["speed"] = float(np.nanmax(v))
+    return dict(checks=checks, values={k: round(v, 2) for k, v in values.items() if np.isfinite(v)}, tall=round(h, 1))
+
+
+def kind_of(p: Person, t: float, hand: str) -> str:
+    """فوق الراس أو تحته، هذا كل اللي نقدر نعرفه من الجسم. السماش والبانديخا يفرقهم اللاعب أو المحلل."""
+    q = p.cut(t - 0.12, t + 0.12)
+    H, N = _joint("hit_wrist", hand), I["nose"]
+    if not len(q.t) or not np.isfinite(q.kps[:, [H, N], 1]).any():
+        return "unknown"
+    return "overhead" if np.nanmax(q.kps[:, N, 1] - q.kps[:, H, 1]) > EPS * q.tall else "low"
+
+
+def summary(shots: list[dict]) -> dict[str, dict]:
+    """كل مؤشر على كل ضربات المقطع: كم مرة سليم، وكم مرة ملاحظة، وكم مرة ما بان."""
+    out: dict[str, dict] = {}
+    for k in INDICATORS:
+        c = [(s, s["checks"][k]) for s in shots if k in s["checks"]]
+        if not c:
+            continue
+        n = {v: sum(x["v"] == v for _, x in c) for v in ("ok", "issue", "unknown")}
+        seen = n["ok"] + n["issue"]
+        bad = [s["id"] for s, x in c if x["v"] == "issue"]
+        why = [x["why"] for _, x in c if x["v"] == "unknown"]
+        out[k] = dict(**n, seen=seen, v="unknown" if not seen else "issue" if n["issue"] > n["ok"] else "ok" if n["ok"] > n["issue"] else "mixed",
+                      refs=bad, good=[s["id"] for s, x in c if x["v"] == "ok"], why=max(set(why), key=why.count) if why else "", phase=INDICATORS[k]["phase"])
+    return out

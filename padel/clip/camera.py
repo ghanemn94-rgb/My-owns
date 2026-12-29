@@ -1,0 +1,53 @@
+"""مساعد التصوير: وش اللي في تصويرك يضعف التحليل، وكيف تصلحه المرة الجاية."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from ..ingest import Info, sparse_frames
+from ..tracks import I
+from ..view import _moves, _shift
+from .follow import Person
+
+# المفتاح: (العنوان، النصيحة إذا فيه مشكلة) بالعربي والإنجليزي
+TIPS = {
+    "light": dict(ar=("الإضاءة", "المكان مظلم. صوّر بالنهار أو تحت كشافات الملعب."), en=("Lighting", "It is too dark. Film in daylight or under the court lights.")),
+    "glare": dict(ar=("الانعكاس", "فيه وهج قوي. غيّر زاويتك عن الكشاف أو الشمس، وقرّب العدسة من الزجاج."), en=("Glare", "There is strong glare. Move off the light or sun, and hold the lens close to the glass.")),
+    "steady": dict(ar=("ثبات الجوال", "الكاميرا تتحرك، فما نقدر نحكم على حركة رجولك. حط الجوال على حامل."), en=("Steadiness", "The camera moves, so we cannot judge your footwork. Put the phone on a stand.")),
+    "sharp": dict(ar=("وضوح الصورة", "الصورة مو حادة. نظف العدسة واضغط على اللاعب عشان يثبت الفوكس."), en=("Sharpness", "The picture is soft. Clean the lens and tap the player to lock focus.")),
+    "fps": dict(ar=("عدد اللقطات", "صوّر على 60 لقطة بالثانية. الضربة سريعة، و30 تفوّت لحظتها."), en=("Frame rate", "Film at 60 frames per second. A shot is fast and 30 can miss the moment.")),
+    "size": dict(ar=("قربك من الكاميرا", "أنت صغير في الصورة. قرّب الجوال أو كبّر التصوير."), en=("Distance", "You are small in the picture. Move the phone closer or zoom in.")),
+    "frame": dict(ar=("جسمك كامل في الصورة", "جزء من جسمك طالع برا الصورة. خل مسافة فوق راسك وتحت رجولك."), en=("Whole body in frame", "Part of your body leaves the picture. Leave space above your head and below your feet.")),
+}
+
+
+def inspect(video: Path, info: Info, source_fps: float, n: int = 20) -> dict:
+    """قبل ما نعرف مين اللاعب."""
+    fr = [f for _, f in sparse_frames(video, np.linspace(info.duration * 0.03, info.duration * 0.97, n).tolist())]
+    if not fr:
+        raise ValueError("الفيديو ما فيه لقطات مقروءة")
+    s = 640 / max(fr[0].shape[:2])
+    small = [cv2.cvtColor(cv2.resize(f, None, fx=s, fy=s, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY) for f in fr]
+    orb, bf = cv2.ORB_create(600), cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+    ref = small[len(small) // 2]
+    sh = np.array([_shift(ref, g, orb, bf) for i, g in enumerate(small) if i != len(small) // 2] or [(0.0, 1.0)])
+    moved, nudged = _moves(sh)
+    v = dict(light=float(np.mean([g.mean() for g in small])), glare=float(100 * np.mean([(g >= 253).mean() for g in small])),
+             steady=float(100 * moved.mean()), sharp=float(np.median([cv2.Laplacian(g, cv2.CV_64F).var() for g in small])), fps=float(source_fps))
+    fixed = bool(moved.mean() < 0.15 and not nudged)
+    ok = dict(light=v["light"] >= 55, glare=v["glare"] < 12, steady=fixed, sharp=v["sharp"] >= 25, fps=v["fps"] >= 49)
+    return dict(fixed=fixed, checks=[dict(key=k, ok=bool(ok[k]), value=round(v[k], 1)) for k in ok])
+
+
+def player(p: Person, size: tuple[int, int]) -> list[dict]:
+    """بعد ما نتبعك: قربك، وهل جسمك كامل."""
+    tall = p.tall
+    seen = np.isfinite(p.kps[:, 0, 0]) if len(p.t) else np.zeros(0, bool)
+    K = p.kps[seen]
+    parts = [I[n] for n in ("left_wrist", "right_wrist", "left_ankle", "right_ankle")]
+    full = float((K[:, parts, 2] > 0.4).all(1).mean()) if len(K) else 0.0
+    return [dict(key="size", ok=bool(np.isfinite(tall) and tall >= 0.28 * min(size)), value=round(float(tall) / size[1] * 100, 0) if np.isfinite(tall) else 0.0),
+            dict(key="frame", ok=full >= 0.7, value=round(100 * full, 0))]
