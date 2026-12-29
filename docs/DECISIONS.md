@@ -12,6 +12,9 @@
 | D-08 | open | Make the repository private? | Owner | Recommend yes |
 | D-09 | open | Where to host? | Owner and lawyer | Depends on transfer rules |
 | D-10 | open | Record our own training data? | Owner | Drafts are ready |
+| D-11 | 2026-12-29 | One `kb_item` table with a kind, not eleven tables | Database thread | See [data/DATABASE_SCHEMA.md](data/DATABASE_SCHEMA.md) |
+| D-12 | 2026-12-29 | Full-text search, no embeddings yet | Database thread | Two more hits in 20 did not justify 135 MB. See [data/AI_INTEGRATION.md](data/AI_INTEGRATION.md) |
+| D-13 | 2026-12-29 | Report real counts below the targets | Directive | No reworded copies to reach a number |
 
 ## D-05 in detail
 

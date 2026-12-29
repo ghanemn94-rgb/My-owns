@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ t('المكتبة', 'Library') }}{% endblock %}
+{% macro row(x) %}<li><a class="match" href="/library/{{ x.id }}"><span><b dir="auto">{{ both(x.name) }}</b><span class="mut">{{ both(KIND[x.kind]) }} · {{ both(label(x)) }}</span></span></a></li>{% endmacro %}
+{% block body %}<h1>{{ both(CAT[c]) if c else t('مكتبة البادل', 'Padel library') }}</h1>
+{% if not c %}<p class="lead">{{ t('الضربات، أخطاؤها، أسبابها، وتمارينها.', 'Shots, their mistakes, the causes, and the drills.') }}</p>{% endif %}
+<form class="say" style="position:static" action="/library"><label class="sr" for="q">{{ t('ابحث', 'Search') }}</label><input id="q" name="q" value="{{ q }}" maxlength="200" dir="auto" autocomplete="off" placeholder="{{ t('مثال: اللوب حقي قصير', 'Example: my lob is short') }}"><button class="btn hot">{{ t('ابحث', 'Search') }}</button></form>
+{% if found is not none %}<h2>{{ t('النتائج', 'Results') }}</h2>{% if found %}<ul class="list">{% for x in found %}{{ row(x) }}{% endfor %}</ul>{% else %}<p class="note">{{ t('ما لقينا شي. جرب اسم الضربة، مثل: بانديخا.', 'Nothing found. Try the name of a shot, like bandeja.') }}</p>{% endif %}
+{% elif groups %}{% for k, xs in groups %}<h2>{{ both(KIND[k]) }}</h2><ul class="list">{% for x in xs %}{{ row(x) }}{% endfor %}</ul>{% endfor %}
+{% else %}<h2>{{ t('اختر قسم', 'Choose a section') }}</h2><div class="tiles">{% for s in shown %}<a href="/library?c={{ s }}"><b>{{ both(CAT[s]) }}</b></a>{% endfor %}</div>{% endif %}
+<p class="mut">{{ t('كتبناها بكلامنا من مقالات مدربين ودراسات منشورة، والمصدر تحت كل صفحة. ما راجعها مدرب معتمد.', 'Written in our own words from published coaching articles and studies, with the source under each page. No certified coach has reviewed it.') }}</p>{% if q or c %}<p class="actions"><a class="btn" href="/library">{{ t('كل الأقسام', 'All sections') }}</a></p>{% endif %}{% endblock %}

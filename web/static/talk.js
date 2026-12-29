@@ -11,7 +11,7 @@ if (form) {
     const r = await fetch(box.dataset.url, { method: 'POST', body: f }).catch(() => null), j = r && await r.json().catch(() => ({}));
     btn.disabled = false;
     if (!r?.ok) { me.remove(); him.remove(); inp.value = q; box.append(el('err', j?.error || box.dataset.fail, 'p')); return; }
-    him.replaceChildren(...j.parts.map(p => { if (!p.clip) return el('tx', p.text, 'span'); const a = el('t', `${box.dataset.clip} ${p.n}`, 'a'); a.href = `/c/${p.clip}`; return a; }));
+    him.replaceChildren(...j.parts.map(p => { if (p.lib) { const a = el('t', box.dataset.lib, 'a'); a.href = `/library/${encodeURIComponent(p.lib)}`; return a; } if (!p.clip) return el('tx', p.text, 'span'); const a = el('t', `${box.dataset.clip} ${p.n}`, 'a'); a.href = `/c/${p.clip}`; return a; }));
     if (j.odd) him.append(el('mut', box.dataset.odd, 'small'));
     him.scrollIntoView({ block: 'nearest' });
   };

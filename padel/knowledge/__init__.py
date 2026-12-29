@@ -23,6 +23,20 @@ def index() -> dict[str, dict]:
     return {x["id"]: x for k in ("techniques", "mistakes", "drills", "scenarios", "metrics", "sources") for x in kb()[k]}
 
 
+_hidden: set[str] = set()
+
+
+def overlay(hidden: set[str], edits: dict[str, dict]) -> None:
+    """قرارات لوحة الإدارة على الأغلاط والتمارين والمواقف: المرفوض ما ينقترح، والمعدّل يطلع بنصه الجديد. التقارير القديمة تبقى تفتح."""
+    index.cache_clear()
+    kb.cache_clear()
+    _hidden.clear()
+    _hidden.update(hidden)
+    for i, f in edits.items():
+        if i in index():
+            index()[i].update(f)
+
+
 def get(i: str) -> dict:
     return index()[i]
 
@@ -37,7 +51,7 @@ def reviewed(x: dict) -> bool:
 
 def mistakes(shot: str) -> list[dict]:
     """أغلاط الضربة اللي نقدر نقولها للاعب. اللي عليها خلاف بين المصادر ننتظر فيها المدرب."""
-    return [m for m in kb()["mistakes"] if m["category"] == shot and not m.get("open_coach_question")]
+    return [m for m in kb()["mistakes"] if m["category"] == shot and not m.get("open_coach_question") and m["id"] not in _hidden]
 
 
 def mistake_for(shot: str, indicator: str) -> dict | None:
@@ -45,7 +59,7 @@ def mistake_for(shot: str, indicator: str) -> dict | None:
 
 
 def scenarios(shot: str) -> list[dict]:
-    return [s for s in kb()["scenarios"] if s["category"] == shot and not s.get("open_coach_question")]
+    return [s for s in kb()["scenarios"] if s["category"] == shot and not s.get("open_coach_question") and s["id"] not in _hidden]
 
 
 def safe_drill(d: dict, profile: dict) -> bool:
@@ -59,7 +73,7 @@ def safe_drill(d: dict, profile: dict) -> bool:
 
 
 def drills(shot: str, profile: dict, people: int = 4) -> dict[str, dict]:
-    return {d["id"]: d for d in kb()["drills"] if d["category"] == shot and d["players"] <= people and safe_drill(d, profile)}
+    return {d["id"]: d for d in kb()["drills"] if d["category"] == shot and d["players"] <= people and d["id"] not in _hidden and safe_drill(d, profile)}
 
 
 def links(x: dict) -> list[dict]:

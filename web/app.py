@@ -28,6 +28,7 @@ from padel.coach.progress import before_after, closer
 from padel.coach.schema import BETTERS, CAUSES
 from padel.court import EDGES, LINES, POINT_LABELS, POINTS, Court, fit
 from padel.db import DB
+from padel.library.store import Store
 from padel.metrics import METRICS
 from padel.profile import MATCH_QUESTIONS, PLAYER_QUESTIONS, MatchContext, Profile
 from padel.report import render
@@ -35,7 +36,7 @@ from padel.shots import LABELS
 from padel.storage import MatchFiles
 from padel.view import COURT_SURE, GRADES, MIN_MATCH_S, auto_conf, check_court, grade
 
-from . import accounts, auth, clip_pages, i18n, md
+from . import accounts, auth, clip_pages, i18n, library_pages, md
 from .jobs import MAX_BYTES, Worker, check_space, drive_id
 
 HERE = Path(__file__).parent
@@ -83,6 +84,8 @@ class Ask(BaseModel):
 def create_app(worker_args: dict | None = None, start_worker: bool = True, with_accounts: bool | None = None) -> FastAPI:
     many_users = config.ACCOUNTS if with_accounts is None else with_accounts
     db, me = DB(), WHO.get
+    lib = Store(db)
+    lib.sync()
     worker = Worker(db, **(worker_args or {}))
     code = os.environ.get("PADEL_PASSCODE", "")
     key_file = db.path.parent / "secret.key"
@@ -99,7 +102,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         worker.stop()
 
     app = FastAPI(lifespan=life, docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.db, app.state.worker, app.state.chat = db, worker, Claude
+    app.state.db, app.state.worker, app.state.chat, app.state.lib = db, worker, Claude, lib
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     env = render.env([HERE / "templates"])
     env.filters["day"] = i18n.day
@@ -582,6 +585,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         return r
 
     clip_pages.add(app, clip_pages.Kit(db, worker, me, page, need, person, app.state))
+    library_pages.add(app, lib, page, person, lambda pid: db.matches(me(), pid, "clip"), many_users)
     return app
 
 

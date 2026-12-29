@@ -1,0 +1,225 @@
+"""مكتبة البادل: كل شي في شكل واحد. عنصر (ضربة، غلط، سبب، تصحيح، تمرين، موقف، قياس، دراسة، فيديو، قالب، بيانات) + روابط + مصادر.
+
+المحتوى من ملفات content/*.txt ومن kb.json وتمارين المباريات. هنا نجمعها ونتأكد منها، والتخزين في store.py.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+from .. import knowledge as K
+from .text import read
+
+HERE = Path(__file__).parent / "content"
+VERSION = "1.0.0"
+KINDS = ("technique", "mistake", "cause", "correction", "drill", "scenario", "metric", "study", "video", "plan", "dataset")
+PRE = dict(technique="t", mistake="m", cause="r", correction="c", drill="d", scenario="s", metric="k", study="e", video="v", plan="p", dataset="b")
+# الروابط المسموحة: (من، العلاقة، إلى). أي رابط غيرها غلط
+RELS = {
+    ("technique", "requires", "technique"), ("technique", "alternative", "technique"), ("technique", "shown_in", "video"),
+    ("mistake", "affects", "technique"), ("mistake", "caused_by", "cause"), ("mistake", "fixed_by", "correction"), ("mistake", "measured_by", "metric"),
+    ("correction", "practised_by", "drill"), ("drill", "trains", "technique"), ("drill", "measured_by", "metric"),
+    ("scenario", "involves", "technique"), ("scenario", "exposes", "mistake"), ("study", "informs", "technique"),
+}
+CATS = ("ground", "volley", "smash", "bandeja", "vibora", "overhead", "lob", "glass", "transition", "serve", "return", "movement", "position", "fitness", "general")
+OLD_CAT = {"gkb.t.flat_smash": "smash", "gkb.t.kick_smash": "smash", "gkb.t.forehand_volley": "volley", "gkb.t.backhand_volley": "volley", "gkb.t.bandeja": "bandeja"}
+VIEW = {  # متى ما نقدر نحكم، حسب وش نحتاج نشوف
+    "body": (["pose"], dict(en="The player's body is partly hidden, too small, or out of frame.", ar="جسم اللاعب مو ظاهر كامل أو صغير في الصورة.")),
+    "ball": (["ball", "court"], dict(en="The ball or the court lines are not clear. The app does not track the ball in short clips yet, so this comes from a person or a full match.", ar="الكورة أو خطوط الملعب مو واضحة. التطبيق ما يتتبع الكورة في المقاطع القصيرة للحين، فهذا نعرفه من شخص أو من مباراة كاملة.")),
+    "court": (["pose", "court"], dict(en="The court lines are not visible, so position is unknown.", ar="خطوط الملعب مو باينة، فما نعرف مكانك.")),
+    "pair": (["pose", "court"], dict(en="Both partners must be in the picture.", ar="لازم تكون أنت وخويك في الصورة.")),
+}
+SITES = {"tps": ("The Padel School", "https://thepadelschool.com/resources/padel-tips/{}"), "lta": ("LTA Padel", "https://www.ltapadel.org.uk/play/padel-tips-and-techniques/{}/"),
+         "tpu": ("PadelUp", "https://www.trypadelup.com/learn/{}"), "pg": ("", "https://padelguru.app/padel-video/{}")}
+
+SAME = {"sanchez_2020": "doi:10.3390/ijerph17197027"}      # نفس الدراسة من رابطين
+
+
+def t(x) -> dict:
+    return x if isinstance(x, dict) else dict(en=str(x), ar=str(x))
+
+
+def full(i: str, kind: str) -> str:
+    """'forehand' ← gkb.t.forehand. و'match.x' تمرين من تمارين المباريات، و'bandeja' موجودة من قبل."""
+    return i if i.startswith("gkb.") else f"gkb.{PRE[kind]}.{i}"
+
+
+def digest(x) -> str:
+    return hashlib.sha256(json.dumps(x, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
+class Build:
+    def __init__(self) -> None:
+        self.items: dict[str, dict] = {}
+        self.links: set[tuple[str, str, str]] = set()
+        self.sources: dict[str, dict] = {}
+        self.url: dict[str, str] = {}
+        self.maker: dict[str, str] = {}      # صفحة الملخص ← صاحب الفيديو، عشان ما نحسب نفس المدرب مرتين
+
+    # المصادر
+    def source(self, i: str, **f) -> str:
+        if i in self.sources:
+            return i
+        if f["url"] in self.url:
+            return self.url[f["url"]]
+        self.sources[i] = dict(id=i, **f)
+        self.url[f["url"]] = i
+        return i
+
+    def src(self, i: str) -> str:
+        if i.startswith("zen:"):
+            d = next(x for x in read(HERE / "datasets.txt") if x["id"] == i[4:])
+            return "doi:" + d["doi"]
+        i = SAME.get(i, i)
+        if ":" not in i or i in self.sources:
+            return i
+        site, slug = i.split(":", 1)
+        who, url = SITES[site]
+        who = who or self.maker.get(slug, "padelguru.app")
+        kind = "video_summary" if site == "pg" else "coaching_article"
+        return self.source(i, kind=kind, publisher=who.strip(), title=slug.replace("-", " ").capitalize(), url=url.format(slug), licence="copyright", cls="D", access="full_page")
+
+    def add(self, kind: str, i: str, name: dict, body: dict, src=(), category="general", level=None, evidence=None, origin="ai_drafted", links=()) -> None:
+        i = full(i, kind)
+        if i in self.items:
+            raise ValueError(f"رقم مكرر: {i}")
+        s = list(dict.fromkeys(self.src(x) for x in src))
+        if evidence is None:
+            pubs = {self.sources[x]["publisher"] for x in s}
+            sci = any(self.sources[x]["kind"] in ("research", "dataset") for x in s)
+            evidence = "research_and_coach" if sci and len(pubs) > 1 else "multi_source" if len(pubs) > 1 else "single_source" if pubs else "app_design"
+        self.items[i] = dict(id=i, kind=kind, category=category, level=level, name=t(name), body=body, sources=s, evidence=evidence, origin=origin)
+        self.items[i]["hash"] = digest([kind, category, level, name, body, s, evidence])
+        self.links |= {(i, r, full(d, k)) for r, k, d in links}
+
+    # المرجع القديم: ثلاث ضربات
+    def old(self) -> None:
+        kb, causes = K.kb(), read(HERE / "causes.txt")
+        cls = lambda s: "B" if s["licence"].startswith("CC BY") and "NC" not in s["licence"] and "ND" not in s["licence"] else "C" if "NC" in s["licence"] else "D"
+        for s in kb["sources"]:
+            if s["id"] in SAME:
+                continue
+            host = s["url"].split("/")[2].removeprefix("www.")
+            self.source(s["id"], kind=s["kind"], publisher="The Padel School" if "thepadelschool" in host else host if s["kind"] != "research" else s["title"][:60], title=s["title"], url=s["url"], licence=s["licence"], cls=cls(s), access=s["access"])
+        why = {ref: c["id"] for c in causes for ref in c.get("from", [])}
+        for c in causes:
+            self.add("cause", c["id"], c["name"], dict(check=c["check"]), evidence="ai_linked", category="general")
+        self.add_old(kb, why)
+
+    def add_old(self, kb: dict, why: dict) -> None:
+        drop = {"id", "category", "techniques", "name", "level", "sources", "evidence", "origin", "version", "content_hash", "review", "prerequisites"}
+        rest = lambda x: {k: v for k, v in x.items() if k not in drop}
+        for x in kb["metrics"]:
+            self.add("metric", x["id"], x["name"], rest(x), evidence="app_design")
+        for x in kb["techniques"]:
+            self.add("technique", x["id"], x["name"], rest(x), x["sources"], OLD_CAT[x["id"]], x["level"], x["evidence"], links=[("requires", "technique", p) for p in x["prerequisites"]])
+        for x in kb["drills"]:
+            L = [("trains", "technique", i) for i in x["techniques"]] + [("measured_by", "metric", x["metric"])] * bool(x.get("metric"))
+            self.add("drill", x["id"], x["name"], rest(x), x["sources"], x["category"], x["level"], x["evidence"], links=L)
+        for x in kb["mistakes"]:
+            key = x["id"].removeprefix("gkb.m.")
+            L = [("affects", "technique", i) for i in x["techniques"]] + [("caused_by", "cause", why[f"{key}#{n}"]) for n in range(len(x["likely_causes"]))] + [("fixed_by", "correction", key)]
+            self.add("mistake", x["id"], x["name"], {k: v for k, v in rest(x).items() if k not in ("correction", "cue", "drills", "metric")}, x["sources"], x["category"], None, x["evidence"], links=L + [("measured_by", "metric", x["metric"])] * bool(x.get("metric")))
+            self.add("correction", key, x["cue"], dict(fix=x["correction"], cue=x["cue"], alternative=x.get("alternative_decision")), x["sources"], x["category"], None, x["evidence"], links=[("practised_by", "drill", d) for d in x["drills"]])
+        for x in kb["scenarios"]:
+            tech = {i for m in x["related_mistakes"] for i in next(y for y in kb["mistakes"] if y["id"] == m)["techniques"]}
+            self.add("scenario", x["id"], x["situation"], rest(x), x["sources"], x["category"], None, x["evidence"], links=[("involves", "technique", i) for i in sorted(tech)] + [("exposes", "mistake", m) for m in x["related_mistakes"]])
+
+    # الجديد
+    def new(self) -> None:
+        V = json.loads((HERE / "videos.json").read_text(encoding="utf-8"))
+        self.maker = {p.split(":", 1)[1]: v["by"].strip() for v in V["videos"] for p in v["pages"] if p.startswith("pg:")}
+        for s in read(HERE / "studies.txt"):
+            self.source("doi:" + s["doi"], kind="research", publisher=s["name"]["en"][:60], title=s["name"]["en"], url="https://doi.org/" + s["doi"], licence=s["licence"], cls="B" if s["licence"].startswith("CC BY") else "D", access=dict(full="full_page", data="file").get(s["read"], "abstract"))
+        self.old()
+        cat = {}
+        for x in read(HERE / "techniques.txt"):
+            cat[full(x["id"], "technique")] = x["cat"]
+            body = {k: v for k, v in x.items() if k not in ("id", "name", "cat", "level", "src", "needs", "alt")}
+            self.add("technique", x["id"], x["name"], body, x["src"], x["cat"], x["level"], links=[("requires", "technique", i) for i in x.get("needs", [])] + [("alternative", "technique", i) for i in x.get("alt", [])])
+        self.cat = {**OLD_CAT, **cat}
+        first = lambda x: self.cat[full(x["of"][0], "technique")]
+        for x in read(HERE / "drills.txt"):
+            body = dict(players=int(x["people"]), duration_min=int(x["min"]), dosage=x["dose"], dosage_basis="source" if "dose_from" in x else "suggested_starting_point", place=x["where"], load=int(x["load"]), hurts=x.get("hurts", []),
+                        equipment=x["equip"], objective=x["goal"], steps=x["steps"], common_mistakes=x["errors"], success_criteria=x["check"], easier=x.get("easier"), harder=x.get("harder"))
+            self.add("drill", x["id"], x["name"], body, x["src"], first(x), x["level"], links=[("trains", "technique", i) for i in x["of"]] + [("measured_by", "metric", x["metric"])])
+        self.match_drills()
+        for x in read(HERE / "mistakes.txt"):
+            needs, hide = VIEW[x["view"]]
+            tech = self.items[full(x["of"][0], "technique")]
+            see = dict(text=x["see"], camera=tech["body"].get("camera") or ["behind_court", "net_post_open_side"], needs=needs, do_not_judge_when=hide)
+            L = [("affects", "technique", i) for i in x["of"]] + [("caused_by", "cause", i) for i in x["causes"]] + [("fixed_by", "correction", x["id"]), ("measured_by", "metric", x["metric"])]
+            self.add("mistake", x["id"], x["name"], dict(phase=x["phase"], indicator=see, indicators=[]), x["src"], first(x), links=L)
+            self.add("correction", x["id"], x["cue"], dict(fix=x["fix"], cue=x["cue"], alternative=x["instead"]), x["src"], first(x), links=[("practised_by", "drill", i) for i in x["drills"]])
+        for x in read(HERE / "scenarios.txt"):
+            opt = [dict(id=f"{full(x['id'], 'scenario')}.{n}", recommended=n == 1, name=x[f"o{n}"][0], why=x[f"o{n}"][1], trade_off=x[f"o{n}"][2]) for n in (1, 2, 3) if f"o{n}" in x]
+            self.add("scenario", x["id"], x["name"], dict(state=dict(p.split("=") for p in x["state"]), options=opt), x["src"], first(x), links=[("involves", "technique", i) for i in x["of"]] + [("exposes", "mistake", i) for i in x["mistakes"]])
+        for x in read(HERE / "studies.txt"):
+            body = {k: v for k, v in x.items() if k not in ("id", "name", "of")}
+            self.add("study", x["id"], x["name"], body, ["doi:" + x["doi"]], first(x), evidence="study_" + x["read"], origin="summarised", links=[("informs", "technique", i) for i in x["of"]])
+        for v in V["videos"]:
+            body = dict(url="https://www.youtube.com/watch?v=" + v["yt"], creator=v["by"].strip(), platform="YouTube", licence="Standard YouTube licence, not separately checked", cls="D", use="link", embed_ok=True, checked_on=V["checked"], pages=[self.src(p) for p in v["pages"]], watched=False, matched_by="title")
+            here = self.source("yt:" + v["yt"], kind="video", publisher=v["by"].strip(), title=v["title"], url=body["url"], licence="Standard YouTube licence, not separately checked", cls="D", access="link_only")
+            self.add("video", v["yt"], dict(en=v["title"], ar=v["title"]), body, [here, *v["pages"]], self.cat[full(v["of"][0], "technique")] if v["of"] else "general", evidence="title_match", origin="link")
+            self.links |= {(full(i, "technique"), "shown_in", full(v["yt"], "video")) for i in v["of"]}
+        for x in read(HERE / "plans.txt"):
+            body = {k: v for k, v in x.items() if k not in ("id", "name")}
+            for k in ("min", "days"):
+                if k in body:
+                    body[k] = int(body[k])
+            if "parts" in body:
+                body["parts"] = {p.split("=")[0]: int(p.split("=")[1]) for p in body["parts"]}
+            self.add("plan", x["id"], x["name"], body, evidence="app_design")
+        for x in read(HERE / "datasets.txt"):
+            self.add("dataset", x["id"], x["name"], {k: v for k, v in x.items() if k not in ("id", "name")}, evidence="checked_at_source" if x["got"] == "yes" else "listing_only", origin="registry")
+
+    def match_drills(self) -> None:
+        D = {d["id"]: d for d in yaml.safe_load((Path(K.__file__).parents[1] / "coach" / "drills.yaml").read_text(encoding="utf-8"))}
+        for x in read(HERE / "match_drills.txt"):
+            d, en = D.pop(x["id"]), [p if isinstance(p, str) else p["en"] for p in x["en"]]
+            two = lambda n, k: dict(en=en[n], ar=d[k])
+            fit = not d.get("hit") and d["id"] in ("chair_touch", "intervals", "bike_intervals", "core_antirot", "cuff_band", "calf_raise", "forearm_slow", "ladder_feet")
+            body = dict(players=d["people"], duration_min=d["minutes"], dosage=two(2, "dose"), dosage_basis="suggested_starting_point", place="home" if fit else "court", load=d["load"], hurts=d["avoid"], equipment=[], objective=two(3, "check"), steps=[two(1, "how")], common_mistakes=[], success_criteria=two(3, "check"), targets=d["targets"])
+            self.add("drill", "match." + d["id"], two(0, "name"), body, (), "fitness" if fit else self.cat[full(x["of"][0], "technique")], evidence="app_design", origin="app", links=[("trains", "technique", i) for i in x["of"]])
+        if D:
+            raise ValueError(f"تمارين مباريات بدون ترجمة: {sorted(D)}")
+
+
+@lru_cache
+def library() -> Build:
+    b = Build()
+    b.new()
+    if bad := check(b):
+        raise ValueError("المكتبة فيها غلط:\n" + "\n".join(bad[:20]))
+    return b
+
+
+def check(b: Build) -> list[str]:
+    """اللي يمنع التشغيل. فحوص الجودة اللي تنبه بس في quality.py."""
+    bad = []
+    for i, x in b.items.items():
+        if x["kind"] not in KINDS or x["category"] not in CATS:
+            bad.append(f"{i}: نوع أو قسم غير معروف {x['category']}")
+        if not x["name"].get("ar") or not x["name"].get("en"):
+            bad.append(f"{i}: ناقص لغة")
+        bad += [f"{i}: مصدر مو موجود {s}" for s in x["sources"] if s not in b.sources]
+        if x["kind"] in ("mistake", "correction", "scenario", "technique") and not x["sources"]:
+            bad.append(f"{i}: بدون مصدر")
+        if x["kind"] == "scenario" and sum(o["recommended"] for o in x["body"]["options"]) != 1:
+            bad.append(f"{i}: لازم خيار واحد مقترح")
+    for a, r, d in sorted(b.links):
+        if a not in b.items or d not in b.items:
+            bad.append(f"رابط مكسور {a} {r} {d}")
+        elif (b.items[a]["kind"], r, b.items[d]["kind"]) not in RELS:
+            bad.append(f"علاقة غلط {a} {r} {d}")
+    return bad
+
+
+def fingerprint() -> str:
+    b = library()
+    return digest([VERSION, sorted((i, x["hash"]) for i, x in b.items.items()), sorted(b.links), sorted(b.sources.values(), key=lambda s: s["id"])])

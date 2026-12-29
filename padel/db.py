@@ -57,6 +57,47 @@ CREATE TABLE IF NOT EXISTS chat (
 CREATE INDEX IF NOT EXISTS usage_time ON usage_event(created_at);
 CREATE INDEX IF NOT EXISTS log_player ON training_log(owner_id, player_id, created_at);
 CREATE INDEX IF NOT EXISTS chat_player ON chat(owner_id, player_id, created_at);
+""", """
+CREATE TABLE IF NOT EXISTS kb_source (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, publisher TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL UNIQUE,
+  licence TEXT NOT NULL, class TEXT NOT NULL CHECK (class IN ('A','B','C','D','E')), access TEXT NOT NULL,
+  http INTEGER, checked_at REAL
+);
+CREATE TABLE IF NOT EXISTS kb_item (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('technique','mistake','cause','correction','drill','scenario','metric','study','video','plan','dataset')),
+  category TEXT NOT NULL, level TEXT CHECK (level IN ('beginner','intermediate','advanced')),
+  name_ar TEXT NOT NULL, name_en TEXT NOT NULL, body TEXT NOT NULL CHECK (json_valid(body)),
+  evidence TEXT NOT NULL, origin TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, content_hash TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'unreviewed' CHECK (status IN ('draft','unreviewed','approved','rejected')),
+  reviewer TEXT, reviewed_at REAL, note TEXT NOT NULL DEFAULT '',
+  locked INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
+  created_at REAL NOT NULL, updated_at REAL NOT NULL, UNIQUE (id, kind)
+);
+CREATE TABLE IF NOT EXISTS kb_item_source (
+  item_id TEXT NOT NULL REFERENCES kb_item(id) ON DELETE CASCADE, source_id TEXT NOT NULL REFERENCES kb_source(id), PRIMARY KEY (item_id, source_id)
+);
+CREATE TABLE IF NOT EXISTS kb_link (
+  src TEXT NOT NULL, src_kind TEXT NOT NULL, rel TEXT NOT NULL, dst TEXT NOT NULL, dst_kind TEXT NOT NULL, origin TEXT NOT NULL DEFAULT 'import',
+  PRIMARY KEY (src, rel, dst),
+  FOREIGN KEY (src, src_kind) REFERENCES kb_item(id, kind) ON DELETE CASCADE, FOREIGN KEY (dst, dst_kind) REFERENCES kb_item(id, kind) ON DELETE CASCADE,
+  CHECK (src_kind || ' ' || rel || ' ' || dst_kind IN (
+    'technique requires technique','technique alternative technique','technique shown_in video','mistake affects technique','mistake caused_by cause',
+    'mistake fixed_by correction','mistake measured_by metric','correction practised_by drill','drill trains technique','drill measured_by metric',
+    'scenario involves technique','scenario exposes mistake','study informs technique'))
+);
+CREATE TABLE IF NOT EXISTS kb_revision (
+  id TEXT PRIMARY KEY, item_id TEXT NOT NULL REFERENCES kb_item(id) ON DELETE CASCADE, version INTEGER NOT NULL, action TEXT NOT NULL,
+  actor TEXT NOT NULL, before TEXT, created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS kb_import (
+  id TEXT PRIMARY KEY, created_at REAL NOT NULL, source TEXT NOT NULL, content_hash TEXT NOT NULL, actor TEXT NOT NULL, counts TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS kb_item_kind ON kb_item(kind, category, status);
+CREATE INDEX IF NOT EXISTS kb_link_dst ON kb_link(dst, rel);
+CREATE INDEX IF NOT EXISTS kb_item_source_src ON kb_item_source(source_id);
+CREATE INDEX IF NOT EXISTS kb_revision_item ON kb_revision(item_id, created_at);
+CREATE VIRTUAL TABLE IF NOT EXISTS kb_fts USING fts5(id UNINDEXED, kind UNINDEXED, name, words, tokenize='unicode61 remove_diacritics 2');
 """]
 
 _JSON = {"profile", "context", "setup", "summary"}

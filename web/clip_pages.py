@@ -16,10 +16,11 @@ from padel.clip import camera, run, show, words as W
 from padel.coach import chat, history
 from padel.coach.claude import Budget, CoachError, OverBudget, available
 from padel.db import DB
+from padel.library import coach as library
 from padel.profile import ClipContext, Profile
 from padel.storage import MatchFiles
 
-from . import i18n, whatif
+from . import i18n, library_pages, whatif
 from .i18n import LANG, t
 
 SIDES = ("ar", "en")
@@ -271,7 +272,9 @@ def add(app: FastAPI, k: Kit) -> None:
         try:
             data, ids = history.brief(p["profile"], C, D, plan, log, db.matches(me(), pid), i18n.day)
             past = [dict(role=x["role"], content=x["content"]) for x in db.chat(me(), pid, 12)]
-            a = history.reply(k.state.chat(b), data, [*past, dict(role="user", content=q)], LANG.get())
+            asked = [x["content"] for x in past if x["role"] == "user"]
+            notes, ref, _ = library.packet(k.state.lib, q, p["profile"], library_pages.weak_of(D), asked)
+            a = history.pin(history.reply(k.state.chat(b), data, [*(dict(x, content=history.pin_off(x["content"])) for x in past), dict(role="user", content=q)], LANG.get(), notes), ref)
             ok = True
         except OverBudget:
             raise HTTPException(429, "خلصت أسئلتك لليوم. نكمل بكرة.")
@@ -283,7 +286,7 @@ def add(app: FastAPI, k: Kit) -> None:
         if not db.player(me(), pid):
             raise HTTPException(404, "اللاعب غير موجود")
         db.add_chat(me(), pid, ("user", q), ("assistant", a))
-        return {"parts": history.paint(a, ids), "odd": history.unknown_numbers(a, data, " ".join([q, *(x["content"] for x in past if x["role"] == "user")]))}
+        return {"parts": history.paint(a, ids), "odd": history.unknown_numbers(a, data + notes, " ".join([q, *asked]))}
 
     @app.post("/players/{pid}/coach/clear")
     def coach_clear(pid: str):

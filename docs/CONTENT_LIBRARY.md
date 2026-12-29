@@ -34,6 +34,6 @@ One for each of the 5 techniques and 18 drills in the knowledge base. Slots are 
 
 A 10-second clip is about SAR 2 to 4.5 before retries. Racket, ball and body accuracy were not tested. **Recommendation: wait.** One half day of filming gives correct technique that a generator cannot promise. If needed later, the adapter has one function: request text and a still, return a file, cost and rights note, and stay "not approved" until someone checks it.
 
-## Admin page, later
+## Admin page
 
-Upload, tag to mistake and drill, record rights, Arabic and English text, version, approve. Build it after the first 5 clips exist.
+`/admin/kb` edits, links, reviews, imports and exports items (2026-12-29). It does not upload video yet. Build that after the first 5 clips exist.

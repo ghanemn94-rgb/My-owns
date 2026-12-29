@@ -1,7 +1,9 @@
 # Database and storage
 
-SQLite in WAL mode at `data/padel.db`. Code: `padel/db.py`. Schema version is in `PRAGMA user_version` (now 1).
+SQLite in WAL mode at `data/padel.db`. Code: `padel/db.py`. Schema version is in `PRAGMA user_version` (now 2).
 Migrations only add. An older database opens and upgrades itself without losing rows (tested).
+
+The coaching library has its own tables: see [data/DATABASE_SCHEMA.md](data/DATABASE_SCHEMA.md).
 
 ## Entity diagram
 
