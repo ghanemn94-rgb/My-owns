@@ -181,7 +181,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   M[Measurements] --> A[Advice rules]
-  KB[(kb.json: 37 mistakes, 18 drills, 12 scenarios)] --> A
+  KB[(kb.json: 39 mistakes, 18 drills, 12 scenarios)] --> A
   S[Stills of up to 3 shots] --> CR[Claude review, fixed answer shape]
   M --> CR
   KB -->|allowed ids for this shot only| CR
@@ -198,7 +198,7 @@ flowchart LR
 | | |
 |---|---|
 | Now | Knowledge is picked by shot and mistake id. This is exact lookup, not embeddings. |
-| Why no embeddings | The whole base is 160 KB and every item has an id. Search by meaning adds cost and wrong matches. Reconsider above about 300 items. |
+| Why no embeddings | The whole base is about 200 KB and every item has an id. Search by meaning adds cost and wrong matches. Reconsider above about 300 items. |
 | Security | Player text and stills are marked as data, not instructions. Limits: USD 0.35 a clip, USD 130 a month for everyone. |
 | Cost | About SAR 0.22 a clip and SAR 0.11 a question. **An estimate until the first live call.** |
 | Missing | Live test with a key. |
@@ -209,7 +209,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  T[5 techniques] --> M[37 mistakes]
+  T[5 techniques] --> M[39 mistakes]
   M --> I[7 measurable indicators]
   M --> C[Likely causes]
   M --> X[Correction and cue]
@@ -217,14 +217,14 @@ flowchart LR
   M --> ALT[Other decision]
   SC[12 scenarios] --> O[Options with trade-offs]
   D --> ME[10 progress metrics]
-  SRC[32 sources] --> M
+  SRC[51 sources] --> M
   SRC --> D
   V[Reference videos: 23 places, all empty] -.-> T
 ```
 
 | | |
 |---|---|
-| Now | Version 0.1.0, Arabic and English, sources on each item, `padel/knowledge/kb.json`. |
+| Now | Version 0.2.0, Arabic and English, sources on each item, `padel/knowledge/kb.json`. |
 | Status | AI draft. No coach reviewed it, and the owner decided on 2026-12-29 not to use a human review. The app tells the player so. |
 | Target | More evidence from coaches' teaching videos: we record facts in our own words with the link and time, and never copy video or text. |
 | Items with open disagreement | Hidden from players. |
@@ -385,7 +385,7 @@ flowchart LR
   F -.-> I[Embeddings]
 ```
 
-State: works for three shots. Review status is "pending" on all items. Embeddings are not needed at this size.
+State: works for three shots. Review status is "not_reviewed" on all items. Embeddings are not needed at this size.
 
 ## Pipeline: training videos
 

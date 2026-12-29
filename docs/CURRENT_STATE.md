@@ -1,0 +1,48 @@
+# Current state
+
+Audit date: 2026-12-29. Start commit `1968faa`, work on branch `claude/project-thread-j4769b`.
+
+## What was here before this work
+
+A working app for **full matches** in Arabic: upload, court lines, four-player tracking, shots and points, a report with clips and a 4-week plan, a talking coach, PDF, a match chat, and Apple Watch data. One owner, no accounts. 176 tests passed before any change.
+
+It had no short-clip analysis, player history, adaptive plan, English, accounts, or cost record. Those were the MVP 1 gaps.
+
+## What the audit asked for
+
+| Question | Finding |
+|---|---|
+| Framework | Python 3.12+, FastAPI, Jinja pages, plain JavaScript |
+| Database | SQLite, 8 tables. **No Supabase in the repository** |
+| Storage | Local disk, private to the owner |
+| Vision | YOLOX and RTMPose through rtmlib, OpenCV, FFmpeg. No ball tracking |
+| AI provider | Claude only. No Gemini or OpenAI |
+| Video | Real FFmpeg and Pillow rendering of the player's own clip |
+| Voice | Supertonic for the drawn coach, VoxCPM2 for the realistic one. Both run locally |
+| Hosting and CI | None |
+| Secrets | None found in the repository. A test guards media and data files |
+| Hardcoded results | None in reports. The only sample is the marked demo match |
+
+## What works now, and how we know
+
+| Area | State | Evidence |
+|---|---|---|
+| Accounts, isolation, export, delete | Working and verified | Tests with two accounts |
+| Clip upload, resume, trim, choose yourself | Working and verified | Tests and a phone-sized browser run |
+| Camera advice | Implemented, real phones untested | Synthetic clips |
+| Measurements for smash, volley, bandeja | Implemented, accuracy on real padel unknown | Synthetic clips with known truth; pose models run on AI-generated badminton clips |
+| Correction film, side-by-side comparison | Working and verified on those clips | Tests, looked at by eye |
+| Player DNA, plan, training log | Working and verified | Tests |
+| AI clip review and history coach | Implemented, **never run live** | Fake client only; no API key here |
+| Official Playtomic level | Working and verified as player-entered | Tests. The app no longer estimates any level |
+| Full match pipeline | As before | See [accuracy.md](accuracy.md). No real phone match yet |
+
+## The single biggest unknown
+
+No real padel clip from a phone has gone through this app. Until one does, nobody can say how accurate the advice is.
+
+## How to run
+
+```bash
+pip install -e . && padel serve --accounts
+```

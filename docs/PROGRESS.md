@@ -1,0 +1,21 @@
+# Progress
+
+Test evidence is in `tests/`. Actual cost covers paid services only; it was SAR 0 for every row.
+
+| Release | Feature | Deliverable | Done by | Depends on | Status | Accepted when | Evidence | Blocker | Cost est. | Done |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Upload | Resume, trim, tap | Main | – | Verified on synthetic | 5 phones | test_clips | Real phones | 0 | 2026-12-29 |
+| 1 | Camera advice | 7 checks, live check | Main | – | Implemented | 9 of 10 agree | test_clips | Real clips | 0 | |
+| 1 | Technique | 7 checks, 3 shots | Main | – | Implemented | AI_PIPELINE targets | test_clips | Real clips | 0 | |
+| 1 | Cause and What If | AI review, 12 scenarios | Main | Key | Implemented | 10 clean reports | fake client | API key | SAR 3 | |
+| 1 | Correction film | Slow motion, marks, text | Main | – | Verified on synthetic | Voice added | test_clips | – | 0 | |
+| 1 | Player DNA | Evidence-linked profile | Main | – | Verified | Proof on each line | test_clips | – | 0 | 2026-12-29 |
+| 1 | Plan | 2 weeks, adapts to log | Main | – | Verified | Changes with evidence | test_clips | – | 0 | 2026-12-29 |
+| 1 | Coach | History chat, 2 languages | Main | Key | Implemented | 20 of 20 | fake client | API key | SAR 2 | |
+| 1 | Progress loop | Comparison film | Main | – | Verified on synthetic | Real pair | test_clips | Real clips | 0 | |
+| 1 | Accounts | Sign up, export, delete | Main | – | Verified | Reset email | test_clips | Email | 0 | |
+| 1 | Playtomic level | Official number only | Main | – | Verified | No estimate anywhere | test_coach, test_web | – | 0 | 2026-12-29 |
+| 1 | Knowledge | 3 shots, version 0.2.0 | Knowledge thread | – | Draft, not reviewed | Sources on each item | build.py | – | 0 | 2026-12-29 |
+| 1 | Data rights | 21 sources | Dataset thread | – | None cleared | – | registry tool | Legal | 0 | 2026-12-29 |
+| 1 | Hosting | – | – | Approval | Not started | HTTPS for invited users | – | Approval | SAR 155+ a month | |
+| 2, 3 | Backlog | See roadmap | – | Pilot | Not started | – | – | – | – | |
