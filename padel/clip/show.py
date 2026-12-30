@@ -20,7 +20,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from .. import knowledge as K
-from .. import voice
+from .. import voice, voices
+from . import sound as audio
 from ..coach.talk import spoken
 from ..ingest import frames, probe
 from ..storage import MatchFiles
@@ -49,7 +50,6 @@ SAY = {"voice": dict(ar="الشرح بصوت آلي", en="Explained by an AI voi
 LEAD = {"ar": ("لاحظ هنا.", "وشف هذي.", "وآخر شيء."), "en": ("Look here.", "And see this.", "One last thing.")}
 SO, TRY = dict(ar="والنتيجة؟", en="The result?"), dict(ar="المرة الجاية،", en="Next time:")
 # نطق أسماء الضربات للصوت بس
-SOUND = {"بانديخا": "بَانْدِيخَا", "بانديخات": "بَانْدِيخَات", "فيبورا": "فِيبُورَا", "سماش": "سْمَاش", "لوب": "لُوب", "تشيكيتا": "تْشِيكِيتَا", "باخادا": "بَاخَادَا", "فولي": "فُولِي", "كونتيننتال": "كُونْتِنِنْتَال", "سلايس": "سْلَايْس", "سبليت": "سْبْلِيت", "ستيب": "سْتِيب", "باك هاند": "بَاكْ هَانْد", "فورهاند": "فُورْهَانْد"}
 
 
 class Pen:
@@ -305,30 +305,29 @@ def _speech(S: list[dict], lang: str) -> bool:
 
 
 def _narrate(q: Path, lines: list[tuple[float, np.ndarray]]) -> None:
-    """يحط الكلام فوق صوت المقطع. الصورة ما تنعاد. صوت المقطع نرفع دقته عشان ما ينزل صوت الشرح معه."""
-    info = probe(q)
-    X = np.zeros(int(info.duration * voice.RATE) + 1, np.float32)
+    """يحط الكلام فوق صوت المقطع. الصورة ما تنعاد، وصوت الملعب ينزل لحاله وقت الكلام (sound.py)."""
+    info, R = probe(q), audio.RATE
+    X = np.zeros(int(info.duration * R) + 1, np.float32)
     for at, w in lines:
-        i = int(at * voice.RATE)
+        i, w = int(at * R), audio.polish(w, voice.RATE)
         w = w[:max(0, len(X) - i)]
         X[i:i + len(w)] += w
+    court = None
+    if info.has_audio:
+        court = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(q), "-vn", "-ac", "1", "-ar", str(R), "-f", "f32le", "-"], capture_output=True, check=True).stdout, "<f4")
+    X = audio.mix(X, court)
     snd, out = q.with_suffix(".voice.wav"), q.with_suffix(".voice.mp4")
     try:
         with wave.open(str(snd), "wb") as f:
-            f.setnchannels(1), f.setsampwidth(2), f.setframerate(voice.RATE)
+            f.setnchannels(1), f.setsampwidth(2), f.setframerate(R)
             f.writeframes((np.clip(X, -1, 1) * 32767).astype("<i2").tobytes())
-        mix = ["-filter_complex", f"[0:a]aresample={voice.RATE}[o];[o][1:a]amix=inputs=2:duration=longest:normalize=0[a]", "-map", "0:v", "-map", "[a]"] if info.has_audio else ["-map", "0:v", "-map", "1:a"]
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(q), "-i", str(snd), *mix, "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-t", f"{info.duration:.3f}", "-movflags", "+faststart", str(out)], check=True)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(q), "-i", str(snd), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-t", f"{info.duration:.3f}", "-movflags", "+faststart", str(out)], check=True)
         out.replace(q)
     finally:
         snd.unlink(missing_ok=True), out.unlink(missing_ok=True)
 
 
-def sound(text: str) -> str:
-    """نفس الكلام بتشكيل أسماء الضربات، عشان تنقال صح."""
-    for a, b in SOUND.items():
-        text = re.sub(rf"(?<![\u0600-\u06ff])(ال|بال|وال|لل|ب|و|ل)?{a}(?![\u0600-\u06ff])", lambda m: (m[1] or "") + b, text)
-    return text
+sound = voices.sound
 
 
 def first(text: str) -> str:

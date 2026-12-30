@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import sys
 import types
@@ -37,6 +38,7 @@ from voxcpm.modules.minicpm4.model import apply_rotary_pos_emb           # noqa:
 RATE, HEAR = 48000, 16000   # تردد الكلام اللي يطلع، والصوت اللي يسمعه
 REPO = ("openbmb/VoxCPM2", "7936080b41163874f38610f46f438e2c0757f9fd")
 GET = [(*REPO, n) for n in ("config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "audiovae.pth", "model.safetensors")]
+NAJDI = [("Wittify/Fasee7-Najdi-Small", "a4eccfab25e49c3a3b67a35f8120e6c22754a390", n) for n in ("lora_config.json", "lora_weights.safetensors")]     # Apache-2.0
 STEPS, HOLD = 10, 2.0       # خطوات تنظيف الصوت، وكم يلتزم بالنص والنبرة
 TAKES, AGAIN = 3, 1.6       # كم تسجيل لكل فقرة، ومتى نعيدها
 MOST, LEAST = 130, 36       # حروف التسجيل الواحد: الطويل يتلخبط، والقصير يغلط فيه
@@ -96,7 +98,7 @@ def _layers(net, x, A, past, at):
 
 
 class Voice:
-    def __init__(self, models: Path, ear: Path, file: Path, who: str, threads: int = 4):
+    def __init__(self, models: Path, ear: Path, file: Path, who: str, threads: int = 4, extra: Path | None = None):
         torch.set_num_threads(threads)
         self.fast = torch.cpu._is_amx_tile_supported()         # معالجات فيها AMX أسرع بنص الدقة، والصوت نفسه
         self.kind = torch.bfloat16 if self.fast else torch.float32
@@ -113,11 +115,24 @@ class Voice:
             have = dict(m.named_parameters()) | dict(m.named_buffers())
             for k in f.keys():
                 have[k].data.copy_(f.get_tensor(k))
+            if extra:
+                self._dialect(have, extra)
         self.m, self.ear, self.mark = m.eval(), Ear(ear), PerthImplicitWatermarker()
         z = np.load(file)
-        self.ref = torch.from_numpy(z[f"{who}.ref"])
-        self.said = torch.from_numpy(z[f"{who}.say"]) if f"{who}.say" in z else self.ref[:0]
+        self.ref = torch.from_numpy(z[f"{who}.ref"].astype(np.float32))
+        self.said = torch.from_numpy(z[f"{who}.say"].astype(np.float32)) if f"{who}.say" in z else self.ref[:0]
         self.text = str(z[f"{who}.text"]) if f"{who}.text" in z else ""
+
+    @staticmethod
+    @torch.inference_mode()
+    def _dialect(have: dict, at: Path) -> None:
+        """تعديل صغير (LoRA) على النموذج يقربه من لهجة. مثل Fasee7 النجدي (Apache-2.0)."""
+        c = json.loads((at / "lora_config.json").read_text(encoding="utf-8"))["lora_config"]
+        with safe_open(at / "lora_weights.safetensors", "pt") as f:
+            for k in f.keys():
+                if k.endswith(".lora_A"):
+                    w = have[k.removesuffix("lora_A") + "weight"].data
+                    w += (f.get_tensor(k[:-1] + "B").float() @ f.get_tensor(k).float() * (c["alpha"] / c["r"])).to(w.dtype)
 
     @torch.inference_mode()
     def _codes(self, texts: list[str], seed: int, tick) -> list[torch.Tensor]:

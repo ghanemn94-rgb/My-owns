@@ -192,7 +192,7 @@ def test_studio_files_fit_together():
     at = json.loads((studio.HERE / "face.json").read_text())
     assert (studio.HERE / at["photo"]).exists() and at["crop"][2] <= at["size"]
     z = np.load(studio.HERE / "voices.npz")
-    assert set(z) == {f"{v}.{k}" for v in studio.VOICES for k in ("ref", "say", "text")} and studio.VOICE in studio.VOICES
+    assert set(z) == {f"{v}.{k}" for v in studio.VOICES if v not in studio.NAJDI for k in ("ref", "say", "text")} and set(studio.NAJDI.values()) < set(studio.VOICES) and studio.VOICE in studio.VOICES
 
 
 @pytest.fixture
@@ -229,7 +229,9 @@ def test_coach_uses_your_voice_when_you_saved_one(desk, tmp_path, monkeypatch):
     assert (desk[-1]["voice"], Path(desk[-1]["file"])) == ("me", tmp_path / "data/voice.npz")
     monkeypatch.setenv("PADEL_VOICE", "b")          # طلبت صوت مصنوع بالاسم
     studio.say(["هلا"])
-    assert (desk[-1]["voice"], Path(desk[-1]["file"])) == ("b", studio.HERE / "voices.npz")
+    assert (desk[-1]["voice"], Path(desk[-1]["file"])) == ("b", studio.HERE / "voices.npz") and not desk[-1]["najdi"]
+    studio.say(["هلا"], voice="f")                  # النجدي: صوت d ومعه تعديل اللهجة
+    assert desk[-1]["voice"] == "d" and desk[-1]["najdi"]
 
 
 @pytest.mark.parametrize("sound, why", [(_voice(2), "ثانية"), (_voice(70), "ثانية"), (np.zeros(48000 * 8), "سكوت"), (np.concatenate([_voice(1), np.zeros(48000 * 8)]), "سكوت"), (None, "ما فيه صوت")])

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import sys
 import types
+from importlib.machinery import ModuleSpec
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +32,7 @@ for n in ("deepspeed", "deepspeed.accelerator", "deepspeed.runtime", "deepspeed.
           "matplotlib.pyplot", "omegaconf", "rich", "rich.console", "rich.logging", "rich.panel", "rich.table"):
     if n not in sys.modules:
         sys.modules[n] = _None(n)
+        sys.modules[n].__spec__ = ModuleSpec(n, None)       # بايثون 3.11 يطلبها لما أحد يسأل عن المكتبة
 import resemble_enhance.utils.distributed                                  # noqa: E402,F401
 from resemble_enhance.enhancer.enhancer import Enhancer                     # noqa: E402
 from resemble_enhance.enhancer.hparams import HParams                       # noqa: E402

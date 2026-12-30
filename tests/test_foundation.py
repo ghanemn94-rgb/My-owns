@@ -25,8 +25,8 @@ def test_no_private_files_tracked():
 
 
 def test_shipped_voices_are_the_made_up_ones():
-    """الأصوات المرفوعة هي المصنوعة بس. صوت شخص حقيقي مكانه مجلد البيانات على جهازه."""
-    assert hashlib.sha256((ROOT / "padel/studio/voices.npz").read_bytes()).hexdigest() == "fccf4b218906e3cd23b450f18c7dbc93a7e4166aa45674382e51a08e66099add"
+    """الأصوات المرفوعة هي المصنوعة بس (a-c قديمة، وd وe مصممة بالوصف في VoxCPM2). صوت شخص حقيقي مكانه مجلد البيانات على جهازه."""
+    assert hashlib.sha256((ROOT / "padel/studio/voices.npz").read_bytes()).hexdigest() == "9f3b93580be23ae159b0ce2ebea1a7165b4129c3a29abb26991e257cd6ea90bb"
 
 
 def test_private_files_are_ignored():

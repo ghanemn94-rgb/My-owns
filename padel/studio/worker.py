@@ -21,7 +21,7 @@ def get(j: dict) -> None:
     import hear
     import speak
 
-    todo = [("voice", *x) for x in speak.GET] + [("ear", *x) for x in hear.GET] + [("face", *x) for x in face.GET] + [("clean", *x) for x in clean.GET]
+    todo = [("voice", *x) for x in speak.GET] + [("najdi", *x) for x in speak.NAJDI] + [("ear", *x) for x in hear.GET] + [("face", *x) for x in face.GET] + [("clean", *x) for x in clean.GET]
     for i, (d, repo, version, name) in enumerate(todo):
         hf_hub_download(repo, name, revision=version, local_dir=Path(j["home"]) / d)
         tick((i + 1) / len(todo))
@@ -32,7 +32,7 @@ def say(j: dict) -> None:
 
     from speak import Voice
 
-    v = Voice(Path(j["home"]) / "voice", Path(j["home"]) / "ear", Path(j["file"]), j["voice"], os.cpu_count() or 4)
+    v = Voice(Path(j["home"]) / "voice", Path(j["home"]) / "ear", Path(j["file"]), j["voice"], os.cpu_count() or 4, Path(j["home"]) / "najdi" if j.get("najdi") else None)
     for i, x in enumerate(v.say(j["texts"], tick)):
         np.save(f"{j['out']}/{i:03d}.npy", x)
     print("miss", v.miss)
