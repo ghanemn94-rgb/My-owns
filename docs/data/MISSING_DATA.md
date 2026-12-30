@@ -5,7 +5,7 @@ Counts are in [ENGINE_REPORT.md](ENGINE_REPORT.md).
 | What | Why | What would fix it |
 |---|---|---|
 | Coach review: 0 | The owner chose no coach | Nothing planned. The label stays visible |
-| Teaching videos played in full: 0 of 258. Opened: 22 (17 with captions read) | YouTube blocks automated viewing. We did not go around it. Links, titles, channels, lesson summaries and still frames were checked on 2026-12-29 | A person watches and confirms the match in `/admin/kb` |
+| Teaching videos played in full: 0 of 258. Opened: 47 (46 with captions read) | YouTube blocks automated viewing. We did not go around it. Links, titles, channels, lesson summaries and still frames were checked on 2026-12-29 | A person watches and confirms the match in `/admin/kb` |
 | Our own reference videos: 0 | Nothing filmed | Half a day of filming |
 | Video data cleared for training: 0 | No free set has clear rights to its footage | Our own matches, with consent |
 | Studies read in full: 11 of 50 | 38 were read as abstracts. Some are behind a paywall | Read the open ones in full |
@@ -17,7 +17,7 @@ Counts are in [ENGINE_REPORT.md](ENGINE_REPORT.md).
 | Contact point for the kick smash | Sources disagree | Kept open. The app never judges it |
 | Body angles and distances as limits | No source supports exact numbers | Kept empty on purpose |
 | Live test of the AI coach with the library | No API key here. A fake client was used | One key on the owner's computer |
-| Rules read in full: 0 of 59 | The FIP 2026 PDF does not open from here. Each rule was read in search excerpts, and 4 only in an older edition | Allow one host that serves the PDF, then confirm article numbers |
+| Rules read in full: 92 of 93 | One case (a serve that touches the server's own wall) is not named in the 2026 text. FIP's annexes on courts and rackets were not read | A referee confirms the one case |
 | Article numbers of most rules | Same | Same |
 | Motion references for movements and shots | No cleared motion capture in the library. The film work handles motion assets separately | Licensed or own capture |
 | Two-handed backhand | No source found that is good enough | One clear source |

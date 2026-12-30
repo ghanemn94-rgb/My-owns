@@ -13,7 +13,7 @@ from .store import EVIDENCE, Store
 MOST = 5200      # حرف. تقريباً 1300 وحدة، عشان السؤال ما يغلى
 TAG = {
     "research_and_coach": "research and coaches", "multi_source": "two or more coaches agree", "single_source": "one coach only", "conflicting": "sources disagree", "adapted": "adapted by the app",
-    "app_design": "app suggestion, no source", "ai_linked": "possible cause, not confirmed", "study_full": "study", "study_data": "counted by the app from open data", "study_abstract": "study, abstract only", "admin": "added by the app owner", "title_match": "not verified", "captions_read": "captions read, not watched in full", "official_excerpt": "official FIP rules, read in excerpts", "official_older": "older edition of the official rules, may have changed", "summary_match": "written summary read, not watched",
+    "app_design": "app suggestion, no source", "ai_linked": "possible cause, not confirmed", "study_full": "study", "study_data": "counted by the app from open data", "study_abstract": "study, abstract only", "admin": "added by the app owner", "title_match": "not verified", "captions_read": "captions read, not watched in full", "official_full": "official FIP rules of 2026, read in full", "official_excerpt": "official FIP rules, read in excerpts", "official_older": "older edition of the official rules, may have changed", "summary_match": "written summary read, not watched",
 }
 HOME = ("home", "glass")
 

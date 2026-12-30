@@ -4,8 +4,8 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 
 | Run | Added | Updated | Unchanged | Kept (edited by the admin) |
 |---|---|---|---|---|
-| First run on an empty database | 1336 | 0 | 0 | 0 |
-| Forced second run | 0 | 0 | 1336 | 0 |
+| First run on an empty database | 1374 | 0 | 0 | 0 |
+| Forced second run | 0 | 0 | 1374 | 0 |
 
 - The app imports when it starts, only if the content changed.
 - An item edited in the admin page is locked. A later import never overwrites it.

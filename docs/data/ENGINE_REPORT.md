@@ -12,13 +12,13 @@ These numbers show that the engine keeps its own rules. They do **not** show tha
 | cause | 52 | 250 | 0 | 52 | 0 | 0 | 0 | 0 | 0 |
 | correction | 172 | 250 | 0 | 4 | 168 | 0 | 0 | 0 | 0 |
 | drill | 152 | 150 | 0 | 11 | 141 | 0 | 0 | 0 | 0 |
-| scenario | 85 | 100 | 0 | 0 | 85 | 0 | 0 | 0 | 0 |
+| scenario | 89 | 100 | 0 | 0 | 89 | 0 | 0 | 0 | 0 |
 | metric | 10 | – | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
 | study | 50 | 50 | 0 | 0 | 50 | 0 | 0 | 0 | 0 |
-| video | 258 | 100 | 0 | 8 | 250 | 0 | 0 | 0 | 0 |
+| video | 258 | 100 | 0 | 7 | 251 | 0 | 0 | 0 | 0 |
 | plan | 10 | – | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
 | dataset | 6 | – | 0 | 4 | 2 | 0 | 0 | 0 | 0 |
-| rule | 59 | – | 0 | 4 | 55 | 0 | 0 | 0 | 0 |
+| rule | 93 | – | 0 | 1 | 92 | 0 | 0 | 0 | 0 |
 | term | 77 | 30 | 0 | 77 | 0 | 0 | 0 | 0 | 0 |
 | movement | 19 | 15 | 0 | 0 | 19 | 0 | 0 | 0 | 0 |
 | indicator | 76 | 100 | 0 | 27 | 49 | 0 | 0 | 0 | 0 |
@@ -26,7 +26,7 @@ These numbers show that the engine keeps its own rules. They do **not** show tha
 | choice | 37 | 30 | 0 | 0 | 37 | 0 | 0 | 0 | 0 |
 | zone | 9 | – | 0 | 6 | 3 | 0 | 0 | 0 | 0 |
 | phase | 14 | – | 0 | 0 | 14 | 0 | 0 | 0 | 0 |
-| **All** | 1336 | | 0 | 247 | 1089 | 0 | 0 | 0 | 0 |
+| **All** | 1374 | | 0 | 243 | 1131 | 0 | 0 | 0 | 0 |
 
 "Source-supported" means an outside source says it. It does not mean a person checked it. "AI-generated, unverified" is our own wording, adaptation or link.
 Visible signs are held in two places: 76 indicators and one inside each of the 172 mistakes.
@@ -45,13 +45,13 @@ Visible signs are held in two places: 76 indicators and one inside each of the 1
 | Suggested first with no reason from the library | 0 |
 | Options that break one of their own physical needs | 0 |
 | Options used at least once | 14 of 30 |
-| Time for one decision | median 1.1 ms, slowest 1.8 ms |
+| Time for one decision | median 1.4 ms, slowest 4.6 ms |
 | AI calls | 0 |
 
 ## Search
 
-16 of 20 new questions had a right kind of answer in the first five. On the first run, before rule questions were given more weight, it was 15 of 20. Missed now: كم مرة لازم تنط الكورة قبل ما أضربها; هل أقدر أرد الإرسال قبل ما ينزل; how high is the net; when should I leave the ball for the glass.
-One full evidence summary takes 6 ms (median) with no AI call. The whole library is 4.1 MB.
+15 of 20 new questions had a right kind of answer in the first five. On the first run, before rule questions were given more weight, it was 15 of 20. Missed now: كم مرة لازم تنط الكورة قبل ما أضربها; هل أقدر أرد الإرسال قبل ما ينزل; how high is the net; ball hit the fence after my serve; when should I leave the ball for the glass.
+One full evidence summary takes 8 ms (median) with no AI call. The whole library is 4.1 MB.
 
 Not covered yet, on purpose, because no source in the library describes the answer well enough: a ball in the air while you are at the back, and a bounced ball when you are right at the net. The engine says it has no shot for them.
 

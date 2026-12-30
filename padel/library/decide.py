@@ -92,6 +92,8 @@ def decide(R: Rules, situation: dict, profile: dict | None = None, weak: list[st
             continue
         if r["body"].get("what") == "stop":
             return base | dict(v="point_over", sure="supported", law=_ref(r, r["body"]["text"]))
+        if r["body"].get("what") == "rare":      # مسموحة بالقانون، بس ما عندنا لها ضربة موثقة
+            return base | dict(v="none", law=_ref(r, r["body"]["text"]))
         banned |= {a: r for a in R.to(r["id"], "forbids")}
     if s["phase"] != "serve" and (gone := [k for k in ("bounced", "height", "me") if k not in s]):
         return base | dict(v="insufficient", missing=gone)

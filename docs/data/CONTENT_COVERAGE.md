@@ -9,13 +9,13 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Root causes | 250 | 52 | – | 0 | 198 |
 | Corrections | 250 | 172 | 139 | 0 | 78 |
 | Drills | 150 | 152 | 73 | 0 | 0 |
-| Tactical scenarios | 100 | 85 | 53 | 0 | 15 |
+| Tactical scenarios | 100 | 89 | 53 | 0 | 11 |
 | Metrics | – | 10 | – | 0 | – |
 | Studies | 50 | 50 | 11 | 0 | 0 |
 | Video links | 100 | 258 | – | 0 | 0 |
 | Session and plan templates | – | 10 | – | 0 | – |
 | Datasets assessed | – | 6 | – | 0 | – |
-| Official rules | – | 59 | 0 | 0 | – |
+| Official rules | – | 93 | 0 | 0 | – |
 | Shot names (Arabic, English, Spanish) | 30 | 77 | 0 | 0 | 0 |
 | Movements | 15 | 19 | 17 | 0 | 0 |
 | Technique signs | 100 | 76 | 47 | 0 | 24 |
@@ -26,28 +26,28 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 
 - For studies, the fourth column counts papers read in full. The rest were read as abstracts.
 - "Reviewed by a person" is 0 because no coach has reviewed anything. The owner chose this.
-- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for 8). 22 were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish**, so they are not evidence for any item.
+- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for 8). 47 were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish.** Where an item cites a video, it rests on what the coach says in the captions.
 - The targets were not filled with reworded copies. What is short stays short.
 
 ## By technique
 
 | Technique | Group | Mistakes | Drills | Scenarios | Studies | Video links | Two publishers |
 |---|---|---|---|---|---|---|---|
-| Bandeja | bandeja | 23 | 19 | 9 | 3 | 18 | yes |
+| Bandeja | bandeja | 23 | 19 | 10 | 3 | 18 | yes |
 | Back glass defence | glass | 11 | 16 | 5 | 2 | 15 | yes |
 | Corner defence | glass | 9 | 3 | 4 | 1 | 11 | yes |
 | Counter-wall (boast) | glass | 1 | 1 | 0 | 0 | 2 | yes |
 | Double glass | glass | 4 | 4 | 1 | 1 | 3 | yes |
 | Backhand | ground | 11 | 21 | 2 | 2 | 11 | yes |
-| Defensive backhand | ground | 7 | 6 | 2 | 0 | 0 | yes |
-| Defensive forehand | ground | 7 | 5 | 3 | 0 | 0 | yes |
+| Defensive backhand | ground | 7 | 6 | 3 | 0 | 0 | yes |
+| Defensive forehand | ground | 7 | 5 | 4 | 0 | 0 | yes |
 | Flat groundstroke | ground | 10 | 4 | 3 | 0 | 0 | yes |
 | Forehand | ground | 8 | 24 | 2 | 2 | 9 | yes |
 | Slice groundstroke | ground | 5 | 2 | 0 | 0 | 1 | yes |
 | Attacking lob | lob | 7 | 10 | 7 | 1 | 2 | yes |
-| Backhand lob | lob | 9 | 5 | 3 | 1 | 11 | yes |
-| Defensive lob | lob | 4 | 3 | 6 | 1 | 3 | yes |
-| Forehand lob | lob | 9 | 6 | 3 | 2 | 11 | yes |
+| Backhand lob | lob | 9 | 5 | 4 | 1 | 11 | yes |
+| Defensive lob | lob | 4 | 3 | 7 | 1 | 3 | yes |
+| Forehand lob | lob | 9 | 6 | 4 | 2 | 11 | yes |
 | Adjustment steps | movement | 11 | 27 | 0 | 6 | 37 | yes |
 | Recovery after the shot | movement | 4 | 10 | 1 | 3 | 0 | yes |
 | Side movement | movement | 4 | 6 | 0 | 0 | 0 | yes |
@@ -74,10 +74,10 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Counterattack | transition | 5 | 6 | 5 | 5 | 3 | yes |
 | Drop shot | transition | 2 | 2 | 0 | 1 | 7 | yes |
 | Vibora | vibora | 8 | 9 | 3 | 1 | 18 | yes |
-| Attacking volley | volley | 6 | 4 | 5 | 2 | 5 | yes |
-| Backhand volley | volley | 19 | 24 | 6 | 3 | 20 | yes |
+| Attacking volley | volley | 6 | 4 | 6 | 2 | 5 | yes |
+| Backhand volley | volley | 19 | 24 | 7 | 3 | 20 | yes |
 | Block volley | volley | 3 | 4 | 3 | 0 | 5 | yes |
 | Drop volley | volley | 2 | 4 | 1 | 0 | 7 | yes |
-| Forehand volley | volley | 18 | 28 | 6 | 4 | 21 | yes |
+| Forehand volley | volley | 18 | 28 | 7 | 4 | 21 | yes |
 | High volley | volley | 2 | 1 | 2 | 0 | 2 | yes |
 | Low volley | volley | 2 | 3 | 3 | 0 | 0 | yes |

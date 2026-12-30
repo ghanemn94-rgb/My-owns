@@ -56,12 +56,25 @@ def test_every_rule_names_its_edition_source_and_is_not_advice(lib):
     for x in lib.all("rule"):
         b = x["body"]
         assert b["edition"] and b["effective"] and b["url"].startswith("https://") and b["ref"] and b["scope"] in ("universal", "format", "venue")
-        assert x["category"] == "rules" and x["evidence"] in ("official_excerpt", "official_older")
+        assert x["category"] == "rules" and x["evidence"] in ("official_full", "official_older") and "not confirmed" not in b["ref"]
 
 
 def test_two_bounces_end_the_point(R):
     d = decide(R, dict(BACK, bounced="twice"))
     assert d["v"] == "point_over" and d["best"] is None and d["law"]["id"].startswith("gkb.l.")
+
+
+def test_a_ball_that_spins_back_over_the_net_may_be_reached_for(R):
+    at = dict(BACK, me="net", glass="none", ball_side="theirs")
+    assert decide(R, dict(at, bounced="no"))["law"]["id"] == "gkb.l.play.before_net"
+    d = decide(R, dict(at, bounced="once"))
+    assert d["v"] == "none" and d["best"] is None and d["law"]["id"] == "gkb.l.play.reach_over"
+
+
+def test_ball_out_ends_the_point_only_where_outside_play_is_not_allowed(R):
+    at = dict(BACK, ball_out="yes")
+    assert decide(R, dict(at, outside_ok="no"))["law"]["id"] == "gkb.l.out.not_allowed"
+    assert decide(R, dict(at, outside_ok="yes"))["v"] != "point_over" and decide(R, at)["v"] != "point_over"
 
 
 def test_return_of_serve_cannot_be_volleyed(R):
@@ -284,7 +297,7 @@ def test_old_library_rows_survive_the_upgrade(tmp_path, monkeypatch):
 def test_api(app):
     assert app.get("/api/library/options").json()["situation"]["me"]["values"]
     assert app.get("/api/library/search", params=dict(q="لوب")).json() and app.get("/api/library/search", params=dict(q="x", kind="plan")).status_code == 422
-    assert len(app.get("/api/library/rules").json()) == 59 and len(app.get("/api/library/technique/gkb.t.bandeja").json()["phases"]) == 14
+    assert len(app.get("/api/library/rules").json()) == 93 and len(app.get("/api/library/technique/gkb.t.bandeja").json()["phases"]) == 14
     assert app.get("/api/library/item/gkb.p.s30").status_code == 404 and app.get("/api/library/item/gkb.a.bandeja").json()["sources"]
     d = app.post("/api/library/decide", json=dict(situation=BACK)).json()
     assert d["best"]["because"]

@@ -44,7 +44,7 @@ def main() -> None:
 
 - For studies, the fourth column counts papers read in full. The rest were read as abstracts.
 - "Reviewed by a person" is 0 because no coach has reviewed anything. The owner chose this.
-- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for {ti}). {op} were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish**, so they are not evidence for any item.
+- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for {ti}). {op} were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish.** Where an item cites a video, it rests on what the coach says in the captions.
 - The targets were not filled with reworded copies. What is short stays short.
 
 ## By technique
@@ -86,7 +86,7 @@ The same report, live, is at `/admin/kb`.
 {HEAD}An index. Full text, sources and links are in `library.json`, and in the app at `/library`. Every id starts with `gkb.`.
 Every mistake has one correction with the same name (`gkb.m.…` and `gkb.c.…`).
 
-Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. **official excerpt** means the FIP text was read in excerpts. Nothing here was approved by a coach.
+Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. **official full** means the 2026 FIP text was read in full and the rule is in our words. **official older** means it was only found in an older edition. Nothing here was approved by a coach.
 
 {chr(10).join(p + chr(10) for p in parts)}""", encoding="utf-8")
 

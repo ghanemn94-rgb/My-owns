@@ -164,6 +164,8 @@ class Build:
     def new(self) -> None:
         V = json.loads((HERE / "videos.json").read_text(encoding="utf-8"))
         self.maker = {p: x["by"] for x in read(HERE / "makers.txt") for p in x["pages"]} | {p.split(":", 1)[1]: v["by"].split(" | ")[0].strip() for v in V["videos"] for p in v["pages"] if p.startswith("pg:")}
+        for v in V["videos"]:
+            self.source("yt:" + v["yt"], kind="video", publisher=v["by"].split(" | ")[0].strip(), title=v["title"], url="https://www.youtube.com/watch?v=" + v["yt"], licence="Standard YouTube licence, not separately checked", cls="D", access="captions_read" if v.get("opened") == "captions" else "link_only")
         self.more = {full(x["id"], "drill"): x["src"] for x in read(HERE / "more_sources.txt")}
         for s in read(HERE / "studies.txt"):
             self.source("doi:" + s["doi"], kind="research", publisher=s["name"]["en"][:60], title=s["name"]["en"], url="https://doi.org/" + s["doi"], licence=s["licence"], cls="D" if not s["licence"].startswith("CC BY") else "C" if "-N" in s["licence"] else "B", access=dict(full="full_page", data="file").get(s["read"], "abstract"))
@@ -190,13 +192,13 @@ class Build:
             self.add("correction", x["id"], x["cue"], dict(fix=x["fix"], cue=x["cue"], alternative=x["instead"]), x["src"], first(x), links=[("practised_by", "drill", i) for i in x["drills"]])
         for x in read(HERE / "scenarios.txt"):
             opt = [dict(id=f"{full(x['id'], 'scenario')}.{n}", recommended=n == 1, name=x[f"o{n}"][0], why=x[f"o{n}"][1], trade_off=x[f"o{n}"][2]) for n in (1, 2, 3) if f"o{n}" in x]
-            self.add("scenario", x["id"], x["name"], dict(state=dict(p.split("=") for p in x["state"]), options=opt, **self.acts.get(x["id"], {})), x["src"], first(x), links=[("involves", "technique", i) for i in x["of"]] + [("exposes", "mistake", i) for i in x["mistakes"]])
+            self.add("scenario", x["id"], x["name"], dict(state=dict(p.split("=") for p in x["state"]), options=opt, **self.acts.get(x["id"], {})), x["src"], first(x), evidence="conflicting" if x.get("agree") == "no" else None, links=[("involves", "technique", i) for i in x["of"]] + [("exposes", "mistake", i) for i in x["mistakes"]])
         for x in read(HERE / "studies.txt"):
             body = {k: v for k, v in x.items() if k not in ("id", "name", "of")}
             self.add("study", x["id"], x["name"], body, ["doi:" + x["doi"]], first(x) if x.get("of") else dict(body="fitness").get(x["topic"], "general"), evidence="study_" + x["read"], origin="summarised", links=[("informs", "technique", i) for i in x.get("of", [])])
         for v in V["videos"]:
             body = dict(url="https://www.youtube.com/watch?v=" + v["yt"], creator=v["by"].strip(), platform="YouTube", licence="Standard YouTube licence, not separately checked", cls="D", use="link", embed_ok=True, checked_on=V["checked"], pages=[self.src(p) for p in v["pages"]], watched=False, opened=v.get("opened", "no"), matched_by=v["read"])
-            here = self.source("yt:" + v["yt"], kind="video", publisher=v["by"].strip(), title=v["title"], url=body["url"], licence="Standard YouTube licence, not separately checked", cls="D", access="link_only")
+            here = "yt:" + v["yt"]
             self.add("video", v["yt"], dict(en=v["title"], ar=v["title"]), body, [here, *v["pages"]], self.cat[full(v["of"][0], "technique")] if v["of"] else "general", evidence="captions_read" if v.get("opened") == "captions" else "title_match" if v["read"] == "title" else "summary_match", origin="link")
             self.links |= {(full(i, "technique"), "shown_in", full(v["yt"], "video")) for i in v["of"]}
         for x in read(HERE / "plans.txt"):
@@ -216,13 +218,13 @@ class Build:
     def engine(self) -> None:
         ed = {}
         for x in read(HERE / "rule_sources.txt"):
-            self.same["fip:" + x["id"]] = self.source("fip:" + x["id"], kind="official_rules", publisher=x["by"], title=x["title"], url=x["url"], licence="copyright", cls="D", access="search_excerpt")
+            self.same["fip:" + x["id"]] = self.source("fip:" + x["id"], kind="official_rules", publisher=x["by"], title=x["title"], url=x["url"], licence="copyright", cls="D", access=x["read"])
             ed["fip:" + x["id"]] = dict(edition=x["edition"], effective=x["from"])
         keep = lambda x, *no: {k: v for k, v in x.items() if k not in ("id", "name", "src", *no)}
         L = lambda x, *R: [(rel, kind, i) for f, rel, kind in R for i in x.get(f, [])]
         for x in read(HERE / "rules.txt"):
             body = keep(x, "when", "forbids", "exc") | dict(when=box(x.get("when", []))) | ed[x["src"][0]] | dict(url=self.sources[self.src(x["src"][0])]["url"])
-            self.add("rule", x["id"], x["name"], body, x["src"], "rules", evidence="official_excerpt" if x["seen"] == "excerpt" else "official_older", origin="summarised", links=L(x, ("exc", "exception_to", "rule"), ("forbids", "forbids", "action")))
+            self.add("rule", x["id"], x["name"], body, x["src"], "rules", evidence="official_" + x["seen"], origin="summarised", links=L(x, ("exc", "exception_to", "rule"), ("forbids", "forbids", "action")))
         for x in read(HERE / "terms.txt"):
             means = [full(i, "technique") for i in x.get("means", [])]
             self.add("term", x["id"], x["name"], keep(x, "parent", "means"), list(dict.fromkeys(s for i in means for s in self.items[i]["sources"])), self.items[means[0]]["category"] if means else "general", evidence="adapted" if means else "app_design", links=L(x, ("parent", "part_of", "term"), ("means", "means", "technique")))
@@ -251,7 +253,7 @@ class Build:
             self.add("phase", x["id"], x["name"], keep(x, "moves", "method") | dict(method=M[x["method"]] | dict(key=x["method"])), x["src"], "general", links=L(x, ("moves", "covered_by", "movement")))
         for x in read(HERE / "zones.txt"):
             body = dict(text=x["text"], basis=x["basis"][0]) | {k: [float(v) for v in x[k].split(",")] for k in ("x", "y") if k in x}
-            self.add("zone", x["id"], x["name"], body, ["fip:rules2026"] if x["basis"] == ["rules"] else [], "court", evidence="official_excerpt" if x["basis"] == ["rules"] else "app_design")
+            self.add("zone", x["id"], x["name"], body, ["fip:rules2026"] if x["basis"] == ["rules"] else [], "court", evidence="official_full" if x["basis"] == ["rules"] else "app_design")
         self.links |= {(i, "suggests", a) for i, x in self.items.items() if x["kind"] == "scenario" for a in x["body"].get("acts", []) if a}
 
     def match_drills(self) -> None:

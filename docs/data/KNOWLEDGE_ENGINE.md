@@ -8,7 +8,7 @@ Counts by review state and measurements: [ENGINE_REPORT.md](ENGINE_REPORT.md). T
 | Asked for | Before | Now |
 |---|---|---|
 | Library of techniques, mistakes, causes, corrections, drills, scenarios, studies | Built and in the app | Kept, extended |
-| Official rules | None | 59 rules, apart from coaching advice (`rules.txt`) |
+| Official rules | None | 93 rules, apart from coaching advice (`rules.txt`) |
 | Shot names in three languages | Search aliases only | Names with separate axes for stroke, spin, direction, wall, intention and result (`terms.txt`) |
 | Technique by phase | Clip analysis splits a shot in time | 14 phases, each with its text, signs, mistakes, causes, fixes and drills (`engine.profile`) |
 | Movements | Inside techniques | 19 movements with trigger, steps, timing and cue |
@@ -88,7 +88,8 @@ In all 4 the depth of the lob, the side of the ball and the time available were 
 ## Limits
 
 - No coach reviewed any of it. The owner chose this.
-- The rules were read in excerpts of the FIP text, not the whole document. Most article numbers are unconfirmed.
+- 92 of the 93 rules were checked against the full FIP text of 1 January 2026, read on 2026-12-30 from the copy on the Danish federation's site. One (a serve that touches the server's own wall) comes from an older edition, because the 2026 text does not name it. FIP's separate annexes on courts and rackets, and local competition rules, were not read.
+- Where coaches disagree, both views stay and the item is marked `conflicting`.
 - Thresholds that turn metres into words, such as "tight to the net", are ours.
 - It has not been scored against labelled real shots, because there are none.
 - User corrections in the admin page come from the admin's own account, because every query in the app is limited to its owner.

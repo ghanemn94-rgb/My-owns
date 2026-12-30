@@ -5,7 +5,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 An index. Full text, sources and links are in `library.json`, and in the app at `/library`. Every id starts with `gkb.`.
 Every mistake has one correction with the same name (`gkb.m.…` and `gkb.c.…`).
 
-Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. **official excerpt** means the FIP text was read in excerpts. Nothing here was approved by a coach.
+Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. **official full** means the 2026 FIP text was read in full and the rule is in our words. **official older** means it was only found in an older edition. Nothing here was approved by a coach.
 
 ## Techniques (48)
 
@@ -318,10 +318,11 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `r.ball_watching` | general | Watching the ball instead of the opponents | تراقب الكورة بدل الخصم | ai linked |
 | `r.weight_back` | general | Weight leaning back at contact | وزنك على ورا وقت الضربة | ai linked |
 
-## Tactical scenarios (85)
+## Tactical scenarios (89)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
+| `s.overhead.bandeja_deep_direction` | bandeja | Deep lob and you play a bandeja: which way? | لوب عميق وبتلعب بانديخا: وين توجهها؟ | single source |
 | `s.bandeja.middle_lob` | bandeja | Lob down the middle between you and your partner. | لوب في الوسط بينك وبين خويك. | single source |
 | `s.bandeja.medium_lob` | bandeja | Medium lob, you can reach it before the bounce. | لوب متوسط وتلحق عليه قبل الأرض. | research and coach |
 | `s.net.pushed_deep_overhead` | bandeja | Overhead from deep, you cannot get it in front | ضربة عالية من ورا وما تقدر تخليها قدامك | single source |
@@ -341,7 +342,9 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.back.net_player_close` | lob | Net player stands very close to the net | لاعب الشبكة لاصق فيها | multi source |
 | `s.back.opp_one_up` | lob | One is at the net, the other is back | واحد على الشبكة والثاني ورا | multi source |
 | `s.pair.left_hander` | lob | One opponent is left-handed | واحد من الخصم أعسر | single source |
+| `s.back.lob_middle` | lob | Should the lob go to the middle? | هل اللوب يروح للنص؟ | conflicting |
 | `s.back.opp_glued_net` | lob | They stand almost on top of the net | واقفين لاصقين في الشبكة | multi source |
+| `s.back.low_ball_going_back` | lob | Very low ball and your weight is going back | كورة واطية مرة ووزنك راجع لورا | conflicting |
 | `s.back.stretched` | lob | You are stretched wide with no balance | أنت ممدود وبدون توازن | multi source |
 | `s.mind.losing_run` | lob | You lost several games quickly | خسرتوا كم شوط بسرعة | multi source |
 | `s.net.lob_other_shoulder` | overhead | Lob over your non-racket shoulder | لوب فوق كتف يدك الحرة | single source |
@@ -406,6 +409,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.volley.slow_high` | volley | Slow ball above net height. | كورة بطيئة وأعلى من الشبكة. | single source |
 | `s.net.low_ball_attack` | volley | The ball reaches you below the net | الكورة وصلتك تحت مستوى الشبكة | multi source |
 | `s.net.chiquita_received` | volley | They play a chiquita at your feet | لعبوا تشيكيتا على رجولك | single source |
+| `s.net.flat_or_slice` | volley | Volley flat and fast, or with slice? | الفولي مسطح وسريع ولا سلايس؟ | single source |
 | `s.pair.shorten_middle_attack` | volley | You hit hard into the middle: where next? | لعبت قوية على النص، وين تروح بعدها؟ | single source |
 
 ## Playing options (30)
@@ -485,69 +489,103 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `h.they_wait_lob` | general | They step back early for the lob: go low | يرجعون بدري للوب: العبها واطية | multi source |
 | `h.contra_last` | general | Your own glass is the last choice | زجاجك آخر خيار | multi source |
 
-## Official rules (59)
+## Official rules (93)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
-| `l.ball.bounce` | rules | Ball bounce | نطة الكورة | official excerpt |
-| `l.ball.altitude` | rules | Ball for high places | الكورة في الأماكن المرتفعة | official excerpt |
-| `l.out.over_end` | rules | Ball leaves over the back wall | الكورة تطلع من فوق الجدار الخلفي | official excerpt |
-| `l.out.over_side` | rules | Ball leaves over the side | الكورة تطلع من الجنب | official excerpt |
-| `l.play.corner_egg` | rules | Ball on the corner of wall and floor | الكورة في زاوية الجدار والأرض | official excerpt |
-| `l.ball.size` | rules | Ball size and weight | حجم الكورة ووزنها | official excerpt |
-| `l.won.fence_hole` | rules | Ball stuck in the fence | الكورة تعلق في الشبك | official excerpt |
-| `l.play.comes_back` | rules | Ball that comes back over the net | كورة ترجع فوق الشبكة | official excerpt |
-| `l.lost.ball_on_body` | rules | Ball touches a player | الكورة تلمس لاعب | official excerpt |
-| `l.lost.both_hit` | rules | Both partners hit it | الاثنين ضربوها | official excerpt |
-| `l.serve.bounce_first` | rules | Bounce the ball, then serve | نطّط الكورة وبعدها أرسل | official excerpt |
-| `l.score.change_ends` | rules | Changing ends | تبديل الجهات | official excerpt |
-| `l.walls.door` | rules | Court door | باب الملعب | official older |
-| `l.court.size` | rules | Court size | مقاس الملعب | official excerpt |
-| `l.score.advantage` | rules | Deuce with advantage | التعادل بنظام الأفضلية | official excerpt |
-| `l.interference.accident` | rules | Disturbing them by accident | تضايقهم بدون قصد | official excerpt |
-| `l.interference.deliberate` | rules | Disturbing them on purpose | تضايقهم متعمد | official excerpt |
-| `l.play.before_net` | rules | Do not hit before it crosses | لا تضرب قبل ما تعدي الشبكة | official excerpt |
-| `l.walls.end` | rules | End walls | الجدار الخلفي | official excerpt |
-| `l.serve.feet` | rules | Feet on the serve | رجولك وقت الإرسال | official excerpt |
-| `l.court.height` | rules | Free height above the court | الارتفاع الفاضي فوق الملعب | official excerpt |
-| `l.walls.glass_safety` | rules | Glass must be safety glass | الزجاج لازم زجاج أمان | official older |
-| `l.score.golden` | rules | Golden point | النقطة الذهبية | official excerpt |
-| `l.lost.double_hit` | rules | Hitting it twice | تضربها مرتين | official excerpt |
-| `l.lost.wall_first` | rules | Hitting their glass or fence first | تضرب زجاجهم أو شبكهم قبل الأرض | official excerpt |
-| `l.serve.let_count` | rules | How many serves after a let | كم إرسال بعد الإعادة | official excerpt |
-| `l.lost.jump_net` | rules | Jumping over the net | القفز فوق الشبكة | official excerpt |
-| `l.lost.outside_body` | rules | Leaving the court | تطلع برا الملعب | official excerpt |
-| `l.serve.let` | rules | Let on the serve | إعادة الإرسال | official excerpt |
-| `l.net.size` | rules | Net | الشبكة | official excerpt |
-| `l.score.game` | rules | Points in a game | نقاط الشوط | official excerpt |
-| `l.racket.holes` | rules | Racket holes | فتحات المضرب | official excerpt |
-| `l.racket.size` | rules | Racket size | مقاس المضرب | official excerpt |
-| `l.return.order` | rules | Receiving order | ترتيب الاستقبال | official excerpt |
-| `l.time.rest` | rules | Rest time | وقت الراحة | official excerpt |
-| `l.return.glass_ok` | rules | Return after the glass | الرد بعد الزجاج | official excerpt |
-| `l.serve.waist` | rules | Serve at or below the waist | الإرسال من مستوى الخصر أو تحته | official excerpt |
-| `l.serve.wrong_side` | rules | Serve from the wrong side | إرسال من الجهة الغلط | official excerpt |
+| `l.time.late` | rules | Arriving late | التأخر عن المباراة | official full |
+| `l.ball.bounce` | rules | Ball bounce | نطة الكورة | official full |
+| `l.ball.altitude` | rules | Ball for high places | الكورة في الأماكن المرتفعة | official full |
+| `l.out.not_allowed` | rules | Ball leaves and outside play is not allowed | الكورة تطلع واللعب من برا ممنوع | official full |
+| `l.out.over_end` | rules | Ball leaves over the back wall | الكورة تطلع من فوق الجدار الخلفي | official full |
+| `l.out.over_side` | rules | Ball leaves over the side | الكورة تطلع من الجنب | official full |
+| `l.play.corner_egg` | rules | Ball on the corner of wall and floor | الكورة في زاوية الجدار والأرض | official full |
+| `l.ball.size` | rules | Ball size and weight | حجم الكورة ووزنها | official full |
+| `l.won.top_wall` | rules | Ball stops on top of the wall | الكورة توقف فوق الجدار | official full |
+| `l.won.fence_hole` | rules | Ball stuck in the fence | الكورة تعلق في الشبك | official full |
+| `l.play.comes_back` | rules | Ball that comes back over the net | كورة ترجع فوق الشبكة | official full |
+| `l.lost.ball_on_body` | rules | Ball touches a player | الكورة تلمس لاعب | official full |
+| `l.lost.both_hit` | rules | Both partners hit it | الاثنين ضربوها | official full |
+| `l.serve.bounce_first` | rules | Bounce the ball, then serve | نطّط الكورة وبعدها أرسل | official full |
+| `l.time.injury` | rules | Break for an injury | وقفة الإصابة | official full |
+| `l.score.change_ends` | rules | Changing ends | تبديل الجهات | official full |
+| `l.ball.change` | rules | Changing the balls | تغيير الكور | official full |
+| `l.walls.door` | rules | Court door | باب الملعب | official full |
+| `l.court.surface` | rules | Court floor | أرضية الملعب | official full |
+| `l.court.size` | rules | Court size | مقاس الملعب | official full |
+| `l.score.advantage` | rules | Deuce with advantage | التعادل بنظام الأفضلية | official full |
+| `l.interference.accident` | rules | Disturbing them by accident | تضايقهم بدون قصد | official full |
+| `l.interference.deliberate` | rules | Disturbing them on purpose | تضايقهم متعمد | official full |
+| `l.play.before_net` | rules | Do not hit before it crosses | لا تضرب قبل ما تعدي الشبكة | official full |
+| `l.conduct.abuse` | rules | Do not throw the racket or smash balls away | لا ترمي المضرب ولا تضرب الكورة بعصبية | official full |
+| `l.lost.dropped` | rules | Dropping the racket | يطيح منك المضرب | official full |
+| `l.walls.end` | rules | End walls | الجدار الخلفي | official full |
+| `l.serve.feet` | rules | Feet on the serve | رجولك وقت الإرسال | official full |
+| `l.court.height` | rules | Free height above the court | الارتفاع الفاضي فوق الملعب | official full |
+| `l.walls.glass_safety` | rules | Glass must be safety glass | الزجاج لازم زجاج أمان | official full |
+| `l.score.golden` | rules | Golden point | النقطة الذهبية | official full |
+| `l.play.out_after_bounce` | rules | Good bounce, then it hits the ceiling or lights | تنزل صح وبعدها تضرب السقف أو الإضاءة | official full |
+| `l.lost.double_hit` | rules | Hitting it twice | تضربها مرتين | official full |
+| `l.lost.wall_first` | rules | Hitting their glass or fence first | تضرب زجاجهم أو شبكهم قبل الأرض | official full |
+| `l.out.post` | rules | Holding the post at the door | تمسك عمود الباب | official full |
+| `l.serve.let_count` | rules | How many serves after a let | كم إرسال بعد الإعادة | official full |
+| `l.lost.jump_net` | rules | Jumping over the net | القفز فوق الشبكة | official full |
+| `l.lost.outside_body` | rules | Leaving the court | تطلع برا الملعب | official full |
+| `l.serve.let` | rules | Let on the serve | إعادة الإرسال | official full |
+| `l.net.size` | rules | Net | الشبكة | official full |
+| `l.racket.devices` | rules | Nothing distracting on the racket | لا تحط على المضرب شي يشتت | official full |
+| `l.conduct.penalties` | rules | Penalties for bad conduct | عقوبات السلوك | official full |
+| `l.conduct.time_penalty` | rules | Penalties for wasting time | عقوبات تضييع الوقت | official full |
+| `l.score.game` | rules | Points in a game | نقاط الشوط | official full |
+| `l.racket.holes` | rules | Racket holes | فتحات المضرب | official full |
+| `l.racket.size` | rules | Racket size | مقاس المضرب | official full |
+| `l.play.reach_over` | rules | Reaching over for a ball that goes back | تلحقها فوق الشبكة وهي راجعة لهم | official full |
+| `l.return.order` | rules | Receiving order | ترتيب الاستقبال | official full |
+| `l.time.rest` | rules | Rest time | وقت الراحة | official full |
+| `l.return.glass_ok` | rules | Return after the glass | الرد بعد الزجاج | official full |
+| `l.serve.waist` | rules | Serve at or below the waist | الإرسال من مستوى الخصر أو تحته | official full |
+| `l.serve.wrong_side` | rules | Serve from the wrong side | إرسال من الجهة الغلط | official full |
+| `l.serve.hits_own` | rules | Serve that hits you or your partner | إرسال يلمسك أو يلمس خويك | official full |
 | `l.serve.fault_wall` | rules | Serve that hits your own wall | إرسال يضرب جدارك | official older |
-| `l.serve.fault_gate` | rules | Serve that leaves through the gate | إرسال يطلع من الباب | official excerpt |
-| `l.serve.fault_fence` | rules | Serve that touches the fence | إرسال يلمس الشبك | official excerpt |
-| `l.court.lines` | rules | Service lines | خطوط الإرسال | official excerpt |
-| `l.serve.order` | rules | Serving order | ترتيب الإرسال | official excerpt |
-| `l.walls.side_stepped` | rules | Side walls, stepped type | الجدار الجانبي المتدرج | official excerpt |
-| `l.walls.side_straight` | rules | Side walls, straight type | الجدار الجانبي المستقيم | official excerpt |
-| `l.score.star` | rules | Star point | نقطة النجمة | official excerpt |
-| `l.score.super_tiebreak` | rules | Super tie-break | الشوط الفاصل الطويل | official excerpt |
-| `l.score.tiebreak` | rules | Tie-break | الشوط الفاصل | official excerpt |
-| `l.lost.touch_net` | rules | Touching the net | لمس الشبكة | official excerpt |
-| `l.play.double_bounce` | rules | Two bounces end the point | نطتين تنهي النقطة | official older |
-| `l.return.double_bounce` | rules | Two bounces on the return | نطتين في الاستقبال | official excerpt |
-| `l.serve.two_tries` | rules | Two tries | عندك محاولتين | official excerpt |
-| `l.play.own_wall` | rules | Using your own walls | تلعبها على جدارك | official excerpt |
-| `l.let.rally` | rules | When a rally is played again | متى تنعاد النقطة | official excerpt |
-| `l.serve.target` | rules | Where the serve must land | وين لازم تنزل كورة الإرسال | official excerpt |
-| `l.score.set` | rules | Winning a set | الفوز بالمجموعة | official excerpt |
-| `l.racket.cord` | rules | Wrist cord is required | حبل المعصم إجباري | official excerpt |
-| `l.return.no_volley` | rules | You cannot volley the serve | ممنوع ترد الإرسال في الهوا | official excerpt |
-| `l.play.volley_ok` | rules | You may volley in the rally | الفولي مسموح في النقطة | official excerpt |
+| `l.serve.fault_gate` | rules | Serve that leaves through the gate | إرسال يطلع من الباب | official full |
+| `l.serve.fault_fence` | rules | Serve that touches the fence | إرسال يلمس الشبك | official full |
+| `l.court.lines` | rules | Service lines | خطوط الإرسال | official full |
+| `l.serve.order` | rules | Serving order | ترتيب الإرسال | official full |
+| `l.score.mini_set` | rules | Short set | المجموعة القصيرة | official full |
+| `l.walls.side_stepped` | rules | Side walls, stepped type | الجدار الجانبي المتدرج | official full |
+| `l.walls.side_straight` | rules | Side walls, straight type | الجدار الجانبي المستقيم | official full |
+| `l.score.star` | rules | Star point | نقطة النجمة | official full |
+| `l.time.stopped` | rules | Starting again after a stop | الرجوع بعد التوقف | official full |
+| `l.score.super_tiebreak` | rules | Super tie-break | الشوط الفاصل الطويل | official full |
+| `l.serve.miss` | rules | Swing and miss on the serve | تضرب الإرسال وما تلمسها | official full |
+| `l.play.loose_ball` | rules | The ball hits another ball on the floor | الكورة تضرب كورة ثانية على الأرض | official full |
+| `l.score.toss` | rules | The toss | القرعة | official full |
+| `l.serve.wrong_player` | rules | The wrong player served | اللاعب الغلط أرسل | official full |
+| `l.lost.thrown` | rules | Throwing the racket at the ball | ترمي المضرب على الكورة | official full |
+| `l.score.tiebreak` | rules | Tie-break | الشوط الفاصل | official full |
+| `l.score.match_tiebreak` | rules | Tie-break to seven instead of the last set | شوط فاصل إلى 7 بدل المجموعة الأخيرة | official full |
+| `l.time.between_points` | rules | Time between points | الوقت بين النقاط | official full |
+| `l.time.fall` | rules | Time to recover from a fall | وقت بعد الطيحة | official full |
+| `l.lost.touch_net` | rules | Touching the net | لمس الشبكة | official full |
+| `l.play.double_bounce` | rules | Two bounces end the point | نطتين تنهي النقطة | official full |
+| `l.return.double_bounce` | rules | Two bounces on the return | نطتين في الاستقبال | official full |
+| `l.serve.two_tries` | rules | Two tries | عندك محاولتين | official full |
+| `l.play.own_wall` | rules | Using your own walls | تلعبها على جدارك | official full |
+| `l.serve.ready` | rules | Wait for the receiver | انتظر المستقبل | official full |
+| `l.time.warmup` | rules | Warm-up with the other pair | الإحماء مع الثنائي الثاني | official full |
+| `l.conduct.coach` | rules | When a coach may talk to you | متى يكلمك المدرب | official full |
+| `l.let.rally` | rules | When a rally is played again | متى تنعاد النقطة | official full |
+| `l.out.safety_area` | rules | When you may play from outside | متى تلعب من برا الملعب | official full |
+| `l.return.stand` | rules | Where the others may stand | وين يوقفون الباقين | official full |
+| `l.serve.target` | rules | Where the serve must land | وين لازم تنزل كورة الإرسال | official full |
+| `l.score.set` | rules | Winning a set | الفوز بالمجموعة | official full |
+| `l.score.match` | rules | Winning the match | الفوز بالمباراة | official full |
+| `l.racket.cord` | rules | Wrist cord is required | حبل المعصم إجباري | official full |
+| `l.return.no_volley` | rules | You cannot volley the serve | ممنوع ترد الإرسال في الهوا | official full |
+| `l.score.ends_error` | rules | You forgot to change ends | نسيتوا تبدلون الجهات | official full |
+| `l.play.volley_ok` | rules | You may volley in the rally | الفولي مسموح في النقطة | official full |
+| `l.return.wrong_order` | rules | You swapped receiving places by mistake | بدلتوا أماكن الاستقبال بالغلط | official full |
+| `l.lost.own_fence` | rules | Your shot hits your own fence or floor | ضربتك تلمس شبكك أو أرضك | official full |
 
 ## Shot names (Arabic, English, Spanish) (77)
 
