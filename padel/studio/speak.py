@@ -25,6 +25,7 @@ from perth import PerthImplicitWatermarker
 from safetensors import safe_open
 
 import tone
+from swap import swap
 from hear import Ear
 
 # voxcpm يستورد مكتبات تدريب وواجهات ما نحتاجها. نفتح مجلده مباشرة وناخذ النموذج بس
@@ -183,13 +184,14 @@ class Voice:
         with self.m.audio_vae.streaming_decode() as v, torch.autocast("cpu", torch.bfloat16, enabled=self.fast):
             return torch.cat([v.decode_chunk(z[..., i: i + 16]).float() for i in range(0, z.shape[2], 16)], -1)[0, 0].numpy()
 
-    def say(self, texts: list[str], tick=lambda p: None) -> list[np.ndarray]:
+    def say(self, texts: list[str], tick=lambda p: None, words: dict[str, str] | None = None) -> list[np.ndarray]:
+        """words: كلمات تنكتب للنموذج بشكل ثاني (الإنجليزي بحروفه). فحص الوضوح يبقى على النص العربي."""
         parts = [bits(t) for t in texts]
         S = [s for p in parts for s in p]
         takes: list[list[tuple]] = [[] for _ in S]      # لكل فقرة: (غلط النطق، نغمته، الصوت)
         todo, a = list(range(len(S))), 0.0
         for turn, b in enumerate((0.7, 0.95)):          # الدور الثاني للفقرات اللي ما وضحت، أو نغمتها بعيدة عن الباقي
-            K = self._codes([S[i] for i in todo] * TAKES, turn, lambda p: tick(a + (b - a) * 0.8 * p))
+            K = self._codes([swap(S[i], words or {}) for i in todo] * TAKES, turn, lambda p: tick(a + (b - a) * 0.8 * p))
             for j, z in enumerate(K):
                 i, x = todo[j % len(todo)], self._sound(z)
                 takes[i].append((self.ear.miss(S[i], x, RATE), tone.pitch(x, RATE), x))

@@ -22,11 +22,20 @@ def test_pronounce_only_changes_what_is_spoken(data):
     assert voices.sound("مفلوبك") == "مفلوبك"                       # كلمة ثانية فيها نفس الحروف
     (data / "pronounce.json").write_text(json.dumps({"كروس": "كْرُوس", "azure": {"لوب": "لووب"}}), encoding="utf-8")
     assert voices.sound("كروس لوب", "azure") == "كْرُوس لووب"
-    assert voices.sound("لوب", "studio") == "لُوب"
+    assert voices.sound("سماش، لوب.") == "سْمَاش، لُوب."             # الفاصلة العربية بعد الكلمة ما تمنع التبديل
+
+
+def test_studio_gets_english_words_in_english_letters():
+    from padel.studio.swap import swap
+
+    w = voices.words("studio")
+    assert swap("سوّ سبليت ستيب، والسماش ثم فولي باك هاند.", w) == "سوّ split step، وال smash ثم volley backhand."
+    assert "بَانْدِيخَا" in swap("العبها بانديخا، وبلوب", w) and swap("العبها وبلوب", w) == "العبها وب lob"
+    assert swap("مفلوبك وملوبه", w) == "مفلوبك وملوبه" and voices.sound("لوب", "studio") == "لوب"       # يتبدل داخل الاستوديو
 
 
 def test_choice_is_saved_and_never_leaves_a_silent_film(data, monkeypatch):
-    assert voices.chosen() == voices.DEFAULT
+    assert voices.chosen() == voices.LIGHT
     voices.choose("light-4")
     assert voices.chosen() == "light-4"
     with pytest.raises(RuntimeError):
@@ -34,7 +43,7 @@ def test_choice_is_saved_and_never_leaves_a_silent_film(data, monkeypatch):
     with pytest.raises(KeyError):
         voices.choose("nope")
     (data / "voice.json").write_text('{"voice": "openai"}')
-    assert voices.chosen() == voices.DEFAULT
+    assert voices.chosen() == voices.LIGHT
 
 
 def test_paid_voices_need_the_owners_key(data, monkeypatch):
@@ -102,4 +111,4 @@ def test_page_is_for_the_owner_only(data, monkeypatch):
     c = TestClient(create_app(start_worker=False, with_accounts=True))
     assert "/voices/choose" not in c.get("/voices").text
     c.post("/voices/choose", data={"voice": "light-4"})
-    assert voices.chosen() == voices.DEFAULT
+    assert voices.chosen() == voices.LIGHT

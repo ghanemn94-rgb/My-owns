@@ -46,7 +46,7 @@ def speak(text: str, voice: str | None = None, lang: str = "ar") -> np.ndarray:
     elif old not in ("", "local"):
         raise RuntimeError(f"voice provider {old} is not set up")
     elif voice or os.environ.get("PADEL_VOICE", "")[:1] in ("M", "F"):
-        return light(text, voice or os.environ["PADEL_VOICE"], lang)
+        return light(voices.sound(text, "supertonic") if lang == "ar" else text, voice or os.environ["PADEL_VOICE"], lang)
     else:
         x, r = voices.say(text, lang)
     g = np.gcd(r, RATE)

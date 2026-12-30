@@ -33,7 +33,7 @@ def say(j: dict) -> None:
     from speak import Voice
 
     v = Voice(Path(j["home"]) / "voice", Path(j["home"]) / "ear", Path(j["file"]), j["voice"], os.cpu_count() or 4, Path(j["home"]) / "najdi" if j.get("najdi") else None)
-    for i, x in enumerate(v.say(j["texts"], tick)):
+    for i, x in enumerate(v.say(j["texts"], tick, j.get("words"))):
         np.save(f"{j['out']}/{i:03d}.npy", x)
     print("miss", v.miss)
 

@@ -17,6 +17,7 @@ import numpy as np
 
 from .. import config
 from . import tone
+from .swap import swap  # noqa: F401
 
 HERE = Path(__file__).parent
 HOME = Path(os.environ.get("PADEL_STUDIO", str(config.MODELS_DIR / "studio")))
@@ -112,13 +113,13 @@ def learn(src: Path, text: str = "") -> None:
         Path(f"{d}/voice.npz").replace(mine())
 
 
-def say(texts: list[str], tick=lambda p: None, voice: str | None = None) -> tuple[list[np.ndarray], int]:
+def say(texts: list[str], tick=lambda p: None, voice: str | None = None, words: dict[str, str] | None = None) -> tuple[list[np.ndarray], int]:
     """صوت كل نص، والتردد. كلها بنغمة وحدة وعلو واحد. صوتك المحفوظ أول، إلا إذا انطلب واحد من الأصوات المصنوعة بالاسم."""
     who = voice or os.environ.get("PADEL_VOICE") or ""
     own = who not in VOICES and mine().exists()
     with tempfile.TemporaryDirectory() as d:
         who = "me" if own else who if who in VOICES else VOICE
-        work(dict(do="say", texts=texts, voice=NAJDI.get(who, who), najdi=who in NAJDI, file=str(mine() if own else HERE / "voices.npz"), out=d), tick)
+        work(dict(do="say", texts=texts, voice=NAJDI.get(who, who), najdi=who in NAJDI, words=words or {}, file=str(mine() if own else HERE / "voices.npz"), out=d), tick)
         X = [np.load(f"{d}/{i:03d}.npy") for i in range(len(texts))]
         return tone.match([_sound(None, x, "-af", f"asetrate={RATE * r:.0f},aresample={RATE},atempo={PACE / r:.5f}") for x, r in zip(X, tone.bend(X, RATE))], RATE), RATE
 

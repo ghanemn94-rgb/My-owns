@@ -295,7 +295,7 @@ def _speech(S: list[dict], lang: str) -> bool:
         for x in S:
             if x["key"] or x["body"]:
                 text = x.get("say") or f"{x['head'].rstrip('. ')}. {x['body']}"
-                x["wav"] = voice.speak(sound(spoken(text)) if lang == "ar" else text, lang=lang)
+                x["wav"] = voice.speak(spoken(text) if lang == "ar" else text, lang=lang)
                 x["hold"] = max(x["hold"], len(x["wav"]) / voice.RATE + 0.6)
     except Exception:
         log.exception("ما اشتغل صوت فيديو التصحيح")

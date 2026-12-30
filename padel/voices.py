@@ -30,7 +30,7 @@ CATALOG = [
     V("coach-a", "studio", "a", "الاستوديو ١", "Apache-2.0", "yes", 0, link="https://huggingface.co/openbmb/VoxCPM2"),
     V("coach-b", "studio", "b", "الاستوديو ٢", "Apache-2.0", "yes", 0, link="https://huggingface.co/openbmb/VoxCPM2"),
     V("coach-c", "studio", "c", "الاستوديو ٣", "Apache-2.0", "yes", 0, link="https://huggingface.co/openbmb/VoxCPM2"),
-    V("coach-d", "studio", "d", "الاستوديو ٤", "Apache-2.0", "yes", 0, link="https://huggingface.co/openbmb/VoxCPM2"),
+    V("coach-d", "studio", "d", "ثلاثيني واثق", "Apache-2.0", "yes", 0, link="https://huggingface.co/openbmb/VoxCPM2"),
     V("coach-e", "studio", "e", "الاستوديو ٥", "Apache-2.0", "yes", 0, link="https://huggingface.co/openbmb/VoxCPM2"),
     V("coach-f", "studio", "f", "الاستوديو ٦، نجدي", "Apache-2.0", "yes", 0, link="https://huggingface.co/Wittify/Fasee7-Najdi-Small"),
     V("light-1", "supertonic", "M1", "الخفيف ١", "OpenRAIL-M", "yes", 0, link="https://huggingface.co/Supertone/supertonic-3"),
@@ -41,13 +41,17 @@ CATALOG = [
     V("openai", "openai", "ash", "OpenAI", "OpenAI", "check", 0.015, "OPENAI_API_KEY", "https://developers.openai.com/api/docs/guides/text-to-speech"),
 ]
 BY = {v["id"]: v for v in CATALOG}
-DEFAULT = "light-1"
+DEFAULT = "coach-d"         # اختيار صاحب التطبيق 2026-12-30: «ثلاثيني واثق»
+LIGHT = "light-1"            # لو الاستوديو مو مجهز على الجهاز
 
 # كيف تنقال المصطلحات. النص المكتوب للاعب ما يتغير، هذا للنطق بس
 SOUND = {"بانديخا": "بَانْدِيخَا", "بانديخات": "بَانْدِيخَات", "فيبورا": "فِيبُورَا", "فيبورات": "فِيبُورَات", "سماش": "سْمَاش", "سماشات": "سْمَاشَات", "لوب": "لُوب", "لوبات": "لُوبَات", "تشيكيتا": "تْشِيكِيتَا",
          "باخادا": "بَاخَادَا", "فولي": "فُولِي", "كونتيننتال": "كُونْتِنِنْتَال", "سلايس": "سْلَايْس", "سبليت": "سْبْلِيت", "ستيب": "سْتِيب", "باك هاند": "بَاكْ هَانْد", "فورهاند": "فُورْهَانْد", "قانتشو": "قَانْتْشُو"}
 # نفس الشي لكل مزود لحاله: كتابة ثانية تضبط عنده بس. ينزاد عليها من pronounce.json في مجلد البيانات بدون كود
-OWN: dict[str, dict[str, str]] = {"azure": {}, "elevenlabs": {}, "openai": {}, "studio": {}, "supertonic": {}}
+OWN: dict[str, dict[str, str]] = {"azure": {}, "elevenlabs": {}, "openai": {}, "supertonic": {}, "studio": {"مندفع": "مُنْدَفِع", "للحين": "لِلْحِين", "بدري": "بَدْرِي"}}      # بدون تشكيل كان يقول «من دفع»
+# صوت الاستوديو يعرف الإنجليزي: الكلمة الإنجليزية تنكتب له بحروفها وينطقها صح. جربناها بالعربي وكان يقول «fully» بدل volley
+ENGLISH = {"سماش": "smash", "سماشات": "smashes", "لوب": "lob", "لوبات": "lobs", "فولي": "volley", "سبليت": "split", "ستيب": "step", "سبليت ستيب": "split step", "باك هاند": "backhand", "باكهاند": "backhand", "فورهاند": "forehand", "فور هاند": "forehand",
+           "فولي باك هاند": "volley backhand", "فولي فورهاند": "volley forehand", "كونتيننتال": "continental", "سلايس": "slice", "توب سبين": "topspin", "درايف": "drive"}
 
 
 def _extra() -> dict:
@@ -59,14 +63,24 @@ def _extra() -> dict:
         return {}
 
 
+def _swap(text: str, words: dict[str, str]) -> str:
+    """كلمة كاملة بس، ومعها أي سابقة مثل ال والواو والباء. الأطول أول."""
+    from .studio import swap
+
+    return swap(text, words)
+
+
 def sound(text: str, provider: str = "") -> str:
     """نفس الكلام بنطق مضبوط للمصطلحات، ومعه أي سابقة مثل ال والواو والباء."""
+    if provider == "studio":
+        return text         # الاستوديو يبدل الكلمات بنفسه بعد ما يقسم الجمل، لأن فحص الوضوح يحتاج النص العربي
+    return _swap(text, words(provider))
+
+
+def words(provider: str = "") -> dict[str, str]:
+    """كل الكلمات اللي تنكتب للصوت بشكل ثاني."""
     x = _extra()
-    words = SOUND | OWN.get(provider, {}) | {k: v for k, v in x.items() if isinstance(v, str)} | {k: v for k, v in (x.get(provider) or {}).items() if isinstance(v, str)}
-    for a in sorted(words, key=len, reverse=True):
-        b = words[a]
-        text = re.sub(rf"(?<![\u0600-\u06ff])(ال|بال|وال|لل|ب|و|ل)?{re.escape(a)}(?![\u0600-\u06ff])", lambda m: (m[1] or "") + b, text)
-    return text
+    return SOUND | OWN.get(provider, {}) | (ENGLISH if provider == "studio" else {}) | {k: v for k, v in x.items() if isinstance(v, str)} | {k: v for k, v in (x.get(provider) or {}).items() if isinstance(v, str)}
 
 
 def ssml(text: str, voice: str, rate: str = "-4%", pitch: str = "-2%") -> str:
@@ -120,7 +134,7 @@ def _studio(v: dict, text: str, lang: str) -> tuple[np.ndarray, int]:
 
     if not studio.ready():
         raise RuntimeError("run: padel studio")
-    x, r = studio.say([text], voice=v["voice"])
+    x, r = studio.say([text], voice=v["voice"], words=words("studio") if lang == "ar" else None)
     return x[0], r
 
 
@@ -154,7 +168,7 @@ def chosen() -> str:
         i = json.loads(_file().read_text(encoding="utf-8")).get("voice", "")
     except (OSError, ValueError, AttributeError):
         i = ""
-    return i if i in BY and ready(BY[i]) else DEFAULT
+    return next(x for x in (i, DEFAULT, LIGHT) if x in BY and ready(BY[x]))
 
 
 def choose(i: str) -> None:
