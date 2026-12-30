@@ -40,10 +40,14 @@ def level(x: np.ndarray, rate: int = RATE, lufs: float = LUFS) -> np.ndarray:
     m = float(loud(x, rate)["input_i"])
     if not np.isfinite(m):
         return x
-    y = x * 10 ** ((lufs - m) / 20)
-    y = _ff(["-af", f"aresample=192000,alimiter=limit={10 ** (PEAK / 20):.4f}:attack=3:release=60:level=false,aresample={rate}"], y, rate=rate)
-    m = float(loud(y, rate)["input_i"])
-    return y * min(10 ** ((lufs - m) / 20), 0.98 / max(np.abs(y).max(), 1e-9))
+    y = x
+    for _ in range(3):              # الحارس ياخذ شوي من العلو، فنرفع ونحرس مرة ثانية. الحارس هو الأخير دايم
+        y = y * 10 ** ((lufs - m) / 20)
+        y = _ff(["-af", f"aresample=192000,alimiter=limit={10 ** ((PEAK - 0.1) / 20):.4f}:attack=3:release=60:level=false,aresample={rate}"], y, rate=rate)
+        m = float(loud(y, rate)["input_i"])
+        if abs(lufs - m) < 0.15:
+            break
+    return y
 
 
 def tidy(x: np.ndarray, rate: int = RATE, most: float = PAUSE) -> np.ndarray:

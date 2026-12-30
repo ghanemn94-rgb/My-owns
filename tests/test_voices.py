@@ -67,7 +67,7 @@ def talk(n=2.0, rate=44100):
 def test_polish_reaches_the_loudness_without_clipping():
     y = S.polish(np.r_[np.zeros(30000, np.float32), talk(), np.zeros(44100, np.float32), talk(), np.zeros(30000, np.float32)], 44100)
     m = S.loud(y)
-    assert abs(float(m["input_i"]) - S.LUFS) < 0.7 and float(m["input_tp"]) < -1.0
+    assert abs(float(m["input_i"]) - S.LUFS) < 0.7 and float(m["input_tp"]) < -1.4
     assert 4.0 < len(y) / S.RATE < 4.7                                # السكتة الطويلة قصرت، والكلام ما تسرع
 
 
