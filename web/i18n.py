@@ -27,7 +27,7 @@ EN = {
     # المراحل
     "prepare": "Preparing", "analyze": "Analysing", "coach": "Writing the report",
     "نجهز المقطع": "Preparing the clip", "نقيّم التصوير": "Checking the filming", "جاهز للتأكيد": "Ready", "ندور عليك في كل لقطة": "Finding you in every frame", "نرسم حركة جسمك": "Tracing your movement",
-    "ندور على الضربة": "Looking for the shot", "ندقق في لحظة الضربة": "Studying the moment of contact", "خلصنا القياس": "Measured", "نكتب تقرير ضربتك": "Writing your report", "نجهز فيديو التصحيح": "Making your correction video", "تقريرك جاهز": "Your report is ready", "بالطابور": "In the queue",
+    "ندور على الضربة": "Looking for the shot", "ندقق في لحظة الضربة": "Studying the moment of contact", "نشوف مكانك في الملعب": "Working out where you were on court", "خلصنا القياس": "Measured", "نكتب تقرير ضربتك": "Writing your report", "نجهز فيديو التصحيح": "Making your correction video", "تقريرك جاهز": "Your report is ready", "بالطابور": "In the queue",
     # أسئلة اللاعب
     "الأساس": "Basics", "خبرتك": "Your experience", "جسمك": "Your body", "هدفك": "Your goal", "نعم": "Yes", "لا": "No", "(مطلوب)": "(required)",
     "وش اسمك؟": "What is your name?", "وين تلعب؟": "Which side do you play?", "يمين": "Right", "يسار": "Left", "بأي يد تلعب؟": "Which hand do you play with?", "اليمين": "Right", "اليسار": "Left",

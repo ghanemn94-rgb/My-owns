@@ -32,7 +32,9 @@ def areas(A: dict) -> dict[str, dict]:
     for a, keys in AREAS.items():
         C = [c["v"] for s in A["shots"] for k, c in s["checks"].items() if k in keys]
         out[a] = dict(v="unknown" if not any(v != "unknown" for v in C) else "issue" if "issue" in C else "clean", seen=sum(v != "unknown" for v in C), of=len(C))
-    return out | dict(decision=dict(v="unknown", seen=0, of=0))         # ما نعرف مكان الباقين والكرة من مقطع قصير
+    C = [s["choice"]["v"] for s in A["shots"] if s.get("choice")]
+    known = [v for v in C if v != "unknown"]
+    return out | dict(decision=dict(v="unknown" if not known else "risky" if "risky" in known else "depends" if set(known) & {"depends", "other"} else "fits", seen=len(known), of=len(C)))
 
 
 def _sure(seen: int, conf: float, mixed: float) -> str:

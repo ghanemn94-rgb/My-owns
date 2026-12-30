@@ -1,4 +1,4 @@
-"""رسم الملعب لبدائل القرار. رسم توضيحي للموقف من المرجع، مو قياس لمكان اللاعب.
+"""رسم الملعب لبدائل القرار. court: رسم توضيحي للموقف من المرجع. real: مكان الأربعة من الفيديو (تقريبي)، والخطوط اقتراح.
 
 الملعب 10 × 20 متر والشبكة عند 10، وأنت في النص اللي تحت. الأرقام: مكانك، ووين تروح الكرة، ووين تتحرك بعدها.
 """
@@ -8,8 +8,9 @@ from __future__ import annotations
 from markupsafe import Markup
 
 from padel import knowledge as K
+from padel.clip import board, words
 
-from .i18n import t
+from .i18n import LANG, both, t
 
 # الموقف: (بعدي عن خلف الملعب y، [لكل خيار: (هدف الكرة x,y أو None)، (مكاني بعدها y)])
 SCENES: dict[str, tuple[float, list[tuple[tuple[float, float] | None, float]]]] = {
@@ -46,6 +47,35 @@ def court(sid: str, n: int, side: str) -> Markup:
         s.append(f'<path class="go" d="M{ax} {ay + 14 * d}V{by - 2 * d}m-7 {-8 * d}l7 {8 * d}l7 {-8 * d}"/>')
     s.append(f'<circle class="me" cx="{ax}" cy="{ay}" r="12"/></svg>')
     return Markup("".join(s))
+
+
+def real(c: dict) -> Markup:
+    """الملعب من فوق: الأماكن اللي قسناها قبل الضربة، والخيارات بألوانها."""
+    px = lambda q: (round(q[0] * 20, 1), round(q[1] * 20, 1))
+    ax, ay = px(c["me"])
+    s = [f'<svg class="wi" viewBox="-6 -6 212 412" role="img" aria-label="{t("الملعب من فوق ومكانكم فيه", "The court from above, with your positions")}"><g class="cl"><rect x="0" y="0" width="200" height="400" rx="3"/><path d="M0 61H200M0 339H200M100 61V339"/></g><path class="net" d="M-4 200H204"/>']
+    for k in ("risk", "alt", "best"):
+        o = c[k]
+        if o and o["aim"]:
+            tx, ty = px(o["aim"])
+            s.append(f'<g class="o {k}"><path d="M{ax} {ay}Q{(ax + tx) / 2 + 14} {(ay + ty) / 2} {tx} {ty}"/><rect x="{tx - 24}" y="{ty - 22}" width="48" height="44" rx="6"/></g>')
+        elif o:
+            s.append(f'<g class="o {k}"><path d="M{ax} {ay}V364m-9-10l9 12l9-12"/></g>')
+    s += [f'<circle class="op" cx="{x}" cy="{y}" r="10"/>' for x, y in map(px, c["rivals"])] + ([f'<circle class="mate" cx="{px(c["mate"])[0]}" cy="{px(c["mate"])[1]}" r="10"/>'] if c["mate"] else [])
+    return Markup("".join(s) + f'<circle class="me" cx="{ax}" cy="{ay}" r="12"/></svg>')
+
+
+def plays(r: dict) -> tuple[list[dict], list[str]]:
+    """(ضربات عرفنا مكانها ومعها المقترح، وأسباب اللي ما قدرنا نحكم عليها)"""
+    g, out, why = LANG.get(), [], []
+    for s in r["shots"]:
+        c = s.get("choice")
+        if not c or c["v"] == "unknown":
+            why += [c["why"]] if c and c["why"] not in why else []
+            continue
+        O = [dict(k=k, name=both(words.PLAY[c[k]["key"]]), why=board.text(c[k], "why", g), cost=board.text(c[k], "trade_off", g), after=both(words.AFTER[c[k]["kind"]]) if k == "best" else "") for k in ("best", "alt", "risk") if c[k]]
+        out.append(dict(s=s, c=c, svg=real(c), options=O, where=words.situation(c, g), verdict=both(words.VERDICT[c["v"]]), change=both(words.CHANGES[c["zone"]]), missing=[both(words.MISSING[m]) for m in c["missing"]]))
+    return out, why
 
 
 def cards(r: dict, side: str) -> list[dict]:

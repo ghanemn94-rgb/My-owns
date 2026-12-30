@@ -25,7 +25,7 @@ from ..coach.talk import spoken
 from ..ingest import frames, probe
 from ..storage import MatchFiles
 from ..tracks import I
-from . import model, scenes, words
+from . import board, model, scenes, words
 from .follow import Person
 from .measure import INDICATORS, NET, joints_of
 
@@ -34,6 +34,7 @@ FPS = 30
 SLOW, QUICK, HOLD = 0.25, 0.6, 2.6   # سرعة الإعادة حول الضربة، وبعيد عنها، ومدة الوقفة
 HOT, NIGHT, LILAC = (221, 242, 63), (25, 3, 33), (205, 187, 238)        # RGB
 RED, GREEN = (255, 84, 84), (74, 222, 128)
+BLUE = board.BLUE       # كرة شفناها فعلًا
 BONES = [("left_shoulder", "right_shoulder"), ("left_hip", "right_hip"), ("left_shoulder", "left_hip"), ("right_shoulder", "right_hip")] + \
         [(f"{s}_{a}", f"{s}_{b}") for s in ("left", "right") for a, b in (("shoulder", "elbow"), ("elbow", "wrist"), ("hip", "knee"), ("knee", "ankle"))]
 UP, DOWN = (0, -1), (0, 1)
@@ -209,10 +210,10 @@ class Scene:
         r = max(3, int(self.tall * self.k * 0.016))
         P = [tuple(int(v) for v in (np.array(q[1:]) - self.org) * self.k) for q in path if q[0] <= t + 0.01]
         for a, b in zip(P, P[1:]):
-            cv2.line(im, a, b, HOT[::-1], max(2, r // 2), cv2.LINE_AA)
+            cv2.line(im, a, b, BLUE[::-1], max(2, r // 2), cv2.LINE_AA)
         for c in P:
             cv2.circle(im, c, r + 1, NIGHT[::-1], -1, cv2.LINE_AA)
-            cv2.circle(im, c, r - 1, HOT[::-1], -1, cv2.LINE_AA)
+            cv2.circle(im, c, r - 1, BLUE[::-1], -1, cv2.LINE_AA)
         return im
 
     def hand(self, im: np.ndarray, a: float, t: float, wrist: int) -> np.ndarray:
@@ -420,7 +421,13 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
         teach = [dict(key=None, d=model.PHASE[ph], head=SAY["demo"][lang], body=first(T[k][lang]), say=first(T[k][lang]), hold=HOLD) for ph, k in TEACH]
         if not any(x.get("bad") or x.get("near") for x in S):
             teach[0]["say"] = f"{SAY['none'][lang]}. {teach[0]['say']}"
-    said, lines = _speech(S + teach, lang), []
+    wise, view = board.stops(s, lang), None
+    if wise:
+        try:
+            view = board.Board(files.path("video.mp4"), A, s, (size[0], room), cut[0], sc.tall)
+        except LookupError:
+            wise = []
+    said, lines = _speech(S + teach + wise, lang), []
     plan: list[tuple] = [("play", t) for t in np.arange(sc.a, sc.b, 1 / FPS)]
     part = s.get("phases") or {}
     wrist = I[f"{A['hand']}_wrist"]
@@ -454,12 +461,16 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
         if x:
             pause(x, "teach", end)
         at = end
+    if view:                    # آخر شيء سؤال ثاني: هل الضربة نفسها كانت المناسبة؟
+        plan += [("before", t) for t in np.arange(view.a, view.t, SLOW * 1.6 / FPS)]
+        for x in wise:
+            pause(x, "choice", view.t)
 
     ball = s.get("ball") or {}
     way, when = ball.get("path") or [], _sync(s, S, sc.a, sc.b)
     bare = {"half": sp.empty(), "full": sc.empty()} if both else {}
     base = np.full((strip, size[0], 3), NIGHT[::-1], np.uint8)
-    still: dict[float, np.ndarray] = {}         # الوقفة لقطة وحدة، فما نعيد رسمها
+    still: dict = {}         # الوقفة لقطة وحدة، فما نعيد رسمها
 
     def figure(where: str, d: float, marks: tuple = (), a: float = 1.0) -> np.ndarray:
         im = bare[where].copy()
@@ -510,6 +521,16 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
             elif q[0] == "stop":
                 bad = q[2].get("bad")
                 yield pen.panel(slow(q[1], q[2], q[3], q[4]), q[2]["head"], q[2]["body"], RED if bad else HOT, GREEN if bad or q[2].get("near") else (255, 255, 255))
+            elif q[0] == "before":
+                yield pen.panel(np.vstack([view.frame(q[1]), base]), board.SAY["ask"][lang])
+            elif q[0] == "choice":
+                x, grow = q[2], min(1.0, q[4] / 0.9)
+                k = (x["show"], round(grow, 2))
+                if k not in still:
+                    still.clear()
+                    still[k] = view.draw(x, grow)
+                    pen.tag(still[k], view.note(x, lang), 0, size[0])
+                yield pen.panel(np.vstack([still[k], base]), x["head"], x["body"], x["col"])
             elif q[0] == "demo":
                 yield pen.panel(figure("full", q[1]), SAY["demo"][lang], SAY["drawn"][lang], GREEN)
             else:
@@ -526,7 +547,7 @@ def make(files: MatchFiles, A: dict, r: dict, tick: Callable[[float], None] = la
     im = sc.bones(sc.frame(s["t"]), s["t"])
     im = np.vstack([im, base])
     cv2.imwrite(str(files.path("poster.jpg")), im, [cv2.IMWRITE_JPEG_QUALITY, 86])
-    return dict(shot=sid, s=round(len(plan) / FPS, 1), size=list(size), stops=len(S) - 1, voice=said, model=both)
+    return dict(shot=sid, s=round(len(plan) / FPS, 1), size=list(size), stops=len(S) - 1, voice=said, model=both, choice=bool(view))
 
 
 def versus(a: tuple[MatchFiles, dict, str], b: tuple[MatchFiles, dict, str], dst: Path, lang: str, names: tuple[str, str]) -> Path:

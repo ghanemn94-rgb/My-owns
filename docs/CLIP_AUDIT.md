@@ -26,7 +26,7 @@ Phase 1 of the owner's corrective directive. Accuracy evidence is in [accuracy.m
 | Contact time | Ball path, else hand and sound, and the page says which |
 | Ball | Only around contact, fixed camera only |
 | Racket path, face, grip, spin, power, depth | Not measured. The app says so |
-| Decision (was it the right shot?) | Not judged. The "What if?" cards are illustrations |
+| Decision (was it the right shot?) | Phase 2, below. Overheads only, fixed camera behind the court. Otherwise not judged, and the page says why |
 | AI review | Written, never run live (no key) |
 | OpenAI and ElevenLabs voices | Written, off, never run (no key). The local voice is used |
 | Outcome (X3, X4, winner) | Not detected, never claimed |
@@ -44,4 +44,24 @@ Phase 1 of the owner's corrective directive. Accuracy evidence is in [accuracy.m
 
 1. About 30 labelled shots the rules never saw, filmed at chest height at 60 fps.
 2. One live AI review, after the owner adds a key.
-3. Phase 2: court calibration on short clips, positions of the other three, then "What should I have played?".
+3. Check the shot choice advice on new clips and from other cameras.
+
+## Phase 2: "What should you have played?" (2026-12-30)
+
+Three questions stay apart: what was the shot (`kind.py`), how well was it hit (`measure.py`), was it the right choice (`tactics.py`).
+
+| Step | How | State |
+|---|---|---|
+| Court | `clip/place.py`: the court lines are searched under several lens curves. It is accepted only when at least 4 of them give the same court within 0.5 m | Found in 3 of 3 real clips, one camera. Not found in a short scene of an edited clip, so no advice there |
+| Positions | Your ankles and the others' boxes, 0.3 to 0.65 s before contact, in metres | All four players in 6 of 6 real shots, checked by eye. No measured ground truth, so shown as estimates |
+| Choice | Distance from the net and whether you were moving back pick a situation from the knowledge base. Near a zone limit the answer is "depends" | 6 real shots: 3 fit, 3 "depends". Nobody has confirmed these |
+| Film | Freeze 0.45 s before contact. Blue is the ball we saw. Green, yellow and red are drawings and the picture says so | Run on 3 real shots |
+| Page | Court from above with the real positions, options, what would change the answer, what we do not know | Arabic and English, phone and desktop |
+
+Limits:
+
+- Zone limits (4 m and 7.5 m from the net, 0.7 m margin) are our choice around the guide's wording, not from a study.
+- Lob height and depth are not measured, and they matter most. Each answer says how they would change it.
+- Opponents' places choose the side of the drawn target and are described in words. They do not change which shot is suggested.
+- The end of the point and the quality of the hit are never used.
+- A choose-first mode can show the options before the suggestion, because `tactics.decide` returns them separately. It is not built.

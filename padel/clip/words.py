@@ -53,7 +53,7 @@ CHECK = {
 }
 FACT = {"still_moving": dict(ar="جسمك كان للحين يتحرك قبل الضربة بأقل من ربع ثانية", en="your body was still moving less than a quarter of a second before contact")}
 AREA = {"technique": dict(ar="تنفيذ الضربة", en="Technique"), "position": dict(ar="التوازن والرجوع", en="Balance and recovery"), "decision": dict(ar="اختيار الضربة", en="Shot choice")}
-AREA_V = {"issue": dict(ar="فيها شيء تصلحه", en="Something to fix"), "clean": dict(ar="ما مسكنا غلط في اللي شفناه", en="No mistake caught in what we could see"), "unknown": dict(ar="ما نقدر نحكم", en="We cannot judge")}
+AREA_V = {"depends": dict(ar="على الحد بين خيارين", en="On the line between two options"), "risky": dict(ar="فيه خيار أهدى منها", en="There was a calmer option"), "fits": dict(ar="مناسبة لمكانك وتوازنك", en="It suited your place and balance"), "issue": dict(ar="فيها شيء تصلحه", en="Something to fix"), "clean": dict(ar="ما مسكنا غلط في اللي شفناه", en="No mistake caught in what we could see"), "unknown": dict(ar="ما نقدر نحكم", en="We cannot judge")}
 WHY = {
     "type": dict(ar="ما تأكدنا من نوع الضربة", en="we were not sure of the shot type"),
     "ball": dict(ar="الكرة ما بانت بوضوح", en="the ball was not clear"),      # ليش ما قدرنا نحكم
@@ -80,3 +80,36 @@ def sign(e: dict) -> dict:
 
 def say(d: dict, lang: str) -> str:
     return d.get(lang) or d["ar"]
+
+# وش كان المفروض تلعب؟
+PLAY = {"bandeja": dict(ar="بانديخا عميقة", en="Deep bandeja"), "slow": dict(ar="بانديخا هادية وعميقة", en="Slow, deep bandeja"), "safe": dict(ar="بانديخا عميقة", en="Deep bandeja"), "behind": dict(ar="بانديخا إذا صرت ورا الكورة", en="Bandeja if you are behind the ball"),
+        "smash": dict(ar="سماش على هدف", en="Smash to a target"), "placed": dict(ar="سماش من بعيد", en="Smash from far"), "glass": dict(ar="خلها للزجاج", en="Leave it for the glass"), "pass": dict(ar="خلها للزجاج", en="Leave it for the glass"), "leave": dict(ar="خلها للزجاج", en="Leave it for the glass")}
+VERDICT = {"depends": dict(ar="مكانك على الحد بين خيارين، وعمق اللوب يحسم", en="You were on the line between two options, and the depth of the lob decides"), "same": dict(ar="اختيارك مناسب لهالموقف", en="Your choice fits this situation"), "other": dict(ar="اختيارك ممكن، وفيه أفضل منه غالبًا", en="Your choice can work, but another is usually better"), "risky": dict(ar="اختيارك أخطر من اللازم هنا", en="Your choice was riskier than it needed to be")}
+CHANGES = {"near": dict(ar="إذا اللوب أعمق واضطريت ترجع، البانديخا أأمن.", en="If the lob were deeper and you had to move back, a bandeja would be safer."), "mid": dict(ar="إذا اللوب قصير ونازل قدامك وأنت ثابت، السماش يصير خيار زين. وإذا أعمق، خلها للزجاج.", en="If the lob were short, in front of you, and you were set, a smash would be a good option. If deeper, leave it for the glass."),
+           "back": dict(ar="إذا قدرت تصير ورا الكورة وأنت ثابت، البانديخا تنفع.", en="If you can get behind the ball and set, a bandeja works.")}
+RIVALS = {"back": dict(ar="الخصمين ورا في ملعبهم", en="Both opponents were deep in their court"), "net": dict(ar="الخصمين عند الشبكة", en="Both opponents were at the net"), "split": dict(ar="واحد من الخصمين قدام والثاني ورا", en="One opponent was up and the other back"), "mid": dict(ar="الخصمين في نص ملعبهم", en="Both opponents were in the middle of their side")}
+MISSING = {"lob": dict(ar="ارتفاع اللوب وعمقه", en="the height and depth of the lob"), "mate": dict(ar="مكان خويك", en="where your partner was"), "rivals": dict(ar="مكان الخصمين", en="where the opponents were"), "score": dict(ar="النتيجة", en="the score")}
+NO_PLACE = {"court": dict(ar="خطوط الملعب ما بانت كاملة", en="the court lines were not all visible"), "camera": dict(ar="الكاميرا تتحرك", en="the camera moves"), "side": dict(ar="التصوير من الجنب", en="the clip is filmed from the side"), "feet": dict(ar="رجولك ما بانت", en="your feet were not visible"), "kind": dict(ar="للحين نحكم على اختيار الضربات العالية بس", en="for now we judge the choice of overheads only")}
+
+
+# بعد الضربة وين تروح
+AFTER = {"bandeja": dict(ar="وبعدها ارجع للشبكة مع خويك.", en="Then go back to the net with your partner."), "smash": dict(ar="وبعدها خلك جاهز، ممكن ترجع لك الكورة.", en="Then stay ready, the ball may come back."), "glass": dict(ar="ارجع وعط نفسك مساحة عن الزجاج، والعب الكورة بعده.", en="Move back, leave yourself space from the glass, and play the ball after it.")}
+
+
+def metres(d: float, lang: str) -> str:
+    """تقريبي، لأقرب نص متر."""
+    n, half = int(d), d % 1 >= 0.5
+    if lang == "en":
+        return f"about {d:g} m"
+    w = ("نص متر", "متر", "مترين", "ثلاثة أمتار", "أربعة أمتار", "خمسة أمتار", "ستة أمتار", "سبعة أمتار", "ثمانية أمتار", "تسعة أمتار", "عشرة أمتار")[min(n, 10)]      # كتابة: خط الفيديو العربي ما فيه أرقام
+    return "تقريبًا " + (w + " ونص" if half and n else w)
+
+
+def situation(c: dict, lang: str) -> str:
+    """وين كنت وكيف كنت، من القياس."""
+    from .tactics import rivals_are
+
+    r = rivals_are(c["rivals"])
+    if lang == "en":
+        return f"You were {metres(c['dist'], lang)} from the net and {'not moving back' if c['steady'] else 'still moving back'}." + (f" {RIVALS[r][lang]}." if r else "")
+    return f"كنت على بعد {metres(c['dist'], lang)} من الشبكة، و{'ما كنت ترجع لورا' if c['steady'] else 'كنت للحين ترجع لورا'}." + (f" {RIVALS[r][lang]}." if r else "")

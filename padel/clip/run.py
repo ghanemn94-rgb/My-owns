@@ -13,7 +13,7 @@ import numpy as np
 from .. import audio, ingest
 from ..players import RTM, Vision
 from ..storage import MatchFiles
-from . import ai, ball, camera, kind, measure, moment, phases, scenes, show
+from . import ai, ball, camera, kind, measure, moment, phases, place, scenes, show, tactics
 from .advice import advise
 from .follow import BASE_FPS, FAST_FPS, Person, follow_all, merge, people, poses
 
@@ -115,6 +115,19 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     person.save(files.path("person.npz"))
 
     again = scenes.repeats(person, near, cut["still"], cut["cuts"]) if cut["cuts"] or cut["still"] else {}
+    tick("نشوف مكانك في الملعب", 0.97)
+    courts: dict[tuple, tuple] = {}
+
+    def spot(t: float) -> dict:
+        """مكانك ومكان الباقين قبل الضربة، إذا الكاميرا ثابتة وخطوط الملعب باينة."""
+        if not view["fixed"]:
+            return dict(v="unknown", why="camera")
+        e = scenes.span(cut["cuts"], t, dur)
+        if e not in courts:
+            courts[e] = place.court_of(video, *e) if len(courts) < 2 else (None, 0.0)
+        c = courts[e][0]
+        return place.where(c, D, T, B, person, t, net) | dict(court=c.as_dict()) if c else dict(v="unknown", why="court")
+
     S = []
     for t, f in zip(near, fast):
         if t in again:          # إعادة لنفس الضربة، مو ضربة جديدة
@@ -127,6 +140,8 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         if b["v"] == "hit" and c["how"] != "you":           # تغير مسار الكرة أدق من سرعة اليد
             c = dict(t=b["t"], how="ball", conf=0.9)
         S.append(dict(phases=phases.split(f, c["t"], hand), id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
+        S[-1]["place"] = spot(c["t"])
+        S[-1]["choice"] = tactics.decide(S[-1]["kind"], S[-1]["sure"], S[-1]["place"], S[-1]["checks"])
     seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0
     G = measure.groups(dict(shots=S, shot=shot))
     shot = next(iter(G))
