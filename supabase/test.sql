@@ -43,4 +43,20 @@ do $$ declare n int; begin
 end $$;
 reset role;
 delete from padel.player;
+-- The motion library
+insert into padel.motion_assets(id,shot,variation,name_ar,name_en,hand,start_pose,duration_s,root_motion_m,space_m,made_by,source,licence,commercial,validation) values
+  ('t.ok','footwork','split_step','س','split','right','ready',0.7,'[0,0,0]','[1,1]','procedural','ours','ours','yes','auto_passed'),
+  ('t.bad','footwork','split_step','س','split','right','ready',0.7,'[0,0,0]','[1,1]','procedural','ours','ours','yes','auto_failed');
+do $$ begin
+  begin insert into padel.motion_assets(id,shot,variation,name_ar,name_en,hand,start_pose,duration_s,root_motion_m,space_m,made_by,source,licence,commercial) values ('t.x','smash','flat','س','s','right','ready',1,'[]','[]','marker_mocap','somewhere','?','yes'); raise exception 'motion capture with no source'; exception when check_violation then null; end;
+  begin update padel.motion_assets set coach_status = 'approved' where id = 't.ok'; raise exception 'coach approval with no name'; exception when check_violation then null; end;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002"}', false);
+do $$ declare n int; begin
+  if (select string_agg(id, ',') from padel.motion_assets) <> 't.ok' then raise exception 'player sees a failed motion'; end if;
+  update padel.motion_assets set name_en = 'x'; get diagnostics n = row_count; if n <> 0 then raise exception 'player can edit a motion'; end if;
+end $$;
+reset role;
+delete from padel.motion_assets where id like 't.%';
 select 'all checks passed' result;
