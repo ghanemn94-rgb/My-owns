@@ -606,3 +606,118 @@ o2: Use the pattern that worked today | العبوا اللي نفع اليوم 
 o3: Try something new | تجربون شي جديد ;; It may surprise them. | ممكن يفاجئهم. ;; You have not tested it. | ما جربتوه.
 mistakes: return.no_plan, serve.no_routine
 src: tpu:advanced-padel-strategy-tactics, pu:technique/return-of-serve
+
+# مواقف اللعب الزوجي الزيادة. partner: وين خويك (level, back, up, wide).
+
+@@ pair.chiquita_line
+of: chiquita, approach, partner_sync
+name: You play a chiquita down the line | لعبت تشيكيتا على الخط
+state: me=back, opp=both_net, height=mid, depth=mid, time=enough, partner=level
+o1: You go up, your partner covers the middle | تقدم أنت وخويك يغطي النص ;; You close the line and the middle stays covered. | تقفل الخط والنص مغطى. ;; Your partner must start moving at the same time. | لازم خويك يتحرك معك.
+o2: Both go up side by side | تتقدمون جنب بعض ;; Simple and easy to remember. | بسيطة وسهلة التذكر. ;; The middle can open if you follow the ball too wide. | ممكن ينفتح النص إذا لحقت الكورة للجنب.
+o3: You go up alone | تتقدم لحالك ;; You get there first. | توصل أول. ;; One up and one back leaves a big gap. | واحد قدام وواحد ورا يفتح فراغ كبير.
+mistakes: chiquita.run_early, place.one_up_one_back
+src: pg:net-transition-tactics-using-lobs-and-chiquitas, pg:chiquita-tactics-communication-and-court-positioning
+
+@@ pair.chiquita_cross
+of: chiquita, partner_sync
+name: You want to play a chiquita cross-court | تبي تلعب تشيكيتا قطرية
+state: me=back, opp=both_net, height=mid, depth=mid, time=enough, partner=level
+o1: Tell your partner first, then move together | قل لخويك أول وبعدها تحركوا سوا ;; A cross-court one opens the middle if your partner does not know. | القطرية تفتح النص إذا خويك ما يدري. ;; You need a short agreed word. | تحتاجون كلمة متفق عليها.
+o2: Play it down the line instead | العبها على الخط بدالها ;; The middle is easier to cover. | تغطية النص أسهل. ;; There is less space to aim at. | المساحة أقل.
+mistakes: place.open_middle, pair.no_info
+src: pg:net-transition-tactics-using-lobs-and-chiquitas, pg:chiquita-tactics-communication-and-court-positioning
+
+@@ pair.volley_line
+of: net_position, middle_coverage, partner_sync
+name: You volley down the line and they play it from there | لعبت فولي على الخط وهم يلعبونها من هناك
+state: me=net, opp=both_back, height=mid, depth=deep, time=enough, partner=level
+o1: You cover the line, your partner moves to the centre | أنت تغطي الخط وخويك يروح للنص ;; Only a hard angle or a lob is left for them. | ما يبقى لهم إلا زاوية صعبة أو لوب. ;; The far side is open, and that is a risk you accept. | الجهة البعيدة مفتوحة، وهذي مخاطرة تقبلونها.
+o2: Your partner stays on their side | خويك يبقى في جهته ;; Nobody has to move. | ما أحد يتحرك. ;; A big hole opens in the middle. | ينفتح فراغ كبير في النص.
+mistakes: place.open_middle
+src: tps:moving-as-a-pair, pg:net-positioning-closing-gaps-as-a-pair
+
+@@ pair.levels_differ
+of: partner_sync, middle_coverage
+name: One of you is clearly stronger | واحد منكم أقوى بوضوح
+state: me=back, opp=both_net, height=mid, depth=mid, time=enough, partner=level
+o1: Stronger on the left for overheads, the other plays down the line | الأقوى يسار للضربات من فوق، والثاني يلعب على الخط ;; The stronger one covers more of the middle. | الأقوى يغطي النص أكثر. ;; It assumes the stronger player is right-handed. | هذا إذا الأقوى أيمن.
+o2: Keep your usual sides | ابقوا على جهاتكم ;; Everyone knows their place. | كل واحد يعرف مكانه. ;; They will send every ball to the weaker one. | بيرسلون كل الكور للأضعف.
+o3: The stronger one takes everything | الأقوى ياخذ كل شي ;; It feels safer. | يعطيك إحساس بالأمان. ;; Half the court is left empty. | نص الملعب يفضى.
+mistakes: pair.steal, pair.coaching
+src: pg:managing-a-lower-level-partner-tactics-and-mindset
+
+@@ pair.partner_lobbed_call
+of: partner_sync, defensive_position
+name: Your partner turns for a lob and cannot see them | خويك لف على لوب وما يشوف الخصم
+state: me=net, opp=moving_in, height=high, depth=deep, time=enough, partner=back
+o1: Call where the opponents are, early | قل له وين الخصم وبدري ;; Your partner can choose the target while preparing. | يقدر يختار الهدف وهو يجهز. ;; You must look at them, not at your partner. | لازم عينك على الخصم مو على خويك.
+o2: Say nothing and move back | ارجع وأنت ساكت ;; You are in place. | تكون في مكانك. ;; Your partner plays blind. | خويك يلعب وهو ما يشوف.
+o3: Shout to encourage | تشجعه بصوت عالي ;; It feels helpful. | تحس إنه يساعد. ;; It gives no information and comes too late. | ما فيه معلومة ويجي متأخر.
+mistakes: pair.no_info
+src: tps:you-must-talk-with-your-partner, pg:attacking-overheads-and-court-communication, pg:on-court-communication-tactical-calls-and-timing
+
+@@ pair.side_glass_rebound
+of: middle_coverage, corner_defence
+name: The ball comes off your side glass towards your partner | الكورة رجعت من زجاجك الجانبي لجهة خويك
+state: me=corner, opp=both_net, height=mid, depth=deep, time=enough, partner=level
+o1: Leave it to your partner | اتركها لخويك ;; It is moving into their forehand or path. | الكورة رايحة لجهته. ;; You must call it early. | لازم تقولها بدري.
+o2: Chase it across | تلحقها بالعرض ;; You keep your ball. | تبقى الكورة لك. ;; You both end up on the same side. | تصيرون ثنينكم في نفس الجهة.
+mistakes: place.no_call, pair.steal
+src: pg:court-coverage-team-positioning-and-communication, tps:whose-shot-is-it
+
+@@ pair.partner_on_side_glass
+of: middle_coverage, partner_sync
+name: Your partner is forced onto the side glass at the net | خويك انسحب للزجاج الجانبي وأنتم على الشبكة
+state: me=net, opp=both_back, height=mid, depth=mid, time=little, partner=wide
+o1: Move to the centre at once | روح للنص على طول ;; The middle is where they will aim. | النص هو المكان اللي بيستهدفونه. ;; Your own side opens for a hard angle. | جهتك تنفتح لزاوية صعبة.
+o2: Stay in your half | ابق في جهتك ;; You protect your line. | تحمي خطك. ;; The gap in the middle is easy to hit. | الفراغ في النص سهل.
+mistakes: place.open_middle
+src: pg:court-coverage-team-positioning-and-communication, tps:moving-as-a-pair
+
+@@ pair.high_middle_lob
+of: middle_coverage, vibora, bajada
+name: High lob into the middle of the two of you | لوب عالي بينكم في النص
+state: me=net, opp=both_back, height=high, depth=mid, time=enough, partner=level
+o1: The left player usually takes it, the other covers the line | اللي يسار غالباً ياخذها، والثاني يغطي الخط ;; A right-handed left player has the overhead side in the middle. | الأيمن اللي يلعب يسار تكون ضربته من فوق جهة النص. ;; With a left-hander, agree the other way round. | مع لاعب أعسر اتفقوا على العكس.
+o2: Whoever calls first | اللي يقول لي أول ;; Works for new pairs. | تنفع للثنائي الجديد. ;; Late calls end in a clash. | إذا تأخرتوا تتصادمون.
+mistakes: place.no_call
+src: pg:tactical-positioning-and-communication-in-doubles
+
+@@ pair.switch_after_middle
+of: partner_sync, middle_coverage
+name: Your partner crossed to your side for a ball | خويك عدى لجهتك وراء كورة
+state: me=net, opp=both_back, height=mid, depth=mid, time=enough, partner=level
+o1: Say "change" and take their side | قل "بدّل" وخذ جهته ;; Both sides are covered again. | الجهتين تتغطى. ;; You play one side you like less for a while. | تلعب شوي في جهة ما تحبها.
+o2: Run back to your own sides | كل واحد يرجع لجهته ;; You feel at home. | ترتاح في جهتك. ;; You both cross while the ball is in play. | تتقاطعون والكورة في اللعب.
+o3: Half move and wait | تتحرك شوي وتنتظر ;; You keep both options. | تبقى خياراتك مفتوحة. ;; Both end up in the same half. | تصيرون ثنينكم في نفس النص.
+mistakes: pair.half_switch
+src: pu:technique/doubles-positioning
+
+@@ pair.partner_bandeja
+of: net_position, partner_sync
+name: Your partner plays a bandeja and will come back | خويك يلعب بانديخا وبيرجع
+state: me=net, opp=both_back, height=high, depth=mid, time=enough, partner=back
+o1: Hold the net and close the middle | ابق على الشبكة واقفل النص ;; You stay a threat and cut the angles. | تبقى مزعج وتقفل الزوايا. ;; If the bandeja is short you are alone there. | إذا طلعت قصيرة تكون لحالك.
+o2: Drop back to their depth | ارجع لمستواه ;; You are level again. | تصيرون بمستوى واحد. ;; You both leave the net without a reason. | تتركون الشبكة بدون سبب.
+mistakes: place.leave_net_early
+src: pg:net-position-and-movement-during-defensive-drills
+
+@@ pair.serve_plan
+of: serve, partner_sync
+name: Before you serve | قبل إرسالك
+state: me=back, opp=one_up, height=mid, depth=deep, time=enough, partner=up
+o1: Tell your partner where you will serve | قل لخويك وين بترسل ;; They can cover the likely return. | يقدر يغطي أقرب رد. ;; It takes a few seconds each time. | ياخذ ثواني كل مرة.
+o2: Agree a sign for crossing | اتفقوا على إشارة للتقاطع ;; The net player can cut the return. | لاعب الشبكة يقدر يقطع الرد. ;; Wrong timing opens the side. | إذا التوقيت غلط تنفتح الجهة.
+o3: Serve without a word | أرسل بدون كلام ;; Fast. | سريع. ;; Your partner guesses. | خويك يخمن.
+mistakes: pair.no_info, serve.same_target
+src: tpu:padel-partner-communication, pb:padel-doubles-positioning-guide
+
+@@ pair.shorten_middle_attack
+of: aggressive_volley, net_position
+name: You hit hard into the middle: where next? | لعبت قوية على النص، وين تروح بعدها؟
+state: me=net, opp=both_back, height=high, depth=mid, time=enough, partner=level
+o1: Cover the line next | غطّ الخط بعدها ;; After a middle ball the reply often goes to the line. | بعد كورة النص الرد غالباً على الخط. ;; Your partner must hold the middle. | لازم خويك يمسك النص.
+o2: Stay in the middle | ابق في النص ;; You block a straight reply. | تسد الرد المباشر. ;; The line is free. | الخط فاضي.
+mistakes: place.open_middle
+src: pg:attacking-with-combos-middle-to-fence-and-drop-shots

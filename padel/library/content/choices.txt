@@ -1,0 +1,362 @@
+# قواعد اختيار الضربة. نصيحة لعب، مو قانون. when: متى تنطبق. prefers: يرفع هالضربات. avoids: ينزلها. weight: strong أو normal، ترتيب داخلي ولا هو نسبة نجاح.
+# basis: عناصر المكتبة اللي طلعت منها القاعدة، والمصادر تنجي منها.
+# المفاتيح: phase, me, opp, height, depth, time, balance, side, glass, pace, partner, opp_spot (tight لاصق في الشبكة، far بعيد عنها، wide بينهم فراغ), lob (short, mid, deep), court (indoor, cold).
+
+@@ lob_when_tight
+name: They stand on top of the net: lob | لاصقين في الشبكة: لوب
+when: opp=both_net, opp_spot=tight, bounced=once
+prefers: lob_up, lob_safe
+avoids: drive_middle
+weight: strong
+why: The space is behind them. | الفراغ وراهم.
+unless: You cannot get under the ball. | إذا ما تقدر تصير تحت الكورة.
+basis: s.back.net_player_close, s.back.opp_glued_net
+
+@@ chiquita_when_far
+name: They stand off the net: low at the feet | بعيدين عن الشبكة: واطية على الرجول
+when: opp=both_net/moving_in, opp_spot=far, bounced=once
+prefers: chiquita, return_low
+avoids: lob_safe
+weight: strong
+why: The ball drops below the net before they reach it. | تنزل تحت الشبكة قبل ما يوصلونها.
+unless: You are off balance. Then lob. | إذا مو متوازن، العب لوب.
+basis: s.back.net_player_far, s.back.opp_service_line, t.chiquita
+
+@@ middle_when_wide
+name: A gap between them: play the middle | بينهم فراغ: العب على النص
+when: opp=both_net, opp_spot=wide, bounced=once
+prefers: drive_middle, chiquita
+weight: strong
+why: Both may leave it for the other. | كل واحد ممكن يتركها للثاني.
+unless: One of them is already moving to the middle. | إذا واحد منهم متحرك للنص.
+basis: s.back.opp_wide_apart
+
+@@ no_hit_through
+name: Do not hit through two net players from deep | لا تخترق اثنين على الشبكة من ورا
+when: me=back/corner, opp=both_net, bounced=once
+prefers: lob_up, lob_safe, chiquita
+avoids: drive_middle, drive_body
+weight: normal
+why: Two rackets are waiting, and errors are common. | مضربين ينتظرونها والأخطاء كثيرة.
+unless: There is a clear gap between them. | إذا بينهم فراغ واضح.
+basis: m.defence.hit_through, s.back.low_both_net
+
+@@ stretched_lob
+name: Stretched or late: go high | ممدود أو متأخر: ارفعها
+when: balance=stretched, bounced=once
+prefers: lob_safe, return_lob
+avoids: chiquita, drive_middle, bajada, return_low
+weight: strong
+why: It gives you time to come back. | يعطيك وقت ترجع.
+unless: You cannot lift it at all. Then only get it back. | إذا ما تقدر ترفعها، بس رجعها.
+basis: s.back.stretched, t.defensive_lob
+
+@@ no_time_simple
+name: No time: the simplest shot | ما فيه وقت: أبسط ضربة
+when: time=little, bounced=once
+prefers: lob_safe, return_middle
+avoids: bajada, drop_ground, drive_body
+weight: normal
+why: Lob and chiquita need time. Without it, play simple and stay in the point. | اللوب والتشيكيتا يحتاجون وقت. بدونه العب بسيط وابق في النقطة.
+unless: The ball came off the glass and gave you time. | إذا الكورة رجعت من الزجاج وعطتك وقت.
+basis: m.lob.under_pressure
+src: pg:net-transition-tactics-using-lobs-and-chiquitas
+
+@@ glass_gives_time
+name: After the glass you can choose | بعد الزجاج عندك وقت تختار
+when: glass=back/side/double, time=enough, bounced=once
+prefers: lob_up, chiquita
+weight: normal
+why: The rebound slows the ball and gives you time. | الرجعة تهدي الكورة وتعطيك وقت.
+unless: It comes out low and dead. | إذا طلعت واطية وميتة.
+basis: t.back_glass
+src: pg:net-transition-tactics-using-lobs-and-chiquitas
+
+@@ bajada_high
+name: High off the glass and balanced: you can attack | عالية من الزجاج وأنت متوازن: تقدر تهاجم
+when: glass=back, height=high/over, balance=set, time=enough, bounced=once
+prefers: bajada
+weight: normal
+why: A ball at shoulder height can be hit down. | الكورة عند كتفك تقدر تضربها لتحت.
+unless: Your bajada is not steady yet. Lob instead. | إذا الباخادا عندك مو ثابتة، العب لوب.
+basis: t.bajada, s.back.high_off_glass
+
+@@ bajada_not_low
+name: No bajada from a low ball | لا تلعب باخادا من كورة واطية
+when: glass=back, height=low/mid, bounced=once
+prefers: lob_up, chiquita
+avoids: bajada
+weight: strong
+why: You would have to hit up, not down. | بتضطر تضربها لفوق مو لتحت.
+unless: No exception found in the sources. | ما لقينا استثناء في المصادر.
+basis: m.bajada.low_attack, s.back.low_after_glass
+
+@@ smash_short
+name: Short lob, balanced, near the net: smash | لوب قصير وأنت متوازن وقريب: سماش
+when: me=net, height=over, lob=short, balance=set, time=enough, bounced=no
+prefers: smash_flat, smash_out
+avoids: leave_glass
+weight: strong
+why: You are close enough to hit it down. | أنت قريب وتقدر تضربها لتحت.
+unless: You are not fully set. Then bandeja. | إذا مو ثابت، العب بانديخا.
+basis: s.smash.short_lob, t.smash_x3
+
+@@ bandeja_medium
+name: Medium lob: bandeja | لوب متوسط: بانديخا
+when: me=net/mid, height=over, lob=mid, bounced=no
+prefers: bandeja
+avoids: smash_out
+weight: strong
+why: You keep the net without the risk of a full smash. | تحفظ الشبكة بدون خطورة السماش الكامل.
+unless: It is shorter than you thought. | إذا كان أقصر من اللي توقعته.
+basis: s.bandeja.medium_lob, s.smash.middle_court
+
+@@ deep_lob_glass
+name: Deep lob: let it reach the glass | لوب عميق: خله للزجاج
+when: height=over, lob=deep, bounced=no, glass_ok=yes
+prefers: leave_glass
+avoids: smash_flat, smash_out, vibora, rulo
+weight: strong
+why: Falling back while you smash gives them an easy ball. | السماش وأنت راجع يعطيهم كورة سهلة.
+unless: You can still get behind it. Then a slow bandeja. | إذا تقدر تصير وراها، بانديخا هادية.
+basis: s.smash.deep_lob, s.overhead.deep_stretched, m.smash.moving_back
+
+@@ off_balance_bandeja
+name: Off balance under a lob: slow and deep | مو متوازن تحت اللوب: هادية وعميقة
+when: height=over, balance=moving/stretched, bounced=no
+prefers: bandeja, leave_glass
+avoids: vibora, smash_flat, smash_out, rulo
+weight: strong
+why: A slower shot gives you time to get back. | الضربة الهادية تعطيك وقت ترجع.
+unless: No exception found in the sources. | ما لقينا استثناء في المصادر.
+basis: s.bandeja.off_balance, t.vibora
+
+@@ unsure_bandeja
+name: Not sure which overhead: bandeja | محتار أي ضربة من فوق: بانديخا
+when: height=over, bounced=no
+prefers: bandeja
+weight: normal
+why: It has the widest margin. A shot between two shots is worse. | فيها أمان أكثر. والضربة بين ضربتين أسوأ.
+unless: The lob is short and you are set. | إذا اللوب قصير وأنت ثابت.
+basis: s.overhead.which_when_unsure
+
+@@ vibora_press
+name: Comfortable lob in front of you: vibora is possible | لوب مريح قدامك: الفيبورا ممكنة
+when: me=net/mid, height=over, lob=short/mid, balance=set, time=enough, side=fh, bounced=no
+prefers: vibora
+weight: normal
+why: It gives them less time after the glass. | تعطيهم وقت أقل بعد الزجاج.
+unless: Your bandeja is not steady yet. | إذا البانديخا عندك مو ثابتة للحين.
+basis: t.vibora, s.net.lob_vibora_or_bandeja
+
+@@ other_shoulder_gancho
+name: Lob over your other shoulder: gancho | لوب فوق كتفك الثاني: قانتشو
+when: height=over, side=bh, bounced=no
+prefers: gancho
+avoids: vibora, smash_out
+weight: strong
+why: You keep the net without turning all the way around. | تحفظ الشبكة بدون ما تلف كامل.
+unless: You have time to turn around it for a bandeja. | إذا عندك وقت تلف عليها للبانديخا.
+basis: s.net.lob_other_shoulder, t.gancho
+
+@@ fast_ball_block
+name: Fast ball at the net: block it | كورة سريعة وأنت على الشبكة: صدها
+when: me=net/mid, pace=fast, bounced=no, height=low/mid/high
+prefers: volley_block
+avoids: volley_attack, volley_drop
+weight: strong
+why: The ball already has the pace. | السرعة موجودة في الكورة.
+unless: It is going out. Leave it. | إذا هي طالعة برا، خلها.
+basis: s.volley.fast_ball, s.net.fast_at_body, t.block_volley
+
+@@ low_volley_soft
+name: Ball below the net: soft, not hard | الكورة تحت الشبكة: هادية مو قوية
+when: me=net/mid, height=low, bounced=no
+prefers: volley_low, volley_block
+avoids: volley_attack, volley_drop
+weight: strong
+why: You have to lift it over the net first. | لازم ترفعها فوق الشبكة أول.
+unless: No exception found in the sources. | ما لقينا استثناء في المصادر.
+basis: s.net.low_ball_attack, s.volley.low_ball, m.volley.lift_low
+
+@@ high_slow_attack
+name: Slow, high ball close to the net: attack | كورة هادية وعالية قريب من الشبكة: هاجم
+when: me=net, height=high, time=enough, balance=set, bounced=no
+prefers: volley_attack
+weight: strong
+why: You can hit it down. | تقدر تضربها لتحت.
+unless: You are not balanced. Push it deep. | إذا مو متوازن، ادفعها عميق.
+basis: s.volley.slow_high, s.net.easy_high
+
+@@ keep_them_back
+name: Both of them are back: one more deep volley | الاثنين ورا: فولي عميق زيادة
+when: me=net, opp=both_back, height=mid, bounced=no
+prefers: volley_deep
+avoids: volley_drop
+weight: normal
+why: Deep balls keep them from attacking. Wait for an easier one. | الكورة العميقة تمنعهم يهاجمون. انتظر أسهل منها.
+unless: They are very deep and you are close, then a drop is possible. | إذا هم ورا مرة وأنت قريب، الدروب ممكن.
+basis: s.net.setup_or_winner, s.net.neutral_side
+
+@@ drop_when_deep
+name: Both very deep and a high ball: drop is possible | الاثنين ورا مرة والكورة عالية: الدروب ممكن
+when: me=net, opp=both_back, height=high, balance=set, time=enough, bounced=no
+prefers: volley_drop
+weight: normal
+why: The space is in front of them. | الفراغ قدامهم.
+unless: One of them has started to move forward. | إذا واحد منهم بدأ يتقدم.
+basis: t.drop_volley, s.net.easy_high
+
+@@ drop_ground_no_back
+name: No drop shot from the back | لا دروب من ورا
+when: me=back/corner, bounced=once
+avoids: drop_ground
+weight: strong
+why: It travels too long, and they arrive in time. | تطول في الطريق ويوصلونها.
+unless: No exception found in the sources. | ما لقينا استثناء في المصادر.
+basis: t.drop_shot
+
+@@ both_back_deep
+name: Nobody at the net: deep and walk in | ما فيه أحد عند الشبكة: عميقة وتقدم
+when: opp=both_back, bounced=once, phase=rally
+prefers: drive_deep, lob_up
+avoids: chiquita, drive_body
+weight: strong
+why: The net is free. A deep ball lets you take it together. | الشبكة فاضية، والكورة العميقة تخليكم تاخذونها.
+unless: The ball is too hard to control. | إذا الكورة أصعب من إنك تتحكم فيها.
+basis: s.back.bajada_both_back
+
+@@ one_up_play_back
+name: One up, one back: play the one at the back | واحد قدام وواحد ورا: العب على اللي ورا
+when: opp=one_up, bounced=once, phase=rally
+prefers: drive_deep, lob_up
+avoids: drive_body
+weight: normal
+why: The net player is the one who can hurt you. | اللي عند الشبكة هو اللي يأذيك.
+unless: The net player stands very close. Lob over them. | إذا لاعب الشبكة لاصق فيها، لوب فوقه.
+basis: s.back.opp_one_up
+
+@@ moving_opponent
+name: Someone is still moving: play to them | واحد للحين يتحرك: العب عليه
+when: opp=moving_in, bounced=once
+prefers: chiquita, return_low
+weight: strong
+why: They cannot set their feet. | ما يقدر يثبت رجوله.
+unless: You are off balance. | إذا أنت مو متوازن.
+basis: s.back.opp_mid_move, s.return.server_runs_in
+src: tpu:advanced-padel-strategy-tactics
+
+@@ smash_coming_move
+name: Hard smash coming: move in after the glass | سماش قوي جاي: تقدم بعد الزجاج
+when: pace=fast, glass=back, height=mid/high, bounced=once
+prefers: counter_smash
+weight: normal
+why: You meet the ball in front instead of blocking it at the glass. | تاخذها قدامك بدال ما تصدها عند الزجاج.
+unless: They hit it with slice. It stays low, so stay back. | إذا ضربوها سلايس تبقى واطية، فابق ورا.
+basis: s.back.smash_coming, m.place.block_smash_back
+
+@@ contra_last
+name: Your own glass is the last choice | زجاجك آخر خيار
+when: bounced=once, balance=set/moving
+avoids: contra
+weight: strong
+why: A normal shot gives you more control. | الضربة العادية تحكمك فيها أكثر.
+unless: The ball is already behind you. | إذا الكورة صارت وراك.
+basis: t.counter_wall, m.glass.back_boast
+
+@@ return_fast
+name: Fast serve: slow and low | إرسال سريع: هادية وواطية
+when: phase=return, pace=fast
+prefers: return_low
+avoids: return_lob
+weight: normal
+why: The pace is already there, and the server is still moving. | السرعة موجودة، والمرسل للحين يتحرك.
+unless: You are stretched. Then lift it. | إذا أنت ممدود، ارفعها.
+basis: s.return.fast_serve, t.low_return
+
+@@ return_easy_lob
+name: Easy serve: lob the net player | إرسال سهل: لوب فوق لاعب الشبكة
+when: phase=return, time=enough, balance=set
+prefers: return_lob, return_low
+weight: normal
+why: You have time to get under the ball. | عندك وقت تصير تحت الكورة.
+unless: They already wait for the lob. | إذا هم ينتظرون اللوب.
+basis: t.lob_return, s.return.weak_second
+
+@@ return_no_winner
+name: No winner on the return | لا تكسب من أول رد
+when: phase=return
+prefers: return_middle, return_low
+weight: normal
+why: Starting the point well is worth more than one winner. | تبدأ النقطة صح أهم من ضربة وحدة قوية.
+unless: The second serve is very weak. | إذا الإرسال الثاني ضعيف مرة.
+basis: m.return.winner, t.return
+
+@@ serve_follow
+name: Serve at a pace you can follow | أرسل بسرعة تلحق وراها
+when: phase=serve
+prefers: serve_glass, serve_body
+weight: normal
+why: The serve is there to take you to the net. | الإرسال هدفه يوصلك للشبكة.
+unless: They read it. Change the place. | إذا صاروا يقرونه، غيّر المكان.
+basis: s.serve.first_target, m.serve.too_fast
+
+@@ serve_change
+name: They attack your serve: change the place | يهاجمون إرسالك: غيّر المكان
+when: phase=serve, serve_read=yes
+prefers: serve_t, serve_body
+avoids: serve_glass
+weight: strong
+why: They wait for the same ball. | ينتظرون نفس الكورة.
+unless: No exception found in the sources. | ما لقينا استثناء في المصادر.
+basis: s.serve.they_attack_return, m.serve.same_target
+
+@@ leave_out_ball
+name: Going out at shoulder height: leave it | طالعة برا وعند كتفك: خلها
+when: landing=out, bounced=no
+prefers: let_out
+avoids: volley_block, volley_attack
+weight: strong
+why: You win the point without a risk. | تكسب النقطة بدون مخاطرة.
+unless: You are not sure. Then play it. | إذا مو متأكد، العبها.
+basis: s.pair.ball_going_out, m.pair.no_out
+
+@@ partner_back_calm
+name: Partner is out of place: play for time | خويك مو في مكانه: العب عشان الوقت
+when: partner=wide/back, bounced=once
+prefers: lob_safe, lob_up
+avoids: drive_body, drop_ground
+weight: normal
+why: A high ball lets your partner get back. | الكورة العالية تعطي خويك وقت يرجع.
+unless: You have a clear, easy attack. | إذا عندك هجمة سهلة وواضحة.
+basis: s.back.partner_wide
+
+@@ partner_back_net
+name: Partner is behind you: no fancy volley | خويك وراك: لا تتفنن في الفولي
+when: me=net, partner=back, bounced=no
+prefers: volley_deep, bandeja
+avoids: volley_drop, volley_attack
+weight: normal
+why: A deep ball covers the space beside you while they come back. | العميقة تغطي الفراغ جنبك لين يرجع.
+unless: The ball is very easy. | إذا الكورة سهلة مرة.
+basis: s.net.partner_pulled_back
+
+@@ indoor_low_lob
+name: Low ceiling: more low balls | سقف واطي: كور واطية أكثر
+when: court=indoor, bounced=once
+prefers: chiquita
+avoids: lob_safe
+weight: normal
+why: A high lob can hit the ceiling. | اللوب العالي ممكن يضرب السقف.
+unless: The ceiling is high enough. Ask the club. | إذا السقف عالي كفاية. اسأل النادي.
+basis: s.back.indoor_ceiling
+
+@@ they_wait_lob
+name: They step back early for the lob: go low | يرجعون بدري للوب: العبها واطية
+when: opp=both_net, opp_reads=lob, bounced=once
+prefers: chiquita, drive_middle
+avoids: lob_up
+weight: strong
+why: They opened the space at their feet. | فتحوا الفراغ عند رجولهم.
+unless: Your last low balls went too high. | إذا كورك الواطية الأخيرة طلعت عالية.
+basis: s.back.they_wait_for_lob

@@ -1,0 +1,147 @@
+# أي ضربة من actions.txt تقابل كل خيار في الموقف، بنفس الترتيب. "-" يعني الخيار مو ضربة. box: وصف الموقف للمحرك للمواقف القديمة اللي ما لها state.
+# المواقف اللي ما فيها قرار ضربة (وقفة، كلام، خطة) ما تنكتب هنا.
+
+@@ smash.short_lob
+box: me=net, height=over, lob=short, balance=set, time=enough, bounced=no
+acts: smash_flat, bandeja, smash_flat
+@@ smash.deep_lob
+box: height=over, lob=deep, balance=moving, bounced=no
+acts: leave_glass, bandeja, -
+@@ smash.middle_court
+box: me=mid, height=over, lob=mid, bounced=no
+acts: bandeja, smash_flat
+@@ volley.fast_ball
+box: me=net, height=mid, pace=fast, side=body, bounced=no
+acts: volley_block, volley_block
+@@ volley.slow_high
+box: me=net, height=high, time=enough, bounced=no
+acts: volley_attack, volley_deep
+@@ volley.low_ball
+box: me=net, height=low, bounced=no
+acts: volley_low, volley_low
+@@ bandeja.medium_lob
+box: me=net/mid, height=over, lob=mid, bounced=no
+acts: bandeja, smash_flat, leave_glass
+@@ bandeja.off_balance
+box: height=over, balance=moving/stretched, bounced=no
+acts: bandeja, leave_glass
+@@ back.low_both_net
+box: bounced=once
+acts: chiquita, lob_safe, drive_middle
+@@ back.high_off_glass
+box: bounced=once, glass=back
+acts: lob_up, bajada, chiquita
+@@ back.net_player_close
+box: bounced=once, opp_spot=tight
+acts: lob_up, drive_body, chiquita
+@@ back.net_player_far
+box: bounced=once, opp_spot=far
+acts: chiquita, lob_up, drive_middle
+@@ back.stretched
+box: bounced=once, balance=stretched
+acts: lob_safe, -, -
+@@ back.corner_double
+box: bounced=once, glass=double
+acts: lob_up, chiquita, -
+@@ back.smash_coming
+box: bounced=once, pace=fast, glass=back
+acts: counter_smash, -
+@@ net.neutral_side
+box: bounced=no
+acts: volley_deep, volley_deep, volley_deep
+@@ net.chiquita_received
+box: bounced=no
+acts: volley_low, -, -
+@@ net.fast_at_body
+box: bounced=no, pace=fast, side=body
+acts: volley_block, let_out, -
+@@ net.easy_high
+box: bounced=no
+acts: volley_attack, volley_drop, volley_attack
+@@ net.lob_other_shoulder
+box: bounced=no, side=bh, height=over
+acts: gancho, bandeja, -
+@@ net.lob_vibora_or_bandeja
+box: bounced=no, height=over, side=fh
+acts: bandeja, vibora, leave_glass
+@@ net.pushed_deep_overhead
+box: bounced=no, height=over
+acts: bandeja, leave_glass, bandeja
+@@ return.fast_serve
+box: phase=return, pace=fast, bounced=once
+acts: return_low, return_lob, -
+@@ return.weak_second
+box: phase=return, bounced=once
+acts: return_low, return_lob, -
+@@ return.server_runs_in
+box: phase=return, bounced=once
+acts: return_low, return_lob, -
+@@ serve.first_target
+box: phase=serve
+acts: serve_glass, serve_body, serve_t
+@@ serve.they_attack_return
+box: phase=serve, serve_read=yes
+acts: serve_t, serve_glass, -
+@@ back.opp_glued_net
+box: bounced=once, opp_spot=tight
+acts: lob_up, chiquita, drive_body
+@@ back.opp_service_line
+box: bounced=once, opp_spot=far
+acts: chiquita, -, lob_up
+@@ back.opp_one_up
+box: bounced=once
+acts: drive_deep, lob_up, drive_body
+@@ back.opp_wide_apart
+box: bounced=once, opp_spot=wide
+acts: drive_middle, lob_up, -
+@@ back.opp_mid_move
+box: bounced=once
+acts: chiquita, drive_middle, lob_up
+@@ back.they_wait_for_lob
+box: bounced=once, opp_reads=lob
+acts: chiquita, lob_up, drive_middle
+@@ back.slow_corner
+box: bounced=once
+acts: lob_safe, lob_safe, -
+@@ back.low_after_glass
+box: bounced=once, glass=back
+acts: lob_up, chiquita, bajada
+@@ back.bajada_both_back
+box: bounced=once, glass=back
+acts: drive_deep, bajada, -
+@@ back.lob_line_or_cross
+box: bounced=once
+acts: lob_safe, lob_up, lob_up
+@@ back.indoor_ceiling
+box: bounced=once, court=indoor
+acts: chiquita, -, lob_up
+@@ net.they_never_come
+box: bounced=no, height=over
+acts: bandeja, smash_flat, -
+@@ net.high_volley_they_mid
+box: bounced=no
+acts: volley_deep, volley_attack, volley_drop
+@@ net.setup_or_winner
+box: bounced=no
+acts: volley_deep, volley_deep, volley_attack
+@@ net.low_ball_attack
+box: bounced=no
+acts: volley_low, volley_low, volley_attack
+@@ overhead.deep_stretched
+box: bounced=no, height=over, balance=stretched, lob=deep
+acts: leave_glass, bandeja, smash_flat
+@@ overhead.which_when_unsure
+box: bounced=no, height=over
+acts: bandeja, vibora, -
+@@ serve.returned_low
+box: bounced=no
+acts: volley_low, volley_low, volley_attack
+@@ pair.chiquita_line
+box: bounced=once
+acts: chiquita, chiquita, chiquita
+@@ pair.chiquita_cross
+box: bounced=once
+acts: chiquita, chiquita
+@@ pair.ball_going_out
+box: bounced=no, landing=out
+acts: let_out, -, -

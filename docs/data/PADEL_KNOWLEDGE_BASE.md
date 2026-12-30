@@ -5,7 +5,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 An index. Full text, sources and links are in `library.json`, and in the app at `/library`. Every id starts with `gkb.`.
 Every mistake has one correction with the same name (`gkb.m.…` and `gkb.c.…`).
 
-Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. Nothing here was approved by a coach.
+Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. **official excerpt** means the FIP text was read in excerpts. Nothing here was approved by a coach.
 
 ## Techniques (48)
 
@@ -59,6 +59,30 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `t.forehand_volley` | volley | Forehand volley | الفولي الأمامي | multi source |
 | `t.high_volley` | volley | High volley | الفولي العالي | multi source |
 | `t.low_volley` | volley | Low volley | الفولي الواطي | multi source |
+
+## Movements (19)
+
+| Id | Group | English | Arabic | Evidence |
+|---|---|---|---|---|
+| `f.adjust` | movement | Adjustment steps | خطوات التعديل | multi source |
+| `f.landing` | movement | Balanced landing | نزول متوازن | multi source |
+| `f.transition` | movement | Crossing mid-court | عبور النص | multi source |
+| `f.crossover` | movement | Crossover step | خطوة التقاطع | multi source |
+| `f.emergency` | movement | Emergency reach | مدة اضطرارية | multi source |
+| `f.reaction` | movement | First step | أول خطوة | multi source |
+| `f.retreat_glass` | movement | Going back to the glass | الرجوع للزجاج | multi source |
+| `f.retreat_overhead` | movement | Going back under a lob | الرجوع تحت اللوب | multi source |
+| `f.net_approach` | movement | Going up to the net | الطلوع للشبكة | multi source |
+| `f.wall_distance` | movement | Keeping your distance from the glass | مسافتك عن الزجاج | multi source |
+| `f.forward` | movement | Moving forward to the ball | التقدم للكورة | multi source |
+| `f.with_partner` | movement | Moving with your partner | الحركة مع خويك | multi source |
+| `f.ready` | movement | Ready stance | وقفة الاستعداد | single source |
+| `f.recover_back` | movement | Recovery at the back | الرجوع لمكانك ورا | multi source |
+| `f.recover_net` | movement | Recovery to the net | الرجوع للشبكة | multi source |
+| `f.shuffle` | movement | Side shuffle | خطوات جانبية | multi source |
+| `f.split` | movement | Split step | خطوة الاستعداد | multi source |
+| `f.glass_turn` | movement | Turning with the glass | اللف مع الزجاج | single source |
+| `f.weight` | movement | Weight transfer | نقل الوزن | multi source |
 
 ## Mistakes (172)
 
@@ -294,7 +318,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `r.ball_watching` | general | Watching the ball instead of the opponents | تراقب الكورة بدل الخصم | ai linked |
 | `r.weight_back` | general | Weight leaning back at contact | وزنك على ورا وقت الضربة | ai linked |
 
-## Tactical scenarios (73)
+## Tactical scenarios (85)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
@@ -324,15 +348,23 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.back.cold_court` | position | A cold court and dead balls | ملعب بارد والكور ميتة | single source |
 | `s.back.smash_coming` | position | A hard smash is coming | سماش قوي جاي | single source |
 | `s.pair.middle_ball` | position | Ball between you and your partner | كورة بينك وبين خويك | multi source |
+| `s.pair.high_middle_lob` | position | High lob into the middle of the two of you | لوب عالي بينكم في النص | single source |
 | `s.net.neutral_side` | position | Neutral ball from the side while you hold the net | كورة عادية من الجنب وأنت ماسك الشبكة | multi source |
+| `s.pair.levels_differ` | position | One of you is clearly stronger | واحد منكم أقوى بوضوح | single source |
+| `s.pair.side_glass_rebound` | position | The ball comes off your side glass towards your partner | الكورة رجعت من زجاجك الجانبي لجهة خويك | single source |
 | `s.pair.you_are_target` | position | They play every ball to you | كل الكور تجي عليك | multi source |
 | `s.pair.fridge` | position | They play every ball to your partner | كل كورهم على خويك | multi source |
 | `s.net.they_never_come` | position | They stay at the back and lob everything | باقين ورا ويلوبون كل شي | multi source |
 | `s.net.poach` | position | You read the ball going to your partner | قريت كورة رايحة لخويك | single source |
+| `s.pair.volley_line` | position | You volley down the line and they play it from there | لعبت فولي على الخط وهم يلعبونها من هناك | single source |
 | `s.after.my_short_lob` | position | Your lob is short and they will smash | لوبك قصير وبيسمشون | multi source |
+| `s.pair.switch_after_middle` | position | Your partner crossed to your side for a ball | خويك عدى لجهتك وراء كورة | single source |
 | `s.pair.ball_going_out` | position | Your partner is about to hit a ball that is going out | خويك بيضرب كورة طالعة | multi source |
+| `s.pair.partner_on_side_glass` | position | Your partner is forced onto the side glass at the net | خويك انسحب للزجاج الجانبي وأنتم على الشبكة | single source |
 | `s.back.partner_wide` | position | Your partner is pulled to the side wall | خويك انسحب للجدار الجانبي | multi source |
+| `s.pair.partner_bandeja` | position | Your partner plays a bandeja and will come back | خويك يلعب بانديخا وبيرجع | single source |
 | `s.net.partner_pulled_back` | position | Your partner runs back for a lob | خويك رجع للوب | multi source |
+| `s.pair.partner_lobbed_call` | position | Your partner turns for a lob and cannot see them | خويك لف على لوب وما يشوف الخصم | single source |
 | `s.back.partner_lobbed` | position | Your partner turns to chase a lob | خويك يلف ويلحق اللوب | single source |
 | `s.after.my_loose_volley` | position | Your volley sits up for them | الفولي حقك طلع سهل لهم | multi source |
 | `s.net.ball_in_corner` | position | Your volley went deep into a corner | الفولي حقكم راح عميق على الزاوية | single source |
@@ -340,6 +372,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.return.server_runs_in` | return | The server runs in fast | المرسل يتقدم بسرعة | multi source |
 | `s.return.weak_second` | return | Weak second serve | إرسال ثاني ضعيف | multi source |
 | `s.return.good_return_sent` | return | Your return is low and deep | ردك واطي وعميق | single source |
+| `s.pair.serve_plan` | serve | Before you serve | قبل إرسالك | multi source |
 | `s.pair.find_weak_side` | serve | First games against a pair you do not know | أول أشواط مع زوج ما تعرفونه | multi source |
 | `s.mind.big_point` | serve | One point decides the game | نقطة وحدة تحسم الشوط | multi source |
 | `s.serve.they_attack_return` | serve | One returner attacks your serve | واحد منهم يهاجم إرسالك | multi source |
@@ -356,6 +389,8 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.back.opp_mid_move` | transition | One opponent is still moving | واحد من الخصم لسه يتحرك | multi source |
 | `s.back.they_wait_for_lob` | transition | They step back early to wait for your lob | يرجعون بدري ينتظرون اللوب | multi source |
 | `s.back.opp_service_line` | transition | They wait near the service line | ينتظرون قريب من خط الإرسال | multi source |
+| `s.pair.chiquita_line` | transition | You play a chiquita down the line | لعبت تشيكيتا على الخط | single source |
+| `s.pair.chiquita_cross` | transition | You want to play a chiquita cross-court | تبي تلعب تشيكيتا قطرية | single source |
 | `s.after.my_low_chiquita` | transition | Your chiquita drops at their feet | تشيكيتتك نزلت على رجولهم | multi source |
 | `s.after.my_deep_lob` | transition | Your lob is deep and they turn around | لوبك عميق وهم لفوا ورا | multi source |
 | `s.back.good_lob_sent` | transition | Your lob went deep over them | اللوب حقك نزل عميق وراهم | multi source |
@@ -371,6 +406,311 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.volley.slow_high` | volley | Slow ball above net height. | كورة بطيئة وأعلى من الشبكة. | single source |
 | `s.net.low_ball_attack` | volley | The ball reaches you below the net | الكورة وصلتك تحت مستوى الشبكة | multi source |
 | `s.net.chiquita_received` | volley | They play a chiquita at your feet | لعبوا تشيكيتا على رجولك | single source |
+| `s.pair.shorten_middle_attack` | volley | You hit hard into the middle: where next? | لعبت قوية على النص، وين تروح بعدها؟ | single source |
+
+## Playing options (30)
+
+| Id | Group | English | Arabic | Evidence |
+|---|---|---|---|---|
+| `a.bandeja` | bandeja | Bandeja | بانديخا | adapted |
+| `a.leave_glass` | glass | Let it pass and play it off the glass | خلها للزجاج | adapted |
+| `a.contra` | glass | Off your own glass | على زجاجك | adapted |
+| `a.drive_body` | ground | Ball at the body | كورة على الجسم | adapted |
+| `a.drive_deep` | ground | Deep controlled ball | كورة عميقة بتحكم | adapted |
+| `a.drive_middle` | ground | Firm ball through the middle | كورة ثابتة على النص | adapted |
+| `a.lob_safe` | lob | High defensive lob | لوب دفاعي عالي | adapted |
+| `a.play_outside` | lob | Leave the court to save it | تطلع برا تنقذها | adapted |
+| `a.lob_up` | lob | Lob and move up | لوب وتقدم | adapted |
+| `a.gancho` | overhead | Gancho | قانتشو | adapted |
+| `a.rulo` | overhead | Rulo | رولو | adapted |
+| `a.let_out` | position | Leave it, it is going out | خلها، طالعة برا | adapted |
+| `a.return_lob` | return | Lob return | رد بلوب | adapted |
+| `a.return_low` | return | Low return at the server's feet | رد واطي على رجول المرسل | adapted |
+| `a.return_middle` | return | Safe return through the middle | رد آمن على النص | adapted |
+| `a.serve_body` | serve | Serve at the body | إرسال على الجسم | adapted |
+| `a.serve_t` | serve | Serve near the middle line | إرسال قريب من خط النص | adapted |
+| `a.serve_glass` | serve | Serve to the side glass | إرسال للزجاج الجانبي | adapted |
+| `a.smash_out` | smash | Kick smash to send it out | كيك سماش عشان تطلع برا | adapted |
+| `a.smash_flat` | smash | Placed smash | سماش موجّه | adapted |
+| `a.bajada` | transition | Bajada | باخادا | adapted |
+| `a.chiquita` | transition | Chiquita | تشيكيتا | adapted |
+| `a.drop_ground` | transition | Drop shot | دروب | adapted |
+| `a.counter_smash` | transition | Move in and take the smash after the glass | تقدم وخذ السماش بعد الزجاج | adapted |
+| `a.vibora` | vibora | Vibora | فيبورا | adapted |
+| `a.volley_attack` | volley | Attacking volley | فولي هجومي | adapted |
+| `a.volley_block` | volley | Block volley | صدة فولي | adapted |
+| `a.volley_deep` | volley | Deep volley | فولي عميق | adapted |
+| `a.volley_drop` | volley | Drop volley | فولي دروب | adapted |
+| `a.volley_low` | volley | Low volley, soft and deep | فولي واطي هادي | adapted |
+
+## Shot choice rules (37)
+
+| Id | Group | English | Arabic | Evidence |
+|---|---|---|---|---|
+| `h.middle_when_wide` | general | A gap between them: play the middle | بينهم فراغ: العب على النص | multi source |
+| `h.glass_gives_time` | general | After the glass you can choose | بعد الزجاج عندك وقت تختار | multi source |
+| `h.low_volley_soft` | general | Ball below the net: soft, not hard | الكورة تحت الشبكة: هادية مو قوية | multi source |
+| `h.keep_them_back` | general | Both of them are back: one more deep volley | الاثنين ورا: فولي عميق زيادة | multi source |
+| `h.drop_when_deep` | general | Both very deep and a high ball: drop is possible | الاثنين ورا مرة والكورة عالية: الدروب ممكن | multi source |
+| `h.vibora_press` | general | Comfortable lob in front of you: vibora is possible | لوب مريح قدامك: الفيبورا ممكنة | multi source |
+| `h.deep_lob_glass` | general | Deep lob: let it reach the glass | لوب عميق: خله للزجاج | multi source |
+| `h.no_hit_through` | general | Do not hit through two net players from deep | لا تخترق اثنين على الشبكة من ورا | multi source |
+| `h.return_easy_lob` | general | Easy serve: lob the net player | إرسال سهل: لوب فوق لاعب الشبكة | multi source |
+| `h.fast_ball_block` | general | Fast ball at the net: block it | كورة سريعة وأنت على الشبكة: صدها | multi source |
+| `h.return_fast` | general | Fast serve: slow and low | إرسال سريع: هادية وواطية | multi source |
+| `h.leave_out_ball` | general | Going out at shoulder height: leave it | طالعة برا وعند كتفك: خلها | multi source |
+| `h.smash_coming_move` | general | Hard smash coming: move in after the glass | سماش قوي جاي: تقدم بعد الزجاج | single source |
+| `h.bajada_high` | general | High off the glass and balanced: you can attack | عالية من الزجاج وأنت متوازن: تقدر تهاجم | multi source |
+| `h.other_shoulder_gancho` | general | Lob over your other shoulder: gancho | لوب فوق كتفك الثاني: قانتشو | single source |
+| `h.indoor_low_lob` | general | Low ceiling: more low balls | سقف واطي: كور واطية أكثر | single source |
+| `h.bandeja_medium` | general | Medium lob: bandeja | لوب متوسط: بانديخا | research and coach |
+| `h.bajada_not_low` | general | No bajada from a low ball | لا تلعب باخادا من كورة واطية | multi source |
+| `h.drop_ground_no_back` | general | No drop shot from the back | لا دروب من ورا | multi source |
+| `h.no_time_simple` | general | No time: the simplest shot | ما فيه وقت: أبسط ضربة | multi source |
+| `h.return_no_winner` | general | No winner on the return | لا تكسب من أول رد | multi source |
+| `h.both_back_deep` | general | Nobody at the net: deep and walk in | ما فيه أحد عند الشبكة: عميقة وتقدم | single source |
+| `h.unsure_bandeja` | general | Not sure which overhead: bandeja | محتار أي ضربة من فوق: بانديخا | multi source |
+| `h.off_balance_bandeja` | general | Off balance under a lob: slow and deep | مو متوازن تحت اللوب: هادية وعميقة | multi source |
+| `h.one_up_play_back` | general | One up, one back: play the one at the back | واحد قدام وواحد ورا: العب على اللي ورا | multi source |
+| `h.partner_back_net` | general | Partner is behind you: no fancy volley | خويك وراك: لا تتفنن في الفولي | multi source |
+| `h.partner_back_calm` | general | Partner is out of place: play for time | خويك مو في مكانه: العب عشان الوقت | multi source |
+| `h.serve_follow` | general | Serve at a pace you can follow | أرسل بسرعة تلحق وراها | research and coach |
+| `h.smash_short` | general | Short lob, balanced, near the net: smash | لوب قصير وأنت متوازن وقريب: سماش | research and coach |
+| `h.high_slow_attack` | general | Slow, high ball close to the net: attack | كورة هادية وعالية قريب من الشبكة: هاجم | multi source |
+| `h.moving_opponent` | general | Someone is still moving: play to them | واحد للحين يتحرك: العب عليه | multi source |
+| `h.stretched_lob` | general | Stretched or late: go high | ممدود أو متأخر: ارفعها | multi source |
+| `h.serve_change` | general | They attack your serve: change the place | يهاجمون إرسالك: غيّر المكان | multi source |
+| `h.chiquita_when_far` | general | They stand off the net: low at the feet | بعيدين عن الشبكة: واطية على الرجول | multi source |
+| `h.lob_when_tight` | general | They stand on top of the net: lob | لاصقين في الشبكة: لوب | multi source |
+| `h.they_wait_lob` | general | They step back early for the lob: go low | يرجعون بدري للوب: العبها واطية | multi source |
+| `h.contra_last` | general | Your own glass is the last choice | زجاجك آخر خيار | multi source |
+
+## Official rules (59)
+
+| Id | Group | English | Arabic | Evidence |
+|---|---|---|---|---|
+| `l.ball.bounce` | rules | Ball bounce | نطة الكورة | official excerpt |
+| `l.ball.altitude` | rules | Ball for high places | الكورة في الأماكن المرتفعة | official excerpt |
+| `l.out.over_end` | rules | Ball leaves over the back wall | الكورة تطلع من فوق الجدار الخلفي | official excerpt |
+| `l.out.over_side` | rules | Ball leaves over the side | الكورة تطلع من الجنب | official excerpt |
+| `l.play.corner_egg` | rules | Ball on the corner of wall and floor | الكورة في زاوية الجدار والأرض | official excerpt |
+| `l.ball.size` | rules | Ball size and weight | حجم الكورة ووزنها | official excerpt |
+| `l.won.fence_hole` | rules | Ball stuck in the fence | الكورة تعلق في الشبك | official excerpt |
+| `l.play.comes_back` | rules | Ball that comes back over the net | كورة ترجع فوق الشبكة | official excerpt |
+| `l.lost.ball_on_body` | rules | Ball touches a player | الكورة تلمس لاعب | official excerpt |
+| `l.lost.both_hit` | rules | Both partners hit it | الاثنين ضربوها | official excerpt |
+| `l.serve.bounce_first` | rules | Bounce the ball, then serve | نطّط الكورة وبعدها أرسل | official excerpt |
+| `l.score.change_ends` | rules | Changing ends | تبديل الجهات | official excerpt |
+| `l.walls.door` | rules | Court door | باب الملعب | official older |
+| `l.court.size` | rules | Court size | مقاس الملعب | official excerpt |
+| `l.score.advantage` | rules | Deuce with advantage | التعادل بنظام الأفضلية | official excerpt |
+| `l.interference.accident` | rules | Disturbing them by accident | تضايقهم بدون قصد | official excerpt |
+| `l.interference.deliberate` | rules | Disturbing them on purpose | تضايقهم متعمد | official excerpt |
+| `l.play.before_net` | rules | Do not hit before it crosses | لا تضرب قبل ما تعدي الشبكة | official excerpt |
+| `l.walls.end` | rules | End walls | الجدار الخلفي | official excerpt |
+| `l.serve.feet` | rules | Feet on the serve | رجولك وقت الإرسال | official excerpt |
+| `l.court.height` | rules | Free height above the court | الارتفاع الفاضي فوق الملعب | official excerpt |
+| `l.walls.glass_safety` | rules | Glass must be safety glass | الزجاج لازم زجاج أمان | official older |
+| `l.score.golden` | rules | Golden point | النقطة الذهبية | official excerpt |
+| `l.lost.double_hit` | rules | Hitting it twice | تضربها مرتين | official excerpt |
+| `l.lost.wall_first` | rules | Hitting their glass or fence first | تضرب زجاجهم أو شبكهم قبل الأرض | official excerpt |
+| `l.serve.let_count` | rules | How many serves after a let | كم إرسال بعد الإعادة | official excerpt |
+| `l.lost.jump_net` | rules | Jumping over the net | القفز فوق الشبكة | official excerpt |
+| `l.lost.outside_body` | rules | Leaving the court | تطلع برا الملعب | official excerpt |
+| `l.serve.let` | rules | Let on the serve | إعادة الإرسال | official excerpt |
+| `l.net.size` | rules | Net | الشبكة | official excerpt |
+| `l.score.game` | rules | Points in a game | نقاط الشوط | official excerpt |
+| `l.racket.holes` | rules | Racket holes | فتحات المضرب | official excerpt |
+| `l.racket.size` | rules | Racket size | مقاس المضرب | official excerpt |
+| `l.return.order` | rules | Receiving order | ترتيب الاستقبال | official excerpt |
+| `l.time.rest` | rules | Rest time | وقت الراحة | official excerpt |
+| `l.return.glass_ok` | rules | Return after the glass | الرد بعد الزجاج | official excerpt |
+| `l.serve.waist` | rules | Serve at or below the waist | الإرسال من مستوى الخصر أو تحته | official excerpt |
+| `l.serve.wrong_side` | rules | Serve from the wrong side | إرسال من الجهة الغلط | official excerpt |
+| `l.serve.fault_wall` | rules | Serve that hits your own wall | إرسال يضرب جدارك | official older |
+| `l.serve.fault_gate` | rules | Serve that leaves through the gate | إرسال يطلع من الباب | official excerpt |
+| `l.serve.fault_fence` | rules | Serve that touches the fence | إرسال يلمس الشبك | official excerpt |
+| `l.court.lines` | rules | Service lines | خطوط الإرسال | official excerpt |
+| `l.serve.order` | rules | Serving order | ترتيب الإرسال | official excerpt |
+| `l.walls.side_stepped` | rules | Side walls, stepped type | الجدار الجانبي المتدرج | official excerpt |
+| `l.walls.side_straight` | rules | Side walls, straight type | الجدار الجانبي المستقيم | official excerpt |
+| `l.score.star` | rules | Star point | نقطة النجمة | official excerpt |
+| `l.score.super_tiebreak` | rules | Super tie-break | الشوط الفاصل الطويل | official excerpt |
+| `l.score.tiebreak` | rules | Tie-break | الشوط الفاصل | official excerpt |
+| `l.lost.touch_net` | rules | Touching the net | لمس الشبكة | official excerpt |
+| `l.play.double_bounce` | rules | Two bounces end the point | نطتين تنهي النقطة | official older |
+| `l.return.double_bounce` | rules | Two bounces on the return | نطتين في الاستقبال | official excerpt |
+| `l.serve.two_tries` | rules | Two tries | عندك محاولتين | official excerpt |
+| `l.play.own_wall` | rules | Using your own walls | تلعبها على جدارك | official excerpt |
+| `l.let.rally` | rules | When a rally is played again | متى تنعاد النقطة | official excerpt |
+| `l.serve.target` | rules | Where the serve must land | وين لازم تنزل كورة الإرسال | official excerpt |
+| `l.score.set` | rules | Winning a set | الفوز بالمجموعة | official excerpt |
+| `l.racket.cord` | rules | Wrist cord is required | حبل المعصم إجباري | official excerpt |
+| `l.return.no_volley` | rules | You cannot volley the serve | ممنوع ترد الإرسال في الهوا | official excerpt |
+| `l.play.volley_ok` | rules | You may volley in the rally | الفولي مسموح في النقطة | official excerpt |
+
+## Shot names (Arabic, English, Spanish) (77)
+
+| Id | Group | English | Arabic | Evidence |
+|---|---|---|---|---|
+| `n.bandeja` | bandeja | Bandeja | البانديخا | adapted |
+| `n.defensive_overhead` | bandeja | Defensive overhead | ضربة عالية دفاعية | adapted |
+| `n.dir.body` | general | At the body | على الجسم | app design |
+| `n.wall.back` | general | Back glass | الزجاج الخلفي | app design |
+| `n.out.returns_own` | general | Comes back to your side | ترجع لملعبك | app design |
+| `n.dir.cross` | general | Cross-court | قطري | app design |
+| `n.fam.defence` | general | Defence with the glass | الدفاع بالزجاج | app design |
+| `n.dir.parallel` | general | Down the line | على الخط | app design |
+| `n.spin.flat` | general | Flat | بدون لف | app design |
+| `n.out.forced_error` | general | Forced error | خطأ بضغط | app design |
+| `n.fam.ground` | general | Groundstrokes | الضربات الأرضية | app design |
+| `n.wall.none` | general | No wall | بدون جدار | app design |
+| `n.out.unknown` | general | Not known | مو معروف | app design |
+| `n.wall.own` | general | Off your own wall | على جدارك | app design |
+| `n.fam.overhead` | general | Overheads | الضربات العالية | app design |
+| `n.out.outside_recovery` | general | Saved from outside | تنقذ من برا الملعب | app design |
+| `n.fam.serve_return` | general | Serve and return | الإرسال والرد | app design |
+| `n.wall.side` | general | Side glass | الزجاج الجانبي | app design |
+| `n.spin.side` | general | Side spin | لف جانبي | app design |
+| `n.spin.slice` | general | Slice | سلايس | app design |
+| `n.fam.tactical` | general | Tactical shots | ضربات تكتيكية | app design |
+| `n.dir.middle` | general | Through the middle | على النص | app design |
+| `n.intent.reset` | general | To calm the point | عشان تهدي النقطة | app design |
+| `n.intent.finish` | general | To finish the point | عشان تنهي النقطة | app design |
+| `n.intent.move_them` | general | To move them | عشان تحركهم | app design |
+| `n.intent.win_net` | general | To take the net | عشان تاخذ الشبكة | app design |
+| `n.spin.topspin` | general | Topspin | توب سبن | app design |
+| `n.wall.double` | general | Two walls | جدارين | app design |
+| `n.unknown_stroke` | general | Unclear shot | ضربة مو واضحة | app design |
+| `n.out.unforced_error` | general | Unforced error | خطأ بدون ضغط | app design |
+| `n.fam.volley` | general | Volleys | الفولي | app design |
+| `n.out.winner` | general | Winner | نقطة مباشرة | app design |
+| `n.out.x3` | general | X3, out over the side | بور تريس، تطلع من الجنب | app design |
+| `n.out.x4` | general | X4, out over the back | بور كواترو، تطلع من ورا | app design |
+| `n.backhand_glass` | glass | Backhand off the back glass | باكهاند بعد الزجاج | adapted |
+| `n.contra_pared` | glass | Contra pared | الكونترا باريد | adapted |
+| `n.double_wall` | glass | Double wall defence | الدفاع من الزجاجين | adapted |
+| `n.forehand_glass` | glass | Forehand off the back glass | فورهاند بعد الزجاج | adapted |
+| `n.side_wall` | glass | Side wall defence | الدفاع من الزجاج الجانبي | adapted |
+| `n.backhand` | ground | Backhand | الباكهاند | adapted |
+| `n.defensive_drive` | ground | Defensive drive | ضربة دفاعية | adapted |
+| `n.flat_drive` | ground | Flat drive | ضربة مسطحة | adapted |
+| `n.forehand` | ground | Forehand | الفورهاند | adapted |
+| `n.slice_drive` | ground | Slice drive | ضربة سلايس | adapted |
+| `n.topspin_drive` | ground | Topspin drive | ضربة توب سبن | adapted |
+| `n.two_handed_backhand` | ground | Two-handed backhand | باكهاند بيدين | adapted |
+| `n.emergency_defence` | lob | Emergency defence | دفاع اضطراري | adapted |
+| `n.lob` | lob | Lob | اللوب | adapted |
+| `n.gancho` | overhead | Gancho | القانتشو | adapted |
+| `n.rulo` | overhead | Rulo | الرولو | adapted |
+| `n.backhand_return` | return | Backhand return | رد بالباكهاند | adapted |
+| `n.chiquita_return` | return | Chiquita return | رد تشيكيتا | adapted |
+| `n.forehand_return` | return | Forehand return | رد بالفورهاند | adapted |
+| `n.lob_return` | return | Lob return | رد بلوب | adapted |
+| `n.flat_serve` | serve | Flat serve | إرسال مسطح | adapted |
+| `n.body_serve` | serve | Serve at the body | إرسال على الجسم | adapted |
+| `n.t_serve` | serve | Serve down the middle | إرسال على خط النص | adapted |
+| `n.slice_serve` | serve | Slice serve | إرسال سلايس | adapted |
+| `n.controlled_overhead` | smash | Controlled overhead | سماش موجّه | adapted |
+| `n.flat_smash` | smash | Flat smash | السماش المسطح | adapted |
+| `n.kick_smash` | smash | Kick smash | الكيك سماش | adapted |
+| `n.bajada` | transition | Bajada | الباخادا | adapted |
+| `n.chiquita` | transition | Chiquita | التشيكيتا | adapted |
+| `n.drop_shot` | transition | Drop shot | الدروب شوت | adapted |
+| `n.passing` | transition | Passing shot | ضربة تعدي لاعب الشبكة | adapted |
+| `n.vibora` | vibora | Vibora | الفيبورا | adapted |
+| `n.backhand_overhead` | volley | Backhand overhead | ضربة عالية بالباكهاند | adapted |
+| `n.backhand_volley` | volley | Backhand volley | الفولي الخلفي | adapted |
+| `n.block_volley` | volley | Block volley | فولي البلوك | adapted |
+| `n.body_volley` | volley | Body volley | فولي على الجسم | adapted |
+| `n.drop_volley` | volley | Drop volley | فولي الدروب | adapted |
+| `n.forehand_volley` | volley | Forehand volley | الفولي الأمامي | adapted |
+| `n.half_volley` | volley | Half volley | نص فولي | adapted |
+| `n.high_backhand_volley` | volley | High backhand volley | فولي خلفي عالي | adapted |
+| `n.high_forehand_volley` | volley | High forehand volley | فولي أمامي عالي | adapted |
+| `n.low_volley` | volley | Low volley | الفولي الواطي | adapted |
+| `n.punch_volley` | volley | Punch volley | فولي قوي قصير | adapted |
+
+## Technique signs (76)
+
+| Id | Group | English | Arabic | Evidence |
+|---|---|---|---|---|
+| `i.clip.beside_head` | bandeja | Contact beside the head | الضربة جنب الراس | app design |
+| `i.clip.elbow` | bandeja | Elbow up on the bandeja | الكوع مرفوع في البانديخا | app design |
+| `i.no.face` | bandeja | Exact racket face angle | زاوية وجه المضرب بالضبط | app design |
+| `i.clip.back_to_net` | bandeja | Moving in after a bandeja | تتقدم بعد البانديخا | app design |
+| `i.look.double_glass.1` | glass | Feet keep moving while waiting. | رجولك تتحرك وأنت تنتظر. | multi source |
+| `i.look.corner_defence.1` | glass | One clear decision, with no double movement. | قرار واحد واضح بدون تردد. | multi source |
+| `i.look.back_glass.1` | glass | The player moves back and then forward. | ترجع وبعدها تتقدم. | multi source |
+| `i.look.back_glass.2` | glass | The racket is back before the rebound. | المضرب ورا قبل الارتداد. | multi source |
+| `i.look.counter_wall.1` | glass | Used only as the last option. | تستخدمها كآخر حل بس. | multi source |
+| `i.look.forehand.2` | ground | Contact is in front of the hip. | الضربة قدام حوضك. | multi source |
+| `i.look.defensive_backhand.1` | ground | No big backswing on fast balls. | ما فيه سحبة كبيرة على الكور السريعة. | multi source |
+| `i.look.forehand.1` | ground | Shoulders are side-on before the ball arrives. | كتوفك على الجنب قبل وصول الكورة. | multi source |
+| `i.look.backhand.1` | ground | The free hand is on the racket during the turn. | يدك الحرة على المضرب وقت اللف. | multi source |
+| `i.look.flat_groundstroke.1` | ground | The racket travels forward, not down. | المضرب يتقدم لقدام مو لتحت. | multi source |
+| `i.look.slice_groundstroke.1` | ground | The swing goes forward more than down. | الحركة لقدام أكثر من تحت. | multi source |
+| `i.look.defensive_forehand.1` | ground | The swing is short and the player is balanced after it. | الحركة قصيرة وأنت متوازن بعدها. | multi source |
+| `i.look.backhand.2` | ground | The wrist stays straight at contact. | معصمك ما ينثني وقت الضربة. | multi source |
+| `i.look.attacking_lob.1` | lob | Both partners move forward together. | تتقدمون الاثنين سوا. | multi source |
+| `i.look.forehand_lob.2` | lob | The body does not jump up with the ball. | جسمك ما يرتفع مع الكورة. | multi source |
+| `i.look.defensive_lob.1` | lob | The player is back in place before the reply. | رجعت مكانك قبل ردهم. | multi source |
+| `i.look.forehand_lob.1` | lob | The racket goes from low to high. | المضرب يطلع من تحت لفوق. | multi source |
+| `i.look.backhand_lob.1` | lob | The wrist is still at contact. | معصمك ثابت وقت الضربة. | multi source |
+| `i.clip.reach` | movement | Ball at a comfortable distance | الكورة على مسافة مريحة | app design |
+| `i.clip.calm_feet` | movement | Feet calm as they hit | رجولك هادية وقت ضربتهم | app design |
+| `i.look.split_step.2` | movement | Heels are off the ground. | كعبك مو على الأرض. | multi source |
+| `i.look.lateral_movement.1` | movement | Hips stay at the same height. | حوضك يبقى على نفس الارتفاع. | multi source |
+| `i.clip.split` | movement | Hop with their contact | النطة مع ضربتهم | app design |
+| `i.clip.steps` | movement | More than one step to the ball | أكثر من خطوة للكورة | app design |
+| `i.look.footwork.1` | movement | Several small steps before contact. | أكثر من خطوة صغيرة قبل الضربة. | multi source |
+| `i.look.split_step.1` | movement | The hop matches the opponent's contact. | النطة مع ضربة الخصم. | multi source |
+| `i.look.recovery.1` | movement | The player is in place before the opponent hits. | مكانك جاهز قبل ما يضرب الخصم. | multi source |
+| `i.clip.time` | movement | Time you had | الوقت اللي كان عندك | app design |
+| `i.look.gancho.1` | overhead | Contact is above the head, not behind it. | الضربة فوق راسك مو وراه. | single source |
+| `i.look.rulo.1` | overhead | The elbow stays high. | الكوع يبقى عالي. | multi source |
+| `i.look.net_position.1` | position | Both partners stand at the same depth. | أنت وخويك على نفس العمق. | multi source |
+| `i.look.middle_coverage.1` | position | One player moves to the ball and the other covers. | واحد يروح للكورة والثاني يغطي. | multi source |
+| `i.look.partner_sync.1` | position | The distance between partners stays about the same. | المسافة بينكم ثابتة تقريباً. | multi source |
+| `i.look.transition_position.1` | position | The player stops only for the split step. | ما توقف إلا لخطوة الاستعداد. | multi source |
+| `i.look.defensive_position.1` | position | The player waits behind the service line. | تنتظر ورا خط الإرسال. | multi source |
+| `i.look.return.1` | return | One early decision. | قرار واحد وبدري. | single source |
+| `i.look.low_return.1` | return | Short swing. | حركة قصيرة. | multi source |
+| `i.look.lob_return.1` | return | The player gets under the ball. | تنزل تحت الكورة. | multi source |
+| `i.look.slice_serve.1` | serve | Same tempo as the plain serve. | نفس إيقاع الإرسال العادي. | multi source |
+| `i.look.serve.1` | serve | The first step forward comes straight after contact. | أول خطوة لقدام بعد الضربة مباشرة. | multi source |
+| `i.clip.balance` | smash | Balanced finish | نهاية متوازنة | app design |
+| `i.look.controlled_smash.1` | smash | Balanced finish. | تنهي الضربة وأنت متوازن. | multi source |
+| `i.clip.over_you` | smash | Ball above you on a smash | الكورة فوقك في السماش | app design |
+| `i.no.spin` | smash | Exact spin of the ball | لفة الكورة بالضبط | app design |
+| `i.clip.free_hand` | smash | Free hand up | اليد الحرة مرفوعة | app design |
+| `i.clip.high_contact` | smash | Full reach on a smash | تمدد كامل في السماش | app design |
+| `i.no.effort` | smash | How hard your muscles work | شغل عضلاتك | app design |
+| `i.clip.not_back` | smash | Not falling back at contact | ما ترجع لورا وقت الضربة | app design |
+| `i.no.grf` | smash | Push from the ground | دفعة الأرض | app design |
+| `i.clip.racket_early` | smash | Racket hand up early | يد المضرب فوق بدري | app design |
+| `i.clip.side_on` | smash | Side-on before an overhead | على الجنب قبل الضربة العالية | app design |
+| `i.look.smash_x3.1` | smash | The player is set, not drifting back. | واقف ثابت مو راجع لورا. | multi source |
+| `i.clip.touch` | smash | The racket meets the ball | المضرب يلمس الكورة | app design |
+| `i.clip.two_feet` | smash | Two feet after the smash | رجلين على الأرض بعد السماش | app design |
+| `i.no.grip_type` | smash | Which grip you use | نوع مسكتك | app design |
+| `i.look.approach.1` | transition | Both partners stop at the same time. | توقفون الاثنين بنفس اللحظة. | multi source |
+| `i.look.bajada.1` | transition | Contact is in front, not behind the head. | الضربة قدامك مو ورا راسك. | multi source |
+| `i.look.counterattack.1` | transition | The first step is forward. | أول خطوة لقدام. | multi source |
+| `i.look.chiquita.1` | transition | The player reaches the net area before the reply. | توصل قريب من الشبكة قبل ردهم. | multi source |
+| `i.look.drop_shot.1` | transition | The preparation matches a normal shot. | التجهيز نفس الضربة العادية. | multi source |
+| `i.no.intent` | transition | What you meant to do | وش كنت تقصد | app design |
+| `i.clip.chest_closed` | vibora | Chest closed on the vibora | صدرك مقفل في الفيبورا | app design |
+| `i.look.vibora.1` | vibora | Contact is in front of the shoulder. | الضربة قدام كتفك. | multi source |
+| `i.look.vibora.2` | vibora | The body stays side-on until contact. | جسمك على الجنب لين الضربة. | multi source |
+| `i.clip.ready_hand` | volley | Hand up before a volley | يدك فوق قبل الفولي | app design |
+| `i.no.grip_pressure` | volley | How tight you hold the racket | قوة مسكتك للمضرب | app design |
+| `i.look.drop_volley.1` | volley | Same preparation as a normal volley. | نفس تجهيز الفولي العادي. | multi source |
+| `i.clip.short_back` | volley | Short volley preparation | سحبة قصيرة في الفولي | app design |
+| `i.look.low_volley.1` | volley | The knees bend instead of the back. | ركبك تنثني مو ظهرك. | multi source |
+| `i.look.high_volley.1` | volley | The racket starts above the ball. | المضرب يبدأ أعلى من الكورة. | multi source |
+| `i.look.block_volley.1` | volley | The racket stays in view in front of the chest. | المضرب يبقى قدام صدرك. | multi source |
+| `i.look.aggressive_volley.1` | volley | Weight moves forward at contact. | وزنك يتقدم وقت الضربة. | multi source |
 
 ## Drills (152)
 

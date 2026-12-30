@@ -20,7 +20,7 @@ from padel.library import coach as library
 from padel.profile import ClipContext, Profile
 from padel.storage import MatchFiles
 
-from . import i18n, library_pages, whatif
+from . import engine_pages, i18n, library_pages, whatif
 from .i18n import LANG, t
 
 SIDES = ("ar", "en")
@@ -116,7 +116,7 @@ def add(app: FastAPI, k: Kit) -> None:
         if m["status"] == "done" and r:
             r["shot_t"] = {s["id"]: s["t"] for s in r["shots"]}
             old = [c for c in clips_of(m["player_id"]) if c["status"] == "done" and c["created_at"] < m["created_at"] and not dna.comparable(c["summary"], m["summary"])]
-            return page("clip.html", gone=not f.has("video.mp4"), m=m, p=p, r=r, W=W, K=K, cards=whatif.cards(r, p["profile"]["side"]), plays=whatif.plays(r), reads=whatif.reads(r, db.habits(me(), m["player_id"], cid)), prev=old[-1] if old else None, both_here=bool(old) and f.has("video.mp4") and MatchFiles(me(), old[-1]["id"], db.path.parent).has("video.mp4"), change=dna.change(old[-1]["summary"], m["summary"]) if old else [],
+            return page("clip.html", gone=not f.has("video.mp4"), m=m, p=p, r=r, W=W, K=K, cards=whatif.cards(r, p["profile"]["side"]), plays=whatif.plays(r), guide=engine_pages.clip_plays(k.state.rules, r), reads=whatif.reads(r, db.habits(me(), m["player_id"], cid)), prev=old[-1] if old else None, both_here=bool(old) and f.has("video.mp4") and MatchFiles(me(), old[-1]["id"], db.path.parent).has("video.mp4"), change=dna.change(old[-1]["summary"], m["summary"]) if old else [],
                         tips=[camera.TIPS[c["key"]] for c in r["camera"] if not c["ok"]])
         return page("wait.html", m=m, p=p, has_video=f.has("view.json"), clip=True)
 

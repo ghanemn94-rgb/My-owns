@@ -1,0 +1,313 @@
+# الحركات. trigger: وش يخليك تبدأ. seq: الخطوات بالترتيب. for: الضربات اللي تخدمها. spoil: الأغلاط المرتبطة. app: وش يقدر التطبيق يشوفه من مقطع.
+# motion: مرجع الحركة ثلاثية الأبعاد. كلها none لين تجهز مكتبة الحركات.
+# ما فيه أرقام زوايا ولا أمتار من عندنا. إذا فيه رقم فهو من المصدر المكتوب.
+
+@@ ready
+name: Ready stance | وقفة الاستعداد
+goal: Be able to go either way without a wasted move. | تقدر تروح لأي جهة بدون حركة زايدة.
+trigger: Your shot is finished, or your partner is playing. | خلصت ضربتك، أو خويك هو اللي يلعب.
+start: Between shots, in your place. | بين الضربات وأنت في مكانك.
+way: None yet. You wait for their contact. | للحين ما فيه اتجاه. تنتظر ضربتهم.
+seq: Weight on the front of your feet. | وزنك على مقدمة رجولك. ;; Knees soft. | ركبك مرنة. ;; Racket up in front, so both sides are open. | المضرب مرفوع قدامك عشان الجهتين مفتوحة لك.
+timing: Before the opponent starts the swing. | قبل ما يبدأ الخصم سحبته.
+wrong: Heels down and racket hanging. | كعبك على الأرض والمضرب نازل.
+never: While you are still running back to your place. | وأنت للحين راجع لمكانك.
+cue: Toes and racket up | مقدمة رجلك والمضرب فوق
+app: part
+for: net_position, defensive_position, block_volley
+spoil: move.racket_down
+src: pg:ready-position-and-split-step-for-early-preparation, tps:ready-position-at-net
+
+@@ split
+name: Split step | خطوة الاستعداد
+goal: Start on time. | تبدأ في وقتك.
+trigger: The opponent is about to hit. | الخصم على وشك يضرب.
+start: Ready stance. | وقفة الاستعداد.
+way: Up and down on the spot. | نطة صغيرة في مكانك.
+seq: Small hop. | نطة صغيرة. ;; Land on the front of both feet as they hit. | انزل على مقدمة رجولك وقت ضربتهم. ;; Push off to the side of the ball. | ادفع لجهة الكورة.
+timing: Land with their contact, not after it. | انزل مع ضربتهم، مو بعدها.
+wrong: Hopping after the ball has crossed the net. | تنط بعد ما تعدي الكورة الشبكة.
+never: On a slow, high ball you already read. | في كورة هادية وعالية قريتها بدري.
+cue: Land as they hit | انزل وقت ضربتهم
+app: measured
+for: split_step, net_position, return, approach
+spoil: move.late_split
+src: pg:ready-position-and-split-step-for-early-preparation, tps:how-to-move-your-feet, pk:padel-footwork, pu:technique/padel-footwork
+
+@@ reaction
+name: First step | أول خطوة
+goal: Use the push from the split step. | تستفيد من دفعة خطوة الاستعداد.
+trigger: You see which way the ball goes. | عرفت جهة الكورة.
+start: Landing from the split step. | نزولك من خطوة الاستعداد.
+way: Diagonal, towards where the ball will be. | مايلة لجهة المكان اللي بتصير فيه الكورة.
+seq: Push with the outside foot. | ادفع بالرجل البعيدة. ;; Turn your shoulders with the step. | لف كتوفك مع الخطوة. ;; Go to where it will be, not where it is. | روح للمكان اللي بتوصله، مو مكانها الحين.
+timing: Straight after the landing. | على طول بعد النزول.
+wrong: Moving in a straight line when the ball travels in an arc. | تمشي خط مستقيم والكورة رايحة في قوس.
+never: Before you know the direction. That is a guess. | قبل ما تعرف الجهة، لأنه تخمين.
+cue: Diagonal first | أول خطوة مايلة
+app: measured
+for: footwork, forehand, backhand
+spoil: move.late_split
+src: pg:defensive-footwork-diagonal-steps-and-adjustments, pk:padel-footwork
+
+@@ shuffle
+name: Side shuffle | خطوات جانبية
+goal: Short sideways moves without losing balance. | تتحرك على الجنب شوي بدون ما يختل توازنك.
+trigger: The ball is a step or two to your side. | الكورة على جنبك بخطوة أو خطوتين.
+start: Ready stance. | وقفة الاستعداد.
+way: Sideways. | على الجنب.
+seq: Move the near foot first. | حرك الرجل القريبة أول. ;; Bring the other foot without crossing. | جيب الثانية بدون ما تتقاطع. ;; Keep your hips at the same height. | خل حوضك بنفس المستوى.
+timing: While the ball travels. Stop before you hit. | والكورة في الطريق. واثبت قبل الضربة.
+wrong: Crossing your feet at the net. | تتقاطع رجولك عند الشبكة.
+never: For the long run back to the glass. It is too slow. | في الرجعة الطويلة للزجاج، لأنها بطيئة.
+cue: Slide, don't cross | ازحف ولا تقاطع
+app: part
+for: lateral_movement, forehand_volley, backhand_volley
+alt: crossover
+spoil: move.cross_at_net
+src: pu:technique/padel-footwork, tpu:padel-footwork-drills, pg:defensive-footwork-diagonal-steps-and-adjustments
+
+@@ crossover
+name: Crossover step | خطوة التقاطع
+goal: Cover more ground quickly. | تقطع مسافة أكبر بسرعة.
+trigger: The ball is too far for side steps. One lesson says more than about two metres. | الكورة أبعد من الخطوات الجانبية. ودرس واحد يقول أكثر من مترين تقريباً.
+start: After the first step, body turned. | بعد أول خطوة وجسمك ملفوف.
+way: Sideways or back. | على الجنب أو لورا.
+seq: Turn your hips. | لف حوضك. ;; Cross one foot over the other. | قاطع رجل فوق الثانية. ;; Finish with small steps to set yourself. | خلص بخطوات صغيرة عشان تثبت.
+timing: Early, so the last steps are small. | بدري، عشان آخر الخطوات تكون صغيرة.
+wrong: Crossing on a short move and getting stuck. | تقاطع في مسافة قصيرة وتعلق.
+never: At the net for a ball within one or two steps. | عند الشبكة لكورة تبعد خطوة أو خطوتين.
+cue: Turn, then cross | لف وبعدها قاطع
+app: part
+for: lateral_movement, bandeja, return
+alt: shuffle
+spoil: move.shuffle_back
+src: pg:bandeja-technique-footwork-and-contact-point, pg:forehand-return-technique-movement-and-contact, pg:bandeja-movement-crossover-and-recovery-drills
+
+@@ adjust
+name: Adjustment steps | خطوات التعديل
+goal: Arrive at the right distance, balanced. | توصل بالمسافة الصح وأنت متوازن.
+trigger: You are close to the ball. | قربت من الكورة.
+start: End of the run. | آخر الركضة.
+way: Small, any direction. | صغيرة ولأي جهة.
+seq: Shorten your steps. | قصّر خطواتك. ;; Fix the distance to the ball. | عدّل المسافة عن الكورة. ;; Plant, then swing. | اثبت وبعدها اضرب.
+timing: Just before contact. | قبل الضربة بشوي.
+wrong: One big lunge at the end. | خطوة وحدة كبيرة في الآخر.
+never: No case. If there is no time, shorten the swing. | ما فيه حالة. وإذا ما يمدي، قصّر حركة المضرب.
+cue: Small steps, then still | خطوات صغيرة وبعدها اثبت
+app: measured
+for: footwork, forehand, backhand, back_glass
+spoil: move.lunge, move.no_plant
+src: pg:footwork-and-movement-dynamic-adjustment-steps, pk:padel-footwork, pu:technique/padel-footwork
+
+@@ forward
+name: Moving forward to the ball | التقدم للكورة
+goal: Take a short ball before it drops. | تلحق كورة قصيرة قبل ما تنزل.
+trigger: The ball is short or slow. | الكورة قصيرة أو هادية.
+start: Behind the service line or mid-court. | ورا خط الإرسال أو في النص.
+way: Forward. | لقدام.
+seq: Push forward. | ادفع لقدام. ;; Racket already in front. | المضرب قدامك من قبل. ;; Stop under control before contact. | اثبت قبل الضربة.
+timing: As soon as you see it is short. | أول ما تشوف إنها قصيرة.
+wrong: Hitting while still running. | تضرب وأنت تركض.
+never: When the ball will come off the glass comfortably. | إذا الكورة بترجع لك مرتاحة من الزجاج.
+cue: Go, stop, hit | تقدم، اثبت، اضرب
+app: measured
+for: chiquita, drop_shot, low_volley
+alt: retreat_glass
+spoil: move.no_plant
+src: pg:transition-to-net-moving-up-after-a-low-shot, pg:footwork-techniques-for-volleys-and-movement
+
+@@ retreat_glass
+name: Going back to the glass | الرجوع للزجاج
+goal: Get behind the ball before the glass sends it back. | تصير ورا الكورة قبل ما يرجعها الزجاج.
+trigger: A deep ball or a lob you will not take in the air. | كورة عميقة أو لوب ما بتاخذه في الهوا.
+start: Anywhere in front of the ball. | أي مكان قدام الكورة.
+way: Back, with your body turned. | لورا وجسمك ملفوف.
+seq: Turn your hips and run. | لف حوضك واركض. ;; Go past where it lands. | تعدّ مكان نزولها. ;; Turn to the court as it comes off the glass. | لف للملعب وهي ترجع من الزجاج. ;; Step forward into the shot. | تقدم خطوة مع الضربة.
+timing: Start as soon as you read the depth. | ابدأ أول ما تعرف عمقها.
+wrong: Running backwards while facing the net. | ترجع بظهرك ووجهك للشبكة.
+never: On a short lob you can reach with one step back. | في لوب قصير توصله بخطوة وحدة.
+cue: Turn and run | لف واركض
+app: measured
+for: back_glass, double_glass, defensive_lob
+alt: retreat_overhead
+spoil: move.backpedal, move.shuffle_back, glass.stand_still
+src: pk:padel-footwork, tpu:padel-footwork-drills, tpb:move-back-with-good-positioning, pg:back-glass-technique-movement-and-contact
+
+@@ retreat_overhead
+name: Going back under a lob | الرجوع تحت اللوب
+goal: Stay side-on so you can still hit an overhead. | تبقى على الجنب عشان تقدر تضرب من فوق.
+trigger: A lob you can reach before the bounce. | لوب تلحقه قبل ما ينزل.
+start: At the net. | عند الشبكة.
+way: Back, side-on. | لورا وأنت على الجنب.
+seq: Turn side-on and lift both arms. | لف على الجنب وارفع يدينك. ;; Cross your feet if it is far, side-step if it is near. | قاطع رجولك إذا بعيدة، وامش على الجنب إذا قريبة. ;; Get behind the ball. | صر ورا الكورة. ;; Set your feet, then hit forward. | ثبّت رجولك واضرب وأنت رايح لقدام.
+timing: Turn the moment the lob leaves their racket. | لف أول ما يطلع اللوب من مضربهم.
+wrong: Backpedalling with your chest to the net. | ترجع بظهرك وصدرك للشبكة.
+never: If it is too deep to get behind. Leave it for the glass. | إذا كان أعمق من إنك تصير وراه. خله للزجاج.
+cue: Turn first, then move | لف أول، وبعدها تحرك
+app: measured
+for: bandeja, vibora, flat_smash, rulo
+alt: retreat_glass
+spoil: bandeja.backpedal, smash.moving_back, move.backpedal
+src: pg:bandeja-technique-footwork-and-contact-point, pg:bandeja-movement-crossover-and-recovery-drills, pg:footwork-techniques-for-volleys-and-movement
+
+@@ net_approach
+name: Going up to the net | الطلوع للشبكة
+goal: Take the net as a pair without being caught moving. | تاخذون الشبكة سوا بدون ما تنمسكون وأنتم تتحركون.
+trigger: Your ball is one they cannot attack, such as a deep lob or a low ball at the feet. | كورتك ما يقدرون يهاجمونها، مثل لوب عميق أو كورة واطية على الرجول.
+start: At the back, level with your partner. | ورا، وبمستوى خويك.
+way: Forward, in two or three stages. | لقدام على مرحلتين أو ثلاث.
+seq: Move while the ball travels. | تقدم والكورة في الطريق. ;; Split step as they hit. | خطوة استعداد وقت ضربتهم. ;; Read, then go on or drop back together. | اقرا، وبعدها كملوا أو ارجعوا سوا.
+timing: Stop with their contact each time. | اثبت وقت ضربتهم كل مرة.
+wrong: One long sprint to the net. | ركضة وحدة طويلة للشبكة.
+never: After a short lob or a high, slow ball. | بعد لوب قصير أو كورة عالية وهادية.
+cue: Move, split, read | تقدم، استعد، اقرا
+app: part
+for: approach, chiquita, attacking_lob, transition_position
+spoil: place.one_sprint, place.advance_easy, chiquita.run_early
+src: pb:padel-doubles-positioning-guide, tps:when-to-move-forward-in-padel, pg:transition-to-net-moving-up-after-a-low-shot
+
+@@ transition
+name: Crossing mid-court | عبور النص
+goal: Do not get stuck between the net and the glass. | ما تعلق بين الشبكة والزجاج.
+trigger: You are between the service line and the net zone. | أنت بين خط الإرسال ومنطقة الشبكة.
+start: Mid-court. | نص الملعب.
+way: Forward or back, never waiting. | لقدام أو لورا، بدون وقوف.
+seq: Decide the direction. | حدد جهتك. ;; Move while the ball travels. | تحرك والكورة في الطريق. ;; Stop only for their hit. | اثبت بس وقت ضربتهم.
+timing: Between their hits. | بين ضرباتهم.
+wrong: Standing on the service line to feel safe. | توقف على خط الإرسال عشان تحس بأمان.
+never: No case. You always pass through it. | ما فيه حالة. دايم تعدي منه.
+cue: Pass through | عدّ ولا توقف
+app: part
+for: transition_position, approach
+spoil: place.no_mans_land
+src: tpu:padel-court-positioning, pb:padel-doubles-positioning-guide, pu:technique/padel-footwork
+
+@@ recover_back
+name: Recovery at the back | الرجوع لمكانك ورا
+goal: Cover the most likely reply. | تغطي أقرب رد ممكن.
+trigger: The ball has left your racket. | الكورة طلعت من مضربك.
+start: Where you hit. | مكان ضربتك.
+way: Towards the middle of your side. | لجهة نص جهتك.
+seq: Move first, watch second. | تحرك أول، وتفرج بعدين. ;; Keep the racket in front. | المضرب قدامك. ;; Adjust to your partner's place. | عدّل حسب مكان خويك.
+timing: While your ball travels. | وكورتك في الطريق.
+wrong: Watching your own shot. | تتفرج على ضربتك.
+never: If your shot lets you go forward instead. | إذا ضربتك تسمح لك تتقدم بدالها.
+cue: Move, then watch | تحرك وبعدها شوف
+app: measured
+for: recovery, defensive_position, defensive_lob
+alt: net_approach
+spoil: move.no_return
+src: pk:padel-footwork, pu:technique/padel-footwork, pg:defensive-footwork-diagonal-steps-and-adjustments
+
+@@ recover_net
+name: Recovery to the net | الرجوع للشبكة
+goal: Get the net back after an overhead. | ترجع للشبكة بعد ضربة من فوق.
+trigger: You finished an overhead. | خلصت ضربتك من فوق.
+start: Mid-court, weight going forward. | نص الملعب ووزنك رايح لقدام.
+way: Forward, level with your partner. | لقدام وبمستوى خويك.
+seq: Let the swing carry you forward. | خل الضربة تدفعك لقدام. ;; Two or three quick steps. | خطوتين أو ثلاث سريعة. ;; Split step before their reply. | خطوة استعداد قبل ردهم.
+timing: Straight after contact. | على طول بعد الضربة.
+wrong: Staying on the service line after a bandeja. | تبقى على خط الإرسال بعد البانديخا.
+never: If the overhead was short and they will attack. Stop, then decide together. | إذا كانت قصيرة وبيهاجمونها. اثبت وقرروا سوا.
+cue: Hit and go in | اضرب وتقدم
+app: measured
+for: recovery, bandeja, vibora
+spoil: bandeja.no_recovery, smash.no_recovery
+src: pg:double-glass-and-bandeja-tactical-positioning, pg:vibora-technique-consistency-and-court-recovery, tpu:padel-court-positioning
+
+@@ glass_turn
+name: Turning with the glass | اللف مع الزجاج
+goal: Keep the ball in front of you as it changes direction. | تبقى الكورة قدامك وهي تغير اتجاهها.
+trigger: The ball will touch two walls. | الكورة بتلمس جدارين.
+start: In the corner, with space from the side glass. | في الزاوية وبينك وبين الزجاج الجانبي مسافة.
+way: Around the ball, or stay open if you have time. | حول الكورة، أو اثبت مفتوح إذا عندك وقت.
+seq: Read which wall is first. | اقرا أي جدار أول. ;; Move behind the ball. | صر ورا الكورة. ;; Turn with it or stay open. | لف معها أو اثبت. ;; Lift it calmly. | ارفعها بهدوء.
+timing: Decide before the first wall. | قرر قبل أول جدار.
+wrong: Freezing in front of the ball. | تجمد قدام الكورة.
+never: If you can take it before the second wall in balance. | إذا تقدر تاخذها قبل الجدار الثاني وأنت متوازن.
+cue: Which wall first? | أي جدار أول؟
+app: no
+for: double_glass, corner_defence
+spoil: glass.wrong_first, glass.flat_feet_corner
+src: tps:double-glass-without-turn, pg:corner-defense-anticipation-and-footwork, pg:double-glass-and-bandeja-tactical-positioning
+
+@@ wall_distance
+name: Keeping your distance from the glass | مسافتك عن الزجاج
+goal: Room to swing after the rebound. | يكون عندك مكان تحرك المضرب بعد الرجعة.
+trigger: The ball is going to the glass. | الكورة رايحة للزجاج.
+start: Behind the service line. | ورا خط الإرسال.
+way: Back with the ball, then forward. | لورا مع الكورة وبعدها لقدام.
+seq: Aim for where the rebound will finish, not where it hits the glass. | روح لمكان نهاية الرجعة، مو لمكان لمسها للزجاج. ;; Leave space at your side. | خل مسافة على جنبك. ;; Contact in front. | اضربها قدامك.
+timing: Before it touches the glass. | قبل ما تلمس الزجاج.
+wrong: Letting the ball come back into your body. | تخلي الكورة ترجع على جسمك.
+never: On a ball that dies before the glass. | في كورة تموت قبل الزجاج.
+cue: Leave room | خل مسافة
+app: part
+for: back_glass, bajada, corner_defence
+spoil: glass.too_close, glass.stand_still
+src: tpb:move-back-with-good-positioning, pg:defensive-footwork-diagonal-steps-and-adjustments, pu:technique/padel-footwork
+
+@@ emergency
+name: Emergency reach | مدة اضطرارية
+goal: Keep the ball alive with a short, high answer. | تخلي الكورة حية برد قصير وعالي.
+trigger: You cannot arrive in balance. | ما يمديك توصل متوازن.
+start: Late and stretched. | متأخر وممدود.
+way: The shortest line to the ball. | أقصر طريق للكورة.
+seq: Reach with a firm racket. | مد مضربك وثبته. ;; No swing, only lift. | بدون سحبة، بس ارفعها. ;; Get up and back to your place. | قم وارجع لمكانك.
+timing: The last moment before the second bounce. | آخر لحظة قبل النطة الثانية.
+wrong: Trying to win the point while falling. | تحاول تكسب النقطة وأنت تطيح.
+never: When an earlier start would give you a normal shot. Fix the start. | إذا بدايتك بدري تعطيك ضربة عادية. صلح البداية.
+cue: Lift it and recover | ارفعها وارجع
+app: part
+for: defensive_lob, counter_wall
+spoil: move.lunge, volley.reach
+src: pu:technique/padel-footwork, pg:lob-tactics-professional-positioning-and-timing, pg:contrapared-technique-when-to-use-the-back-boast
+
+@@ weight
+name: Weight transfer | نقل الوزن
+goal: Power from your body, not only your arm. | القوة من جسمك مو ذراعك بس.
+trigger: Your feet are set and the ball is close. | رجولك ثابتة والكورة قريبة.
+start: More weight on the back leg. | وزنك أكثر على الرجل الورا.
+way: From back to front. | من ورا لقدام.
+seq: Load the back leg. | حمّل على الرجل الورا. ;; Turn hips and shoulders. | لف حوضك وكتوفك. ;; Finish on the front leg. | خلص على الرجل القدام.
+timing: Through contact. | مع الضربة.
+wrong: Leaning back at contact. | تميل لورا وقت الضربة.
+never: On a hard ball you only need to block. | في كورة قوية تكفيها صدة.
+cue: Back to front | من ورا لقدام
+app: part
+for: forehand, backhand, vibora, bandeja
+spoil: return.falling_back, serve.leaning_back
+src: pg:footwork-and-movement-dynamic-adjustment-steps, pg:backhand-footwork-and-positioning-for-defensive-depth, pg:vibora-footwork-jumping-and-weight-transfer
+
+@@ landing
+name: Balanced landing | نزول متوازن
+goal: Be ready for the next ball after a jump or a stretch. | تكون جاهز للي بعدها بعد نطة أو مدة.
+trigger: You left the ground, or reached far. | نطيت أو مديت بعيد.
+start: In the air or stretched. | في الهوا أو ممدود.
+way: Down and forward. | لتحت ولقدام.
+seq: Land on soft knees. | انزل وركبك مرنة. ;; Use the landing to push forward. | استخدم النزول عشان تتقدم. ;; Hold your balance for a moment. | امسك توازنك لحظة.
+timing: Right after contact. | على طول بعد الضربة.
+wrong: Landing backwards and stopping. | تنزل لورا وتوقف.
+never: Do not add a jump you do not need. | لا تنط إذا ما تحتاج.
+cue: Land and go | انزل وتقدم
+app: measured
+for: vibora, flat_smash, kick_smash
+spoil: smash.off_balance
+src: pg:vibora-footwork-jumping-and-weight-transfer, pk:padel-footwork
+
+@@ with_partner
+name: Moving with your partner | الحركة مع خويك
+goal: No gap between you, forward, back or sideways. | ما يصير بينكم فراغ، لقدام أو ورا أو على الجنب.
+trigger: The ball or your partner moves. | الكورة أو خويك تحرك.
+start: Level with your partner. | بمستوى خويك.
+way: The same way as the ball. | نفس جهة الكورة.
+seq: Look at your partner's depth. | شف خويك وين واقف. ;; Shift the same way together. | تحركوا لنفس الجهة. ;; If they are pulled wide, move to the middle. | إذا انسحب للجنب، روح للنص.
+timing: As the ball travels to them. | والكورة رايحة لهم.
+wrong: One at the net and one at the back. | واحد عند الشبكة وواحد ورا.
+never: Copying them blindly when they are only hitting an overhead and coming back. | تقلده على العمياني وهو بس يضرب من فوق وراجع.
+cue: Tied by a rope | كأن بينكم حبل
+app: part
+for: partner_sync, middle_coverage, net_position
+spoil: place.one_up_one_back, place.open_middle, pair.half_switch
+src: pb:padel-doubles-positioning-guide, tps:moving-as-a-pair, pg:net-positioning-closing-gaps-as-a-pair

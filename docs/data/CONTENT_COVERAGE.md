@@ -9,12 +9,20 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Root causes | 250 | 52 | – | 0 | 198 |
 | Corrections | 250 | 172 | 139 | 0 | 78 |
 | Drills | 150 | 152 | 73 | 0 | 0 |
-| Tactical scenarios | 100 | 73 | 52 | 0 | 27 |
+| Tactical scenarios | 100 | 85 | 53 | 0 | 15 |
 | Metrics | – | 10 | – | 0 | – |
 | Studies | 50 | 50 | 11 | 0 | 0 |
 | Video links | 100 | 258 | – | 0 | 0 |
-| Session and plan templates | – | 8 | – | 0 | – |
+| Session and plan templates | – | 10 | – | 0 | – |
 | Datasets assessed | – | 6 | – | 0 | – |
+| Official rules | – | 59 | 0 | 0 | – |
+| Shot names (Arabic, English, Spanish) | 30 | 77 | 0 | 0 | 0 |
+| Movements | 15 | 19 | 17 | 0 | 0 |
+| Technique signs | 100 | 76 | 47 | 0 | 24 |
+| Playing options | – | 30 | 0 | 0 | – |
+| Shot choice rules | 30 | 37 | 33 | 0 | 0 |
+| Court zones | – | 9 | 0 | 0 | – |
+| Shot phases | – | 14 | 7 | 0 | – |
 
 - For studies, the fourth column counts papers read in full. The rest were read as abstracts.
 - "Reviewed by a person" is 0 because no coach has reviewed anything. The owner chose this.
@@ -27,7 +35,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 |---|---|---|---|---|---|---|---|
 | Bandeja | bandeja | 23 | 19 | 9 | 3 | 17 | yes |
 | Back glass defence | glass | 11 | 16 | 5 | 2 | 15 | yes |
-| Corner defence | glass | 9 | 3 | 3 | 1 | 11 | yes |
+| Corner defence | glass | 9 | 3 | 4 | 1 | 11 | yes |
 | Counter-wall (boast) | glass | 1 | 1 | 0 | 0 | 2 | yes |
 | Double glass | glass | 4 | 4 | 1 | 1 | 3 | yes |
 | Backhand | ground | 11 | 21 | 2 | 2 | 11 | yes |
@@ -46,27 +54,27 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Split step | movement | 4 | 5 | 0 | 1 | 2 | yes |
 | Gancho (hook) | overhead | 1 | 1 | 1 | 0 | 3 | no |
 | Rulo | overhead | 2 | 1 | 0 | 0 | 5 | yes |
-| Covering the middle | position | 4 | 7 | 8 | 1 | 7 | yes |
+| Covering the middle | position | 4 | 7 | 14 | 1 | 7 | yes |
 | Crossing the middle zone | position | 12 | 9 | 2 | 3 | 13 | yes |
-| Moving as a pair | position | 11 | 16 | 17 | 0 | 16 | yes |
-| Net position | position | 14 | 14 | 8 | 4 | 21 | yes |
-| Position at the back | position | 9 | 10 | 8 | 1 | 24 | yes |
+| Moving as a pair | position | 11 | 16 | 26 | 0 | 16 | yes |
+| Net position | position | 14 | 14 | 11 | 4 | 21 | yes |
+| Position at the back | position | 9 | 10 | 9 | 1 | 24 | yes |
 | Lob return | return | 4 | 4 | 2 | 1 | 2 | yes |
 | Low return to the feet | return | 5 | 3 | 2 | 0 | 1 | yes |
 | Return of serve | return | 11 | 7 | 6 | 6 | 17 | no |
-| Serve | serve | 12 | 8 | 7 | 8 | 18 | yes |
+| Serve | serve | 12 | 8 | 8 | 8 | 18 | yes |
 | Slice serve | serve | 6 | 3 | 2 | 2 | 2 | yes |
 | Controlled smash to the fence | smash | 2 | 4 | 2 | 2 | 6 | yes |
 | Flat smash | smash | 19 | 7 | 4 | 4 | 10 | yes |
 | Kick smash (topspin) | smash | 16 | 6 | 4 | 1 | 5 | no |
 | Smash out over the side fence (x3) | smash | 2 | 1 | 0 | 2 | 4 | yes |
-| Approach to the net | transition | 12 | 14 | 7 | 1 | 6 | yes |
-| Bajada | transition | 5 | 5 | 2 | 1 | 14 | yes |
-| Chiquita | transition | 8 | 10 | 10 | 0 | 17 | yes |
+| Approach to the net | transition | 12 | 14 | 8 | 1 | 6 | yes |
+| Bajada | transition | 5 | 5 | 3 | 1 | 14 | yes |
+| Chiquita | transition | 8 | 10 | 12 | 0 | 17 | yes |
 | Counterattack | transition | 5 | 6 | 5 | 5 | 3 | yes |
 | Drop shot | transition | 2 | 2 | 0 | 1 | 7 | yes |
-| Vibora | vibora | 8 | 9 | 2 | 1 | 17 | yes |
-| Attacking volley | volley | 6 | 4 | 4 | 2 | 5 | yes |
+| Vibora | vibora | 8 | 9 | 3 | 1 | 17 | yes |
+| Attacking volley | volley | 6 | 4 | 5 | 2 | 5 | yes |
 | Backhand volley | volley | 19 | 24 | 6 | 3 | 20 | yes |
 | Block volley | volley | 3 | 4 | 3 | 0 | 5 | yes |
 | Drop volley | volley | 2 | 4 | 1 | 0 | 7 | yes |

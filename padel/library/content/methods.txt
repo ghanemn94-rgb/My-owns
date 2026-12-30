@@ -1,0 +1,155 @@
+# كيف نقيس كل علامة. app: measured التطبيق يقيسها في المقطع القصير، part يقيس جزء منها، no ما يقيسها للحين.
+# video: yes تنشاف من مقطع جوال جيد، partly تنشاف بشروط، no ما تنشاف أبداً مهما كان التصوير.
+
+@@ shoulders
+name: Shoulder line in the picture | خط الكتوف في الصورة
+how: The width between the shoulders gets smaller as you turn side-on. | المسافة بين كتوفك تصغر كل ما لفيت على الجنب.
+camera: behind_court
+needs: pose
+video: yes
+app: measured
+limit: It cannot be judged from a camera at the side. | ما ينحكم عليها من كاميرا على الجنب.
+
+@@ wrist_height
+name: Height of the racket hand | ارتفاع يد المضرب
+how: The wrist is compared with the shoulder and hip in each frame. | نقارن المعصم بالكتف والحوض في كل لقطة.
+camera: behind_court, net_post_open_side
+needs: pose
+video: yes
+app: measured
+limit: The racket itself is not tracked, only the hand. | ما نتبع المضرب نفسه، بس اليد.
+
+@@ front_contact
+name: Contact point against the body | مكان الضربة من جسمك
+how: The hand or the ball at contact is compared with the hip or shoulder, from the side. | نقارن اليد أو الكورة وقت الضربة بالحوض أو الكتف، من الجنب.
+camera: net_post_open_side
+needs: pose, ball
+video: partly
+app: part
+limit: From behind, front and back look the same. | من ورا ما نفرق بين قدام وورا.
+
+@@ foot_speed
+name: Speed of the feet on the court | سرعة رجولك على الملعب
+how: The ankles are placed on the court in metres and followed over time. | نحط الكعبين على الملعب بالمتر ونتبعها مع الوقت.
+camera: behind_court
+needs: pose, court
+video: yes
+app: measured
+limit: It needs a fixed camera and clear court lines. | تحتاج كاميرا ثابتة وخطوط واضحة.
+
+@@ split_time
+name: Split step against the opponent's hit | خطوة الاستعداد مع ضربة الخصم
+how: The moment both feet land is compared with the moment the opponent hits. | نقارن لحظة نزول الرجلين بلحظة ضربة الخصم.
+camera: behind_court
+needs: pose, ball
+video: partly
+app: measured
+limit: A small hop can be missed at 25 to 30 frames a second. | النطة الصغيرة ممكن تفوت مع 25 إلى 30 لقطة في الثانية.
+
+@@ steps
+name: Number of steps | عدد الخطوات
+how: Each ankle's stops are counted between the opponent's hit and yours. | نعد وقفات كل كعب بين ضربة الخصم وضربتك.
+camera: behind_court
+needs: pose
+video: yes
+app: measured
+limit: Very small steps may be missed. | الخطوات الصغيرة مرة ممكن تفوت.
+
+@@ balance
+name: Lean of the body | ميلان الجسم
+how: The line from hips to shoulders is compared with straight up. | نقارن الخط من الحوض للكتوف بالخط المستقيم.
+camera: behind_court, net_post_open_side
+needs: pose
+video: yes
+app: measured
+limit: Leaning towards the camera does not show. | الميلان لجهة الكاميرا ما يبين.
+
+@@ knees
+name: Knee bend | ثني الركب
+how: The angle at the knee in the picture. | زاوية الركبة في الصورة.
+camera: net_post_open_side
+needs: pose
+video: partly
+app: part
+limit: It is a picture angle, not a real one. No target number is given. | زاوية في الصورة مو حقيقية. وما نعطي رقم مطلوب.
+
+@@ swing_size
+name: Size of the swing | حجم السحبة
+how: How far the hand travels compared with your height. | كم تمشي اليد بالمقارنة مع طولك.
+camera: behind_court, net_post_open_side
+needs: pose
+video: yes
+app: part
+limit: It shows the arm, not the racket head. | تبين الذراع مو راس المضرب.
+
+@@ hand_path
+name: Direction the hand travels | اتجاه حركة اليد
+how: The hand's path just before and after contact. | طريق اليد قبل الضربة وبعدها.
+camera: net_post_open_side
+needs: pose
+video: partly
+app: part
+limit: The racket face cannot be seen in most phone clips. | وجه المضرب ما يبان في أغلب مقاطع الجوال.
+
+@@ free_hand
+name: The free hand | اليد الحرة
+how: Where the free wrist is during the turn. | مكان معصم اليد الحرة وقت اللف.
+camera: behind_court, net_post_open_side
+needs: pose
+video: yes
+app: measured
+limit: It can hide behind the body. | ممكن تختفي ورا الجسم.
+
+@@ place
+name: Place on the court | مكانك في الملعب
+how: Your feet in metres from the net and the side. | رجولك بالمتر عن الشبكة وعن الجنب.
+camera: behind_court
+needs: pose, court
+video: yes
+app: measured
+limit: It needs a fixed camera and clear lines. | تحتاج كاميرا ثابتة وخطوط واضحة.
+
+@@ pair_place
+name: Both partners' places | مكانك ومكان خويك
+how: The depth of both partners and the gap between them, in metres. | عمق الاثنين والمسافة بينكم بالمتر.
+camera: behind_court
+needs: pose, court
+video: yes
+app: part
+limit: Both must be in the picture. Shown in full matches. | لازم الاثنين في الصورة. وتطلع في المباراة الكاملة.
+
+@@ same_prep
+name: Same preparation as another shot | نفس تجهيز ضربة ثانية
+how: Two shots from the same player are compared before contact. | نقارن ضربتين لنفس اللاعب قبل الضربة.
+camera: behind_court
+needs: pose
+video: partly
+app: no
+limit: It needs several clips of both shots. | تحتاج أكثر من مقطع للضربتين.
+
+@@ judgement
+name: Seen by a person | يشوفها شخص
+how: A person watches the clip and answers yes or no. | شخص يشوف المقطع ويقول إيه أو لا.
+camera: behind_court
+needs: person
+video: partly
+app: no
+limit: The app does not judge this. | التطبيق ما يحكم على هذي.
+
+@@ elbow
+name: Height of the elbow | ارتفاع الكوع
+how: The elbow is compared with the shoulder at contact. | نقارن الكوع بالكتف وقت الضربة.
+camera: behind_court, net_post_open_side
+needs: pose
+video: yes
+app: measured
+limit: Judged for the bandeja only. | نحكم عليها في البانديخا بس.
+
+@@ hidden
+name: Cannot be measured from video | ما تنقاس من الفيديو
+how: No camera shows this. | ما فيه كاميرا تبينها.
+camera: none
+needs: sensor
+video: no
+app: no
+limit: The app never states it as a fact. | التطبيق ما يقولها كأنها حقيقة أبداً.

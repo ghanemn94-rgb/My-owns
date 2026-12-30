@@ -15,7 +15,7 @@ from padel.library.quality import report  # noqa: E402
 from padel.library.store import Store  # noqa: E402
 
 OUT = ROOT / "docs" / "data"
-NAME = dict(technique="Techniques", mistake="Mistakes", cause="Root causes", correction="Corrections", drill="Drills", scenario="Tactical scenarios", metric="Metrics", study="Studies", video="Video links", plan="Session and plan templates", dataset="Datasets assessed")
+NAME = dict(technique="Techniques", mistake="Mistakes", cause="Root causes", correction="Corrections", drill="Drills", scenario="Tactical scenarios", metric="Metrics", study="Studies", video="Video links", plan="Session and plan templates", dataset="Datasets assessed", rule="Official rules", term="Shot names (Arabic, English, Spanish)", movement="Movements", indicator="Technique signs", action="Playing options", choice="Shot choice rules", zone="Court zones", phase="Shot phases")
 SURE = dict(study="read in full", video="none watched", cause="not counted by source", drill="two or more publishers agree")
 HEAD = "Built by `tools/library_docs.py` from the content files. Do not edit by hand.\n\n"
 
@@ -73,12 +73,11 @@ def main() -> None:
 | Article and study links | {len(urls)} tried, {ok} pages answered 200, {doi} study DOIs are registered and forward to the publisher, {sum((u or 0) >= 400 for u in urls)} refuse automated reading, {sum(not u for u in urls)} not reachable (`url_check.json`) |
 | Video links | {k['video']['n']} answered YouTube's public embed check on 2026-12-29 |
 
-The near-duplicate pair comes from the older knowledge base and was left as it is.
 The same report, live, is at `/admin/kb`.
 """, encoding="utf-8")
 
     parts = []
-    for kind in ("technique", "mistake", "cause", "scenario", "drill"):
+    for kind in ("technique", "movement", "mistake", "cause", "scenario", "action", "choice", "rule", "term", "indicator", "drill"):
         L = sorted((x for x in b.items.values() if x["kind"] == kind), key=lambda x: (x["category"], x["name"]["en"]))
         parts.append(f"## {NAME[kind]} ({len(L)})\n\n| Id | Group | English | Arabic | Evidence |\n|---|---|---|---|---|\n" + "\n".join(f"| `{x['id'][4:]}` | {x['category']} | {x['name']['en']} | {x['name']['ar']} | {x['evidence'].replace('_', ' ')} |" for x in L))
     (OUT / "PADEL_KNOWLEDGE_BASE.md").write_text(f"""# Padel knowledge base
@@ -86,7 +85,7 @@ The same report, live, is at `/admin/kb`.
 {HEAD}An index. Full text, sources and links are in `library.json`, and in the app at `/library`. Every id starts with `gkb.`.
 Every mistake has one correction with the same name (`gkb.m.…` and `gkb.c.…`).
 
-Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. Nothing here was approved by a coach.
+Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. **official excerpt** means the FIP text was read in excerpts. Nothing here was approved by a coach.
 
 {chr(10).join(p + chr(10) for p in parts)}""", encoding="utf-8")
 
