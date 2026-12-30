@@ -10,11 +10,22 @@ from .ledger import Ledger
 import datetime as dt
 
 NAMES = {"S": "صندوق SPUS", "U1": "القادة", "U2": "القادة + القارئ", "U3": "أخبار الليل", "U4": "نصوص الأرباح", "U5": "المدير الحر",
-         "G1": "الذهب", "C1": "اتجاه البيتكوين", "C2": "رهان الدورة"}
+         "G1": "الذهب", "C1": "اتجاه البيتكوين", "C2": "رهان الدورة", "R1": "التنقّل"}
 SIDE = {"buy": "شراء", "sell": "بيع"}
 
 
-def sheet(ledger, desk, session, stamp=None):
+def rotation_sheet(ledger, signal, stamp=None, begun=0):
+    say = lambda w: "، ".join(f"{s} {x:.0%}" for s, x in w.items()) or "كاش 100%"
+    dec = sorted({r["data"]["effective"]: r["data"] for r in ledger.of("decision")}.values(), key=lambda d: d["effective"])     # الأحدث لنفس التاريخ يغلب
+    lines = [f"# التنقّل: إشارة {signal}", "", "ورقي ما لم تقرر غير ذلك.", ""]
+    lines += [f"- **{say(d['weights'])}** يسري عند إغلاق {d['effective']}" + (f" (خروج إلزامي: {'، '.join(d['exit'])})" if d.get("exit") else "") for d in dec[-3:]]
+    lines += [f"- تنبيه: {r['data']['why']}" for r in ledger.of("error", "missed") if r["seq"] >= begun]
+    return "\n".join(lines + ["", f"ختم السجل: `{ledger.head[:16]}` " + (f"({stamp['time']})" if stamp else "(بلا ختم خارجي)")])
+
+
+def sheet(ledger, desk, session, stamp=None, begun=0):
+    if desk == "rotation":
+        return rotation_sheet(ledger, session, stamp, begun)
     s, start = str(session), cfg("rules")["book"]["start_usd"]
     lines = [f"# {'الأسهم' if desk == 'us' else 'البيتكوين'}: {s}", "", "كل ما هنا ورقي ما لم تقرر غير ذلك.", ""]
     dec = {r["data"]["arm"]: r["data"] for r in ledger.of("decision") if r["data"]["session"] == s}

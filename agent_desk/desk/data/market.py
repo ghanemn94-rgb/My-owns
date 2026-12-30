@@ -86,6 +86,20 @@ class LiveMarket:
         k = crypto_json(f"https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&startTime={t}&limit=1")
         return float(k[0][1]) if k and k[0][0] == t else None
 
+    def btc_hours(self, start):
+        """{وقت بداية الساعة: سعر افتتاحها} من start حتى الآن."""
+        have = self.mem.get("hours")
+        if not have or have[0] > start:
+            t, out = int(start.timestamp() * 1000), {}
+            while True:
+                k = crypto_json(f"https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&startTime={t}&limit=1000")
+                out |= {dt.datetime.fromtimestamp(x[0] / 1000, UTC): float(x[1]) for x in k}
+                if len(k) < 1000:
+                    break
+                t = k[-1][0] + 3600000
+            have = self.mem["hours"] = (start, out)
+        return have[1]
+
     def mvrv(self):
         a = (dt.datetime.now(UTC) - dt.timedelta(60)).date()
         r = crypto_json(f"https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapMVRVCur&frequency=1d&page_size=100&start_time={a}")
@@ -189,6 +203,17 @@ class View:
     def btc_hour_open(self, when):
         self._mark(when)
         return self.m.btc_hour_open(when)
+
+    def btc_at_close(self, days):
+        """{جلسة: سعر البيتكوين لحظة إغلاقها}. توقف المنصة حتى 24 ساعة يأخذ آخر سعر قبله."""
+        out = {}
+        if days:
+            hours = self.m.btc_hours(close_at(min(days)).astimezone(UTC) - dt.timedelta(1))
+        for d in days:
+            t = close_at(d).astimezone(UTC)
+            self._mark(t)
+            out[d] = next((hours[x] for k in range(25) if (x := t - dt.timedelta(hours=k)) in hours), None)
+        return out
 
     def mvrv(self):
         """آخر قراءة مكتملة قبل يوم القرار."""

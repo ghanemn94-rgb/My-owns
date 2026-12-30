@@ -40,6 +40,10 @@ class FakeMarket:
     def btc_hour_open(self, when):
         return dict(self.days)[when.date() - dt.timedelta(1)] * 1.001
 
+    def btc_hours(self, start):
+        """سعر ثابت طوال اليوم، وقفزة 50% بعد آخر إغلاق أمريكي حتى ينكشف من يقرأ إغلاق 00:00 UTC."""
+        return {dt.datetime.combine(d, dt.time(h), UTC): p * (1.5 if h > 21 else 1) for d, p in self.days for h in range(24)}
+
     def mvrv(self):
         return self.mv
 
