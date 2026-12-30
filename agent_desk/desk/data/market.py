@@ -69,17 +69,32 @@ class LiveMarket:
         out = self.mem[sym] = raw["bars"], raw["div"], raw["split"]
         return out
 
-    def btc_days(self):
-        """[(يوم UTC، إغلاق Binance)] للأيام المكتملة، بعد مطابقة آخر يوم مع Coinbase."""
-        if "btc" not in self.mem:
-            k = crypto_json("https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000")
+    def coin_days(self, coin):
+        """[(يوم UTC، إغلاق Binance)] للأيام المكتملة، آخر 1000 يوم أو أكثر إن طلب المكتب تاريخاً أطول."""
+        if ("days", coin) not in self.mem:
+            url, out = f"https://data-api.binance.vision/api/v3/klines?symbol={coin}USDT&interval=1d&limit=1000", []
             now = dt.datetime.now(UTC).timestamp() * 1000
-            self.mem["btc"] = [(dt.datetime.fromtimestamp(x[0] / 1000, UTC).date(), float(x[4])) for x in k if x[6] < now]
-        return self.mem["btc"]
+            t = int(now - max(999, self.days) * 86400000)
+            while True:
+                k = crypto_json(f"{url}&startTime={t}")
+                out += [(dt.datetime.fromtimestamp(x[0] / 1000, UTC).date(), float(x[4])) for x in k if x[6] < now]
+                if len(k) < 1000:
+                    break
+                t = k[-1][0] + 86400000
+            self.mem["days", coin] = out
+        return self.mem["days", coin]
+
+    def coin_second_source(self, coin):
+        if ("second", coin) not in self.mem:
+            r = crypto_json(f"https://api.exchange.coinbase.com/products/{coin}-USD/candles?granularity=86400")
+            self.mem["second", coin] = {dt.datetime.fromtimestamp(x[0], UTC).date(): float(x[4]) for x in r}
+        return self.mem["second", coin]
+
+    def btc_days(self):
+        return self.coin_days("BTC")
 
     def btc_second_source(self):
-        r = crypto_json("https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400")
-        return {dt.datetime.fromtimestamp(x[0], UTC).date(): float(x[4]) for x in r}
+        return self.coin_second_source("BTC")
 
     def btc_hour_open(self, when):
         t = int(when.timestamp() * 1000)
@@ -87,17 +102,20 @@ class LiveMarket:
         return float(k[0][1]) if k and k[0][0] == t else None
 
     def btc_hours(self, start):
+        return self.coin_hours("BTC", start)
+
+    def coin_hours(self, coin, start):
         """{وقت بداية الساعة: سعر افتتاحها} من start حتى الآن."""
-        have = self.mem.get("hours")
+        have = self.mem.get(("hours", coin))
         if not have or have[0] > start:
             t, out = int(start.timestamp() * 1000), {}
             while True:
-                k = crypto_json(f"https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&startTime={t}&limit=1000")
+                k = crypto_json(f"https://data-api.binance.vision/api/v3/klines?symbol={coin}USDT&interval=1h&startTime={t}&limit=1000")
                 out |= {dt.datetime.fromtimestamp(x[0] / 1000, UTC): float(x[1]) for x in k}
                 if len(k) < 1000:
                     break
                 t = k[-1][0] + 3600000
-            have = self.mem["hours"] = (start, out)
+            have = self.mem["hours", coin] = (start, out)
         return have[1]
 
     def mvrv(self):
@@ -199,6 +217,24 @@ class View:
             return None, False
         gap = abs(other / c - 1)
         return gap, gap <= cfg("rules")["data"]["crypto_max_source_gap"]
+
+    def coin(self, coin):
+        """إغلاقات 00:00 UTC المكتملة لأي عملة."""
+        rows = [(d, c) for d, c in self.m.coin_days(coin) if dt.datetime.combine(d + dt.timedelta(1), dt.time(), UTC) <= self.asof]
+        if rows:
+            self._mark(dt.datetime.combine(rows[-1][0] + dt.timedelta(1), dt.time(), UTC))
+        return rows
+
+    def coin_agrees(self, coin):
+        """هل Coinbase يوافق آخر إغلاق؟ سعر Binance بالـUSDT، فيُحوَّل إلى الدولار أولاً حتى لا يُحسب ابتعاد USDT عن الدولار خطأً في السعر."""
+        d, c = self.coin(coin)[-1]
+        other, usdt = self.m.coin_second_source(coin).get(d), self.m.coin_second_source("USDT").get(d)
+        gap = None if other is None or usdt is None else abs(other / (c * usdt) - 1)
+        return gap, gap is not None and gap <= cfg("rules")["data"]["crypto_max_source_gap"]
+
+    def coin_hours(self, coin, start):
+        """{ساعة: سعر افتتاحها} لما بدأ قبل asof فقط."""
+        return {t: p for t, p in self.m.coin_hours(coin, start).items() if t <= self.asof}
 
     def btc_hour_open(self, when):
         self._mark(when)

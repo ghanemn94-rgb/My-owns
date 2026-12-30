@@ -27,6 +27,7 @@ class FakeMarket:
             p *= 1 + r.gauss(0.0005, 0.03)
             self.days.append((d, p))
         self.other, self.mv = dict(self.days), {d: 0.95 for d in days}
+        self.eth = [(d, x / 20) for d, x in self.days]
 
     def us(self, s):
         return self.data[s]
@@ -43,6 +44,19 @@ class FakeMarket:
     def btc_hours(self, start):
         """سعر ثابت طوال اليوم، وقفزة 50% بعد آخر إغلاق أمريكي حتى ينكشف من يقرأ إغلاق 00:00 UTC."""
         return {dt.datetime.combine(d, dt.time(h), UTC): p * (1.5 if h > 21 else 1) for d, p in self.days for h in range(24)}
+
+    def coin_days(self, coin):
+        return self.days if coin == "BTC" else self.eth
+
+    def coin_second_source(self, coin):
+        return {"BTC": self.other, "ETH": dict(self.eth), "USDT": {d: 1.0 for d, _ in self.days}}[coin]
+
+    def coin_hours(self, coin, start):
+        """افتتاح كل ساعة = إغلاق أمس، فمن يتداول بسعر الإشارة أو بعدها ينكشف في اختبار السعر المختلف."""
+        rows = self.coin_days(coin)
+        if getattr(self, "_hours", {}).get(coin, (None,))[0] is not rows:
+            self._hours = {**getattr(self, "_hours", {}), coin: (rows, {dt.datetime.combine(d + dt.timedelta(1), dt.time(h), UTC): p for d, p in rows for h in range(24)})}
+        return self._hours[coin][1]
 
     def mvrv(self):
         return self.mv

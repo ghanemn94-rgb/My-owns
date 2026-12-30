@@ -14,7 +14,7 @@ import tempfile
 
 from . import freeze, halal, orders, paper, readers, rules
 from .arms import AI, CRYPTO, US, Ctx
-from .arms import rotation
+from .arms import engine, rotation
 from .arms.market import eligible, monthly_due
 from .core import NY, PRIVATE, ROOT, UTC, DeskError, cfg, close_at, day, open_at, sessions_between, sha, shift
 from .data import news
@@ -285,6 +285,28 @@ def run_rotation(ledger, market, now, table, clock=None):
     return signal
 
 
+def run_engine(ledger, market, now, table, clock=None):
+    """قرار واحد كل يوم UTC لكل نسخة من المحرّك، بإشارة إغلاق أمس."""
+    clock, view, session = clock or (lambda: now), View(market, now), now.astimezone(UTC).date() - dt.timedelta(1)
+    for s in engine.skipped(ledger, session):
+        ledger.add("missed", {"arm": "M", "session": s, "why": "يوم بلا تشغيل، بقي الوزن السابق"}, clock())
+    for arm in engine.ARMS:
+        if engine.done(ledger, arm, session):
+            continue
+        d, odd = None, []
+        try:
+            d, odd = engine.decide(ledger, view, arm, session, table)
+        except Exception as e:                       # بلا أسعار عملات: تبقى الأوزان بلا شراء، والخروج الإلزامي يعمل
+            d, odd = engine.held(ledger, arm, session, table), [why(e)]
+        t, rows = clock(), [("error", {"arm": arm, "session": str(session), "why": x}) for x in odd]
+        if t.astimezone(UTC).date() != session + dt.timedelta(1):
+            d, rows = None, rows + [("error", {"arm": arm, "session": str(session), "why": "انتهى اليوم قبل القرار"})]
+        if d:
+            rows.insert(0, ("decision", d | {"effective": engine.effective(t).isoformat()}))
+        ledger.add_all(rows, t)
+    return session
+
+
 def main(argv=None):
     with lock(home()):
         return run(argv)
@@ -292,20 +314,24 @@ def main(argv=None):
 
 def run(argv):
     p = argparse.ArgumentParser()
-    p.add_argument("desk", choices=["us", "crypto", "rotation"])
+    p.add_argument("desk", choices=["us", "crypto", "rotation", "engine"])
     p.add_argument("--dry", action="store_true")
     p.add_argument("--asof")
     p.add_argument("--no-readers", action="store_true")
+    p.add_argument("--scheduled", action="store_true", help="من المهمة المجدولة: يرفض العمل بلا مستودع خاص أو بسجل فارغ")
     p.add_argument("--refreeze", help="سبب تعديل ملف مجمّد")
     a = p.parse_args(argv)
     now, temp = dt.datetime.now(UTC), a.dry or a.asof
     if a.asof:
         d = day(a.asof)
-        now = dt.datetime.combine(d, dt.time(8, 5), NY).astimezone(UTC) if a.desk != "crypto" else dt.datetime.combine(d, dt.time(3, 30), UTC)
+        now = dt.datetime.combine(d, dt.time(8, 5), NY).astimezone(UTC) if a.desk not in ("crypto", "engine") else dt.datetime.combine(d, dt.time(3, 30), UTC)
     folder = pathlib.Path(tempfile.mkdtemp(prefix="desk-")) if temp else home()
     ledger = Ledger(a.desk, folder).audit()
+    if a.scheduled and not (cfg("rules")["privacy"]["repo_private"] and ledger.rows):
+        raise DeskError("المهمة المجدولة تحتاج مستودعاً خاصاً وسجلاً بدأ فعلاً. توقفت بدل أن أبدأ سجلاً ثانياً")
     freeze.check(ledger, now, a.refreeze)
-    market, begun = LiveMarket(), len(ledger.rows)
+    age = (now.date() - day(ledger.rows[0]["ts"])).days if ledger.rows else 0          # التقييم يبدأ من أول سطر، فالأسعار تصل إليه
+    market, begun = LiveMarket(days=max(560, age + 60)), len(ledger.rows)
     clock = (lambda: now) if a.asof else (lambda: dt.datetime.now(UTC))
     if a.desk == "crypto":
         session = run_crypto(ledger, market, now, clock)
@@ -315,21 +341,20 @@ def run(argv):
         except DeskError as e:                       # بلا جدول: تسوية وتقييم فقط، ولا شراء
             table = {}
             ledger.add("error", {"arm": "halal", "session": str(shift(now.astimezone(NY).date(), 0)), "why": str(e)}, now)
-        if a.desk == "rotation":
-            session = run_rotation(ledger, market, now, table, clock)
-        name = None if a.desk == "rotation" or a.no_readers or a.asof else news.provider()
-        session = session if a.desk == "rotation" else run_us(ledger, market, now, table, news.PROVIDERS[name] if name else None, None, clock, preview=bool(a.dry))
+        solo = {"rotation": run_rotation, "engine": run_engine}.get(a.desk)
+        name = None if solo or a.no_readers or a.asof else news.provider()
+        session = solo(ledger, market, now, table, clock) if solo else run_us(ledger, market, now, table, news.PROVIDERS[name] if name else None, None, clock, preview=bool(a.dry))
     ledger.verify()
     stamp = None if temp else ledger.stamp()
     if not temp:
         ledger.folder.joinpath("stamps", f"{a.desk}.log").open("a", encoding="utf-8").write(json.dumps(stamp or {"failed": now.isoformat()}, ensure_ascii=False) + "\n")
-    text = orders.sheet(ledger, a.desk, session, stamp, begun)
+    text = orders.engine_sheet(ledger, View(market, max(now, clock())), session, table, stamp, begun) if a.desk == "engine" else orders.sheet(ledger, a.desk, session, stamp, begun)
     out = folder / "sheets" if temp or not cfg("rules")["privacy"]["repo_private"] else ROOT / "reports"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{a.desk}-{session}.md").write_text(text, encoding="utf-8")
     print(text)
     print(f"\n[{'تجربة' if temp else 'سجل'}: {ledger.path}]")
-    return 1 if any(r["seq"] >= begun if a.desk == "rotation" else r["data"]["session"] == str(session) for r in ledger.of("error")) else 0
+    return 1 if any(r["seq"] >= begun if a.desk in ("rotation", "engine") else r["data"]["session"] == str(session) for r in ledger.of("error")) else 0
 
 
 if __name__ == "__main__":

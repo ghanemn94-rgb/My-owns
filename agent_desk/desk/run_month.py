@@ -3,7 +3,7 @@ import argparse
 import datetime as dt
 
 from . import freeze, gates, halal, paper, score
-from .arms import CRYPTO, US, rotation
+from .arms import CRYPTO, US, engine, rotation
 from .core import ROOT, UTC, cfg, day, open_at, shift
 from .data.market import LiveMarket, View
 from .ledger import Ledger, lock
@@ -122,13 +122,15 @@ def last_day(desk, until):
     return shift(until + dt.timedelta(1), -1) if desk == "us" else until
 
 
-def card(us, crypto, view, until, table, replay=None, turn=None):
+def card(us, crypto, view, until, table, replay=None, turn=None, dual=None):
     w, w0 = cfg("arms")["mix"], f"{until:%Y-%m}"
     cut = lambda s: s[:1] + [x for x in s[1:] if x[0] <= until]
     series = {a: cut(score.nav_series(us, a)) for a in US} | {a: cut(score.nav_series(crypto, a)) for a in CRYPTO}
     r1 = cut(rotation.nav_series(turn, view)) if turn and turn.rows else []
     if len(r1) > 1:
         series["R1"] = r1
+    if dual and dual.rows:
+        series |= {a: s for a in engine.ARMS if len(s := cut(engine.nav_series(dual, view, a))) > 1}
     rows = {f"{a} {NAMES[a]}": s for a, s in series.items() if len(s) > 1}
     if len(series["C1"]) > 1 and len(series["S"]) > 1:
         share = w["crypto_share"]
@@ -139,6 +141,10 @@ def card(us, crypto, view, until, table, replay=None, turn=None):
     begins = min((day(r["data"]["effective"]) for r in turn.of("decision")), default=None) if turn else None
     if begins and begins <= last_day("us", until) and (len(r1) < 2 or r1[-1][0] < last_day("us", until)):
         short.append("R1")
+    for a in engine.ARMS if dual else ():
+        due = min(engine.plan_of(dual, a), default=None)
+        if due and due <= until and (a not in series or series[a][-1][0] < until):
+            short.append(a)
     if short:
         out += [f"**البطاقة غير نهائية:** آخر يوم في الشهر لم يُسعَّر بعد لـ {'، '.join(short)}. أعد تشغيلها بعد أول تشغيل ناجح.", ""]
     out += ["| | هذا الشهر | وصل 5٪؟ | شهور وصلت | متوسط الشهر | أسوأ شهر | منذ البداية |", "|---|---|---|---|---|---|---|"]
@@ -147,9 +153,12 @@ def card(us, crypto, view, until, table, replay=None, turn=None):
         if (until.year, until.month) not in m:
             continue
         d0 = s[1][0]
-        q, now = score.month_stats(m, d0 > (d0.replace(day=1) if name[0] == "C" else shift(d0.replace(day=1), 0))), m[until.year, until.month]
+        q, now = score.month_stats(m, d0 > (d0.replace(day=1) if name[0] in "CM" else shift(d0.replace(day=1), 0))), m[until.year, until.month]
         out.append(f"| {name} | {p1(now)} | {'نعم' if now >= 0.05 else 'لا'} | {q['ge5']} من {q['n']} | {p1(q['mean'])} | {p1(q['worst'])} | {p1(q['total'])} |")
     out += ["", "الشهور الكاملة فقط تدخل في العدد والمتوسط والأسوأ. شهر البداية الناقص يدخل في «منذ البداية»."]
+    if "M1" in series:
+        limit = cfg("arms")["engine"]["stop_drawdown"]
+        out += ["", "**المحرّك المزدوج:** " + "، ".join(f"{a} أعمق هبوط {engine.drawdown(series[a])[1]:.0%}" for a in engine.ARMS if a in series) + f". يُوقف عند −{limit:.0%}، أو إن كان بعد 12 شهراً أقل من R1."]
     dec = [r["data"] for r in us.of("decision") if r["data"]["arm"] == "U1" and day(r["data"]["session"]) <= until]
     if any(d.get("pool") for d in dec):
         n = score.leaders_vs_random(dec, view, last_day("us", until))
@@ -163,7 +172,7 @@ def card(us, crypto, view, until, table, replay=None, turn=None):
         out += ["", "**تطهير تقديري من توزيعات الشهر (نسبة من قيمة الذراع):** " + "، ".join(f"{a} {x / series[a][-1][1]:.3%}" for a, x in dirty.items() if x) + ". تطهير SPUS ينشره الصندوق نفسه."]
     out += verdicts(us, replay or Ledger("none", us.folder), view, until)
     ran, due = uptime(us, until)
-    bad = [e["data"] for e in us.of("error", "missed", "alert") + crypto.of("error", "missed", "alert") + (turn.of("error", "missed") if turn else []) if e["data"]["session"].startswith(w0)]
+    bad = [e["data"] for e in us.of("error", "missed", "alert") + crypto.of("error", "missed", "alert") + (turn.of("error", "missed") if turn else []) + (dual.of("error", "missed") if dual else []) if e["data"]["session"].startswith(w0)]
     out += ["", "## التشغيل", "", f"أيام التداول التي عملت: {ran} من {due}. أخطاء وتنبيهات: {len(bad)}. ختم الأسهم `{us.head[:16]}`، ختم البيتكوين `{crypto.head[:16]}`."]
     out += [f"- {b['session']} {b.get('arm', '')}: {b['why']}" for b in bad[:12]]
     oldest = min((day(x["checked"]) for x in table.values()), default=None)
@@ -184,21 +193,22 @@ def run():
     now = dt.datetime.now(UTC)
     until = day(a.until) if a.until else now.date().replace(day=1) - dt.timedelta(1)
     us, crypto, replay = (Ledger(x, home()).audit() for x in ("us", "crypto", "replay"))
-    turn = Ledger("rotation", home()).audit()
-    first = min((r["ts"] for led in (us, crypto, turn) for r in led.rows[:1]), default=now.isoformat())
+    turn, dual = Ledger("rotation", home()).audit(), Ledger("engine", home()).audit()
+    first = min((r["ts"] for led in (us, crypto, turn, dual) for r in led.rows[:1]), default=now.isoformat())
     view = View(LiveMarket(days=max(560, (now.date() - day(first)).days + 40)), now)
     for led, fn, arms in ((us, paper.settle_us, US), (crypto, paper.settle_crypto, CRYPTO)):       # آخر يوم في الشهر يُسعَّر قبل البطاقة
         if led.rows:
             freeze.check(led, now)
             fn(led, view, arms, now)
             led.stamp()
-    if turn.rows:
-        freeze.check(turn, now)
+    for led in (turn, dual):
+        if led.rows:
+            freeze.check(led, now)
     try:
         table = halal.load()
     except Exception:
         table = {}
-    text = card(us, crypto, view, until, table, replay, turn)
+    text = card(us, crypto, view, until, table, replay, turn, dual)
     out = ROOT / "reports" if cfg("rules")["privacy"]["repo_private"] else home() / "sheets"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"month-{until:%Y-%m}.md").write_text(text, encoding="utf-8")

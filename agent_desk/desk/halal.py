@@ -39,8 +39,8 @@ def save(rows, path=None):
 def why_not(symbol, table, on, market="us"):
     """سبب منع الشراء، أو None إن كان مسموحاً."""
     c = cfg("rules")["halal"]
-    if market == "crypto":
-        return None if symbol in c["crypto_allowed"] else "عملة خارج القائمة المغلقة"
+    if market in ("crypto", "crypto_paper"):              # الورقي يسمح بعملة تنتظر حكمها، ولا يغيّر قائمة الشراء
+        return None if symbol in c["crypto_allowed"] + (c["crypto_paper_only"] if market == "crypto_paper" else []) else "عملة خارج القائمة المغلقة"
     r = table.get(symbol)
     if not r:
         return "بلا تصنيف"

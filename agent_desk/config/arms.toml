@@ -49,6 +49,20 @@ gates = [50, 200]
 delay_sessions = 5            # وقت تحويل المال بين المنصتين
 cost_per_side = 0.0015
 
+[M1]
+coins = ["BTC", "ETH"]
+
+[M0]
+coins = ["BTC"]
+
+[engine]
+windows = [20, 25, 30, 35, 40]
+transfer_days = 3             # المال بين المنصة والوسيط
+settle_days = 1               # تسوية بيع الصندوق قبل تحويله
+cost_per_side = 0.0015
+band = 0.02                   # لا صفقة لفرق أصغر من 2% من القيمة
+stop_drawdown = 0.5           # يُوقف الذراع عند هذا الهبوط من القمة
+
 [mix]
 crypto_share = 0.70
 lock_at = 0.05

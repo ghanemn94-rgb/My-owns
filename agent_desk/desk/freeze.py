@@ -1,7 +1,7 @@
 """ختم القواعد: أي تغيير في الأذرع أو القوالب أو الإعدادات بعد البداية يوقف التشغيل حتى يُسجَّل صراحة."""
 from .core import ROOT, DeskError, sha
 
-FROZEN = ["config/rules.toml", "config/costs.toml", "config/arms.toml", "config/readers.toml", "desk/arms/__init__.py", "desk/arms/market.py", "desk/arms/readers.py", "desk/arms/rotation.py",
+FROZEN = ["config/rules.toml", "config/costs.toml", "config/arms.toml", "config/readers.toml", "desk/arms/__init__.py", "desk/arms/market.py", "desk/arms/readers.py", "desk/arms/rotation.py", "desk/arms/engine.py",
           "desk/portfolio.py", "desk/costs.py", "desk/paper.py", "desk/halal.py", "desk/rules.py", "desk/gates.py", "desk/score.py", "desk/data/market.py", "desk/data/news.py", "desk/readers/__init__.py",
           "desk/core.py", "desk/ledger.py", "desk/run_daily.py", "desk/run_month.py", "desk/data/net.py", "desk/replay/__main__.py", "desk/replay/weekly.py", "desk/data/macro.py"]
 

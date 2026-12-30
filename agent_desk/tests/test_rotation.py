@@ -177,7 +177,7 @@ def test_month_card_has_the_rotation_row(led, tmp_path, market, table):
 
 def test_command_line_dry_run(monkeypatch, tmp_path, market, table, capsys):
     monkeypatch.setattr(run_daily, "home", lambda: tmp_path)
-    monkeypatch.setattr(run_daily, "LiveMarket", lambda: market)
+    monkeypatch.setattr(run_daily, "LiveMarket", lambda **k: market)
     monkeypatch.setattr(run_daily.halal, "load", lambda: table)
     assert run_daily.main(["rotation", "--dry", "--asof", str(D(2027, 1, 11))]) == 0
     assert "إشارة 2027-01-08" in capsys.readouterr().out
@@ -210,7 +210,7 @@ def test_exit_written_across_the_close_stays_valid(led, market, table):
 
 def test_resolved_error_stops_alerting(monkeypatch, tmp_path, market, table, capsys):
     monkeypatch.setattr(run_daily, "home", lambda: tmp_path)
-    monkeypatch.setattr(run_daily, "LiveMarket", lambda: market)
+    monkeypatch.setattr(run_daily, "LiveMarket", lambda **k: market)
     monkeypatch.setattr(Ledger, "stamp", lambda self: (tmp_path / "stamps").mkdir(exist_ok=True))
     now = [at(D(2027, 1, 9), 10)]
 
