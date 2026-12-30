@@ -26,14 +26,14 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 
 - For studies, the fourth column counts papers read in full. The rest were read as abstracts.
 - "Reviewed by a person" is 0 because no coach has reviewed anything. The owner chose this.
-- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for 8). **None was watched**, so they are not evidence for any item.
+- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for 8). 22 were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish**, so they are not evidence for any item.
 - The targets were not filled with reworded copies. What is short stays short.
 
 ## By technique
 
 | Technique | Group | Mistakes | Drills | Scenarios | Studies | Video links | Two publishers |
 |---|---|---|---|---|---|---|---|
-| Bandeja | bandeja | 23 | 19 | 9 | 3 | 17 | yes |
+| Bandeja | bandeja | 23 | 19 | 9 | 3 | 18 | yes |
 | Back glass defence | glass | 11 | 16 | 5 | 2 | 15 | yes |
 | Corner defence | glass | 9 | 3 | 4 | 1 | 11 | yes |
 | Counter-wall (boast) | glass | 1 | 1 | 0 | 0 | 2 | yes |
@@ -51,14 +51,14 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Adjustment steps | movement | 11 | 27 | 0 | 6 | 37 | yes |
 | Recovery after the shot | movement | 4 | 10 | 1 | 3 | 0 | yes |
 | Side movement | movement | 4 | 6 | 0 | 0 | 0 | yes |
-| Split step | movement | 4 | 5 | 0 | 1 | 2 | yes |
-| Gancho (hook) | overhead | 1 | 1 | 1 | 0 | 3 | no |
+| Split step | movement | 4 | 5 | 0 | 1 | 1 | yes |
+| Gancho (hook) | overhead | 1 | 1 | 1 | 0 | 4 | no |
 | Rulo | overhead | 2 | 1 | 0 | 0 | 5 | yes |
 | Covering the middle | position | 4 | 7 | 14 | 1 | 7 | yes |
 | Crossing the middle zone | position | 12 | 9 | 2 | 3 | 13 | yes |
 | Moving as a pair | position | 11 | 16 | 26 | 0 | 16 | yes |
-| Net position | position | 14 | 14 | 11 | 4 | 21 | yes |
-| Position at the back | position | 9 | 10 | 9 | 1 | 24 | yes |
+| Net position | position | 14 | 14 | 11 | 4 | 20 | yes |
+| Position at the back | position | 9 | 10 | 9 | 1 | 23 | yes |
 | Lob return | return | 4 | 4 | 2 | 1 | 2 | yes |
 | Low return to the feet | return | 5 | 3 | 2 | 0 | 1 | yes |
 | Return of serve | return | 11 | 7 | 6 | 6 | 17 | no |
@@ -73,7 +73,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Chiquita | transition | 8 | 10 | 12 | 0 | 17 | yes |
 | Counterattack | transition | 5 | 6 | 5 | 5 | 3 | yes |
 | Drop shot | transition | 2 | 2 | 0 | 1 | 7 | yes |
-| Vibora | vibora | 8 | 9 | 3 | 1 | 17 | yes |
+| Vibora | vibora | 8 | 9 | 3 | 1 | 18 | yes |
 | Attacking volley | volley | 6 | 4 | 5 | 2 | 5 | yes |
 | Backhand volley | volley | 19 | 24 | 6 | 3 | 20 | yes |
 | Block volley | volley | 3 | 4 | 3 | 0 | 5 | yes |

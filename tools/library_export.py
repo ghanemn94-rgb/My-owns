@@ -69,7 +69,7 @@ def main(out: Path) -> None:
     for l in d["links"]:
         if l["rel"] == "shown_in":
             shot.setdefault(l["dst"], []).append(l["src"])
-    table(out / "VIDEO_LIBRARY_REGISTER.csv", ["id", "title", "creator", "url", "licence", "use", "embedding_allowed", "checked_on", "watched", "matched_by", "techniques"], ((x["id"], x["name"]["en"], b["creator"], b["url"], b["licence"], b["use"], "yes", b["checked_on"], "no", b["matched_by"], " ".join(shot.get(x["id"], []))) for x in by("video") for b in [x["body"]]))
+    table(out / "VIDEO_LIBRARY_REGISTER.csv", ["id", "title", "creator", "url", "licence", "use", "embedding_allowed", "checked_on", "opened", "matched_by", "techniques"], ((x["id"], x["name"]["en"], b["creator"], b["url"], b["licence"], b["use"], "yes", b["checked_on"], b["opened"], b["matched_by"], " ".join(shot.get(x["id"], []))) for x in by("video") for b in [x["body"]]))
     (out / "library.json").write_text(json.dumps(dict(d, items=[{k: v for k, v in x.items() if k not in ("created_at", "updated_at")} for x in d["items"]]), ensure_ascii=False, indent=1), encoding="utf-8")
     print(len(d["items"]), len(src), len(d["links"]))
 

@@ -45,13 +45,13 @@ Visible signs are held in two places: 76 indicators and one inside each of the 1
 | Suggested first with no reason from the library | 0 |
 | Options that break one of their own physical needs | 0 |
 | Options used at least once | 14 of 30 |
-| Time for one decision | median 1.2 ms, slowest 2.2 ms |
+| Time for one decision | median 1.1 ms, slowest 1.8 ms |
 | AI calls | 0 |
 
 ## Search
 
 16 of 20 new questions had a right kind of answer in the first five. On the first run, before rule questions were given more weight, it was 15 of 20. Missed now: كم مرة لازم تنط الكورة قبل ما أضربها; هل أقدر أرد الإرسال قبل ما ينزل; how high is the net; when should I leave the ball for the glass.
-One full evidence summary takes 7 ms (median) with no AI call. The whole library is 4.1 MB.
+One full evidence summary takes 6 ms (median) with no AI call. The whole library is 4.1 MB.
 
 Not covered yet, on purpose, because no source in the library describes the answer well enough: a ball in the air while you are at the back, and a bounced ball when you are right at the net. The engine says it has no shot for them.
 

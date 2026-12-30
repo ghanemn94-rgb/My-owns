@@ -4,7 +4,7 @@
 {% macro rows(title, xs) %}{% if xs %}<h2>{{ title }}</h2><ul class="list">{% for i in xs %}{{ row(i) }}{% endfor %}</ul>{% endif %}{% endmacro %}
 {% macro para(title, v) %}{% if v %}<p><b>{{ title }}</b> {{ both(v) }}</p>{% endif %}{% endmacro %}
 {% macro drills(xs) %}{% if xs %}<h2>{{ t('التمارين', 'Drills') }}</h2><div class="folds">{% for d in xs %}{% set mins = none %}{% include "library_drill.html" %}{% endfor %}</div>{% endif %}{% endmacro %}
-{% macro videos(xs) %}{% if xs %}<h2>{{ t('شاهد', 'Watch') }}</h2><p class="mut">{{ t('يفتح في يوتيوب. ربطناه من ملخص الدرس أو عنوانه، وما شفناه.', 'Opens on YouTube. Matched by the lesson summary or its title. We have not watched it.') }}</p><ul class="list">{% for v in xs %}<li><a class="match" href="{{ v.body.url }}" target="_blank" rel="noopener noreferrer"><span><b dir="auto">{{ v.name.en }}</b><span class="mut" dir="auto">{{ v.body.creator }}</span></span></a></li>{% endfor %}</ul>{% endif %}{% endmacro %}
+{% macro videos(xs) %}{% if xs %}<h2>{{ t('شاهد', 'Watch') }}</h2><p class="mut">{{ t('يفتح في يوتيوب. ربطناه من ملخص الدرس أو عنوانه، وما شفناه كامل.', 'Opens on YouTube. Matched by the lesson summary or its title. We have not watched it in full.') }}</p><ul class="list">{% for v in xs %}<li><a class="match" href="{{ v.body.url }}" target="_blank" rel="noopener noreferrer"><span><b dir="auto">{{ v.name.en }}</b><span class="mut" dir="auto">{{ v.body.creator }}</span></span></a></li>{% endfor %}</ul>{% endif %}{% endmacro %}
 {% block body %}{% set b = x.body %}
 <p class="mut">{{ both(KIND[x.kind]) }}</p><h1 dir="auto">{{ both(x.name) }}</h1>
 {% if x.kind == 'technique' %}<p class="lead">{{ both(b.desc or b.description) }}</p>{{ para(t('الهدف:', 'Goal:'), b.goal or b.objective) }}

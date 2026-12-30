@@ -53,7 +53,7 @@ def test_content_is_complete_and_bilingual(lib):
     assert {(b.items[a]["kind"], rel, b.items[z]["kind"]) for a, rel, z in b.links} <= RELS
     assert {m["id"] for m in K.kb()["mistakes"]} <= set(b.items)      # المرجع القديم كامل
     V = [x for x in b.items.values() if x["kind"] == "video"]
-    assert all(not x["body"]["watched"] and x["evidence"] == ("title_match" if x["body"]["matched_by"] == "title" else "summary_match") for x in V)
+    assert all(not x["body"]["watched"] and x["evidence"] == ("captions_read" if x["body"]["opened"] == "captions" else "title_match" if x["body"]["matched_by"] == "title" else "summary_match") for x in V)
     assert all((x["body"]["matched_by"] in ("title", "summary", "page")) for x in V)
 
 

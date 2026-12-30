@@ -195,9 +195,9 @@ class Build:
             body = {k: v for k, v in x.items() if k not in ("id", "name", "of")}
             self.add("study", x["id"], x["name"], body, ["doi:" + x["doi"]], first(x) if x.get("of") else dict(body="fitness").get(x["topic"], "general"), evidence="study_" + x["read"], origin="summarised", links=[("informs", "technique", i) for i in x.get("of", [])])
         for v in V["videos"]:
-            body = dict(url="https://www.youtube.com/watch?v=" + v["yt"], creator=v["by"].strip(), platform="YouTube", licence="Standard YouTube licence, not separately checked", cls="D", use="link", embed_ok=True, checked_on=V["checked"], pages=[self.src(p) for p in v["pages"]], watched=False, matched_by=v["read"])
+            body = dict(url="https://www.youtube.com/watch?v=" + v["yt"], creator=v["by"].strip(), platform="YouTube", licence="Standard YouTube licence, not separately checked", cls="D", use="link", embed_ok=True, checked_on=V["checked"], pages=[self.src(p) for p in v["pages"]], watched=False, opened=v.get("opened", "no"), matched_by=v["read"])
             here = self.source("yt:" + v["yt"], kind="video", publisher=v["by"].strip(), title=v["title"], url=body["url"], licence="Standard YouTube licence, not separately checked", cls="D", access="link_only")
-            self.add("video", v["yt"], dict(en=v["title"], ar=v["title"]), body, [here, *v["pages"]], self.cat[full(v["of"][0], "technique")] if v["of"] else "general", evidence="title_match" if v["read"] == "title" else "summary_match", origin="link")
+            self.add("video", v["yt"], dict(en=v["title"], ar=v["title"]), body, [here, *v["pages"]], self.cat[full(v["of"][0], "technique")] if v["of"] else "general", evidence="captions_read" if v.get("opened") == "captions" else "title_match" if v["read"] == "title" else "summary_match", origin="link")
             self.links |= {(full(i, "technique"), "shown_in", full(v["yt"], "video")) for i in v["of"]}
         for x in read(HERE / "plans.txt"):
             body = {k: v for k, v in x.items() if k not in ("id", "name")}

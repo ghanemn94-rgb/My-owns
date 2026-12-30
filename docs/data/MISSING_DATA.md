@@ -5,7 +5,7 @@ Counts are in [ENGINE_REPORT.md](ENGINE_REPORT.md).
 | What | Why | What would fix it |
 |---|---|---|
 | Coach review: 0 | The owner chose no coach | Nothing planned. The label stays visible |
-| Watched teaching videos: 0 of 258 | YouTube blocks automated viewing. We did not go around it. Links, titles, channels, lesson summaries and still frames were checked on 2026-12-29 | A person watches and confirms the match in `/admin/kb` |
+| Teaching videos played in full: 0 of 258. Opened: 22 (17 with captions read) | YouTube blocks automated viewing. We did not go around it. Links, titles, channels, lesson summaries and still frames were checked on 2026-12-29 | A person watches and confirms the match in `/admin/kb` |
 | Our own reference videos: 0 | Nothing filmed | Half a day of filming |
 | Video data cleared for training: 0 | No free set has clear rights to its footage | Our own matches, with consent |
 | Studies read in full: 11 of 50 | 38 were read as abstracts. Some are behind a paywall | Read the open ones in full |

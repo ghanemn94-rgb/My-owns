@@ -31,6 +31,7 @@ def main() -> None:
     ok = sum(u == 200 for u in urls)
     doi = sum(u in (301, 302, 303, 307, 308) for u in urls)
     ti = sum(x["kind"] == "video" and x["body"]["matched_by"] == "title" for x in b.items.values())
+    op = sum(x["kind"] == "video" and x["body"]["opened"] != "no" for x in b.items.values())
     ids = lambda L: ", ".join(f"`{x}`" for x in L) or "none"
 
     m = "\n".join(f"| {NAME[i]} | {x['target'] or '–'} | {x['n']} | {x['sourced'] if i not in ('cause', 'video', 'metric', 'plan', 'dataset') else '–'} | {x['reviewed']} | {max(0, x['target'] - x['n']) if x['target'] else '–'} |" for i, x in k.items())
@@ -43,7 +44,7 @@ def main() -> None:
 
 - For studies, the fourth column counts papers read in full. The rest were read as abstracts.
 - "Reviewed by a person" is 0 because no coach has reviewed anything. The owner chose this.
-- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for {ti}). **None was watched**, so they are not evidence for any item.
+- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for {ti}). {op} were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish**, so they are not evidence for any item.
 - The targets were not filled with reworded copies. What is short stays short.
 
 ## By technique
