@@ -39,7 +39,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `t.defensive_position` | position | Position at the back | مكانك ورا | multi source |
 | `t.lob_return` | return | Lob return | رد بلوب | multi source |
 | `t.low_return` | return | Low return to the feet | رد واطي على الرجول | multi source |
-| `t.return` | return | Return of serve | رد الإرسال | single source |
+| `t.return` | return | Return of serve | رد الإرسال | multi source |
 | `t.serve` | serve | Serve | الإرسال | multi source |
 | `t.slice_serve` | serve | Slice serve | إرسال سلايس | multi source |
 | `t.controlled_smash` | smash | Controlled smash to the fence | سماش موجّه على السياج | multi source |
@@ -84,13 +84,13 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `f.glass_turn` | movement | Turning with the glass | اللف مع الزجاج | single source |
 | `f.weight` | movement | Weight transfer | نقل الوزن | multi source |
 
-## Mistakes (176)
+## Mistakes (182)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
 | `m.bandeja.short_middle` | bandeja | Bandeja landing short and high | البانديخا تنزل قصيرة وعالية | multi source |
 | `m.bandeja.wrong_ball` | bandeja | Bandeja on every lob | بانديخا على كل لوب | multi source |
-| `m.bandeja.bouncy` | bandeja | Bandeja that bounces too high | بانديخا تنط عالية | single source |
+| `m.bandeja.bouncy` | bandeja | Bandeja that bounces too high | بانديخا تنط عالية | multi source |
 | `m.bandeja.contact_behind` | bandeja | Contact behind the body | ضرب الكورة ورا الجسم | multi source |
 | `m.bandeja.contact_high` | bandeja | Contact too high | ضرب الكورة عالي | multi source |
 | `m.bandeja.low_elbow` | bandeja | Dropped elbow | الكوع نازل | multi source |
@@ -134,10 +134,12 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.slice.floating` | ground | Slice floats up | القص يطلع عالي | multi source |
 | `m.backhand.slice_low` | ground | Slicing a low backhand | سلايس على باكهاند واطي | single source |
 | `m.ground.tight_grip` | ground | Squeezing the handle | تعصر المسكة | multi source |
+| `m.ground.rises` | ground | Standing up while you hit | توقف وأنت تضرب | multi source |
 | `m.backhand.step_across` | ground | Stepping across on a normal backhand | تقطع برجلك في باكهاند عادي | single source |
 | `m.defence.step_in` | ground | Stepping forward when you need time | تتقدم للكورة وأنت محتاج وقت | multi source |
 | `m.ground.stop_early` | ground | Stopping the racket at the ball | توقف المضرب عند الكورة | multi source |
 | `m.backhand.free_hand` | ground | The free hand leaves the racket early | يدك الحرة تترك المضرب بدري | multi source |
+| `m.ground.same_prep_height` | ground | The racket waits at one height for every ball | مضربك على نفس الارتفاع لكل كورة | single source |
 | `m.mind.one_speed` | ground | The same speed on every ball | نفس السرعة في كل كورة | multi source |
 | `m.forehand.distance` | ground | Too close to the ball, or too far | قريب من الكورة زيادة أو بعيد | multi source |
 | `m.defence.hit_through` | ground | Trying to hit through two net players | تحاول تخترق اثنين على الشبكة | multi source |
@@ -179,7 +181,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.place.one_sprint` | position | Running from the glass to the net in one go | تركض من الزجاج للشبكة مرة وحدة | multi source |
 | `m.net.hold_after_loose` | position | Staying tight to the net after a loose ball | تبقى لاصق بالشبكة بعد كورة ضعيفة | multi source |
 | `m.place.no_mans_land` | position | Stopping between the lines | توقف في نص الملعب | multi source |
-| `m.place.block_smash_back` | position | Trying to block a hard smash from the back | تصد السماش القوي من ورا | single source |
+| `m.place.block_smash_back` | position | Trying to block a hard smash from the back | تصد السماش القوي من ورا | multi source |
 | `m.return.late_decision` | return | Deciding late: before or after the glass | تتأخر في القرار: قبل الزجاج ولا بعده | multi source |
 | `m.return.falling_back` | return | Falling back after the return | ترجع لورا بعد الرد | single source |
 | `m.return.winner` | return | Going for a winner on the return | تبي تكسبها من رد الإرسال | multi source |
@@ -187,7 +189,9 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.return.lob_rushed` | return | Lobbing a serve you had no time for | لوب على إرسال ما عندك له وقت | multi source |
 | `m.return.to_volleyer` | return | Returning to the player at the net | ترد على لاعب الشبكة | multi source |
 | `m.return.no_plan` | return | Returning with no plan | ترد الإرسال بدون خطة | multi source |
-| `m.return.too_close` | return | Standing too far forward to return | واقف قدام زيادة وقت الرد | single source |
+| `m.return.slice_on_slice` | return | Slicing back a sliced serve | ترد السلايس بسلايس | single source |
+| `m.return.too_close` | return | Standing too far forward to return | واقف قدام زيادة وقت الرد | multi source |
+| `m.return.into_glass` | return | Stepping towards the side glass on the return | تتقدم لجهة الزجاج الجانبي في الاستقبال | single source |
 | `m.serve.no_routine` | serve | A different stance on every serve | وقفتك تتغير كل إرسال | single source |
 | `m.serve.wrist` | serve | Busy wrist on the serve | معصمك يتحرك كثير في الإرسال | multi source |
 | `m.serve.charge_low_return` | serve | Charging in on a low, deep return | تهجم على رد واطي وعميق | multi source |
@@ -232,6 +236,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.place.advance_easy` | transition | Going to the net while they have an easy ball | تتقدم وعندهم كورة سهلة | multi source |
 | `m.bajada.swing_up` | transition | Lifting the bajada | ترفع الباخادا لفوق | single source |
 | `m.place.stay_back` | transition | Never taking the net | ما تاخذون الشبكة أبد | multi source |
+| `m.bajada.not_behind` | transition | Not getting behind the bajada | ما تصير ورا كورة الباخادا | multi source |
 | `m.chiquita.run_early` | transition | Running before the chiquita is finished | تركض قبل ما تخلص التشيكيتا | multi source |
 | `m.bajada.stay` | transition | Staying back after a good bajada | تبقى ورا بعد باخادا زينة | multi source |
 | `m.chiquita.stay` | transition | Staying back after a good chiquita | تبقى ورا بعد تشيكيتا زينة | multi source |
@@ -246,6 +251,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.volley.change_line` | volley | Changing direction on a neutral ball | تغير الاتجاه على كورة عادية | single source |
 | `m.volley.grip_change` | volley | Changing grip between volleys | تغير المسكة بين الفوليات | multi source |
 | `m.volley.drop_chop` | volley | Chopping the drop shot | تقطع الدروب شوت | multi source |
+| `m.volley.drop_every` | volley | Drop shot at the wrong time | دروب في وقت غلط | multi source |
 | `m.volley.elbows_back` | volley | Elbows pulled back | كوعك راجع لورا | multi source |
 | `m.volley.every_ball_hard` | volley | Every volley fast and deep | كل فولي سريع وعميق | multi source |
 | `m.volley.static_feet` | volley | Feet stuck to the floor | رجولك ثابتة | research and coach |
@@ -322,7 +328,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `r.ball_watching` | general | Watching the ball instead of the opponents | تراقب الكورة بدل الخصم | ai linked |
 | `r.weight_back` | general | Weight leaning back at contact | وزنك على ورا وقت الضربة | ai linked |
 
-## Tactical scenarios (92)
+## Tactical scenarios (105)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
@@ -343,7 +349,10 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.back.stuck_to_glass` | glass | The ball stays close to the back glass | الكورة لاصقة في الزجاج الخلفي | single source |
 | `s.back.corner_soft_or_firm` | glass | Under pressure in the corner: soft or firm? | مضغوط في الزاوية: هادية ولا قوية؟ | conflicting |
 | `s.back.opp_wide_apart` | ground | A big gap between the two of them | بينهم فراغ كبير | multi source |
+| `s.back.into_or_away` | ground | Fast deep ball: step into it or give ground? | كورة سريعة وعميقة: تتقدم لها ولا ترجع؟ | conflicting |
 | `s.back.high_off_glass` | lob | Ball comes high off the back glass | الكورة ترجع عالية من الزجاج الخلفي | multi source |
+| `s.after.high_lob_service_line` | lob | High lob that lands near the service line: go in? | لوب عالي نزل عند خط الإرسال: تتقدم؟ | conflicting |
+| `s.back.how_deep_lob` | lob | How deep should the lob be? | كم عمق اللوب؟ | conflicting |
 | `s.back.indoor_ceiling` | lob | Indoor court with a low ceiling | صالة سقفها واطي | single source |
 | `s.back.lob_line_or_cross` | lob | Lob crosscourt or down the line? | لوب كروس ولا على الخط؟ | multi source |
 | `s.back.net_player_close` | lob | Net player stands very close to the net | لاعب الشبكة لاصق فيها | multi source |
@@ -355,6 +364,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.back.stretched` | lob | You are stretched wide with no balance | أنت ممدود وبدون توازن | multi source |
 | `s.mind.losing_run` | lob | You lost several games quickly | خسرتوا كم شوط بسرعة | multi source |
 | `s.net.lob_other_shoulder` | overhead | Lob over your non-racket shoulder | لوب فوق كتف يدك الحرة | single source |
+| `s.pair.right_side_overhead` | overhead | You play on the right and the lob goes over your left shoulder | تلعب يمين واللوب فوق كتفك اليسار | multi source |
 | `s.back.cold_court` | position | A cold court and dead balls | ملعب بارد والكور ميتة | single source |
 | `s.back.smash_coming` | position | A hard smash is coming | سماش قوي جاي | single source |
 | `s.pair.middle_ball` | position | Ball between you and your partner | كورة بينك وبين خويك | multi source |
@@ -362,6 +372,9 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.net.neutral_side` | position | Neutral ball from the side while you hold the net | كورة عادية من الجنب وأنت ماسك الشبكة | multi source |
 | `s.pair.levels_differ` | position | One of you is clearly stronger | واحد منكم أقوى بوضوح | single source |
 | `s.pair.side_glass_rebound` | position | The ball comes off your side glass towards your partner | الكورة رجعت من زجاجك الجانبي لجهة خويك | single source |
+| `s.net.against_bajada` | position | They are about to hit a bajada: where do you stand? | بيضربون باخادا: وين توقفون؟ | single source |
+| `s.back.read_their_smash` | position | They are about to smash: will it bounce high? | بيسمشون: هل بتنط عالية؟ | single source |
+| `s.back.against_bandeja` | position | They keep playing bandejas at you | يكررون عليك البانديخا | single source |
 | `s.pair.you_are_target` | position | They play every ball to you | كل الكور تجي عليك | multi source |
 | `s.pair.fridge` | position | They play every ball to your partner | كل كورهم على خويك | multi source |
 | `s.net.they_never_come` | position | They stay at the back and lob everything | باقين ورا ويلوبون كل شي | multi source |
@@ -378,7 +391,10 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.back.partner_lobbed` | position | Your partner turns to chase a lob | خويك يلف ويلحق اللوب | single source |
 | `s.after.my_loose_volley` | position | Your volley sits up for them | الفولي حقك طلع سهل لهم | multi source |
 | `s.net.ball_in_corner` | position | Your volley went deep into a corner | الفولي حقكم راح عميق على الزاوية | single source |
+| `s.return.lob_after_good_serve` | return | A good serve off the glass: lob it? | إرسال زين بعد الزجاج: ترده لوب؟ | conflicting |
 | `s.return.fast_serve` | return | Fast serve towards the glass | إرسال سريع على الزجاج | multi source |
+| `s.return.down_the_t` | return | The serve goes down the middle and stretches you | إرسال على خط النص ويسحبك | single source |
+| `s.return.side_glass_panel` | return | The serve is going to hit the side glass | الإرسال بيضرب الزجاج الجانبي | multi source |
 | `s.return.server_runs_in` | return | The server runs in fast | المرسل يتقدم بسرعة | multi source |
 | `s.return.weak_second` | return | Weak second serve | إرسال ثاني ضعيف | multi source |
 | `s.return.good_return_sent` | return | Your return is low and deep | ردك واطي وعميق | single source |
@@ -386,6 +402,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.pair.find_weak_side` | serve | First games against a pair you do not know | أول أشواط مع زوج ما تعرفونه | multi source |
 | `s.mind.big_point` | serve | One point decides the game | نقطة وحدة تحسم الشوط | multi source |
 | `s.serve.they_attack_return` | serve | One returner attacks your serve | واحد منهم يهاجم إرسالك | multi source |
+| `s.serve.side_glass_spot` | serve | Serving at the side glass: which part? | إرسال على الزجاج الجانبي: أي جزء؟ | conflicting |
 | `s.serve.first_target` | serve | Where to serve | وين ترسل | research and coach |
 | `s.serve.keep_side` | serve | You serve from the side you do not like to play | ترسل من جهة ما تحب تلعب فيها | research and coach |
 | `s.serve.returned_low` | serve | You serve, and it comes back low at your feet | أرسلت، ورجعت واطية على رجولك | multi source |
@@ -394,6 +411,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.smash.short_lob` | smash | Short lob, you are close to the net and balanced. | لوب قصير وأنت قريب من الشبكة ومتوازن. | research and coach |
 | `s.smash.ball_returns` | smash | Your smash came back off the glass. | السماش رجع لك من الزجاج. | research and coach |
 | `s.back.bajada_both_back` | transition | High ball off the glass and they are both back | عالية من الزجاج والاثنين ورا | single source |
+| `s.back.leave_the_bajada` | transition | High ball off the glass that you should not attack | كورة عالية من الزجاج وما تنفع تهاجمها | multi source |
 | `s.back.low_both_net` | transition | Low ball at the back, both opponents at the net | كورة واطية ورا والاثنين على الشبكة | multi source |
 | `s.back.net_player_far` | transition | Net players stand further back | لاعبين الشبكة بعيدين عنها | multi source |
 | `s.back.opp_mid_move` | transition | One opponent is still moving | واحد من الخصم لسه يتحرك | multi source |
@@ -416,6 +434,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.volley.slow_high` | volley | Slow ball above net height. | كورة بطيئة وأعلى من الشبكة. | single source |
 | `s.net.low_ball_attack` | volley | The ball reaches you below the net | الكورة وصلتك تحت مستوى الشبكة | multi source |
 | `s.net.chiquita_received` | volley | They play a chiquita at your feet | لعبوا تشيكيتا على رجولك | single source |
+| `s.net.hard_hitter_back` | volley | They stay back and hit everything hard | يبقون ورا ويضربون كل شي قوي | single source |
 | `s.net.flat_or_slice` | volley | Volley flat and fast, or with slice? | الفولي مسطح وسريع ولا سلايس؟ | single source |
 | `s.pair.shorten_middle_attack` | volley | You hit hard into the middle: where next? | لعبت قوية على النص، وين تروح بعدها؟ | single source |
 
@@ -470,7 +489,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `h.fast_ball_block` | general | Fast ball at the net: block it | كورة سريعة وأنت على الشبكة: صدها | multi source |
 | `h.return_fast` | general | Fast serve: slow and low | إرسال سريع: هادية وواطية | multi source |
 | `h.leave_out_ball` | general | Going out at shoulder height: leave it | طالعة برا وعند كتفك: خلها | multi source |
-| `h.smash_coming_move` | general | Hard smash coming: move in after the glass | سماش قوي جاي: تقدم بعد الزجاج | single source |
+| `h.smash_coming_move` | general | Hard smash coming: move in after the glass | سماش قوي جاي: تقدم بعد الزجاج | multi source |
 | `h.bajada_high` | general | High off the glass and balanced: you can attack | عالية من الزجاج وأنت متوازن: تقدر تهاجم | multi source |
 | `h.other_shoulder_gancho` | general | Lob over your other shoulder: gancho | لوب فوق كتفك الثاني: قانتشو | single source |
 | `h.indoor_low_lob` | general | Low ceiling: more low balls | سقف واطي: كور واطية أكثر | single source |
@@ -719,7 +738,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `i.look.partner_sync.1` | position | The distance between partners stays about the same. | المسافة بينكم ثابتة تقريباً. | multi source |
 | `i.look.transition_position.1` | position | The player stops only for the split step. | ما توقف إلا لخطوة الاستعداد. | multi source |
 | `i.look.defensive_position.1` | position | The player waits behind the service line. | تنتظر ورا خط الإرسال. | multi source |
-| `i.look.return.1` | return | One early decision. | قرار واحد وبدري. | single source |
+| `i.look.return.1` | return | One early decision. | قرار واحد وبدري. | multi source |
 | `i.look.low_return.1` | return | Short swing. | حركة قصيرة. | multi source |
 | `i.look.lob_return.1` | return | The player gets under the ball. | تنزل تحت الكورة. | multi source |
 | `i.look.slice_serve.1` | serve | Same tempo as the plain serve. | نفس إيقاع الإرسال العادي. | multi source |
@@ -757,11 +776,12 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `i.look.block_volley.1` | volley | The racket stays in view in front of the chest. | المضرب يبقى قدام صدرك. | multi source |
 | `i.look.aggressive_volley.1` | volley | Weight moves forward at contact. | وزنك يتقدم وقت الضربة. | multi source |
 
-## Drills (159)
+## Drills (168)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
 | `d.bandeja.bench` | bandeja | Bandeja sitting on a bench | بانديخا وأنت جالس | single source |
+| `d.bandeja.second_bounce` | bandeja | Bandeja, count the second bounce | بانديخا وعد النطة الثانية | single source |
 | `d.match.bandeja_slow` | bandeja | Calm bandeja | بانديخا هادية | multi source |
 | `d.bandeja.catch` | bandeja | Catch at eye level | امسكها عند عينك | adapted |
 | `d.overhead.cross_step` | bandeja | Cross-step back under the lob | خطوة متقاطعة تحت اللوب | single source |
@@ -803,10 +823,11 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.ground.mirror` | ground | Copy the last ball | قلّد الكورة اللي جتك | single source |
 | `d.ground.cross_only` | ground | Crosscourt, one against one | كروس واحد ضد واحد | multi source |
 | `d.match.shadow_prep` | ground | Early preparation, no ball | تجهيز بدري بدون كرة | single source |
+| `d.defence.fifty_soft` | ground | Fifty soft rallies, one speed | خمسين كورة هادية نفس الشي | single source |
 | `d.ground.four_glass` | ground | Four glass targets | أربع أهداف على الزجاج | single source |
 | `d.warm.racket` | ground | From small to full court | من نص الملعب للملعب كامل | multi source |
 | `d.match.half_power` | ground | Half-power points | نقاط بنص القوة | single source |
-| `d.point.no_winners` | ground | No winners game | ممنوع الضربة القاضية | single source |
+| `d.point.no_winners` | ground | No winners game | ممنوع الضربة القاضية | multi source |
 | `d.defence.one_v_two` | ground | One at the back against two | واحد ورا ضد اثنين | single source |
 | `d.glass.with_without` | ground | One with the glass, one without | وحدة بالزجاج ووحدة بدونه | single source |
 | `d.move.one_two` | ground | One, twooo | واحد، اثنيـن | single source |
@@ -844,6 +865,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.move.bad_bounce` | movement | The mat trick | تمرين المرتبة | single source |
 | `d.move.touch_middle` | movement | Touch home after every shot | المس مكانك بعد كل ضربة | multi source |
 | `d.warm.body` | movement | Warm the body first | احمِ جسمك أول | multi source |
+| `d.point.no_smash` | position | A match with no smash | مباراة بدون سماش | single source |
 | `d.match.call_mine` | position | Call the ball | نادِ على الكرة | multi source |
 | `d.pair.call_position` | position | Call where they stand | قل وين واقفين | multi source |
 | `d.pair.line_lob` | position | Cover the lob down the line | غطوا اللوب المستقيم | single source |
@@ -852,6 +874,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.match.net_advance` | position | Lob and go up together | لوب وتقدّم سوا | multi source |
 | `d.match.no_mans_land` | position | No stopping in the middle | ممنوع الوقوف بالنص | multi source |
 | `d.point.count_errors` | position | One match, one notebook | مباراة وحدة ودفتر | multi source |
+| `d.point.one_answer` | position | One shot is not allowed | ضربة وحدة ممنوعة | single source |
 | `d.defence.smash_run` | position | Run to the ball after the smash | اركض للكورة بعد السماش | single source |
 | `d.point.golden_ball` | position | The golden shot | الضربة الذهبية | single source |
 | `d.net.no_bounce` | position | The lob must not bounce | ممنوع اللوب ينط | single source |
@@ -864,6 +887,8 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.return.block` | return | Block the return to the server | رد الإرسال على المرسل | multi source |
 | `d.match.return_low` | return | Low return | رد إرسال منخفض | single source |
 | `d.point.say_it` | return | Name the shot before you hit | سمّ ضربتك قبل ما تضرب | multi source |
+| `d.return.low_then_lob` | return | Return low, then lob | رد واطي وبعده لوب | single source |
+| `d.return.floor_marks` | return | Return steps on floor marks | خطوات الاستقبال على علامات | single source |
 | `d.return.ten_two_ways` | return | Ten serves, two answers | عشر إرسالات وردين | single source |
 | `d.serve.deep_push` | serve | Deep serve, close the middle | إرسال عميق وسكر النص | single source |
 | `d.serve.compact` | serve | Open chest serve to a target | إرسال وصدرك مفتوح على هدف | multi source |
@@ -893,7 +918,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.chiquita.six_lob` | transition | Six low, one high | ست واطيات وبعدها لوب | multi source |
 | `d.chiquita.ten` | transition | Ten low ones in a row | عشر واطيات ورا بعض | multi source |
 | `d.net.two_v_one` | transition | Two at the back against one | اثنين ورا ضد واحد | single source |
-| `d.point.plus_minus` | transition | Winners plus, errors minus | القاضية زايد والغلطة ناقص | single source |
+| `d.point.plus_minus` | transition | Winners plus, errors minus | القاضية زايد والغلطة ناقص | multi source |
 | `d.vibora.walk` | vibora | Around the ball, no jump | لف حول الكورة بدون نط | multi source |
 | `d.vibora.compare` | vibora | Ten bandejas, ten viboras | عشر بانديخات وعشر فيبورات | multi source |
 | `d.vibora.serve_run` | vibora | Toss, vibora, run in | ارمها، فيبورا، وتقدم | single source |
@@ -901,6 +926,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.vibora.side_target` | vibora | Vibora to the side glass | فيبورا على الزجاج الجانبي | multi source |
 | `d.volley.armpit` | volley | Ball under the arm | كورة تحت باطك | single source |
 | `d.volley.block` | volley | Block the fast ball | صد الكورة السريعة | adapted |
+| `d.volley.catch_push` | volley | Catch it, then push it over | امسكها وبعدها ادفعها | multi source |
 | `d.volley.catch_left` | volley | Catch, then volley | امسك، وبعدها فولي | single source |
 | `d.match.volley_deep` | volley | Deep volley at the feet | فولي عميق على القدم | multi source |
 | `d.volley.two_and_cross` | volley | Four at the net, crosscourt only | أربعة على الشبكة، كروس بس | single source |
@@ -910,8 +936,10 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.volley.only` | volley | Only volleys at the net | فولي بس عند الشبكة | single source |
 | `d.volley.pass_partner` | volley | Pass to your partner first | مررها لخويك أول | single source |
 | `d.volley.push_deep` | volley | Push your opponent back | رجّع الخصم لورا | multi source |
+| `d.volley.second_bounce` | volley | Second bounce before the glass | النطة الثانية قبل الزجاج | single source |
 | `d.match.volley_wall` | volley | Short volleys on the wall | فولي قصير على الجدار | multi source |
 | `d.volley.split` | volley | Split and go | نط وتحرك | research and coach |
+| `d.volley.straight_glass` | volley | Ten volleys, one focus | عشر فولي وتركيز واحد | single source |
 | `d.volley.three_and_line` | volley | Three cross, then line | ثلاث كروس وبعدها الخط | multi source |
 | `d.volley.setups` | volley | Three set-ups before you finish | ثلاث تجهيزات قبل ما تنهيها | multi source |
 | `d.volley.no_glass` | volley | Volley before their glass | فولي ما يوصل زجاجهم | single source |
