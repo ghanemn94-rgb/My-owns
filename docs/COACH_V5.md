@@ -7,7 +7,7 @@ Written 2026-12-30. Every line says what was really run. "Seen" means looked at 
 | Part | Status | Proof |
 |---|---|---|
 | Voice providers, choice page (`/voices`), choice saved without code | Implemented and tested | `tests/test_voices.py`, opened in a browser |
-| Nine Arabic voices, same script and shot names | Generated for real | Files in the project folder. Nobody has judged the dialect yet |
+| Nine Arabic voices, same script and shot names | Generated for real | The owner chose `coach-d` on 2026-12-30 and approved its fixed pronunciation sample. It is the default |
 | Azure, ElevenLabs, OpenAI voices | Written from their documentation, **never run** | No keys. Waiting on the owner |
 | Film sound: −16 LUFS, peak under −1.5 dBTP, court sound goes down under speech | Implemented and tested | Measured with `padel/clip/sound.py: loud()` |
 | 3D coach: body, cloth, racket, cap | Prototype, outside the app. Seen front, side, back | `coach-v5.glb` opens with five named movements |
@@ -25,6 +25,14 @@ Written 2026-12-30. Every line says what was really run. "Seen" means looked at 
 | Stiff movement | Hips too low the whole time, trunk too upright | Hips raised and lean increased, using ranges read from a real player in a licensed clip |
 | Racket | Closed throat and a plain rim | 45.5 cm, open throat, frame and bumper, grip tape, contact point on the face |
 | Basic graphics | Thin lines on top of the players | Shapes lie on the court, under the feet, fixed colour meaning |
+
+## Second pass, 2026-12-30 (`smash-v5b.mp4`)
+
+- Voice `coach-d`. English shot names are written in Latin letters for the voice only.
+- Light placed so the coach's shadow falls like the real player's. More folds in the cloth. The coach goes through the same 1280×720 picture, softness and grain as the footage.
+- Footprints: white edge, bigger, old ones fade.
+- Movement, from notes taken while watching a published match (principles only, no player's motion copied): feet planted earlier before contact, free hand opens back, on the toes when ready, recovery starts sooner. Still procedural and not checked by a coach.
+- Small holes where the shorts showed through the shirt are painted over after drawing (`specks.py`).
 
 ## Colours in the film
 
@@ -77,7 +85,9 @@ DeepMotion, Rokoko, Move AI, BlenderKit and Sketchfab terms were not read in ful
 | Putting the film together | Not measured apart | 97 s for one shape |
 | Paid services | 0 | 0 |
 
-About 40 minutes for one film. Too slow for the app without a graphics card.
+Second pass: drawing 2582 s for 131 pictures, about 20 s a picture. Voice about 5 minutes for three takes of five lines. One film shape about 2 minutes.
+
+About 40 to 55 minutes for one film. Too slow for the app without a graphics card.
 
 Estimates in USD and SAR (3.75). The machine price is an assumption, 0.20 USD an hour for four cores. It was not checked with any host.
 
