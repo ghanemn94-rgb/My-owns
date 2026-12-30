@@ -15,7 +15,7 @@ from padel.library.quality import report  # noqa: E402
 from padel.library.store import Store  # noqa: E402
 
 OUT = ROOT / "docs" / "data"
-NAME = dict(technique="Techniques", mistake="Mistakes", cause="Root causes", correction="Corrections", drill="Drills", scenario="Tactical scenarios", metric="Metrics", study="Studies", video="Video links", plan="Session and plan templates", dataset="Datasets assessed")
+NAME = dict(technique="Techniques", mistake="Mistakes", cause="Root causes", correction="Corrections", drill="Drills", scenario="Tactical scenarios", metric="Metrics", study="Studies", video="Video links", plan="Session and plan templates", dataset="Datasets assessed", rule="Official rules", term="Shot names (Arabic, English, Spanish)", movement="Movements", indicator="Technique signs", action="Playing options", choice="Shot choice rules", zone="Court zones", phase="Shot phases")
 SURE = dict(study="read in full", video="none watched", cause="not counted by source", drill="two or more publishers agree")
 HEAD = "Built by `tools/library_docs.py` from the content files. Do not edit by hand.\n\n"
 
@@ -31,6 +31,7 @@ def main() -> None:
     ok = sum(u == 200 for u in urls)
     doi = sum(u in (301, 302, 303, 307, 308) for u in urls)
     ti = sum(x["kind"] == "video" and x["body"]["matched_by"] == "title" for x in b.items.values())
+    op = sum(x["kind"] == "video" and x["body"]["opened"] != "no" for x in b.items.values())
     ids = lambda L: ", ".join(f"`{x}`" for x in L) or "none"
 
     m = "\n".join(f"| {NAME[i]} | {x['target'] or '–'} | {x['n']} | {x['sourced'] if i not in ('cause', 'video', 'metric', 'plan', 'dataset') else '–'} | {x['reviewed']} | {max(0, x['target'] - x['n']) if x['target'] else '–'} |" for i, x in k.items())
@@ -43,7 +44,7 @@ def main() -> None:
 
 - For studies, the fourth column counts papers read in full. The rest were read as abstracts.
 - "Reviewed by a person" is 0 because no coach has reviewed anything. The owner chose this.
-- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for {ti}). **None was watched**, so they are not evidence for any item.
+- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for {ti}). {op} were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish.** Where an item cites a video, it rests on what the coach says in the captions.
 - The targets were not filled with reworded copies. What is short stays short.
 
 ## By technique
@@ -73,12 +74,11 @@ def main() -> None:
 | Article and study links | {len(urls)} tried, {ok} pages answered 200, {doi} study DOIs are registered and forward to the publisher, {sum((u or 0) >= 400 for u in urls)} refuse automated reading, {sum(not u for u in urls)} not reachable (`url_check.json`) |
 | Video links | {k['video']['n']} answered YouTube's public embed check on 2026-12-29 |
 
-The near-duplicate pair comes from the older knowledge base and was left as it is.
 The same report, live, is at `/admin/kb`.
 """, encoding="utf-8")
 
     parts = []
-    for kind in ("technique", "mistake", "cause", "scenario", "drill"):
+    for kind in ("technique", "movement", "mistake", "cause", "scenario", "action", "choice", "rule", "term", "indicator", "drill"):
         L = sorted((x for x in b.items.values() if x["kind"] == kind), key=lambda x: (x["category"], x["name"]["en"]))
         parts.append(f"## {NAME[kind]} ({len(L)})\n\n| Id | Group | English | Arabic | Evidence |\n|---|---|---|---|---|\n" + "\n".join(f"| `{x['id'][4:]}` | {x['category']} | {x['name']['en']} | {x['name']['ar']} | {x['evidence'].replace('_', ' ')} |" for x in L))
     (OUT / "PADEL_KNOWLEDGE_BASE.md").write_text(f"""# Padel knowledge base
@@ -86,7 +86,7 @@ The same report, live, is at `/admin/kb`.
 {HEAD}An index. Full text, sources and links are in `library.json`, and in the app at `/library`. Every id starts with `gkb.`.
 Every mistake has one correction with the same name (`gkb.m.…` and `gkb.c.…`).
 
-Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. Nothing here was approved by a coach.
+Evidence: **multi source** means two or more independent publishers say it. **single source** means one does. **conflicting** means they disagree. **official full** means the 2026 FIP text was read in full and the rule is in our words. **official older** means it was only found in an older edition. Nothing here was approved by a coach.
 
 {chr(10).join(p + chr(10) for p in parts)}""", encoding="utf-8")
 

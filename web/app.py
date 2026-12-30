@@ -28,6 +28,7 @@ from padel.coach.progress import before_after, closer
 from padel.coach.schema import BETTERS, CAUSES
 from padel.court import EDGES, LINES, POINT_LABELS, POINTS, Court, fit
 from padel.db import DB
+from padel.library.decide import Rules
 from padel.library.store import Store
 from padel.metrics import METRICS
 from padel.profile import MATCH_QUESTIONS, PLAYER_QUESTIONS, MatchContext, Profile
@@ -36,7 +37,7 @@ from padel.shots import LABELS
 from padel.storage import MatchFiles
 from padel.view import COURT_SURE, GRADES, MIN_MATCH_S, auto_conf, check_court, grade
 
-from . import accounts, auth, clip_pages, i18n, library_pages, voice_pages, md
+from . import accounts, auth, clip_pages, engine_pages, i18n, library_pages, voice_pages, md
 from .clip_pages import GONE
 from .jobs import MAX_BYTES, Worker, check_space, drive_id
 
@@ -600,7 +601,10 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
 
     clip_pages.add(app, clip_pages.Kit(db, worker, me, page, need, person, app.state))
     voice_pages.add(app, page, many_users)
-    library_pages.add(app, lib, page, person, lambda pid: db.matches(me(), pid, "clip"), many_users)
+    rules = Rules(lib)
+    app.state.rules = rules
+    library_pages.add(app, lib, page, person, lambda pid: db.matches(me(), pid, "clip"), many_users, rules)
+    engine_pages.add(app, lib, rules, person, lambda pid: db.matches(me(), pid, "clip"), library_pages.weak_of)
     return app
 
 

@@ -1,0 +1,159 @@
+# مراحل أي ضربة بالترتيب (14). هذي العامة، وتفاصيل كل ضربة في techniques.txt وkb.json. field: الحقول اللي تنقرا من الضربة نفسها.
+# method: كيف نقيسها، من methods.txt. moves: الحركة العامة لها. ما فيه زوايا مطلوبة، لأن ما لقينا مصدر يثبت رقم واحد لكل الناس.
+
+@@ start
+name: Starting position | مكان البداية
+order: 1
+goal: Stand where you can cover the most likely ball. | توقف في مكان يغطي أقرب كورة ممكنة.
+joints: Feet, knees, racket hand | رجولك، ركبك، يد المضرب
+see: Weight forward, racket in front. | وزنك لقدام والمضرب قدامك.
+cue: Toes and racket up | مقدمة رجلك والمضرب فوق
+field: grip
+method: place
+moves: ready
+src: pg:ready-position-and-split-step-for-early-preparation, tps:ready-position-at-net
+
+@@ recognition
+name: Seeing the shot | قراءة الضربة
+order: 2
+goal: Know which shot is coming from the opponent's body and racket. | تعرف وش جاي من جسم الخصم ومضربه.
+joints: Eyes and head | عيونك وراسك
+see: Your head is towards the hitter before they hit. The camera cannot see what you noticed. | راسك لجهة اللي يضرب قبل ضربته. والكاميرا ما تعرف وش لاحظت.
+cue: Watch the racket, not the ball in the air | شف المضرب مو الكورة في الهوا
+method: hidden
+src: pg:anticipating-opponent-smashes-through-body-cues, pg:corner-defense-anticipation-and-footwork
+
+@@ anticipation
+name: Anticipation | التوقع
+order: 3
+goal: Be on your way early because you read it, not because you are fast. | تبدأ بدري لأنك قريتها، مو لأنك أسرع.
+joints: Eyes, first foot | عيونك وأول رجل
+see: You start before the ball crosses the net. | تبدأ قبل ما تعدي الكورة الشبكة.
+cue: Where will it be? | وين بتصير؟
+method: split_time
+moves: reaction
+src: pg:anticipating-opponent-smashes-through-body-cues, pg:corner-defense-anticipation-and-footwork
+
+@@ split
+name: Split step | خطوة الاستعداد
+order: 4
+goal: Start on time in any direction. | تبدأ في وقتك لأي جهة.
+joints: Feet, ankles, knees | رجولك، كواحلك، ركبك
+see: Both feet land as the opponent hits. | رجولك تنزل وقت ضربة الخصم.
+cue: Land as they hit | انزل وقت ضربتهم
+method: split_time
+moves: split
+src: pg:ready-position-and-split-step-for-early-preparation, tps:how-to-move-your-feet
+
+@@ first_move
+name: First movement | أول حركة
+order: 5
+goal: Go to where the ball will be. | تروح للمكان اللي بتصير فيه الكورة.
+joints: Outside foot, hips, shoulders | الرجل البعيدة، حوضك، كتوفك
+see: The first step is towards the ball's path. | أول خطوة لجهة طريق الكورة.
+cue: Diagonal first | أول خطوة مايلة
+method: foot_speed
+moves: reaction, shuffle, crossover
+src: pg:defensive-footwork-diagonal-steps-and-adjustments, pk:padel-footwork
+
+@@ adjust
+name: Adjustment steps | خطوات التعديل
+order: 6
+goal: Arrive balanced at the right distance. | توصل متوازن وبمسافة صح.
+joints: Feet | رجولك
+see: Several small steps, then still. | خطوات صغيرة وبعدها تثبت.
+cue: Small steps, then still | خطوات صغيرة وبعدها اثبت
+field: feet
+method: steps
+moves: adjust
+src: pg:footwork-and-movement-dynamic-adjustment-steps, pk:padel-footwork
+
+@@ preparation
+name: Preparation | التجهيز
+order: 7
+goal: Racket and body ready before the ball arrives. | المضرب والجسم جاهزين قبل وصول الكورة.
+joints: Shoulders, racket hand, free hand | كتوفك، يد المضرب، اليد الحرة
+see: Shoulders turned and the racket already back. | كتوفك ملفوفة والمضرب جاهز.
+cue: Turn first | لف أول
+field: prep, preparation
+method: shoulders
+src: pg:ready-position-and-split-step-for-early-preparation
+
+@@ loading
+name: Loading | التحميل
+order: 8
+goal: Put your weight where it can push from. | تحط وزنك في مكان يدفعك.
+joints: Back leg, hips | الرجل الورا، حوضك
+see: The back knee is bent before the swing. How hard you push cannot be seen. | الركبة الورا مثنية قبل الحركة. وقوة الدفعة ما تبان.
+cue: Sit into the back leg | اجلس على الرجل الورا
+field: body
+method: knees
+moves: weight
+src: pg:footwork-and-movement-dynamic-adjustment-steps, pg:backhand-footwork-and-positioning-for-defensive-depth
+
+@@ acceleration
+name: Racket to the ball | المضرب للكورة
+order: 9
+goal: Bring the racket to the ball in one smooth move. | توصل المضرب للكورة بحركة وحدة.
+joints: Shoulders, arm, racket | كتوفك، ذراعك، المضرب
+see: The body starts and the arm follows. | جسمك يبدأ وذراعك تتبعه.
+cue: Body, then arm | جسمك وبعدها ذراعك
+field: racket
+method: hand_path
+src: pg:back-wall-technique-the-matador-method, tps:the-padel-backhand
+
+@@ contact
+name: Contact | لحظة الضربة
+order: 10
+goal: Meet the ball at a point you can repeat. | تضرب الكورة في مكان تقدر تعيده.
+joints: Racket hand, wrist, feet | يد المضرب، معصمك، رجولك
+see: The ball is in front and the feet are still. | الكورة قدامك ورجولك ثابتة.
+cue: In front | قدامك
+field: contact
+method: front_contact
+src: pg:back-wall-technique-the-matador-method, pg:footwork-techniques-for-volleys-and-movement
+
+@@ follow
+name: Follow-through | النهاية
+order: 11
+goal: Finish towards the target. | تكمل بالمضرب لجهة الهدف.
+joints: Racket arm, shoulders | ذراع المضرب، كتوفك
+see: The hand keeps going after the ball leaves. | اليد تكمل بعد ما تروح الكورة.
+cue: Finish to the target | كمّل للهدف
+field: follow, follow_through
+method: hand_path
+src: pg:back-wall-technique-the-matador-method
+
+@@ deceleration
+name: Slowing down | التوقف بعد الضربة
+order: 12
+goal: Stop in balance so the next step is free. | توقف متوازن عشان خطوتك الجاية جاهزة.
+joints: Front leg, trunk | الرجل القدام، جذعك
+see: You could hold the finish for a moment. | تقدر تثبت على النهاية لحظة.
+cue: Hold it | اثبت لحظة
+method: balance
+moves: landing
+src: pk:padel-footwork, pg:vibora-footwork-jumping-and-weight-transfer
+
+@@ recovery
+name: Recovery | الرجوع لمكانك
+order: 13
+goal: Be in place before they hit. | تكون في مكانك قبل ضربتهم.
+joints: Feet, hips | رجولك، حوضك
+see: You are moving while your ball travels. | تتحرك وكورتك في الطريق.
+cue: Move, then watch | تحرك وبعدها شوف
+field: recover, recovery
+method: foot_speed
+moves: recover_back, recover_net
+src: pk:padel-footwork, pu:technique/padel-footwork, pg:double-glass-and-bandeja-tactical-positioning
+
+@@ ready
+name: Ready again | جاهز من جديد
+order: 14
+goal: Start the next ball from zero. | تبدأ الكورة الجاية من الصفر.
+joints: Racket hand, knees | يد المضرب، ركبك
+see: The racket is up again before their contact. | المضرب فوق قبل ضربتهم.
+cue: Racket up | ارفع المضرب
+method: wrist_height
+moves: ready, with_partner
+src: tps:ready-position-at-net, pg:ready-position-and-split-step-for-early-preparation

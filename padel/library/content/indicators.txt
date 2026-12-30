@@ -1,0 +1,210 @@
+# علامات زيادة على اللي مكتوب في كل ضربة. clip: اسم الفحص في padel/clip/measure.py أو القياس في flight وsteps. of: الضربة. see: وش تشوف لما تكون صح.
+
+@@ clip.side_on
+name: Side-on before an overhead | على الجنب قبل الضربة العالية
+of: flat_smash, kick_smash, bandeja, vibora
+method: shoulders
+clip: not_side_on
+see: Your shoulders are turned before contact. | كتوفك ملفوفة قبل الضربة.
+phase: preparation
+
+@@ clip.free_hand
+name: Free hand up | اليد الحرة مرفوعة
+of: flat_smash, kick_smash, bandeja, vibora
+method: free_hand
+clip: no_free_hand
+see: The free hand is above the shoulder as you prepare. | اليد الحرة فوق الكتف وأنت تجهز.
+phase: preparation
+
+@@ clip.racket_early
+name: Racket hand up early | يد المضرب فوق بدري
+of: flat_smash, kick_smash, bandeja
+method: wrist_height
+clip: late_racket
+see: The hand is at shoulder height about a third of a second before contact. | اليد عند مستوى الكتف قبل الضربة بثلث ثانية تقريباً.
+phase: preparation
+
+@@ clip.not_back
+name: Not falling back at contact | ما ترجع لورا وقت الضربة
+of: flat_smash, kick_smash, bandeja, vibora
+method: foot_speed
+clip: moving_back
+see: The feet are not travelling back as you hit. | رجولك ما ترجع لورا وأنت تضرب.
+phase: contact
+
+@@ clip.high_contact
+name: Full reach on a smash | تمدد كامل في السماش
+of: flat_smash
+method: wrist_height
+clip: low_contact
+see: The hand is clearly above the head. | اليد فوق الراس بوضوح.
+phase: contact
+
+@@ clip.over_you
+name: Ball above you on a smash | الكورة فوقك في السماش
+of: flat_smash
+method: front_contact
+clip: wide_contact
+see: The ball is above you, not far to the side. | الكورة فوقك مو بعيدة على الجنب.
+phase: contact
+
+@@ clip.touch
+name: The racket meets the ball | المضرب يلمس الكورة
+of: flat_smash
+method: judgement
+clip: missed_ball
+see: The ball changes direction at your hand. | الكورة تغير اتجاهها عند يدك.
+phase: contact
+
+@@ clip.two_feet
+name: Two feet after the smash | رجلين على الأرض بعد السماش
+of: flat_smash, kick_smash
+method: balance
+clip: one_leg
+see: You land and stand on both feet. | تنزل وتثبت على الرجلين.
+phase: deceleration
+
+@@ clip.balance
+name: Balanced finish | نهاية متوازنة
+of: flat_smash, bandeja
+method: balance
+clip: off_balance
+see: Your body is close to upright after the shot. | جسمك قريب من المستقيم بعد الضربة.
+phase: deceleration
+
+@@ clip.chest_closed
+name: Chest closed on the vibora | صدرك مقفل في الفيبورا
+of: vibora
+method: shoulders
+clip: chest_open
+see: The chest still faces the side at contact. | صدرك لجهة الجنب وقت الضربة.
+phase: contact
+
+@@ clip.beside_head
+name: Contact beside the head | الضربة جنب الراس
+of: bandeja, vibora
+method: wrist_height
+clip: above_head
+see: Contact is to the side, not on top of your head. | الضربة على جنبك مو فوق راسك.
+phase: contact
+
+@@ clip.elbow
+name: Elbow up on the bandeja | الكوع مرفوع في البانديخا
+of: bandeja
+method: elbow
+clip: low_elbow
+see: The elbow is near shoulder height. | كوعك قريب من مستوى الكتف.
+phase: contact
+
+@@ clip.ready_hand
+name: Hand up before a volley | يدك فوق قبل الفولي
+of: forehand_volley, backhand_volley, block_volley
+method: wrist_height
+clip: hand_low_ready
+see: The hand is above the hip before the ball comes. | اليد فوق الحوض قبل ما تجي الكورة.
+phase: preparation
+
+@@ clip.short_back
+name: Short volley preparation | سحبة قصيرة في الفولي
+of: forehand_volley, backhand_volley, block_volley
+method: swing_size
+clip: high_backswing
+see: The hand does not go up behind the shoulder. | اليد ما تطلع ورا الكتف.
+phase: preparation
+
+@@ clip.back_to_net
+name: Moving in after a bandeja | تتقدم بعد البانديخا
+of: bandeja
+method: foot_speed
+clip: no_recovery
+see: You move towards the net after contact. | تتحرك للشبكة بعد الضربة.
+phase: recovery
+
+@@ clip.split
+name: Hop with their contact | النطة مع ضربتهم
+of: split_step, return
+method: split_time
+clip: split
+see: You land as the opponent hits. | تنزل وقت ضربة الخصم.
+phase: split
+
+@@ clip.calm_feet
+name: Feet calm as they hit | رجولك هادية وقت ضربتهم
+of: split_step, net_position
+method: foot_speed
+clip: stop
+see: You are not still running when they hit. | مو جالس تركض وقت ضربتهم.
+phase: split
+
+@@ clip.steps
+name: More than one step to the ball | أكثر من خطوة للكورة
+of: footwork
+method: steps
+clip: steps
+see: You take several steps, not one long reach. | تاخذ أكثر من خطوة، مو مدة وحدة طويلة.
+phase: adjust
+
+@@ clip.reach
+name: Ball at a comfortable distance | الكورة على مسافة مريحة
+of: footwork
+method: place
+clip: wide
+see: Your feet are close enough that you do not lean. | رجولك قريبة وما تضطر تميل.
+phase: adjust
+
+@@ clip.time
+name: Time you had | الوقت اللي كان عندك
+of: footwork, split_step
+method: split_time
+clip: have
+see: Seconds from their hit to yours. It has no right or wrong. | الثواني من ضربتهم لضربتك. ما فيها صح أو غلط.
+phase: recognition
+
+@@ no.grip_pressure
+name: How tight you hold the racket | قوة مسكتك للمضرب
+method: hidden
+of: backhand_volley, drop_volley
+see: Only you can feel it. | ما يحس فيها إلا أنت.
+phase: contact
+
+@@ no.effort
+name: How hard your muscles work | شغل عضلاتك
+method: hidden
+of: flat_smash
+see: Needs a sensor. | تحتاج حساس.
+phase: acceleration
+
+@@ no.grf
+name: Push from the ground | دفعة الأرض
+method: hidden
+of: kick_smash, vibora
+see: Needs a force plate. | تحتاج منصة قياس.
+phase: loading
+
+@@ no.spin
+name: Exact spin of the ball | لفة الكورة بالضبط
+method: hidden
+of: kick_smash, slice_serve, vibora, rulo
+see: Not visible at phone frame rates. | ما تبان بسرعة تصوير الجوال.
+phase: contact
+
+@@ no.face
+name: Exact racket face angle | زاوية وجه المضرب بالضبط
+method: hidden
+of: bandeja, chiquita, forehand_lob, backhand_lob
+see: The racket is too small and fast in a normal clip. | المضرب صغير وسريع في المقطع العادي.
+phase: contact
+
+@@ no.intent
+name: What you meant to do | وش كنت تقصد
+method: hidden
+of: chiquita, attacking_lob
+see: The app can only ask you. | التطبيق ما يعرفها إلا إذا سألك.
+phase: recognition
+
+@@ no.grip_type
+name: Which grip you use | نوع مسكتك
+method: judgement
+of: flat_smash, forehand_volley, backhand_volley, bandeja
+see: Sometimes clear in a close photo, not in a court clip. | ممكن تبان في صورة قريبة، مو في مقطع من بعيد.
+phase: start

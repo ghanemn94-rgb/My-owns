@@ -7,13 +7,13 @@ from __future__ import annotations
 
 from .. import knowledge as K
 from ..training import LEVEL, level
-from .search import shots, words
+from .search import LAW, shots, words
 from .store import EVIDENCE, Store
 
 MOST = 5200      # حرف. تقريباً 1300 وحدة، عشان السؤال ما يغلى
 TAG = {
     "research_and_coach": "research and coaches", "multi_source": "two or more coaches agree", "single_source": "one coach only", "conflicting": "sources disagree", "adapted": "adapted by the app",
-    "app_design": "app suggestion, no source", "ai_linked": "possible cause, not confirmed", "study_full": "study", "study_data": "counted by the app from open data", "study_abstract": "study, abstract only", "admin": "added by the app owner", "title_match": "not verified", "summary_match": "written summary read, not watched",
+    "app_design": "app suggestion, no source", "ai_linked": "possible cause, not confirmed", "study_full": "study", "study_data": "counted by the app from open data", "study_abstract": "study, abstract only", "admin": "added by the app owner", "title_match": "not verified", "captions_read": "captions read, not watched in full", "official_full": "official FIP rules of 2026, read in full", "official_excerpt": "official FIP rules, read in excerpts", "official_older": "older edition of the official rules, may have changed", "summary_match": "written summary read, not watched",
 }
 HOME = ("home", "glass")
 
@@ -102,7 +102,15 @@ def packet(store: Store, q: str, profile: dict, weak: list[str] = (), back: list
                 break
     for i in tech[:1] or [x["id"] for x in T[:1]]:
         for v in store.near(i, "shown_in", limit=2):
-            say(v, f"video to watch, by {v['body']['creator']}, matched by {'its title' if v['body'].get('matched_by') == 'title' else 'a written summary'} and not watched by us: {v['name']['en']}")
+            say(v, f"video to watch, by {v['body']['creator']}, matched by {'its title' if v['body'].get('matched_by') == 'title' else 'a written summary'} and not watched by us in full: {v['name']['en']}")
+    if LAW & set(ws):      # سؤال عن القانون: النص الرسمي أول، ومنفصل عن نصيحة اللعب
+        for x in [x for x in store.search(q, ("rule",), 4) if x["match"] >= 2][:2]:
+            b = x["body"]
+            say(x, f"official rule '{e(x['name'])}' ({b['scope']}, {b['edition']}; article: {b['ref']}): {e(b['text'])}")
+    if not LAW & set(ws):
+        for x in [x for x in store.search(q, ("choice", "movement"), 6) if x["match"] >= 2 and x["match"] >= len(ws) / 2][:2]:
+            b = x["body"]
+            say(x, f"shot choice rule '{e(x['name'])}': {e(b['why'])} Unless: {e(b['unless'])}" if x["kind"] == "choice" else f"movement '{e(x['name'])}': {e(b['goal'])} {' '.join(map(e, b['seq']))} Cue: {e(b['cue'])}")
     if not L:
         return "", {}, "general"
     kind = "mistake" if errs and (seen or not T) else "shot"

@@ -1,0 +1,345 @@
+# الضربات اللي يقدر يختارها المحرك، ووش تحتاج كل وحدة. الشروط من وصف الضربة في المكتبة (use وavoid)، والمحرك يرفض اللي ما تنطبق.
+# الحقول: phase المرحلة. bounced نطت الكورة؟ height ارتفاعها وقت ضربتك (low تحت الشبكة، mid، high فوق الكتف، over فوق الراس). me مكانك. time وقتك. balance توازنك. glass هل لمست الزجاج قبلك.
+# risk: من عندنا (low, medium, high) بالمقارنة بين الضربات، مو نسبة. net: keeps تبقى عند الشبكة، gives تعطيك فرصة تتقدم، none.
+# hurts: مناطق الجسم اللي تتعب مع الضربة. تنبيه منا عشان الإصابات، مو نصيحة طبية.
+# uses: الضربات. moves: الحركات اللي تحتاجها. aim: الهدف. after: وش تسوي بعدها.
+
+@@ volley_deep
+name: Deep volley | فولي عميق
+box: phase=rally, bounced=no, height=mid/high, me=net/mid, balance=set/moving
+risk: low
+net: keeps
+uses: forehand_volley, backhand_volley
+moves: split, shuffle
+goal: Keep them at the back. | تخليهم ورا.
+aim: Deep, towards the back corner or the middle. | عميق للزاوية الخلفية أو النص.
+after: Stay level with your partner and split step. | ابق بمستوى خويك وخذ خطوة استعداد.
+
+@@ volley_low
+name: Low volley, soft and deep | فولي واطي هادي
+box: phase=rally, bounced=no, height=low, me=net/mid, balance=set/moving/stretched
+risk: medium
+net: keeps
+uses: low_volley
+moves: split, adjust
+goal: Get out of trouble without giving a high ball. | تطلع من المشكلة بدون ما تعطيهم كورة عالية.
+aim: Low through the middle, or deep and slow. | واطي على النص، أو عميق وهادي.
+after: Racket up. Expect a ball at your feet or a lob. | ارفع المضرب، وتوقع كورة على رجولك أو لوب.
+
+@@ volley_block
+name: Block volley | صدة فولي
+box: phase=rally, bounced=no, height=low/mid/high, me=net/mid, balance=set/moving/stretched
+risk: low
+net: keeps
+uses: block_volley
+moves: ready, split
+goal: Send a fast ball back using its own pace. | ترجع كورة سريعة بسرعتها هي.
+aim: Deep or through the middle. | عميق أو على النص.
+after: Get your racket up again at once. | ارفع مضربك على طول.
+
+@@ volley_attack
+hurts: elbow
+name: Attacking volley | فولي هجومي
+box: phase=rally, bounced=no, height=high, me=net, balance=set, time=enough
+risk: medium
+net: keeps
+uses: aggressive_volley, high_volley
+moves: forward, weight
+goal: Take away their time. | تاخذ وقتهم.
+aim: Down to the middle, the feet or the side fence. | لتحت على النص أو الرجول أو السياج.
+after: Close the net and stay ready. It can still come back. | قرب من الشبكة وابق جاهز، ممكن ترجع.
+
+@@ volley_drop
+name: Drop volley | فولي دروب
+box: phase=rally, bounced=no, height=mid/high, me=net, balance=set, time=enough
+risk: high
+net: keeps
+uses: drop_volley
+moves: split, adjust
+goal: Win the space in front of them. | تكسب الفراغ اللي قدامهم.
+aim: Short, near the side fence. | قصير وقريب من السياج.
+after: Move up to cover a short reply. | تقدم وغطّ الرد القصير.
+
+@@ bandeja
+hurts: shoulder, elbow
+name: Bandeja | بانديخا
+box: phase=rally, bounced=no, height=over, me=net/mid, balance=set/moving
+risk: low
+net: keeps
+uses: bandeja
+moves: retreat_overhead, recover_net
+goal: Answer the lob and keep the net. | ترد على اللوب وتحفظ الشبكة.
+aim: Deep, near the back corner. | عميق قريب من الزاوية الخلفية.
+after: Walk back in, level with your partner. | ارجع للشبكة بمستوى خويك.
+
+@@ vibora
+hurts: shoulder, elbow, back
+name: Vibora | فيبورا
+box: phase=rally, bounced=no, height=over, me=net/mid, balance=set, time=enough
+risk: medium
+net: keeps
+uses: vibora
+moves: retreat_overhead, landing, recover_net
+goal: Press harder than a bandeja. | تضغط أكثر من البانديخا.
+aim: Into the corner so it stays low after the glass. | للزاوية عشان تبقى واطية بعد الزجاج.
+after: Move in quickly. The reply comes sooner. | تقدم بسرعة، لأن الرد يجي أسرع.
+
+@@ smash_flat
+hurts: shoulder, elbow, back
+name: Placed smash | سماش موجّه
+box: phase=rally, bounced=no, height=over, me=net, balance=set, time=enough, depth=short/mid
+risk: medium
+net: keeps
+uses: controlled_smash, flat_smash
+moves: retreat_overhead, landing
+goal: Hurt them without giving a high ball off the glass. | تأذيهم بدون ما ترجع الكورة عالية من الزجاج.
+aim: The side fence or the feet, not flat into the middle of the back glass. | السياج الجانبي أو الرجول، مو مسطحة في نص الزجاج الخلفي.
+after: Go back to your place. It may come back. | ارجع لمكانك، ممكن ترجع.
+
+@@ smash_out
+hurts: shoulder, elbow, back
+name: Kick smash to send it out | كيك سماش عشان تطلع برا
+box: phase=rally, bounced=no, height=over, me=net, balance=set, time=enough, depth=short
+risk: high
+net: keeps
+uses: kick_smash, smash_x3
+moves: retreat_overhead, landing
+goal: Make the ball leave over the side. | تخلي الكورة تطلع من فوق الجنب.
+aim: Towards the side, with topspin. | لجهة الجنب ومعها توب سبن.
+after: Get ready for a player who runs out to save it. | استعد للاعب يطلع ينقذها.
+
+@@ gancho
+hurts: shoulder, back
+name: Gancho | قانتشو
+box: phase=rally, bounced=no, height=over, me=net/mid, side=bh/body, balance=set/moving
+risk: medium
+net: keeps
+uses: gancho
+moves: retreat_overhead, recover_net
+goal: Keep the net when the lob goes over your other shoulder. | تحفظ الشبكة لما يروح اللوب فوق كتفك الثاني.
+aim: Deep and controlled. | عميق وبتحكم.
+after: Return to your side. | ارجع لجهتك.
+
+@@ rulo
+hurts: shoulder, elbow
+name: Rulo | رولو
+box: phase=rally, bounced=no, height=over, me=net/mid, balance=set, time=enough
+risk: high
+net: keeps
+uses: rulo
+moves: retreat_overhead, recover_net
+goal: Slow spin towards the side fence. | لف هادي لجهة السياج الجانبي.
+aim: The side fence, after a deep bounce. | السياج الجانبي بعد نزول عميق.
+after: Hold the net. | ابق على الشبكة.
+
+@@ leave_glass
+name: Let it pass and play it off the glass | خلها للزجاج
+box: phase=rally, bounced=no, height=high/over, me=net/mid/back, depth=deep, glass_ok=yes
+risk: low
+net: none
+uses: back_glass
+moves: retreat_glass, wall_distance
+goal: Swap a hard overhead for a calm ball after the glass. | تبدل ضربة صعبة من فوق بكورة هادية بعد الزجاج.
+aim: Then lob or play low. | بعدها لوب أو كورة واطية.
+after: Your partner drops back with you. | خويك يرجع معك.
+
+@@ lob_up
+name: Lob and move up | لوب وتقدم
+box: phase=rally, bounced=once, height=low/mid/high, me=back/mid/corner, balance=set/moving, time=enough
+risk: low
+net: gives
+uses: attacking_lob, forehand_lob, backhand_lob
+moves: adjust, net_approach
+goal: Send them back and take the net. | ترجعهم ورا وتاخذ الشبكة.
+aim: High and deep, over the player who is closer to the net. | عالي وعميق، فوق الأقرب للشبكة.
+after: If it is deep, both move up. If it is short, stay back. | إذا عميق تقدموا سوا، وإذا قصير ابقوا ورا.
+
+@@ lob_safe
+name: High defensive lob | لوب دفاعي عالي
+box: phase=rally, bounced=once, height=low/mid/high, me=back/mid/corner, balance=set/moving/stretched
+risk: low
+net: none
+uses: defensive_lob
+moves: adjust, recover_back
+goal: Buy time. | تكسب وقت.
+aim: High to the middle or cross-court. | عالي على النص أو قطري.
+after: Get back to your place first. | ارجع لمكانك أول.
+
+@@ chiquita
+name: Chiquita | تشيكيتا
+box: phase=rally, bounced=once, height=low/mid, me=back/mid/corner, balance=set/moving
+risk: medium
+net: gives
+uses: chiquita
+moves: adjust, net_approach
+goal: Make a net player hit upwards. | تجبر لاعب الشبكة يضرب لفوق.
+aim: Slow, at the feet or through the middle. | هادية، على الرجول أو النص.
+after: Tell your partner, move up, stop as they hit. | قل لخويك، تقدم، واثبت وقت ضربتهم.
+
+@@ drive_middle
+name: Firm ball through the middle | كورة ثابتة على النص
+box: phase=rally, bounced=once, height=mid/high, me=back/mid, balance=set
+risk: medium
+net: none
+uses: flat_groundstroke, forehand, backhand
+moves: adjust, weight
+goal: Use the gap between them. | تستفيد من الفراغ بينهم.
+aim: Low between the two. | واطية بين الاثنين.
+after: Be ready for a fast volley. | استعد لفولي سريع.
+
+@@ drive_deep
+name: Deep controlled ball | كورة عميقة بتحكم
+box: phase=rally, bounced=once, height=low/mid/high, me=back/mid/corner, balance=set/moving
+risk: low
+net: gives
+uses: forehand, backhand, defensive_forehand, defensive_backhand
+moves: adjust, recover_back
+goal: Keep them back when nobody is at the net. | تخليهم ورا إذا ما فيه أحد عند الشبكة.
+aim: Deep cross-court. | عميق قطري.
+after: Go up together if it lands deep. | تقدموا سوا إذا نزلت عميقة.
+
+@@ drive_body
+name: Ball at the body | كورة على الجسم
+box: phase=rally, bounced=once, height=mid/high, me=back/mid, balance=set, time=enough
+risk: high
+net: none
+uses: flat_groundstroke, counterattack
+moves: adjust, weight
+goal: Limit the swing of a player who is very close. | تضيق حركة لاعب قريب مرة.
+aim: At the racket-side hip. | على حوضه من جهة مضربه.
+after: Expect a block back. | توقع صدة ترجع لك.
+
+@@ bajada
+hurts: shoulder, back
+name: Bajada | باخادا
+box: phase=rally, bounced=once, height=high/over, me=back/mid, balance=set, time=enough, glass=back
+risk: high
+net: gives
+uses: bajada
+moves: wall_distance, weight
+goal: Attack a high ball off the glass. | تهاجم كورة عالية من الزجاج.
+aim: Down through the middle. | لتحت على النص.
+after: Move in behind it. | تقدم وراها.
+
+@@ contra
+name: Off your own glass | على زجاجك
+box: phase=rally, bounced=once, height=low/mid, me=back/corner, balance=moving/stretched, time=little, glass_near=yes
+risk: high
+net: none
+uses: counter_wall
+moves: emergency, recover_back
+goal: Save a ball that is already past you. | تنقذ كورة عدتك.
+aim: High, so it clears the net. | عالية عشان تعدي الشبكة.
+after: Get back to your place. | ارجع لمكانك.
+
+@@ drop_ground
+name: Drop shot | دروب
+box: phase=rally, bounced=once, height=mid/high, me=mid, balance=set, time=enough
+risk: high
+net: gives
+uses: drop_shot
+moves: forward, adjust
+goal: Win the space at the net when both are deep. | تكسب الفراغ عند الشبكة وهم ورا.
+aim: Short, near the side. | قصيرة وقريبة من الجنب.
+after: Move up at once. | تقدم على طول.
+
+@@ counter_smash
+hurts: knee, ankle
+name: Move in and take the smash after the glass | تقدم وخذ السماش بعد الزجاج
+box: phase=rally, bounced=once, height=mid/high, me=back/mid, glass=back, balance=set/moving, pace=fast
+risk: medium
+net: none
+uses: counterattack
+moves: forward, adjust
+goal: Use the pace of their smash. | تستفيد من قوة السماش حقهم.
+aim: Low at the feet or past them. | واطية على الرجول أو جنبهم.
+after: Keep going forward if they are out of place. | كمّل قدام إذا مكانهم غلط.
+
+@@ play_outside
+hurts: knee, ankle
+name: Leave the court to save it | تطلع برا تنقذها
+box: phase=rally, bounced=once, ball_out=yes, outside_ok=yes
+risk: high
+net: none
+uses: defensive_lob
+moves: emergency
+goal: Keep a ball that went out alive. | تنقذ كورة طلعت برا.
+aim: High, back into their court. | عالية وترجع لملعبهم.
+after: Come back in fast. | ارجع بسرعة.
+
+@@ let_out
+name: Leave it, it is going out | خلها، طالعة برا
+box: phase=rally, bounced=no, landing=out
+risk: medium
+net: none
+uses: partner_sync
+moves: ready
+goal: Win the point without touching it. | تكسب النقطة بدون ما تلمسها.
+aim: None. | بدون هدف.
+after: Call it loud and stay ready. | قلها بصوت عالي وابق جاهز.
+
+@@ return_low
+name: Low return at the server's feet | رد واطي على رجول المرسل
+box: phase=return, bounced=once, height=low/mid, balance=set/moving
+risk: medium
+net: gives
+uses: low_return, chiquita
+moves: split, adjust
+goal: Stop the server from volleying down. | تمنع المرسل من فولي لتحت.
+aim: Slow and cross-court. | هادي وقطري.
+after: Go up only if they lift it. | تقدم بس إذا رفعوها.
+
+@@ return_lob
+name: Lob return | رد بلوب
+box: phase=return, bounced=once, height=low/mid/high, balance=set/moving/stretched
+risk: low
+net: gives
+uses: lob_return
+moves: split, net_approach
+goal: Take the net away from the net player. | تاخذ الشبكة من لاعبهم.
+aim: High and deep over the net player. | عالي وعميق فوق لاعب الشبكة.
+after: If it is deep, both move up. | إذا عميق تقدموا سوا.
+
+@@ return_middle
+name: Safe return through the middle | رد آمن على النص
+box: phase=return, bounced=once, height=low/mid/high, balance=set/moving/stretched
+risk: low
+net: none
+uses: return
+moves: split, adjust
+goal: Start the point without a mistake. | تبدأ النقطة بدون غلط.
+aim: Between the two, below shoulder height. | بين الاثنين وتحت الكتف.
+after: Stay back, level with your partner. | ابق ورا بمستوى خويك.
+
+@@ serve_glass
+name: Serve to the side glass | إرسال للزجاج الجانبي
+box: phase=serve
+risk: medium
+net: gives
+uses: serve, slice_serve
+moves: net_approach
+goal: Make the ball turn away after the glass. | تخلي الكورة تبعد بعد الزجاج.
+aim: Low, near the side glass. | واطي قريب من الزجاج الجانبي.
+after: Walk in and split step before the return. | تقدم وخذ خطوة استعداد قبل الرد.
+
+@@ serve_body
+name: Serve at the body | إرسال على الجسم
+box: phase=serve
+risk: low
+net: gives
+uses: serve
+moves: net_approach
+goal: Take away the receiver's swing. | تضيق حركة المستقبل.
+aim: At the receiver. | على جسم المستقبل.
+after: Walk in and split step before the return. | تقدم وخذ خطوة استعداد قبل الرد.
+
+@@ serve_t
+name: Serve near the middle line | إرسال قريب من خط النص
+box: phase=serve
+risk: low
+net: gives
+uses: serve
+moves: net_approach
+goal: Give the receiver less angle. | تقلل زاوية المستقبل.
+aim: Near the centre line. | قريب من خط النص.
+after: Cover the middle with your partner. | غطوا النص أنت وخويك.

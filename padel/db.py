@@ -32,7 +32,7 @@ CREATE INDEX IF NOT EXISTS match_owner ON match(owner_id, created_at);
 CREATE INDEX IF NOT EXISTS correction_match ON correction(owner_id, match_id);
 """
 
-# كل تحديث يضيف بس، وما يمسح شيء. الرقم المحفوظ في الملف (user_version) يقول وين وصلنا
+# كل تحديث يضيف بس، وما يمسح شيء. الجداول المنتهية بـ _v1 نسخة قبل التوسيع وتبقى. الرقم المحفوظ في الملف (user_version) يقول وين وصلنا
 MIGRATIONS = ["""
 CREATE TABLE IF NOT EXISTS user (
   id TEXT PRIMARY KEY, created_at REAL NOT NULL, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL,
@@ -119,6 +119,47 @@ CREATE TABLE IF NOT EXISTS decision_history (
 );
 CREATE INDEX IF NOT EXISTS movement_player ON movement_history(owner_id, player_id, created_at);
 CREATE INDEX IF NOT EXISTS decision_player ON decision_history(owner_id, player_id, created_at);
+""", """
+CREATE TABLE IF NOT EXISTS kb_kind (kind TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS kb_rel (src_kind TEXT NOT NULL REFERENCES kb_kind(kind), rel TEXT NOT NULL, dst_kind TEXT NOT NULL REFERENCES kb_kind(kind), PRIMARY KEY (src_kind, rel, dst_kind));
+INSERT OR IGNORE INTO kb_kind SELECT DISTINCT kind FROM kb_item;
+INSERT OR IGNORE INTO kb_rel SELECT DISTINCT src_kind, rel, dst_kind FROM kb_link;
+ALTER TABLE kb_item RENAME TO kb_item_v1;
+ALTER TABLE kb_item_source RENAME TO kb_item_source_v1;
+ALTER TABLE kb_link RENAME TO kb_link_v1;
+ALTER TABLE kb_revision RENAME TO kb_revision_v1;
+CREATE TABLE kb_item (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL REFERENCES kb_kind(kind),
+  category TEXT NOT NULL, level TEXT CHECK (level IN ('beginner','intermediate','advanced')),
+  name_ar TEXT NOT NULL, name_en TEXT NOT NULL, body TEXT NOT NULL CHECK (json_valid(body)),
+  evidence TEXT NOT NULL, origin TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, content_hash TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'unreviewed' CHECK (status IN ('draft','unreviewed','coach_reviewed','approved','rejected','deprecated')),
+  reviewer TEXT, reviewed_at REAL, note TEXT NOT NULL DEFAULT '',
+  locked INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
+  created_at REAL NOT NULL, updated_at REAL NOT NULL, UNIQUE (id, kind),
+  CHECK (status NOT IN ('coach_reviewed','approved') OR reviewer IS NOT NULL)
+);
+CREATE TABLE kb_item_source (
+  item_id TEXT NOT NULL REFERENCES kb_item(id) ON DELETE CASCADE, source_id TEXT NOT NULL REFERENCES kb_source(id), PRIMARY KEY (item_id, source_id)
+);
+CREATE TABLE kb_link (
+  src TEXT NOT NULL, src_kind TEXT NOT NULL, rel TEXT NOT NULL, dst TEXT NOT NULL, dst_kind TEXT NOT NULL, origin TEXT NOT NULL DEFAULT 'import',
+  PRIMARY KEY (src, rel, dst), CHECK (src <> dst),
+  FOREIGN KEY (src, src_kind) REFERENCES kb_item(id, kind) ON DELETE CASCADE, FOREIGN KEY (dst, dst_kind) REFERENCES kb_item(id, kind) ON DELETE CASCADE,
+  FOREIGN KEY (src_kind, rel, dst_kind) REFERENCES kb_rel(src_kind, rel, dst_kind)
+);
+CREATE TABLE kb_revision (
+  id TEXT PRIMARY KEY, item_id TEXT NOT NULL REFERENCES kb_item(id) ON DELETE CASCADE, version INTEGER NOT NULL, action TEXT NOT NULL,
+  actor TEXT NOT NULL, before TEXT, created_at REAL NOT NULL
+);
+INSERT INTO kb_item SELECT * FROM kb_item_v1;
+INSERT INTO kb_item_source SELECT * FROM kb_item_source_v1;
+INSERT INTO kb_link SELECT * FROM kb_link_v1;
+INSERT INTO kb_revision SELECT * FROM kb_revision_v1;
+CREATE INDEX kb_item_kind2 ON kb_item(kind, category, status);
+CREATE INDEX kb_link_dst2 ON kb_link(dst, rel);
+CREATE INDEX kb_item_source_src2 ON kb_item_source(source_id);
+CREATE INDEX kb_revision_item2 ON kb_revision(item_id, created_at);
 """]
 
 _JSON = {"profile", "context", "setup", "summary"}

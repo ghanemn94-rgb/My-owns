@@ -9,19 +9,34 @@ import time
 
 from .. import knowledge as K
 from ..db import DB, new_id
-from . import CATS, KINDS, RELS, digest, fingerprint, library
-from .search import index_text, query, shots, words
+from . import CATS, KINDS, RELS, digest, fingerprint, library, shape
+from .search import LAW, index_text, query, shots, words
 
-STATUS = ("draft", "unreviewed", "approved", "rejected")
+STATUS = ("draft", "unreviewed", "coach_reviewed", "approved", "rejected", "deprecated")
+LIVE = "('unreviewed','coach_reviewed','approved')"      # اللي يوصل للاعب والمحرك
+SIGNED = ("coach_reviewed", "approved")      # ما تنقبل بدون اسم شخص
 EVIDENCE = {
     "research_and_coach": dict(en="Research and coaching sources", ar="دراسة ومدربين"), "multi_source": dict(en="Two or more coaching sources agree", ar="مصدرين أو أكثر متفقين"),
     "single_source": dict(en="One coaching source", ar="مصدر واحد"), "conflicting": dict(en="Sources disagree", ar="المصادر مختلفة"), "adapted": dict(en="Adapted by us from a source", ar="عدلناه من مصدر"),
     "app_design": dict(en="Our own suggestion", ar="اقتراح من التطبيق"), "ai_linked": dict(en="Possible cause, linked by AI", ar="سبب محتمل، ربطه الذكاء"), "study_full": dict(en="Study, read in full", ar="دراسة قريناها كاملة"),
-    "study_data": dict(en="Counted by us from open data", ar="عدّيناه من بيانات مفتوحة"), "study_abstract": dict(en="Study, abstract only", ar="دراسة قرينا ملخصها"), "study_listed": dict(en="Study found, not read", ar="دراسة لقيناها وما قريناها"), "summary_match": dict(en="Matched by its written summary, not watched", ar="مربوط من ملخصه المكتوب وما شفناه"), "title_match": dict(en="Matched by title, not watched", ar="مربوط من عنوانه وما شفناه"),
-    "checked_at_source": dict(en="Licence read at the source", ar="قرينا الرخصة في مصدرها"), "listing_only": dict(en="Seen in a listing only", ar="شفناه في القائمة بس"), "admin": dict(en="Added by the app owner", ar="أضافه صاحب التطبيق"),
+    "study_data": dict(en="Counted by us from open data", ar="عدّيناه من بيانات مفتوحة"), "study_abstract": dict(en="Study, abstract only", ar="دراسة قرينا ملخصها"), "study_listed": dict(en="Study found, not read", ar="دراسة لقيناها وما قريناها"), "summary_match": dict(en="Matched by its written summary, not watched", ar="مربوط من ملخصه المكتوب وما شفناه"), "captions_read": dict(en="Captions read, not watched in full", ar="قرينا ترجمته وما شفناه كامل"), "title_match": dict(en="Matched by title, not watched", ar="مربوط من عنوانه وما شفناه"),
+    "checked_at_source": dict(en="Licence read at the source", ar="قرينا الرخصة في مصدرها"), "listing_only": dict(en="Seen in a listing only", ar="شفناه في القائمة بس"), "official_full": dict(en="Official rules, read in full", ar="من القانون الرسمي، قريناه كامل"), "official_excerpt": dict(en="Official rules, read in excerpts", ar="من القانون الرسمي، قرينا مقتطفات منه"), "official_older": dict(en="Official rules, older edition only", ar="من نسخة قديمة للقانون الرسمي"),
+    "admin": dict(en="Added by the app owner", ar="أضافه صاحب التطبيق"),
 }
 VERIFIED = {"research_and_coach", "multi_source"}      # له مصدرين مستقلين. هذا مو مراجعة مدرب
 _COLS = "id kind category level name_ar name_en body evidence origin version content_hash status reviewer reviewed_at note locked active created_at updated_at".split()
+
+
+STATES = {
+    "draft": dict(en="Draft", ar="مسودة"), "ai_unverified": dict(en="AI-generated, unverified", ar="من الذكاء، غير مؤكد"), "source_supported": dict(en="Source-supported", ar="له مصدر"), "coach_reviewed": dict(en="Coach-reviewed", ar="راجعه مدرب"),
+    "approved": dict(en="Approved", ar="معتمد"), "rejected": dict(en="Rejected", ar="مرفوض"), "deprecated": dict(en="Deprecated", ar="قديم وموقف"),
+}
+UNSURE = {"official_older", "app_design", "ai_linked", "admin", "adapted", "study_listed", "title_match", "listing_only"}      # ما وراه مصدر يقول نفس الكلام
+
+
+def state(x: dict) -> str:
+    """حالة العنصر للعرض. اللي ما انراجع ينقسم اثنين: له مصدر، أو من عندنا وما تأكد."""
+    return x["status"] if x["status"] != "unreviewed" else "ai_unverified" if x["evidence"] in UNSURE else "source_supported"
 
 
 def _flat(x) -> str:
@@ -30,6 +45,13 @@ def _flat(x) -> str:
     if isinstance(x, list):
         return " ".join(_flat(v) for v in x)
     return x if isinstance(x, str) else ""
+
+
+def _leaves(x, at: str = "") -> dict:
+    """كل نص في التفاصيل ومكانه، للمقارنة."""
+    if isinstance(x, (dict, list)):
+        return {k: v for n, y in (x.items() if isinstance(x, dict) else enumerate(x)) for k, v in _leaves(y, f"{at}.{n}".strip(".")).items()}
+    return {at: x}
 
 
 class Store:
@@ -46,6 +68,8 @@ class Store:
                 n = None
             else:
                 b, now = library(), time.time()
+                c.executemany("INSERT OR IGNORE INTO kb_kind VALUES (?)", [(k,) for k in KINDS])
+                c.executemany("INSERT OR IGNORE INTO kb_rel VALUES (?,?,?)", sorted(RELS))
                 n = dict(added=0, updated=0, unchanged=0, kept=0, retired=0)
                 for s in b.sources.values():
                     self._source(c, s)
@@ -99,14 +123,14 @@ class Store:
     @staticmethod
     def _index(c, i: str) -> None:
         c.execute("DELETE FROM kb_fts WHERE id=?", (i,))
-        r = c.execute("SELECT * FROM kb_item WHERE id=? AND active=1 AND status IN ('unreviewed','approved')", (i,)).fetchone()
+        r = c.execute(f"SELECT * FROM kb_item WHERE id=? AND active=1 AND status IN {LIVE}", (i,)).fetchone()
         if r:
             c.execute("INSERT INTO kb_fts VALUES (?,?,?,?)", (i, r["kind"], index_text(r["name_ar"], r["name_en"]), index_text(_flat(json.loads(r["body"])))))
 
     def overlay(self) -> None:
         """قرارات الإدارة توصل لتحليل المقاطع والخطة."""
         with self.db._conn() as c:
-            hidden = {r[0] for r in c.execute("SELECT id FROM kb_item WHERE status IN ('rejected','draft') OR active=0")}
+            hidden = {r[0] for r in c.execute("SELECT id FROM kb_item WHERE status IN ('rejected','draft','deprecated') OR active=0")}
             edits = {}
             for r in c.execute("SELECT id,kind,name_ar,name_en,body FROM kb_item WHERE locked=1 AND kind IN ('mistake','drill','scenario','technique')"):
                 edits[r["id"]] = dict(json.loads(r["body"]), name=dict(ar=r["name_ar"], en=r["name_en"]))
@@ -125,7 +149,7 @@ class Store:
 
     def get(self, i: str, hidden: bool = False) -> dict | None:
         with self.db._conn() as c:
-            r = c.execute("SELECT * FROM kb_item WHERE id=?" + ("" if hidden else " AND active=1 AND status IN ('unreviewed','approved')"), (i,)).fetchone()
+            r = c.execute("SELECT * FROM kb_item WHERE id=?" + ("" if hidden else f" AND active=1 AND status IN {LIVE}"), (i,)).fetchone()
             if not r:
                 return None
             x = self._item(r)
@@ -136,11 +160,11 @@ class Store:
         """الجيران على علاقة وحدة. back: من يشير له."""
         a, b = ("dst", "src") if back else ("src", "dst")
         with self.db._conn() as c:
-            return [self._item(r) for r in c.execute(f"SELECT i.* FROM kb_link l JOIN kb_item i ON i.id=l.{b} WHERE l.{a}=? AND l.rel=? AND i.active=1 AND i.status IN ('unreviewed','approved') ORDER BY i.id LIMIT ?", (i, rel, limit))]
+            return [self._item(r) for r in c.execute(f"SELECT i.* FROM kb_link l JOIN kb_item i ON i.id=l.{b} WHERE l.{a}=? AND l.rel=? AND i.active=1 AND i.status IN {LIVE} ORDER BY i.id LIMIT ?", (i, rel, limit))]
 
     def all(self, kind: str, category: str | None = None) -> list[dict]:
         with self.db._conn() as c:
-            return [self._item(r) for r in c.execute("SELECT * FROM kb_item WHERE kind=? AND active=1 AND status IN ('unreviewed','approved')" + (" AND category=?" if category else "") + " ORDER BY rowid", (kind, category) if category else (kind,))]
+            return [self._item(r) for r in c.execute(f"SELECT * FROM kb_item WHERE kind=? AND active=1 AND status IN {LIVE}" + (" AND category=?" if category else "") + " ORDER BY rowid", (kind, category) if category else (kind,))]
 
     def search(self, q: str, kinds: tuple[str, ...] = (), limit: int = 20) -> list[dict]:
         ws = words(q)
@@ -153,14 +177,14 @@ class Store:
             if want:      # اسم الضربة في السؤال: أغلاطها وتمارينها تدخل حتى لو الكلمات غير
                 got = {r["id"] for r in rows}
                 ids = [i for i in want | near if i not in got]
-                rows += c.execute(f"SELECT i.*, 0.0 score, '' txt FROM kb_item i WHERE i.id IN ({','.join('?' * len(ids))}) AND i.active=1 AND i.status IN ('unreviewed','approved'){' AND i.kind IN (' + ','.join('?' * len(kinds)) + ')' if kinds else ''}", (*ids, *kinds)).fetchall()
+                rows += c.execute(f"SELECT i.*, 0.0 score, '' txt FROM kb_item i WHERE i.id IN ({','.join('?' * len(ids))}) AND i.active=1 AND i.status IN {LIVE}{' AND i.kind IN (' + ','.join('?' * len(kinds)) + ')' if kinds else ''}", (*ids, *kinds)).fetchall()
         out = [self._item(r) for r in rows]
         top = max((-x["score"] for x in out), default=1) or 1
         for x in out:
             txt = " " + x.pop("txt")
             cover = sum(" " + w[:5] in txt for w in ws) / len(ws)      # كم كلمة من سؤاله موجودة
             x["match"] = round(cover * len(ws))
-            x["score"] = -x["score"] / top + cover + 0.6 * (x["id"] in want) + 0.5 * (x["id"] in near) + 0.05 * (x["evidence"] in VERIFIED) + 0.1 * (x["status"] == "approved")
+            x["score"] = -x["score"] / top + cover + 0.6 * (x["id"] in want) + 0.5 * (x["id"] in near) + 0.05 * (x["evidence"] in VERIFIED) + 0.1 * (x["status"] in SIGNED) + 0.5 * (x["kind"] == "rule" and bool(LAW & set(ws)))
         return sorted(out, key=lambda x: (-x["score"], x["id"]))[:limit]
 
     # الإدارة
@@ -178,15 +202,15 @@ class Store:
             return [self._item(r) for r in c.execute(f"SELECT * FROM kb_item WHERE {' AND '.join(w)} ORDER BY kind, category, id LIMIT ? OFFSET ?", (*a, limit, offset))], n
 
     def review(self, i: str, status: str, actor: str, who: str = "", note: str = "") -> bool:
-        """approved يعني شخص اسمه مكتوب راجعه. بدون اسم ما ينقبل."""
-        if status not in STATUS or status == "approved" and not who.strip():
+        """coach_reviewed وapproved يعني شخص اسمه مكتوب راجعه. بدون اسم ما ينقبل."""
+        if status not in STATUS or status in SIGNED and not who.strip():
             return False
         now = time.time()
         with self.db._conn() as c:
             if not c.execute("SELECT 1 FROM kb_item WHERE id=?", (i,)).fetchone():
                 return False
             self._remember(c, i, status, actor, now)
-            c.execute("UPDATE kb_item SET status=?,reviewer=?,reviewed_at=?,note=?,updated_at=? WHERE id=?", (status, who.strip() or None if status in ("approved", "rejected") else None, now if status in ("approved", "rejected") else None, note.strip(), now, i))
+            c.execute("UPDATE kb_item SET status=?,reviewer=?,reviewed_at=?,note=?,updated_at=? WHERE id=?", (status, who.strip() or None if status in (*SIGNED, "rejected", "deprecated") else None, now if status in (*SIGNED, "rejected", "deprecated") else None, note.strip(), now, i))
             self._index(c, i)
         self.overlay()
         return True
@@ -202,6 +226,9 @@ class Store:
             r = c.execute("SELECT * FROM kb_item WHERE id=?", (i,)).fetchone()
             if r:
                 self._remember(c, i, "edit", actor, now)
+                # النص تغير، فما عاد نقول إن المصدر يقوله حرفيًا
+                if (body, x["name"]["ar"], x["name"]["en"]) != (r["body"], r["name_ar"], r["name_en"]):
+                    c.execute("UPDATE kb_item SET evidence=? WHERE id=?", ("adapted" if x.get("sources") else "admin", i))
                 c.execute("UPDATE kb_item SET category=?,level=?,name_ar=?,name_en=?,body=?,version=version+1,content_hash=?,status='unreviewed',reviewer=NULL,reviewed_at=NULL,locked=1,active=1,updated_at=? WHERE id=?", (x["category"], x.get("level") or None, x["name"]["ar"], x["name"]["en"], body, h, now, i))
             else:
                 c.execute(f"INSERT INTO kb_item({','.join(_COLS)}) VALUES ({','.join('?' * len(_COLS))})", (i, x["kind"], x["category"], x.get("level") or None, x["name"]["ar"], x["name"]["en"], body, x.get("evidence") or "admin", origin, 1, h, "draft", None, None, "", 1, 1, now, now))
@@ -233,6 +260,8 @@ class Store:
             bad.append("body.indicator")
         elif x.get("kind") == "scenario" and sum(bool(o.get("recommended")) for o in x["body"].get("options", []) if isinstance(o, dict)) != 1:
             bad.append("body.options")
+        else:
+            bad += shape(x.get("kind"), x["body"])
         with self.db._conn() as c:
             bad += [f"source {s}" for s in x.get("sources", []) if not c.execute("SELECT 1 FROM kb_source WHERE id=?", (s,)).fetchone()]
             r = c.execute("SELECT kind FROM kb_item WHERE id=?", (str(x.get("id")),)).fetchone()
@@ -244,7 +273,7 @@ class Store:
         now = time.time()
         with self.db._conn() as c:
             k = {r["id"]: r["kind"] for r in c.execute("SELECT id,kind FROM kb_item WHERE id IN (?,?)", (a, b))}
-            if a not in k or b not in k or a == b or (k[a], rel, k[b]) not in RELS:
+            if a not in k or b not in k or a == b or not c.execute("SELECT 1 FROM kb_rel WHERE src_kind=? AND rel=? AND dst_kind=?", (k[a], rel, k[b])).fetchone():
                 return False
             self._remember(c, a, f"{'link' if on else 'unlink'} {rel} {b}", actor, now)
             if on:
@@ -259,7 +288,32 @@ class Store:
 
     def history(self, i: str) -> list[dict]:
         with self.db._conn() as c:
-            return [dict(r) for r in c.execute("SELECT version,action,actor,created_at FROM kb_revision WHERE item_id=? ORDER BY created_at DESC, rowid DESC LIMIT 30", (i,))]
+            return [dict(r) for r in c.execute("SELECT id,version,action,actor,created_at FROM kb_revision WHERE item_id=? ORDER BY created_at DESC, rowid DESC LIMIT 30", (i,))]
+
+    def rollback(self, i: str, revision: str, actor: str) -> bool:
+        """يرجع النص اللي كان قبل هالتعديل. نسخة جديدة فوق القديم، والسجل كله يبقى. والمراجعة ما ترجع معه."""
+        now = time.time()
+        with self.db._conn() as c:
+            r = c.execute("SELECT before FROM kb_revision WHERE id=? AND item_id=?", (revision, i)).fetchone()
+            if not r or not r["before"]:
+                return False
+            o = json.loads(r["before"])
+            self._remember(c, i, f"rollback to {o['version']}", actor, now)
+            c.execute("UPDATE kb_item SET category=?,level=?,name_ar=?,name_en=?,body=?,evidence=?,content_hash=?,version=version+1,status='unreviewed',reviewer=NULL,reviewed_at=NULL,locked=1,active=1,updated_at=? WHERE id=?",
+                      (o["category"], o["level"], o["name_ar"], o["name_en"], o["body"], o["evidence"], o["content_hash"], now, i))
+            self._index(c, i)
+        self.overlay()
+        return True
+
+    def compare(self, i: str, revision: str) -> list[tuple[str, str, str]]:
+        """وش الفرق بين نسخة قديمة والحالية: (الحقل، القديم، الحالي)."""
+        with self.db._conn() as c:
+            r = c.execute("SELECT before FROM kb_revision WHERE id=? AND item_id=?", (revision, i)).fetchone()
+            n = c.execute("SELECT * FROM kb_item WHERE id=?", (i,)).fetchone()
+        if not r or not r["before"] or not n:
+            return []
+        old, new = ({k: d[k] for k in ("name_ar", "name_en", "category", "level", "evidence", "status")} | _leaves(json.loads(d["body"])) for d in (json.loads(r["before"]), n))
+        return [(k, str(old.get(k, "")), str(new.get(k, ""))) for k in dict.fromkeys([*old, *new]) if old.get(k) != new.get(k)]
 
     def imports(self) -> list[dict]:
         with self.db._conn() as c:

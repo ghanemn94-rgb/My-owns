@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 from padel.db import DB  # noqa: E402
+from padel.library import KINDS, RELS  # noqa: E402
 from padel.library.store import Store, _cell  # noqa: E402
 
 q = lambda v: "null" if v is None else "'" + str(v).replace("'", "''") + "'"
@@ -31,6 +32,8 @@ def seed(d: dict) -> str:
     S = "id kind publisher title url licence class access".split()
     return "\n".join([
         "-- Built by tools/library_export.py. Do not edit by hand. Text is ours; sources stay with their owners.", "begin;",
+        rows("kb_kind", "kind", [(k,) for k in KINDS], "on conflict do nothing"),
+        rows("kb_rel", "src_kind,rel,dst_kind", sorted(RELS), "on conflict do nothing"),
         rows("kb_source", ",".join(S), [tuple(s[c] for c in S) for s in d["sources"]], "on conflict (id) do update set " + ",".join(f"{c}=excluded.{c}" for c in S[1:])),
         rows("kb_item", ",".join(I), [(x["id"], x["kind"], x["category"], x["level"], x["name"]["ar"], x["name"]["en"], json.dumps(x["body"], ensure_ascii=False), x["evidence"], x["origin"], x["content_hash"]) for x in d["items"]], keep),
         rows("kb_item_source", "item_id,source_id", [(x["id"], s) for x in d["items"] for s in x["sources"]], "on conflict do nothing"),
@@ -66,7 +69,7 @@ def main(out: Path) -> None:
     for l in d["links"]:
         if l["rel"] == "shown_in":
             shot.setdefault(l["dst"], []).append(l["src"])
-    table(out / "VIDEO_LIBRARY_REGISTER.csv", ["id", "title", "creator", "url", "licence", "use", "embedding_allowed", "checked_on", "watched", "matched_by", "techniques"], ((x["id"], x["name"]["en"], b["creator"], b["url"], b["licence"], b["use"], "yes", b["checked_on"], "no", b["matched_by"], " ".join(shot.get(x["id"], []))) for x in by("video") for b in [x["body"]]))
+    table(out / "VIDEO_LIBRARY_REGISTER.csv", ["id", "title", "creator", "url", "licence", "use", "embedding_allowed", "checked_on", "opened", "matched_by", "techniques"], ((x["id"], x["name"]["en"], b["creator"], b["url"], b["licence"], b["use"], "yes", b["checked_on"], b["opened"], b["matched_by"], " ".join(shot.get(x["id"], []))) for x in by("video") for b in [x["body"]]))
     (out / "library.json").write_text(json.dumps(dict(d, items=[{k: v for k, v in x.items() if k not in ("created_at", "updated_at")} for x in d["items"]]), ensure_ascii=False, indent=1), encoding="utf-8")
     print(len(d["items"]), len(src), len(d["links"]))
 

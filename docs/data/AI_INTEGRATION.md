@@ -5,7 +5,8 @@
 | Player coach chat (`/players/{id}/coach`) | Gets a small packet for each question, and its answer links to library pages | Tested with a **fake** AI client. Never run live |
 | Clip report | Mistakes, causes and drills by shot. Admin edits and rejections reach it | Tested |
 | Root cause | `caused_by` links, each with a way to check it on court | Tested |
-| What If and scenarios | 73 scenarios on library pages, including the 12 older cards | Tested |
+| What If and scenarios | Scenarios on library pages, including the 12 older cards | Tested |
+| Decision engine (`padel/library/decide.py`) | No AI. The coach packet adds official rules when the question is about rules, and choice rules and movements otherwise | Tested with a fake client |
 | Player DNA and plan | The player's repeated mistakes choose the drills for a session of 10 to 60 minutes, a week, 4 or 6 weeks | Tested |
 | Partner chemistry | Pair mistakes and scenarios are in the library | Content only. No measurement of a pair |
 | Full match chat (`padel/coach/chat.py`) | Not connected. It keeps its own drills | Open |
