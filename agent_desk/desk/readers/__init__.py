@@ -13,6 +13,7 @@ import tempfile
 
 from ..core import ROOT, DeskError, cfg, sha
 
+CHOICES = ("BTC", "SPUS", "GLD", "CASH")
 PROMPTS = pathlib.Path(__file__).parent / "prompts"
 
 
@@ -25,11 +26,11 @@ def version(kind, source):
     return sha(prompt(kind) + (ROOT / "config/readers.toml").read_text(encoding="utf-8") + source)[:12]
 
 
-def call_model(system, text, tier):
-    """يعيد (نص الرد، ختم النموذج المستخدم)."""
+def call_model(system, text, tier, effort=None, spent=None):
+    """يعيد (نص الرد، ختم النموذج المستخدم). spent: قائمة تُجمع فيها التكلفة بأسعار القائمة."""
     c = cfg("readers")["call"]
     cmd = ["claude", "-p", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence",
-           "--effort", c["effort"], "--output-format", "json", "--system-prompt", system]
+           "--effort", effort or c["effort"], "--output-format", "json", "--system-prompt", system]
     model = os.environ.get(f"DESK_TIER_{tier}")
     if model:
         cmd += ["--model", model]
@@ -41,6 +42,8 @@ def call_model(system, text, tier):
         out = json.loads(r.stdout)
     except ValueError:
         raise DeskError(f"رد غير مفهوم من القارئ: {(r.stdout + r.stderr)[:160]}") from None
+    if spent is not None:
+        spent.append(float(out.get("total_cost_usd") or 0))
     if r.returncode or out.get("is_error"):
         raise DeskError(f"فشل القارئ: {str(out.get('result'))[:160]}")
     used = sorted(out.get("modelUsage", {}))
@@ -65,6 +68,11 @@ def parse(kind, text):
     if kind == "critic":
         p = num(x["p_fail"], 0, 1)
         return {"p_fail": p, "veto": p >= cfg("readers")["critic"]["veto_at"], "reason": why}
+    if kind == "allocator":
+        p = {c: num(x[c], 0, 1) for c in CHOICES}
+        if abs(sum(p.values()) - 1) > 0.02:
+            raise DeskError("مجموع الاحتمالات ليس 1")
+        return {"p": {c: round(v / sum(p.values()), 6) for c, v in p.items()}, "reason": why}
     if kind == "manager":
         return {"positions": [{"symbol": str(p["symbol"]).upper(), "weight": num(p["weight"], 0, 1), "score": num(p["expected_excess_pct"], -100, 100),
                                "confidence": num(p["confidence"], 0, 1), "reason": str(p.get("reason", ""))[:160]} for p in x["positions"]]}

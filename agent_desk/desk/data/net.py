@@ -23,6 +23,10 @@ def get(url, headers=None, gap=0.35, tries=5, timeout=30):
         except urllib.error.HTTPError as e:
             if e.code in (400, 401, 403, 404, 451) or k == tries - 1:
                 raise
+            after = e.headers.get("Retry-After") or ""
+            if after.isdigit() and int(after) <= 60:              # الموقع حدد المهلة بنفسه
+                time.sleep(int(after) + 1 + random.random())
+                continue
         except OSError:
             if k == tries - 1:
                 raise
