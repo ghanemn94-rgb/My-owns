@@ -195,7 +195,16 @@ def incoming(video: Path, court: Court, size: tuple[int, int], p: Person, t: flo
     cross = np.where(np.diff(np.sign(X[:, 1] - NET)))[0]
     top = int(X[: end + 1, 2].argmax())
     glass = np.where((X[: end + 1, 1] > L) | (X[: end + 1, 1] < 0))[0]
-    return dict(v="ok", why="", t0=clip(s[0]), t=round(float(t), 3), have=round(k - float(s[0]), 2), start=r(start), hit=r(hit), sd=[round(float(v), 2) for v in sd[:3]], fit=round(rms, 2), seen=len(pts),
+    # كل المسارات اللي تناسب نفس النقاط: من خطأ القياس نفسه، عشان ما نبني توقع على مسار واحد
+    draw, spread = np.random.default_rng(0).multivariate_normal(q, cov * max(rms, 0.7) ** 2, 24, check_valid="ignore"), []
+    for d in [q, *draw]:
+        Y = fly(d, c[last], g := np.arange(k, k + 2.5, 0.02))
+        z = np.where(Y[:, 2] < 0.033)[0]
+        n = int(z[0]) if len(z) else 0
+        if n > 0 and not ((Y[:n, 1] > L) | (Y[:n, 0] < 0) | (Y[:n, 0] > W)).any():
+            u, w = turn(Y[n]), (Y[n] - Y[n - 1]) / 0.02 * ([-1, -1, 1] if flip else 1)
+            spread.append([clip(g[n]), *(round(float(e), 3) for e in (u[0], u[1], *w))])
+    return dict(v="ok", why="", spread=spread, t0=clip(s[0]), t=round(float(t), 3), have=round(k - float(s[0]), 2), start=r(start), hit=r(hit), sd=[round(float(v), 2) for v in sd[:3]], fit=round(rms, 2), seen=len(pts),
                 apex=[clip(s[top]), *r(X[top])], net=r(X[cross[0]]) if len(cross) else None,
                 land=[clip(s[end]), *r(X[end])] if len(down) else None, wall=bool(len(glass)), path=[[clip(a), *r(b)] for a, b in zip(s[: end + 1: 2], X[: end + 1: 2])])
 

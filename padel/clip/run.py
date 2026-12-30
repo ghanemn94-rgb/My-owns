@@ -14,7 +14,7 @@ from .. import audio, ingest
 from ..court import Court
 from ..players import RTM, Vision
 from ..storage import MatchFiles
-from . import ai, ball, camera, cause, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
+from . import ai, ball, camera, cause, claims, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
 from .advice import advise
 from .follow import BASE_FPS, FAST_FPS, Person, follow_all, merge, people, poses
 
@@ -168,7 +168,10 @@ def read(video: Path, size: tuple, person: Person, hand: str, net: str, s: dict,
         f = flight.incoming(video, c, size, person, s["t"], s["ball"]["path"], p["rivals"], a, flip, p["hit"])
         m = steps.moves(flight.Cam(c, size), person, hand, f, flip) if f["v"] == "ok" else dict(v="unknown", why=f["why"])
     o = options.options(f, m, hand)
-    return dict(flight=f, moves=m, options=o, cause=cause.find(s["kind"], f, m, o, s["checks"]))
+    c = cause.find(s["kind"], f, m, o, s["checks"])
+    L = claims.build(f, m, o, c)
+    o, c = claims.gate(o, c, L)
+    return dict(flight=f, moves=m, options=o, cause=c, claims=L)
 
 
 def coach(files: MatchFiles, profile: dict, context: dict, client=None, tick: Tick = lambda s, p: None, past: list[dict] | None = None) -> dict:

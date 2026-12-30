@@ -35,6 +35,8 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | Correct movement drawn beside the player's shot | Working. An illustration from the guide, not footage | `tests/test_model.py`, looked at by eye |
 | Was it the right shot? Court and positions from the clip, options from the guide ([CLIP_AUDIT.md](CLIP_AUDIT.md)) | Implemented for overheads, fixed camera. Ran on 6 real shots from one camera, not confirmed by anyone | `tests/test_tactics.py`, looked at by eye |
 | What happened before the shot: opponent's contact, movement, reachable options, cause ([CLIP_AUDIT.md](CLIP_AUDIT.md)) | Implemented, narrow. It could read 1 of 6 real shots and says why on the others | `tests/test_read.py`, one shot checked frame by frame |
+| Feasibility gate, split step, evidence for every claim ([CLIP_AUDIT.md](CLIP_AUDIT.md), Phase 4) | Implemented, narrow. Same one readable real shot | Synthetic cases in `tests/test_read.py`, one real shot |
+| Blind test tool ([BLIND_TEST.md](BLIND_TEST.md)) | Tool runs. **No result**: no unseen clips, no coach labels | One known clip, to check the tool only |
 | Correction film, side-by-side comparison | Working and verified on those clips | Tests, looked at by eye |
 | Player DNA, plan, training log | Working and verified | Tests |
 | AI clip review and history coach | Implemented, **never run live** | Fake client only; no API key here |

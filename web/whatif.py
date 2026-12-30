@@ -93,14 +93,15 @@ def reads(r: dict, habits: dict) -> tuple[list[dict], list[str]]:
         sit = (f"{t('من ضربة الخصم لين وصلتك الكورة', 'From your opponent hitting the ball to you hitting it:')} {W.second(f['have'], g)}. {t('الكورة وصلتك', 'The ball reached you')} {W.level(m['height'], g)}{t('، و', ' and ')}{side}. "
                f"{t('لما ضرب الخصم كنت على بعد', 'When your opponent hit, you were')} {W.metres(round((m['start'][1] - 10) * 2) / 2, g)} {t('من الشبكة', 'from the net')}.")
         n = m["steps"]
-        mv = [w(W.MOVE["stop"][m["stop"]]), w(W.MOVE["late"][m["late"]]), t("ما بانت خطوة جديدة بعد ضربة الخصم", "No new step was visible after your opponent hit") if not n else t("أخذت خطوة وحدة بعد ضربة الخصم", "You took one step after your opponent hit") if n == 1 else t("أخذت خطوتين بعد ضربة الخصم", "You took two steps after your opponent hit") if n == 2 else t(f"أخذت {n} خطوات بعد ضربة الخصم", f"You took {n} steps after your opponent hit")]
+        mv = [w(W.MOVE["split"][m["split"]] if m.get("split") in W.MOVE["split"] else W.MOVE["stop"][m["stop"]]), w(W.MOVE["late"][m["late"]]), t("ما بانت خطوة جديدة بعد ضربة الخصم", "No new step was visible after your opponent hit") if not n else t("أخذت خطوة وحدة بعد ضربة الخصم", "You took one step after your opponent hit") if n == 1 else t("أخذت خطوتين بعد ضربة الخصم", "You took two steps after your opponent hit") if n == 2 else t(f"أخذت {n} خطوات بعد ضربة الخصم", f"You took {n} steps after your opponent hit")]
         mv += [w(W.CAUSE["one_reach"])] if any(x["key"] == "one_reach" for x in c["found"]) else []
         tag = {o["best"]: t("المقترح", "Suggested"), o["alt"]: t("بديل", "Another option"), o["risk"]: t("الأخطر", "Riskier")}
         O = [dict(name=w(W.OPT[k]), tag=tag.get(k), ease=w(W.EASE[o["all"][k]["ease"]]), risk=w(W.RISK["high" if k == o["risk"] else RISK[k]]) if k in tag else "") for k in dict.fromkeys([o["best"], o["alt"], o["risk"], *o["all"]]) if k and (k in tag or k in ("overhead",))]
         found = c["v"] == "found"
         S = [w(W.SYMPTOM[k]) if k in W.SYMPTOM else both(W.CHECK[k])[1] for k in c["symptoms"]]
         out.append(dict(s=s, t0=f["t0"], head=w(W.CAUSE[c["first"]]) if found else t("ما لقينا سبب واضح", "No clear cause found"), situation=sit, movement=mv, cause=w(W.CAUSE[c["first"]]) if found else "", fix=w(W.CAUSE[c["first"]]["fix"]) if found else "", again=habits.get(c["first"], 0) if found else 0,
-                        symptoms=t("، و", ". ").join(S), faster=w(W.FASTER[c["faster"]]) if found and c["faster"] else "", shoulders=c["shoulders"] == "no", drill=c.get("drill"), goal=w(W.GOAL[c["cue"]]) if found and c["cue"] in W.GOAL else "", maybe=t("، و", ", and ").join(w(W.MAYBE[k]) for k in c.get("maybe") or []), options=O))
+                        symptoms=t("، و", ". ").join(S), faster=w(W.FASTER[c["faster"]]) if found and c["faster"] else "", shoulders=c["shoulders"] == "no", drill=c.get("drill"), goal=w(W.GOAL[c["cue"]]) if found and c["cue"] in W.GOAL else "", maybe=t("، و", ", and ").join(w(W.MAYBE[k]) for k in c.get("maybe") or []), options=O,
+                        kind={k: w(W.KIND[k]) for k in W.KIND}, glass=w(W.GLASS[g_]) if (g_ := (o.get("glass") or {}).get("why")) in W.GLASS else ""))
     return out, why
 
 

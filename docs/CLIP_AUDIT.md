@@ -110,3 +110,56 @@ Limits:
 - الإعادة تنعرف بعد قطع أو تجميد. وإذا المشاهد تذوب في بعض، تنعرف بس لما يكون فيه دليل ثاني إن الفيديو ممنتج (شخص ثاني أخذ مكانك) والضربة في نفس النقطة.
 - **الحد:** إعادة بطيئة تذوب بدون هالدليل تنحسب ضربة ثانية. تركناها عمدًا، لأن اللي يتدرب يكرر ضربته من نفس المكان، وحذف ضربة حقيقية أسوأ.
 - مجرب على فيديو ممنتج حقيقي واحد باسم ملف متغير: كان يحسب 4 ضربات، والحين وحدة. حد لون الملابس (1.15) مضبوط على نفس الفيديو و3 مقاطع حقيقية.
+
+## Phase 4: physical feasibility and evidence (V4 directive, 2026-12-30)
+
+### Why V3 recommended the glass
+
+- `options.py` asked only "is there time to get behind the landing point?" It added a fixed 0.7 s and never simulated the bounce or the rebound. It did not compare the retreat with the easier shot in front. With no check on sense, a reachable option became "another option".
+- The yellow path was **predicted**, not measured and not hardcoded: gravity and air drag continued the path fitted to ball points seen **before** contact. It ended at the first bounce. Nothing after the bounce was calculated, so the film implied a glass ball that had not been checked.
+- The film's sentence about the glass was written by hand in the prototype from that option.
+- `tactics.py` also offered the glass from position alone, without knowing the depth of the lob. Removed for the middle and near zones.
+
+### What decides now
+
+| Layer | File | What it does |
+|---|---|---|
+| Glass gate | `clip/physics.py` | Continues every path that fits the measured points through the floor bounce, the back or side glass and the rebound, over a range of bounce values. Checks depth, inside, reaches, before a second bounce, playable rebound, player can get there, worth leaving the net. Result: supported, conditional, unlikely, insufficient. Only `supported` can be suggested |
+| Options | `clip/options.py` | 9 candidates (overhead family, gancho, 4 volleys, block, after the bounce, after the glass). Each has contact place, time, distance, direction, whether you keep the net. Unreachable ones are removed before any ranking. A second option is shown only if it is also easy and different |
+| Momentum | `clip/physics.py` `coasting` | The body keeps moving during the decision time |
+| Split step | `clip/steps.py` | yes, no or unknown from both feet landing together near the opponent's hit. A done split step is never corrected |
+| Evidence | `clip/claims.py` | Every claim: id, type, OBSERVED, MEASURED, INFERRED or HYPOTHETICAL, times, source, quality, doubt, other readings, fix, status. Rejected claims never reach the report, the AI or the film |
+| AI text | `clip/ai.py` | Gets the glass result; any text or option about the glass is dropped unless it is supported |
+
+Smash, bandeja, vibora and rulo need nearly the same contact place, so reachability cannot separate them. They stay one family, and position picks between them. Bounce values are approximate: the ball rule (rebound 135 to 145 cm from 254) gives the hard-floor value, turf and glass ranges are our assumption.
+
+### The test shot again, from the unedited clip
+
+| Question | Answer | Kind |
+|---|---|---|
+| Moving at the opponent's hit? | Yes, about 2.3 m/s, left and toward the net | MEASURED |
+| Split step? | None visible: the feet never landed together near the hit. 25 fps, so a very small one could be missed | OBSERVED |
+| Right direction? | Yes, toward the ball. So direction and running speed were not the problem | MEASURED |
+| Racket late? | Hand went up about 0.55 s into the 0.92 s | OBSERVED |
+| Really on the backhand side? | Yes from where they stood. Judged against the feet, facing the net, right hand, not by the side of the picture. At contact the ball was close to the line of the chest only because of the lean | MEASURED |
+| High backhand volley possible? | Yes at a calm pace, contact around 1.6 to 1.8 m | HYPOTHETICAL |
+| Overhead? | Possible only in a hurry (about 2.7 m/s in the time left). So the shot played was a reasonable emergency reply, not a wrong technique by itself | HYPOTHETICAL |
+| Glass? | The ball would land about 2.8 m before the glass and in our model would come off it. But the player was 5 m from the glass, moving the other way, with an easier volley. Result: conditional, not suggested | HYPOTHETICAL |
+| Technical or tactical? | Preparation first: momentum and a late racket. Shot choice is second. Another reading: they meant to attack an overhead | INFERRED |
+
+One camera, one clip, no coach.
+
+### Hardcoding audit
+
+| Where | Found | Now |
+|---|---|---|
+| `padel/clip`, `web` | No file names, clip times, clip coordinates or fixed number of mistakes. The file name never reaches the analysis | Same. `tools/blind_eval.py` renames clips and refuses to run beside an answers file |
+| Thresholds (`OTHER`, `SAME`, type rules) | Tuned on the same few clips | Still true. Needs new clips |
+| AI prompt | No example diagnosis | Same |
+| V3 film prototype (outside the repo) | Coach footsteps, times and contact written by hand for this clip | Built from the reading: start, momentum, steps, contact time. The shape of the high backhand volley is still hand made and refuses any other shot. The background clean-up and the narration are still made for this clip |
+
+### Motion capture
+
+- No motion data was downloaded. We found no openly licensed padel volley or overhead set that is clear for a commercial app. PadelVic has padel body data, but its data terms need a written yes from UPC. 3DTennisDS is tennis, and the owner asked for padel only.
+- CMU's library may be used inside products per copies of its notice (its own page was not read), but we found no padel in it.
+- Best route: film one coach from two or more cameras with written consent, lift to 3D with RTMPose, then retarget to the same body. Remotion was not needed; its free licence covers companies up to 3 people.

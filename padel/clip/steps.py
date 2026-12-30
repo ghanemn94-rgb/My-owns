@@ -30,6 +30,20 @@ def _speed(t: np.ndarray, X: np.ndarray, a: float, b: float) -> float:
     return float(np.hypot(*np.polyfit(t[m] - t[m].mean(), X[m], 1)[0]))
 
 
+def _vel(t: np.ndarray, X: np.ndarray, a: float, b: float) -> list[float] | None:
+    m = (t >= a) & (t <= b) & np.isfinite(X).all(1)
+    return [round(float(v), 2) for v in np.polyfit(t[m] - t[m].mean(), X[m], 1)[0]] if m.sum() >= 4 and np.ptp(t[m]) >= 0.12 else None
+
+
+def _split(P: dict, t0: float, now: float, tall: float) -> str:
+    """سبليت ستيب: الرجلين ينزلون على الأرض مع بعض وبينهم مسافة، حول ضربة الخصم. القفزة الصغيرة نفسها ما تبان في 25 لقطة، فنحكم من نزول الرجلين."""
+    both = [(max(a[0], b[0]), min(a[1], b[1]), np.hypot(a[2] - b[2], a[3] - b[3]) / tall, abs(a[0] - b[0])) for a in P["left"] for b in P["right"]]
+    near = [q for q in both if q[1] - q[0] >= 0.06 and q[0] <= t0 + 0.3 and q[1] >= t0 - 0.15]
+    if any(q[3] <= 0.12 and q[2] >= 0.22 and abs(q[0] - t0) <= 0.3 for q in near):
+        return "yes"
+    return "no" if not near and np.isfinite(now) and now > GO else "unknown"
+
+
 def _plants(t: np.ndarray, X: np.ndarray) -> list[list[float]]:
     """متى القدم ثابتة على الأرض: [بداية، نهاية، x، y]."""
     v = np.full(len(t), np.nan)
@@ -107,6 +121,7 @@ def moves(cam: Cam, p: Person, hand: str, f: dict, flip: bool = False) -> dict:
 
     P = {a: [x for x in _plants(T, F[a]) if x[1] > t0 - 0.4 and x[0] < t + 0.1] for a in F}
     new = {a: [x for x in P[a] if t0 + 0.05 < x[0] < t - 0.03] for a in P}
+    split = _split(P, t0, now, tall)
     n = int(np.abs(T - t).argmin())
     foot = np.array([F[a][n] for a in ("left", "right")])
     wide = float(np.hypot(*(foot[0] - foot[1])))
@@ -118,6 +133,6 @@ def moves(cam: Cam, p: Person, hand: str, f: dict, flip: bool = False) -> dict:
     r = 1.0 if hand == "right" else -1.0
     ball = np.array(f["hit"])
     rd = lambda v: None if v is None or not np.isfinite(v) else round(float(v), 2)
-    return dict(v="ok", why="", tall=rd(tall), start=[rd(v) for v in start], end=[rd(v) for v in mid[n]], speed=rd(now), stop=stop, up=rd(up), late=late, steps=sum(map(len, new.values())),
+    return dict(v="ok", why="", tall=rd(tall), start=[rd(v) for v in start], end=[rd(v) for v in mid[n]], speed=rd(now), vel=_vel(T, mid, t0 - 0.2, t0 + 0.12), split=split, net=rd(start[1] - 10), glass=rd(20 - start[1]), wall=rd(min(start[0], 10 - start[0])), stop=stop, up=rd(up), late=late, steps=sum(map(len, new.values())),
                 plants={a: [[rd(v) for v in x] for x in P[a]] for a in P}, wide=rd(wide / tall), planted=rd(since), lean=round(lean), side=rd(r * (ball[0] - chest[0]) / tall), foot=rd(r * (ball[0] - body) / tall), height=rd(ball[2] / tall),
                 moved=rd(float(np.hypot(*(mid[n] - start)))), path=[[rd(a), rd(b[0]), rd(b[1])] for a, b in zip(T, mid) if np.isfinite(b).all()])

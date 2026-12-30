@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Literal
 
 import cv2
@@ -38,7 +39,9 @@ Rules:
 11. `cause`: for each finding say what earlier movement in the frames may have led to it, or leave it empty if the frames do not show it.
 12. Read the play before the technique, in this order: the situation (`read.situation`), the movement (`read.movement`), the shot choice (`read.options`), and only then the body. `read.root` is what code found to be the most likely cause. When it is a movement or choice problem, do not present shoulders, arm or balance as the cause: at contact they are results. Do not say "run faster" unless `read.speed_was_the_problem` is true. When `read` says unknown, say that the situation could not be read instead of guessing it.
 13. Do not take the shot type from the file name or from what anyone hoped to play. Do not judge the choice by how the point ended.
-14. Never infer grip, spin, speed, force or whether the ball went in. If it is not visible, leave it out."""
+14. Never infer grip, spin, speed, force or whether the ball went in. If it is not visible, leave it out.
+15. Suggest only shots listed as reachable in `read.options`. Do not mention the glass or letting the ball pass unless `read.glass` is "supported". Say what was seen as fact, what follows from it as likely, and what might have been as "could have", never as certain.
+16. Do not say "stop". Say split step only when `read.movement.split_step` is "no". If it is "yes", do not correct it."""
 LANG = {"ar": "simple spoken Saudi Arabic", "en": "plain English"}
 
 
@@ -106,7 +109,7 @@ def brief(s: dict) -> dict:
     if m.get("v") != "ok":
         return dict(known=False, why=m.get("why") or "unknown")
     return dict(known=True, situation=dict(ball_height_vs_body=words.level(m["height"], "en"), ball_side="backhand" if m["foot"] < -0.05 else "forehand" if m["foot"] > 0.05 else "at the body"),
-                movement=dict(stopped_when_opponent_hit=m["stop"], racket_late=m["late"], new_steps=m["steps"], one_long_reach=any(x["key"] == "one_reach" for x in c.get("found") or [])),
+                glass=(o.get("glass") or {}).get("v", "insufficient"), movement=dict(split_step=m.get("split", "unknown"), stopped_when_opponent_hit=m["stop"], racket_late=m["late"], new_steps=m["steps"], one_long_reach=any(x["key"] == "one_reach" for x in c.get("found") or [])),
                 options={words.OPT[k]["en"]: dict(reachable=v["ease"]) for k, v in (o.get("all") or {}).items()}, suggested=words.OPT[o["best"]]["en"] if o.get("best") else None,
                 root=words.CAUSE[c["first"]]["en"] if c.get("first") else None, at_contact=[words.SYMPTOM[k]["en"] for k in c.get("symptoms") or [] if k in words.SYMPTOM], speed_was_the_problem=c.get("faster") == "yes")
 
@@ -138,19 +141,24 @@ def review(files: MatchFiles, A: dict, profile: dict, client=None) -> tuple[dict
         r = client.ask(RULES.format(shot=A["shot"], lang=LANG[lang]), body, ClipReview, 4000, "medium", tok)
     except (CoachError, OverBudget) as e:
         return None, str(e)
-    return clean(r, A["shot"], [s["id"] for s in pick]) | dict(lang=lang), ""
+    return clean(r, A["shot"], [s["id"] for s in pick], glass=any((((s.get("read") or {}).get("options") or {}).get("glass") or {}).get("v") == "supported" for s in pick)) | dict(lang=lang), ""
 
 
-def clean(r: ClipReview, shot: str, ids: list[str]) -> dict:
+def _bad(text: str, glass: bool) -> bool:
+    """كلام فيه رقم مخترع، أو زجاج ما أثبتنا إن الكرة توصله وترجع."""
+    return bool(check_text(text, {})) or not glass and bool(re.search(r"زجاج|قزاز|\bglass\b|back wall", text, re.I))
+
+
+def clean(r: ClipReview, shot: str, ids: list[str], glass: bool = False) -> dict:
     """اللي ما نقدر نثبته ينشال."""
     known = {m["id"] for m in K.mistakes(shot)}
     F = []
     for f in r.findings[:3]:
         s = [ids[n - 1] for n in dict.fromkeys(f.shots) if 1 <= n <= len(ids)]
         if f.mistake in known and s and f.mistake not in {x["mistake"] for x in F}:
-            F.append(dict(mistake=f.mistake, shots=s, seen="" if check_text(f.seen, {}) else f.seen, sure=f.sure, cause="" if check_text(f.cause, {}) else f.cause))
+            F.append(dict(mistake=f.mistake, shots=s, seen="" if _bad(f.seen, glass) else f.seen, sure=f.sure, cause="" if _bad(f.cause, glass) else f.cause))
     a = r.alternative
     sc = next((s for s in K.scenarios(shot) if a and s["id"] == a.scenario), None)
-    good = sc and any(o["id"] == a.option for o in sc["options"])
+    good = sc and any(o["id"] == a.option and (glass or not re.search(r"glass|wall|let it", o["name"]["en"], re.I)) for o in sc["options"])
     k = r.type if r.type and r.type.kind != "unknown" and r.type.sure != "low" else None
-    return dict(findings=F, type=dict(kind=k.kind, sure=k.sure, why="" if check_text(k.why, {}) else k.why) if k else None, story="" if check_text(r.story, {}) else r.story, alternative=dict(scenario=a.scenario, option=a.option, why="" if check_text(a.why, {}) else a.why) if good else None)
+    return dict(findings=F, type=dict(kind=k.kind, sure=k.sure, why="" if _bad(k.why, glass) else k.why) if k else None, story="" if _bad(r.story, glass) else r.story, alternative=dict(scenario=a.scenario, option=a.option, why="" if _bad(a.why, glass) else a.why) if good else None)

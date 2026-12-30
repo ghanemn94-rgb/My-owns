@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 import pytest
 
-from padel.clip import advice, ai, cause, flight, options, steps, tactics, words
+from padel.clip import advice, ai, cause, claims, flight, options, steps, tactics, words
 from padel.clip.follow import Person
 from padel.court import Court
 from padel.db import DB
@@ -175,7 +175,7 @@ def test_every_cause_and_option_has_words_in_both_languages():
     for D in (words.OPT, words.CAUSE, words.CUE, words.SYMPTOM, words.FASTER, words.MAYBE, words.EASE, words.RISK, words.GOAL):
         for x in D.values():
             assert x["ar"] and x["en"]
-    assert set(words.CAUSE) == set(cause.CUE) and set(options.ZONE) | {"bounce"} == set(words.OPT)
+    assert set(words.CAUSE) == set(cause.CUE) and set(options.ZONE) | {"bounce", "ground"} == set(words.OPT)
     for w in ("read.root", "file name", "run faster"):
         assert w in ai.RULES
 
@@ -210,3 +210,107 @@ def test_a_drawn_coach_in_other_clothes_is_not_your_shot():
     B = np.tile([10.0, 10, 50, 100], (len(t), 1))
     assert others(D, t, B, 1.0, [1.5, 4.5]) == [4.5]
     assert others(D, t, B, 1.0, [4.5]) == []            # إذا كلها كذا ما نحذف كل شيء
+
+
+def test_glass_far_behind_is_not_offered_when_a_volley_is_easy():
+    f = struck(ball(LEFT), 1.92)
+    o = options.options(f, BASE | dict(start=[3.4, 14.8]), "right")
+    assert o["best"] == "high_bh" and o["all"]["bounce"]["why"] == "far" and "bounce" not in (o["best"], o["alt"], o["risk"])
+    c = tactics.decide("smash", True, dict(v="ok", why="", hit=[2.8, 14.8], now=[3, 14.8], back=0, late=0, mate=None, rivals=[]), {})
+    assert "glass" not in [c[k]["kind"] for k in ("best", "alt", "risk") if c[k]]
+
+
+def test_deep_lob_over_your_head_still_goes_to_the_glass():
+    f = struck(ball([5.0, 2.0, 1.0, 0.0, 9.5, 10.5]), 2.4)              # لوب عميق فوقك، ما لك ضربة مريحة
+    o = options.options(f, BASE | dict(start=[5.0, 13.0]), "right")
+    assert o["best"] == "bounce" or o["alt"] == "bounce", {k: (v["ease"], v["why"]) for k, v in o["all"].items()}
+
+
+def test_ball_that_dies_before_the_glass_is_not_a_glass_ball():
+    f = struck(ball([5.0, 6.0, 1.0, 0.0, 4.0, 7.0]), 1.9)
+    assert options.options(f, BASE | dict(start=[5.0, 14.0]), "right")["glass"]["v"] == "unlikely"
+
+
+def spread(f, n=24, sd=0.25):
+    """نفس الكرة بخطأ قياس، مثل اللي يطلع من flight."""
+    s, r = options.physics.landing(f)[0], np.random.default_rng(1)
+    return f | dict(spread=[[float(v) for v in np.array(s) + r.normal(0, sd, 6) * [0, 1, 1, 0.5, 2, 0.5]] for _ in range(n)])
+
+
+def test_the_ball_that_should_go_to_the_glass_is_supported():
+    f = spread(struck(ball([5.0, 2.0, 1.0, 0.0, 9.5, 10.5]), 2.4))
+    o = options.options(f, BASE | dict(start=[5.0, 13.5]), "right")
+    assert o["glass"]["v"] == "supported" and o["best"] != "overhead" and "bounce" in (o["best"], o["alt"]), (o["glass"], o["best"], o["alt"])
+
+
+def test_a_ball_near_the_limit_of_the_glass_is_not_promised():
+    """مسارات توصل ومسارات ما توصل: ما ندري، فما نقترح."""
+    for v in np.arange(4.0, 8.0, 0.25):
+        f = spread(struck(ball([5.0, 4.0, 1.0, 0.0, float(v), 7.5]), 1.9), sd=0.6)
+        g = options.options(f, BASE | dict(start=[5.0, 13.0]), "right")
+        if g["glass"]["checks"]["reaches"] == "unsure":
+            assert g["glass"]["v"] in ("conditional", "unlikely") and "bounce" not in (g["best"], g["alt"], g["risk"])
+            return
+    raise AssertionError("no ball near the limit")
+
+
+def test_left_of_the_picture_is_not_always_the_backhand():
+    """الكرة في يسار الصورة، بس اللاعب أبعد منها يسار: على جهة مضربه."""
+    q = [2.0, 2.0, 1.3, 0.0, 13.5, 5.2]
+    f = struck(ball(q), 1.92)
+    o = options.options(f, BASE | dict(start=[1.3, 14.8]), "right")
+    assert o["best"] in ("high_fh", "overhead"), o["best"]
+
+
+def test_momentum_counts_against_going_back():
+    f = spread(struck(ball([5.0, 2.0, 1.0, 0.0, 9.5, 10.5]), 2.4))
+    at = lambda v: options.physics.glass(f, BASE | dict(start=[5.0, 13.0], vel=v), options.WAIT, False, 9)["speed"]
+    assert at([0, -3.0]) > at([0, 0.0])
+
+
+def test_split_step_done_is_not_corrected(court):
+    f = struck(ball(LEFT), 1.92)
+    P = dict(left=[[0.95, 1.2, 3.0, 14.8]], right=[[0.99, 1.25, 3.6, 14.8]])
+    assert steps._split(P, 1.0, 1.5, 1.75) == "yes"
+    assert steps._split(dict(left=[[0.6, 0.8, 3, 15]], right=[[1.4, 1.6, 3, 14]]), 1.0, 2.4, 1.75) == "no"
+    assert steps._split(dict(left=[], right=[]), 1.0, 0.2, 1.75) == "unknown"
+    m = BASE | dict(start=[3.4, 14.8], stop="no", speed=2.0, split="yes", wide=0.6, lean=-25, foot=-0.3, planted=1.7)
+    assert "no_stop" not in [x["key"] for x in cause.find("smash", f, m, options.options(f, m, "right"), {})["found"]]
+
+
+def test_every_claim_has_evidence_and_unsupported_ones_are_dropped():
+    f = struck(ball(LEFT), 1.92) | dict(fit=1.0, sd=[0.1, 0.1, 0.1])
+    m = BASE | dict(start=[3.4, 14.8], stop="no", late="yes", split="no", speed=2.4, up=1.6, wide=0.6, planted=1.7, lean=-25, foot=-0.2, height=1.1)
+    o = options.options(f, m, "right")
+    c = cause.find("smash", f, m, o, {})
+    L = claims.build(f, m, o, c)
+    assert L and all(x["status"] == "ok" and x["kind"] in claims.KINDS and x["t"] and x["source"] and x["unsure"] for x in L)
+    assert all(x["seen"] for x in L if x["kind"] in ("INFERRED", "HYPOTHETICAL"))
+    forced = o | dict(best="bounce")                    # لو أحد غصب الزجاج أو ضربة ما تنوصل: تنرفض
+    assert [x["why"] for x in claims.build(f, m, forced, c) if x["type"] == "option.bounce"] == ["not_reachable"]
+    assert claims.gate(forced, c, claims.build(f, m, forced, c))[0]["best"] is None
+    forced["all"] = o["all"] | dict(bounce=o["all"]["bounce"] | dict(ease="easy"))
+    assert [x["why"] for x in claims.build(f, m, forced, c) if x["type"] == "option.bounce"] == ["glass_not_supported"]
+    assert claims.gate(o, c, [x for x in L if not x["type"].startswith("cause")])[1]["v"] == "none"
+
+
+def test_ai_text_about_the_glass_is_dropped_without_support():
+    r = ai.ClipReview(findings=[], story="You could have let it reach the glass.", alternative=None)
+    assert ai.clean(r, "smash", [])["story"] == "" and ai.clean(r, "smash", [], glass=True)["story"]
+
+
+def test_blind_score_counts_and_admits_missing_data(tmp_path):
+    from tools import blind_eval as b
+
+    f = struck(ball(LEFT), 1.92) | dict(fit=1.0, sd=[0.1, 0.1, 0.1])
+    m = BASE | dict(start=[3.4, 14.8], split="no", stop="no", speed=2.4, wide=0.6, planted=1.7, lean=-25, foot=-0.2, height=1.1, late="no")
+    o = options.options(f, m, "right")
+    c = cause.find("smash", f, m, o, {})
+    s = dict(t=1.92, kind="smash", read=dict(flight=f, moves=m, options=o, cause=c, claims=claims.build(f, m, o, c)))
+    A = [dict(file="a.mp4", t="1.9", kind="smash", fault="none", option="high_bh", glass="no", split="no", readable="yes", who="coach", case="overhead"), dict(file="b.mp4", t="3", kind="volley", fault="")]
+    r = b.score(A, {"a.mp4": dict(shots=[s])}, {"a.mp4": dict(clip="clip-01", seconds=9.0)})
+    assert r["found"]["n"] == 1 and r["missed"] == 1 and r["false_corrections"] == dict(n=1, of=1, rate=None) and r["impossible_recommendations"]["n"] == 0 and r["unsupported_recommendations"]["n"] == 0
+    assert r["glass_agrees"]["n"] == 1 and not r["enough"] and "volley" in r["missing_cases"]
+    (tmp_path / "answers.csv").write_text("x")
+    with pytest.raises(SystemExit):
+        b.run(tmp_path, tmp_path / "w")

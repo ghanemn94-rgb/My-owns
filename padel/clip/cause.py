@@ -10,7 +10,7 @@ from .options import FAMILY, ZONE
 from .steps import LEAN, WIDE
 
 DRILL = {"no_stop": "gkb.d.volley.split", "late_racket": "gkb.d.volley.chain", "one_reach": "gkb.d.volley.split", "choice": "gkb.d.volley.split"}
-CUE = {"no_stop": "stop", "late_racket": "racket", "one_reach": "small", "choice": "side", "no_time": "leave"}
+CUE = {"no_stop": "split", "late_racket": "racket", "one_reach": "small", "choice": "side", "no_time": "leave"}
 SHOULDERS = ("not_side_on", "chest_open", "no_free_hand", "wide_contact")
 BODY = ("off_balance", "one_leg", "low_elbow", "low_contact", "above_head", "late_racket", *SHOULDERS)
 
@@ -32,7 +32,7 @@ def find(kind: str, f: dict, m: dict, o: dict, checks: dict) -> dict:
     S += [k for k, c in checks.items() if c["v"] == "issue" and k in BODY and k != "late_racket"]
     if o["v"] == "none":
         F.append(dict(key="no_time", t=f["t0"], sure="medium"))
-    if m["stop"] == "no":
+    if m["stop"] == "no" and m.get("split") != "yes":
         F.append(dict(key="no_stop", t=f["t0"], sure="high" if m["speed"] >= 1.8 else "medium"))
     if m["late"] == "yes":
         F.append(dict(key="late_racket", t=m["up"], sure="medium"))
@@ -50,4 +50,4 @@ def find(kind: str, f: dict, m: dict, o: dict, checks: dict) -> dict:
     faster = "no" if best.get("ease") == "easy" else "yes" if best.get("ease") == "hurry" else "cannot"
     maybe = ["plan"] + ["read"] * ("choice" in keys) + ["camera"]
     return dict(v="found", why="", main=main, first=first, found=F, symptoms=S, maybe=maybe, faster=faster, earlier="yes" if {"no_stop", "late_racket"} & set(keys) else "no",
-                shoulders="no" if off or lean else "unknown", cue=CUE[first], drill=DRILL.get(first), after=[k for k in S if k in checks])
+                shoulders="no" if off or lean else "unknown", cue="ease" if first == "no_stop" and m.get("split") != "no" else CUE[first], drill=DRILL.get(first), after=[k for k in S if k in checks])

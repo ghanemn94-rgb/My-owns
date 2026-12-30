@@ -21,8 +21,8 @@ PICK = {
 VOLLEY = "gkb.o.volley.slow_high.2"
 # (المنطقة، ثابت؟): (الموقف في المرجع، المقترح، البديل، الأخطر)
 OFF = ("gkb.s.bandeja.off_balance", "slow", "pass", "placed")
-PLAN = {("near", True): ("gkb.s.smash.short_lob", "smash", "safe", None), ("mid", True): ("gkb.s.bandeja.medium_lob", "bandeja", "glass", "placed"),
-        ("near", False): OFF, ("mid", False): OFF, ("back", True): (DEEP := ("gkb.s.smash.deep_lob", "leave", "behind", "placed")), ("back", False): DEEP}
+PLAN = {("near", True): ("gkb.s.smash.short_lob", "smash", "safe", None), ("mid", True): ("gkb.s.bandeja.medium_lob", "bandeja", None, "placed"),         # الزجاج وراك 2.5 إلى 6 متر، وعمق اللوب ما نعرفه هنا، فما نقترحه
+        ("near", False): (OFF[0], OFF[1], None, OFF[3]), ("mid", False): OFF, ("back", True): (DEEP := ("gkb.s.smash.deep_lob", "leave", "behind", "placed")), ("back", False): DEEP}
 
 
 def _zone(d: float) -> str:
@@ -38,7 +38,7 @@ def _side(rivals: list) -> float:
 def verdict(kind: str, plan: tuple) -> str:
     """ضربتك مقابل خيارات الموقف."""
     k = "bandeja" if kind == "vibora" else kind         # المرجع ما يفرق بينهم في القرار
-    return "same" if k == PICK[plan[1]][0] else "other" if k == PICK[plan[2]][0] else "risky"
+    return "same" if k == PICK[plan[1]][0] else "other" if plan[2] and k == PICK[plan[2]][0] else "risky"
 
 
 def decide(kind: str, sure: bool, place: dict | None, checks: dict) -> dict:
@@ -72,7 +72,7 @@ def reach(c: dict, o: dict, kind: str) -> dict:
     x = sum(R) / 2 if len(R) == 2 and R[1] - R[0] >= 3 else _side(c["rivals"])         # بين الخصمين إذا فيه مساحة، مثل ما يقول المرجع
     high = c["best"]["key"] if c["best"]["kind"] != "glass" else "behind"
     key = lambda k: "leave" if k == "bounce" else high if k == "overhead" else k
-    opt = lambda k: dict(key=key(k), kind="glass" if k == "bounce" else PICK[high][0] if k == "overhead" else "volley", id=VOLLEY if k not in ("bounce", "overhead") else PICK[key(k)][1], aim=None if k == "bounce" else [round(x, 1), 2.5], need=o["all"][k]) if k else None
+    opt = lambda k: dict(key=key(k), kind="glass" if k == "bounce" else "ground" if k == "ground" else "bandeja" if k == "gancho" else PICK[high][0] if k == "overhead" else "volley", id=VOLLEY if k not in ("bounce", "overhead") else PICK[key(k)][1], aim=None if k == "bounce" else [round(x, 1), 2.5], need=o["all"][k]) if k else None
     v = "risky" if o["all"][o["best"]]["ease"] == "easy" and o["best"] != "overhead" else c["v"]
     return c | dict(v=v, reach=True, best=opt(o["best"]), alt=opt(o["alt"]), risk=opt(o["risk"]), missing=[m for m in c["missing"] if m != "lob"])
 
