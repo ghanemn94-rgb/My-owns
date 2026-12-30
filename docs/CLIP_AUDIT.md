@@ -103,3 +103,10 @@ Limits:
 - A high lob that leaves the top of the picture is not joined across the gap. A trial that joined pieces gave wrong paths, so it was removed.
 - The 3D coach film is a prototype for this one shot. Its movement is keyed by hand and checked by a script (racket meets ball, feet do not slide, floor, speed, racket and body). It is not in the app, where the film is still the earlier style.
 - `validated_reference_motions`, `coach_review_results` and a table for animation checks are not built: there is no reference motion or coach review to store.
+
+## الفيديو الممنتج
+
+- شخص بملابس مختلفة تمامًا أخذ مكانك (مثل المدرب المرسوم) ما ينحسب ضربة لك.
+- الإعادة تنعرف بعد قطع أو تجميد. وإذا المشاهد تذوب في بعض، تنعرف بس لما يكون فيه دليل ثاني إن الفيديو ممنتج (شخص ثاني أخذ مكانك) والضربة في نفس النقطة.
+- **الحد:** إعادة بطيئة تذوب بدون هالدليل تنحسب ضربة ثانية. تركناها عمدًا، لأن اللي يتدرب يكرر ضربته من نفس المكان، وحذف ضربة حقيقية أسوأ.
+- مجرب على فيديو ممنتج حقيقي واحد باسم ملف متغير: كان يحسب 4 ضربات، والحين وحدة. حد لون الملابس (1.15) مضبوط على نفس الفيديو و3 مقاطع حقيقية.

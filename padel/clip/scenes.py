@@ -14,6 +14,8 @@ from ..ingest import frames
 from .follow import Person
 
 STILL_S = 0.3           # أقل تجمد نحسبه
+SPOT = 0.1              # من طولك: نفس مكان الوقوف. الضربات الحقيقية المختلفة طلعت 0.47 وأكثر
+OTHER = 1.15            # فرق لون الملابس (أقصاه 1.41). نفس اللاعب عند ضرباته طلع 1.03 وأقل، والمدرب المرسوم 1.2
 SAME = 0.075            # من طولك: متوسط فرق المفاصل. إعادة بطيئة حقيقية طلعت 0.06، وضربتين مختلفتين لنفس اللاعب 0.10 وأكثر
 
 
@@ -90,13 +92,37 @@ def same(p: Person, a: float, b: float, still: list) -> float:
     return best
 
 
-def repeats(p: Person, T: list[float], still: list, cuts: list[float]) -> dict[float, float]:
+def repeats(p: Person, T: list[float], still: list, cuts: list[float], edited: bool = False) -> dict[float, float]:
     """{وقت الإعادة: وقت الأصل}. الأصل هو اللي طلع أول.
-    الإعادة لازم يكون قبلها قطع أو تجميد. لاعب يكرر نفس الضربة في تصوير واحد متواصل، هذي ضربات مختلفة."""
+    الإعادة لازم يكون قبلها قطع أو تجميد. لاعب يكرر نفس الضربة في تصوير واحد متواصل، هذي ضربات مختلفة.
+    وإذا عرفنا إن الفيديو ممنتج (edited) يكفي إنها في نفس النقطة بالضبط: مشهد يذوب في مشهد ما يطلع كقطع.
+    بدون هالدليل ما نحذف: اللي يتدرب يكرر ضربته من نفس المكان، وحذف ضربة حقيقية أسوأ من بقاء إعادة."""
+    def hip(t: float) -> np.ndarray:
+        q = p.cut(t - 0.1, t + 0.1).kps
+        return np.nanmedian(q[:, 11:13, :2].mean(1), 0) if len(q) else np.full(2, np.nan)
+
+    def spot(a: float, b: float) -> bool:
+        return bool(np.hypot(*(hip(a) - hip(b))) < SPOT * p.cut(a - 1, a + 1).tall)
+
     out: dict[float, float] = {}
     for i, b in enumerate(sorted(T)):
         for a in sorted(T)[:i]:
-            if a not in out and (any(a < c <= b for c in cuts) or any(a < s[1] <= b for s in still)) and same(p, a, b, still) < SAME:
+            if a not in out and (any(a < c <= b for c in cuts) or any(a < s[1] <= b for s in still) or edited and spot(a, b)) and same(p, a, b, still) < SAME:
                 out[b] = a
                 break
     return out
+
+
+def others(D: list, T: np.ndarray, B: np.ndarray, tap: float, times: list[float]) -> list[float]:
+    """ضربات ملابس صاحبها غير ملابسك تمامًا: لاعب ثاني أو مدرب مرسوم دخل مكانك بدون قطع. إذا كلها كذا ما نحكم."""
+    L = []
+    for t, b in zip(T, B):
+        d = min(D, key=lambda q: abs(q[0] - t))
+        L.append(d[2][int(np.abs(d[1] - b).sum(1).argmin())] if len(d[1]) else np.full(96, np.nan))
+    L = np.array(L)
+    near = L[(np.abs(T - tap) < 0.5) & np.isfinite(L).all(1)]
+    if not len(near):
+        return []
+    far = np.linalg.norm(L - np.median(near, 0), axis=1)
+    out = [t for t in times if np.isfinite(x := far[np.abs(T - t) < 0.5]).any() and np.nanmedian(x) > OTHER]
+    return out if len(out) < len(times) else []

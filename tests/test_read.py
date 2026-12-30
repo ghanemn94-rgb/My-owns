@@ -199,3 +199,14 @@ def test_history_is_kept_per_owner_and_replaced_on_reanalysis(tmp_path):
     assert db.habits("a", p) == {"no_stop": 1} and db.habits("a", p, m) == {} and db.habits("b", p) == {} and db.habits("b", q) == {}
     db.delete_match("a", m)
     assert db.habits("a", p) == {}
+
+
+def test_a_drawn_coach_in_other_clothes_is_not_your_shot():
+    from padel.clip.scenes import others
+
+    t = np.arange(0, 6, 0.1)
+    look = lambda i: np.eye(96)[i][None]
+    D = [(s, np.array([[10.0, 10, 50, 100]]), look(3 if s < 3 else 40)) for s in t]
+    B = np.tile([10.0, 10, 50, 100], (len(t), 1))
+    assert others(D, t, B, 1.0, [1.5, 4.5]) == [4.5]
+    assert others(D, t, B, 1.0, [4.5]) == []            # إذا كلها كذا ما نحذف كل شيء

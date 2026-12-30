@@ -115,7 +115,11 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     person = merge(base, fast)
     person.save(files.path("person.npz"))
 
-    again = scenes.repeats(person, near, cut["still"], cut["cuts"]) if cut["cuts"] or cut["still"] else {}
+    alien = scenes.others(D, T, B, tap["t"], near) if key is None else []
+    near, fast = [t for t in near if t not in alien], [f for t, f in zip(near, fast) if t not in alien]
+    # نقارن عند لحظة الضربة الدقيقة: الوقت التقريبي يبعد جزء من الثانية، وهذا يكفي عشان ما تنعرف الإعادة
+    hits = [moment.contact(f, hand, t, on, bool(setup.get("exact")) and key is not None, shot in measure.OVERHEAD or shot == "auto" and kind.level(f, t, hand) != "low") for t, f in zip(near, fast)]
+    again = scenes.repeats(person, [c["t"] for c in hits], cut["still"], cut["cuts"], bool(alien))
     tick("نشوف مكانك في الملعب", 0.97)
     courts: dict[tuple, tuple] = {}
 
@@ -130,10 +134,9 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         return place.where(c, D, T, B, person, t, net) | dict(court=c.as_dict()) if c else dict(v="unknown", why="court")
 
     S = []
-    for t, f in zip(near, fast):
-        if t in again:          # إعادة لنفس الضربة، مو ضربة جديدة
+    for c, f in zip(hits, fast):
+        if c["t"] in again:     # إعادة لنفس الضربة، مو ضربة جديدة
             continue
-        c = moment.contact(f, hand, t, on, bool(setup.get("exact")) and key is not None, shot in measure.OVERHEAD or shot == "auto" and kind.level(f, t, hand) != "low")
         if cut["cuts"]:
             e = tall_view(c["t"])
             high = e is not None and e > camera.HIGH
@@ -148,7 +151,7 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     G = measure.groups(dict(shots=S, shot=shot))
     shot = next(iter(G))
     out = dict(kind="clip", shot=shot, kinds={k: measure.summary(g) for k, g in G.items()}, net=net, hand=hand, size=list(size), duration=dur, fps=view["fps"], shots=S, summary=measure.summary(G[shot]), camera=view["checks"] + camera.player(person, size) + ([dict(key="height", ok=not high, value=eye)] if eye is not None else []),
-               seen=round(seen, 2), mixed=round(mixed, 2), fixed=view["fixed"], cuts=cut["cuts"], repeats=[[round(k, 2), round(v, 2)] for k, v in again.items()], lost=lost, others=max((len(b) for _, b, _ in D), default=1), seconds=round(time.time() - began, 1))
+               seen=round(seen, 2), mixed=round(mixed, 2), fixed=view["fixed"], cuts=cut["cuts"], repeats=[[round(k, 2), round(v, 2)] for k, v in again.items()], lost=lost + [[round(t, 2), round(t, 2)] for t in alien], others=max((len(b) for _, b, _ in D), default=1), seconds=round(time.time() - began, 1))
     files.write_json("clip.json", out)
     tick("خلصنا القياس", 1.0)
     return out

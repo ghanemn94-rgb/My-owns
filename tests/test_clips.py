@@ -685,6 +685,9 @@ def test_slow_replay_is_the_same_shot_and_a_different_one_is_not():
     both = Person(np.r_[a.t, slow.t], np.concatenate([a.kps, slow.kps]))
     assert scenes.repeats(both, [2.0, 10.0], [], [3.8]) == {10.0: 2.0}
     assert scenes.repeats(both, [2.0, 10.0], [], []) == {}          # تصوير متواصل: ضربتين
+    assert scenes.repeats(both, [2.0, 10.0], [], [], True) == {10.0: 2.0}   # ممنتج بدون قطع واضح، ونفس النقطة: إعادة
+    twice = Person(np.r_[a.t, a.t + 4], np.concatenate([a.kps, a.kps + [0.5 * a.tall, 0, 0]]))
+    assert scenes.repeats(twice, [2.0, 6.0], [], [], True) == {}          # ممنتج بس مكان ثاني: ضربتين
     other = Person(np.r_[a.t, b.t + 4], np.concatenate([a.kps, b.kps]))
     assert scenes.repeats(other, [2.0, 6.0], [], [3.8]) == {}
 
