@@ -4,7 +4,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 
 | Check | Result |
 |---|---|
-| Items, links, sources | 1374, 3630, 765 |
+| Items, links, sources | 1382, 3662, 765 |
 | Mistakes without a cause, correction or technique | 0 |
 | Corrections without a drill | 0 |
 | Techniques without a drill | none |

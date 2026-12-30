@@ -84,12 +84,13 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `f.glass_turn` | movement | Turning with the glass | اللف مع الزجاج | single source |
 | `f.weight` | movement | Weight transfer | نقل الوزن | multi source |
 
-## Mistakes (172)
+## Mistakes (173)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
 | `m.bandeja.short_middle` | bandeja | Bandeja landing short and high | البانديخا تنزل قصيرة وعالية | multi source |
 | `m.bandeja.wrong_ball` | bandeja | Bandeja on every lob | بانديخا على كل لوب | multi source |
+| `m.bandeja.bouncy` | bandeja | Bandeja that bounces too high | بانديخا تنط عالية | single source |
 | `m.bandeja.contact_behind` | bandeja | Contact behind the body | ضرب الكورة ورا الجسم | multi source |
 | `m.bandeja.contact_high` | bandeja | Contact too high | ضرب الكورة عالي | multi source |
 | `m.bandeja.low_elbow` | bandeja | Dropped elbow | الكوع نازل | multi source |
@@ -318,7 +319,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `r.ball_watching` | general | Watching the ball instead of the opponents | تراقب الكورة بدل الخصم | ai linked |
 | `r.weight_back` | general | Weight leaning back at contact | وزنك على ورا وقت الضربة | ai linked |
 
-## Tactical scenarios (89)
+## Tactical scenarios (90)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
@@ -335,6 +336,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.back.corner_double` | glass | Ball into the corner, both glasses | كورة على الزاوية والزجاجين | multi source |
 | `s.back.low_after_glass` | glass | It comes off the glass, but low | رجعت من الزجاج لكن واطية | multi source |
 | `s.back.mesh_ball` | glass | The ball is going to the mesh | الكورة رايحة للشبك الحديد | single source |
+| `s.back.stuck_to_glass` | glass | The ball stays close to the back glass | الكورة لاصقة في الزجاج الخلفي | single source |
 | `s.back.opp_wide_apart` | ground | A big gap between the two of them | بينهم فراغ كبير | multi source |
 | `s.back.high_off_glass` | lob | Ball comes high off the back glass | الكورة ترجع عالية من الزجاج الخلفي | multi source |
 | `s.back.indoor_ceiling` | lob | Indoor court with a low ceiling | صالة سقفها واطي | single source |
@@ -750,10 +752,11 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `i.look.block_volley.1` | volley | The racket stays in view in front of the chest. | المضرب يبقى قدام صدرك. | multi source |
 | `i.look.aggressive_volley.1` | volley | Weight moves forward at contact. | وزنك يتقدم وقت الضربة. | multi source |
 
-## Drills (152)
+## Drills (157)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
+| `d.bandeja.bench` | bandeja | Bandeja sitting on a bench | بانديخا وأنت جالس | single source |
 | `d.match.bandeja_slow` | bandeja | Calm bandeja | بانديخا هادية | multi source |
 | `d.bandeja.catch` | bandeja | Catch at eye level | امسكها عند عينك | adapted |
 | `d.overhead.cross_step` | bandeja | Cross-step back under the lob | خطوة متقاطعة تحت اللوب | single source |
@@ -761,10 +764,12 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.bandeja.keep_net` | bandeja | Defend the net | احمِ الشبكة | multi source |
 | `d.bandeja.exchange` | bandeja | Lob and bandeja rally | تبادل لوب وبانديخا | multi source |
 | `d.bandeja.roller` | bandeja | Long arm with a roller | ذراع ممدودة مع الرول | single source |
+| `d.bandeja.far_low` | bandeja | Low target on the far glass | هدف واطي على الزجاج البعيد | single source |
 | `d.bandeja.shadow` | bandeja | Shadow bandeja | بانديخا بدون كورة | multi source |
 | `d.match.overhead_foot` | bandeja | Steps for the overhead | خطوات الضربة العالية | multi source |
 | `d.bandeja.stop_at_two` | bandeja | Ten lobs, stop at two misses | عشر لوبات، وقف عند غلطتين | single source |
 | `d.overhead.three_depths` | bandeja | Three depths, three answers | ثلاث أعماق وثلاث ضربات | multi source |
+| `d.bandeja.net_ten` | bandeja | Touch the net, go back, bandeja | المس الشبكة وارجع وبانديخا | single source |
 | `d.match.bike_intervals` | fitness | Bike intervals | فترات على العجلة | app design |
 | `d.match.calf_raise` | fitness | Calf raise | رفع السمانة | app design |
 | `d.match.ladder_feet` | fitness | Fast short steps | خطوات سريعة قصيرة | app design |
@@ -868,6 +873,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.match.smash_choice` | smash | Smash or bandeja? | سماش أو بانديخا؟ | multi source |
 | `d.smash.targets` | smash | Three targets | ثلاث أهداف | research and coach |
 | `d.overhead.toss` | smash | Toss to yourself and find the spot | ارمِ لنفسك ولقِ النقطة | multi source |
+| `d.smash.wall_tap` | smash | Trap and tap on the wall | ثبت الكورة وطقها على الجدار | single source |
 | `d.bajada.or_lift` | transition | Bajada or lift? | باخادا ولا ترفعها؟ | multi source |
 | `d.chiquita.go_volley` | transition | Chiquita, step in, volley | تشيكيتا، تقدم، فولي | multi source |
 | `d.transition.fast_reply` | transition | Fast ball after your attack | كورة سريعة بعد هجومك | single source |
@@ -884,6 +890,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.vibora.walk` | vibora | Around the ball, no jump | لف حول الكورة بدون نط | multi source |
 | `d.vibora.compare` | vibora | Ten bandejas, ten viboras | عشر بانديخات وعشر فيبورات | multi source |
 | `d.vibora.serve_run` | vibora | Toss, vibora, run in | ارمها، فيبورا، وتقدم | single source |
+| `d.vibora.back_leg` | vibora | Vibora on the back leg | فيبورا على الرجل الورا | single source |
 | `d.vibora.side_target` | vibora | Vibora to the side glass | فيبورا على الزجاج الجانبي | multi source |
 | `d.volley.armpit` | volley | Ball under the arm | كورة تحت باطك | single source |
 | `d.volley.block` | volley | Block the fast ball | صد الكورة السريعة | adapted |

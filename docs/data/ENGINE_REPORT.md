@@ -8,14 +8,14 @@ These numbers show that the engine keeps its own rules. They do **not** show tha
 | Kind | Items | Target | Draft | AI-generated, unverified | Source-supported | Coach-reviewed | Approved | Rejected | Deprecated |
 |---|---|---|---|---|---|---|---|---|---|
 | technique | 48 | 25 | 0 | 0 | 48 | 0 | 0 | 0 | 0 |
-| mistake | 172 | 250 | 0 | 4 | 168 | 0 | 0 | 0 | 0 |
+| mistake | 173 | 250 | 0 | 4 | 169 | 0 | 0 | 0 | 0 |
 | cause | 52 | 250 | 0 | 52 | 0 | 0 | 0 | 0 | 0 |
-| correction | 172 | 250 | 0 | 4 | 168 | 0 | 0 | 0 | 0 |
-| drill | 152 | 150 | 0 | 11 | 141 | 0 | 0 | 0 | 0 |
-| scenario | 89 | 100 | 0 | 0 | 89 | 0 | 0 | 0 | 0 |
+| correction | 173 | 250 | 0 | 4 | 169 | 0 | 0 | 0 | 0 |
+| drill | 157 | 150 | 0 | 11 | 146 | 0 | 0 | 0 | 0 |
+| scenario | 90 | 100 | 0 | 0 | 90 | 0 | 0 | 0 | 0 |
 | metric | 10 | – | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
 | study | 50 | 50 | 0 | 0 | 50 | 0 | 0 | 0 | 0 |
-| video | 258 | 100 | 0 | 7 | 251 | 0 | 0 | 0 | 0 |
+| video | 258 | 100 | 0 | 6 | 252 | 0 | 0 | 0 | 0 |
 | plan | 10 | – | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
 | dataset | 6 | – | 0 | 4 | 2 | 0 | 0 | 0 | 0 |
 | rule | 93 | – | 0 | 1 | 92 | 0 | 0 | 0 | 0 |
@@ -26,10 +26,10 @@ These numbers show that the engine keeps its own rules. They do **not** show tha
 | choice | 37 | 30 | 0 | 0 | 37 | 0 | 0 | 0 | 0 |
 | zone | 9 | – | 0 | 6 | 3 | 0 | 0 | 0 | 0 |
 | phase | 14 | – | 0 | 0 | 14 | 0 | 0 | 0 | 0 |
-| **All** | 1374 | | 0 | 243 | 1131 | 0 | 0 | 0 | 0 |
+| **All** | 1382 | | 0 | 242 | 1140 | 0 | 0 | 0 | 0 |
 
 "Source-supported" means an outside source says it. It does not mean a person checked it. "AI-generated, unverified" is our own wording, adaptation or link.
-Visible signs are held in two places: 76 indicators and one inside each of the 172 mistakes.
+Visible signs are held in two places: 76 indicators and one inside each of the 173 mistakes.
 
 ## Decision engine
 
@@ -45,13 +45,13 @@ Visible signs are held in two places: 76 indicators and one inside each of the 1
 | Suggested first with no reason from the library | 0 |
 | Options that break one of their own physical needs | 0 |
 | Options used at least once | 14 of 30 |
-| Time for one decision | median 1.4 ms, slowest 4.6 ms |
+| Time for one decision | median 1.5 ms, slowest 2.7 ms |
 | AI calls | 0 |
 
 ## Search
 
 15 of 20 new questions had a right kind of answer in the first five. On the first run, before rule questions were given more weight, it was 15 of 20. Missed now: كم مرة لازم تنط الكورة قبل ما أضربها; هل أقدر أرد الإرسال قبل ما ينزل; how high is the net; ball hit the fence after my serve; when should I leave the ball for the glass.
-One full evidence summary takes 8 ms (median) with no AI call. The whole library is 4.1 MB.
+One full evidence summary takes 7 ms (median) with no AI call. The whole library is 4.2 MB.
 
 Not covered yet, on purpose, because no source in the library describes the answer well enough: a ball in the air while you are at the back, and a bounced ball when you are right at the net. The engine says it has no shot for them.
 
