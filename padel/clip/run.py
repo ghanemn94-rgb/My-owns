@@ -11,7 +11,7 @@ from typing import Callable
 import numpy as np
 
 from .. import audio, ingest
-from ..court import Court
+from ..court import NET, Court
 from ..players import RTM, Vision
 from ..storage import MatchFiles
 from . import ai, ball, camera, cause, claims, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
@@ -23,6 +23,7 @@ MIN_S, MAX_S, LONG_S = 2.0, 60.0, 900.0
 SHOTS = ("smash", "bandeja", "vibora", "volley")
 ASK = ("auto", *SHOTS)   # auto: التطبيق يعرف النوع لحاله، وهذا الأساس
 MOST = 6                # أكثر عدد ضربات في المقطع
+EDGE = 0.3              # ضربة في أول المقطع أو آخره ما بان وش قبلها، فما نحسبها
 WIN = 1.6               # ثانية قبل الضربة وبعدها بكل اللقطات
 
 
@@ -99,7 +100,7 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     if key is not None:
         near = [key]
     else:
-        cand = [s for s in moment.swings(base, hand, on, 40) if all(abs(s["t"] - d) > 0.6 for d in drop)]
+        cand = [s for s in moment.swings(base, hand, on, 40) if EDGE < s["t"] < dur - EDGE and all(abs(s["t"] - d) > 0.6 for d in drop)]
         # نحكم على نفس نوع الضربة بس: اللي فوق الراس مع اللي فوق الراس
         level = {s["t"]: kind.level(base, s["t"], hand) for s in cand}
         above = [s for s in cand if level[s["t"]] == "overhead"]
@@ -143,8 +144,15 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         b = ball.see(video, person, c["t"], hand, view["fixed"], scenes.span(cut["cuts"], c["t"], dur))
         if b["v"] == "hit" and c["how"] != "you":           # تغير مسار الكرة أدق من سرعة اليد
             c = dict(t=b["t"], how="ball", conf=0.9)
-        S.append(dict(phases=phases.split(f, c["t"], hand), id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
-        S[-1]["place"] = spot(c["t"])
+        where = spot(c["t"])
+        from_net = where["hit"][1] - NET if where["v"] == "ok" else None
+        S.append(dict(phases=phases.split(f, c["t"], hand), id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b, from_net) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
+        S[-1]["place"] = where
+        S[-1]["touch"] = touch(c, on, b)
+        if S[-1]["touch"] == "unknown":     # ممكن تكون انحناءة أو تهيئة. ما نطلع غلط من ضربة ما تأكدنا إنها صارت
+            for q in S[-1]["checks"].values():
+                if q["v"] != "unknown":
+                    q |= dict(v="unknown", why="hit")
         S[-1]["read"] = read(video, size, person, hand, net, S[-1], scenes.span(cut["cuts"], c["t"], dur)[0])
         S[-1]["choice"] = tactics.reach(tactics.decide(S[-1]["kind"], S[-1]["sure"], S[-1]["place"], S[-1]["checks"]), S[-1]["read"]["options"], S[-1]["kind"])
     seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0
@@ -155,6 +163,17 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     files.write_json("clip.json", out)
     tick("خلصنا القياس", 1.0)
     return out
+
+
+def touch(c: dict, sounds, ball: dict | None = None) -> str:
+    """seen: اللاعب حددها أو مسار الكرة تغيّر. missed: شفنا الكرة تكمل طريقها بدون ما يلمسها. heard: صوت ضربة جنبها. silent: المقطع بدون صوت. unknown: حركة يد بس."""
+    if c["how"] in ("you", "ball"):
+        return "seen"
+    if ball and ball["v"] == "miss":        # ضربة صدق بس فاتته الكرة، فأغلاطها تنقال
+        return "missed"
+    if not len(sounds):         # مقطع بدون صوت: غياب الصوت ما يثبت شيء
+        return "silent"
+    return "heard" if min(abs(float(s) - c["t"]) for s in sounds) <= moment.NEAR_SOUND_S else "unknown"
 
 
 def read(video: Path, size: tuple, person: Person, hand: str, net: str, s: dict, a: float) -> dict:
@@ -168,7 +187,7 @@ def read(video: Path, size: tuple, person: Person, hand: str, net: str, s: dict,
         f = flight.incoming(video, c, size, person, s["t"], s["ball"]["path"], p["rivals"], a, flip, p["hit"])
         m = steps.moves(flight.Cam(c, size), person, hand, f, flip) if f["v"] == "ok" else dict(v="unknown", why=f["why"])
     o = options.options(f, m, hand)
-    c = cause.find(s["kind"], f, m, o, s["checks"])
+    c = dict(v="unknown", why="hit") if s.get("touch") == "unknown" else cause.find(s["kind"], f, m, o, s["checks"])
     L = claims.build(f, m, o, c)
     o, c = claims.gate(o, c, L)
     return dict(flight=f, moves=m, options=o, cause=c, claims=L)

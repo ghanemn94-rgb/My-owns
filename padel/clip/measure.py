@@ -227,12 +227,12 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
     return dict(checks=checks, values={k: round(v, 2) for k, v in values.items() if np.isfinite(v)}, tall=round(h, 1), side=None if side is None else round(side, 1), clear=clear)
 
 
-def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None) -> dict:
+def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None, from_net: float | None = None) -> dict:
     """نفس measure، بس shot يقدر يكون auto: نعرف النوع أول، وبعدها نحكم بقواعده."""
     if shot != "auto":
         return measure(p, t, shot, hand, net, fixed, high, ball) | dict(kind=shot, sure=True, by="you")
     first = measure(p, t, "smash", hand, net, fixed, high, ball)
-    who = kind_of.name(p, t, hand, net, first["side"], first["clear"], high, ball)
+    who = kind_of.name(p, t, hand, net, first["side"], first["clear"], high, ball, from_net)
     kind, sure = who["kind"], who["sure"]
     out = first if kind == "smash" else measure(p, t, kind, hand, net, fixed, high, ball)
     for k in ("wide_contact", "above_head"):        # النوع نفسه طلع من هالزاوية، فما نحكم عليها مرتين

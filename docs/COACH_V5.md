@@ -32,6 +32,7 @@ Written 2026-12-30. Every line says what was really run. "Seen" means looked at 
 - Light placed so the coach's shadow falls like the real player's. More folds in the cloth. The coach goes through the same 1280×720 picture, softness and grain as the footage.
 - Footprints: white edge, bigger, old ones fade.
 - Movement, from notes taken while watching a published match (principles only, no player's motion copied): feet planted earlier before contact, free hand opens back, on the toes when ready, recovery starts sooner. Still procedural and not checked by a coach.
+- Wrist corrected 2026-12-30: the hand was bent about 90° back in the first two films, with the palm toward the net on a backhand. Now the back of the hand faces the net and the wrist bends 14° at contact, 35° at most elsewhere. The movement study found it, not a coach.
 - Small holes where the shorts showed through the shirt are painted over after drawing (`specks.py`).
 
 ## Colours in the film
@@ -87,7 +88,9 @@ DeepMotion, Rokoko, Move AI, BlenderKit and Sketchfab terms were not read in ful
 
 Second pass: drawing 2582 s for 131 pictures, about 20 s a picture. Voice about 5 minutes for three takes of five lines. One film shape about 2 minutes.
 
-About 40 to 55 minutes for one film. Too slow for the app without a graphics card.
+Third pass (corrected wrist): 1088 s for 130 pictures, about 8 s a picture, with other jobs running for part of it. The picture is drawn at 588×728 instead of 882×1092 and 10 samples instead of 14. The film passes everything through the 1280×720 footage anyway, so the extra size was lost. Compared side by side with the second pass by eye: no visible loss. One shape of the film: 116 s.
+
+Now about 25 to 30 minutes for one film with the voice, was 40 to 55. Too slow for the app without a graphics card.
 
 Estimates in USD and SAR (3.75). The machine price is an assumption, 0.20 USD an hour for four cores. It was not checked with any host.
 

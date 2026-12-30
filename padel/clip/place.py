@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 
 from ..court import NET, L, W, Court
-from ..findcourt import apart, suggest, trust
+from ..findcourt import apart, suggest, suggest_bent, trust, trust_bent
 from ..ingest import sparse_frames
 from ..tracks import I
 from .follow import Person
@@ -43,11 +43,19 @@ def find(im: np.ndarray) -> tuple[Court | None, float]:
     c, conf = suggest(im)
     if c is not None and conf >= 0.8:           # عدسة عادية
         return wrap(c, 0.0), conf
+    R = suggest_bent(im)                        # عدسة واسعة: نلقى التقويس مع الملعب
+    if trust_bent(R) >= SURE:
+        return R[0]["court"], trust_bent(R)
     C = []
     for k in BENDS:
         c, _, d = (*suggest(unbend(im, k), debug=True), None)[:3]
         if c is not None and d:
             C.append((wrap(c, k), trust(d["sup"], float(d["c"][0]), None), float(d["c"][0])))
+    return _agree(C)
+
+
+def _agree(C: list[tuple[Court, float, float]]) -> tuple[Court | None, float]:
+    """نصدق إذا محاولات مختلفة طلعت بنفس الملعب."""
     if len(C) < AGREE:
         return None, 0.0
     A = np.array([[apart(a[0], b[0]) for b in C] for a in C])

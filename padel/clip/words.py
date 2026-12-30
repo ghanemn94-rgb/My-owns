@@ -9,7 +9,7 @@ SIGN = {
     "ball_place": dict(smash=dict(ar="ضربت الكرة وهي فوقك", en="You met the ball above you"), bandeja=dict(ar="ضربت الكرة على جنبك، مو فوق راسك", en="You met the ball beside you, not above your head")),
     "arm_place": dict(smash=dict(ar="ذراعك كانت لفوق وقت الضربة", en="Your arm pointed up at contact"), bandeja=dict(ar="ذراعك كانت على جنبك وقت الضربة", en="Your arm was out to the side at contact")),
     "finish_across": dict(ar="يدك كملت عرض جسمك بعد الضربة", en="Your hand carried on across your body"), "finish_down": dict(ar="يدك نزلت لتحت بعد الضربة", en="Your hand came down after the shot"),
-    "jump": dict(ar="نطيت وقت الضربة", en="You jumped into the shot"), "short_swing": dict(ar="حركة يدك قبل الضربة كانت قصيرة", en="Your hand moved only a little before the shot"),
+    "jump": dict(ar="نطيت وقت الضربة", en="You jumped into the shot"), "near_net": dict(ar="كنت قريب من الشبكة", en="You were close to the net"), "deep": dict(ar="كنت ورا خط الإرسال", en="You were behind the service line"), "short_swing": dict(ar="حركة يدك قبل الضربة كانت قصيرة", en="Your hand moved only a little before the shot"),
     "long_swing": dict(ar="سحبت يدك مسافة طويلة قبل الضربة", en="You took a long swing before the shot"), "forehand_side": dict(ar="من جهة الفورهاند", en="On the forehand side"), "backhand_side": dict(ar="من جهة الباكهاند", en="On the backhand side"),
 }
 # وش اللي كان بيخلينا نتأكد
@@ -55,6 +55,7 @@ FACT = {"still_moving": dict(ar="جسمك كان للحين يتحرك قبل ا
 AREA = {"technique": dict(ar="تنفيذ الضربة", en="Technique"), "position": dict(ar="التوازن والرجوع", en="Balance and recovery"), "decision": dict(ar="اختيار الضربة", en="Shot choice")}
 AREA_V = {"depends": dict(ar="على الحد بين خيارين", en="On the line between two options"), "risky": dict(ar="فيه خيار أهدى منها", en="There was a calmer option"), "fits": dict(ar="مناسبة لمكانك وتوازنك", en="It suited your place and balance"), "issue": dict(ar="فيها شيء تصلحه", en="Something to fix"), "clean": dict(ar="ما مسكنا غلط في اللي شفناه", en="No mistake caught in what we could see"), "unknown": dict(ar="ما نقدر نحكم", en="We cannot judge")}
 WHY = {
+    "hit": dict(ar="ما تأكدنا إنك لمست الكرة", en="we were not sure you touched the ball"),
     "type": dict(ar="ما تأكدنا من نوع الضربة", en="we were not sure of the shot type"),
     "ball": dict(ar="الكرة ما بانت بوضوح", en="the ball was not clear"),      # ليش ما قدرنا نحكم
     "hidden": dict(ar="المفاصل ما كانت باينة", en="the joints were not visible"), "far": dict(ar="أنت بعيد وصغير في الصورة", en="you are far away and small in the picture"),
@@ -140,7 +141,7 @@ SYMPTOM = {"lean": dict(ar="جسمك كان مايل وقت الضربة", en="Y
 FASTER = {"no": dict(ar="السرعة مو المشكلة. كان يكفيك خطوات هادية.", en="Speed was not the problem. A few calm steps were enough."), "yes": dict(ar="كنت تحتاج تتحرك أسرع وأبدر.", en="You needed to move both earlier and faster."), "cannot": dict(ar="حتى لو أسرعت، ما كان يمديك توصل مرتاح.", en="Even moving faster, you could not have got there comfortably.")}
 MAYBE = {"plan": dict(ar="ما نعرف وش كنت ناوي", en="we do not know what you intended"), "read": dict(ar="ممكن حسبتها أعلى من كذا", en="you may have read it as higher than it was"), "camera": dict(ar="القياس من كاميرا وحدة، فالأرقام تقريبية", en="this is measured from one camera, so numbers are approximate")}
 NO_READ = {"ball": dict(ar="الكورة ما بانت من عند الخصم لين وصلتك", en="we could not follow the ball from your opponent to you"), "path": dict(ar="ما طلع لنا مسار واحد واضح للكورة", en="we could not find one clear path for the ball"), "depth": dict(ar="ما قدرنا نحسم بُعد الكورة", en="we could not settle how far away the ball was"),
-           "hidden": dict(ar="جسمك أو رجولك ما بانت طول الوقت", en="your body or feet were not visible the whole time"), "short": dict(ar="المقطع يبدأ بعد ضربة الخصم", en="the clip starts after your opponent's shot"), "far": WHY["far"], **NO_PLACE}
+           "hidden": dict(ar="جسمك أو رجولك ما بانت طول الوقت", en="your body or feet were not visible the whole time"), "short": dict(ar="المقطع يبدأ بعد ضربة الخصم", en="the clip starts after your opponent's shot"), "far": WHY["far"], "hit": WHY["hit"], **NO_PLACE}
 RISK = {"low": dict(ar="خطرها قليل", en="Low risk"), "medium": dict(ar="خطرها متوسط", en="Medium risk"), "high": dict(ar="خطرها عالي", en="High risk")}
 EASE = {"easy": dict(ar="يمديك بخطوات هادية", en="Reachable with calm steps"), "hurry": dict(ar="يمديك بس لازم تستعجل", en="Reachable only if you hurry"), "no": dict(ar="ما يمديك", en="Not reachable in time")}
 

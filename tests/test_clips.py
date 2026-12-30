@@ -763,3 +763,42 @@ def test_player_can_correct_the_type(ctx, raw):
     w.run(db.next_job())
     x = next(q for q in MatchFiles("local", cid, db.path.parent).read_json("report.json")["shots"] if abs(q["t"] - s["t"]) < 0.4)
     assert x["kind"] == new and x["by"] == "you"
+
+
+def test_teammate_is_not_taken_when_you_leave_the_picture():
+    from padel.clip import follow
+    look = np.full(8, 0.1)
+    D = []
+    for i in range(60):             # أنت تطلع يمين بعد ثانيتين، وزميلك بنفس اللبس يمشي لمكانك
+        mate = np.array([700 - 8 * max(0, i - 20), 300, 780 - 8 * max(0, i - 20), 500], float)
+        you = np.array([900 + 10 * i, 300, 980 + 10 * i, 500], float)
+        B = [mate] + ([you] if i < 30 else [])
+        D.append((i / 15, np.array(B), np.array([look] * len(B))))
+    t, box, _ = follow.follow(D, dict(t=0.0, x=940 / 1280, y=400 / 720), (1280, 720))
+    assert t.max() < 2.0 and (box[:, 0] >= 900).all()
+
+
+def test_a_move_without_a_hit_gives_no_faults():
+    assert run.touch(dict(t=3.0, how="motion"), np.array([1.0])) == "unknown"
+    assert run.touch(dict(t=3.0, how="motion"), np.array([3.05])) == "heard"
+    assert run.touch(dict(t=3.0, how="motion"), np.array([])) == "silent"
+    assert run.touch(dict(t=3.0, how="ball"), np.array([1.0])) == "seen"
+    assert run.touch(dict(t=3.0, how="motion"), np.array([1.0]), dict(v="miss")) == "missed"
+
+
+def test_unsure_hits_reach_the_page_without_faults(ran, monkeypatch):
+    f = ran[False][0]
+    monkeypatch.setattr(run, "touch", lambda *a: "unknown")
+    A = run.analyze(f, PROF, CTX, SETUP, sim.SimVision())
+    monkeypatch.undo()
+    assert A["shots"] and all(c["v"] == "unknown" for s in A["shots"] for c in s["checks"].values())
+    assert all(s["read"]["cause"] == dict(v="unknown", why="hit") for s in A["shots"])
+    run.analyze(f, PROF, CTX, SETUP, sim.SimVision())
+
+
+def test_distance_from_the_net_helps_name_a_low_shot():
+    from padel.clip import kind
+    p = _smash(hand="low")
+    assert kind.low_kind(p, 1.0, "right", "up", 2.0)[1][0] == dict(key="near_net", says="volley", w=1.5, v=2.0)
+    assert kind.low_kind(p, 1.0, "right", "up", 8.0)[1][0]["says"] == "ground"
+    assert all(e["key"] not in ("near_net", "deep") for e in kind.low_kind(p, 1.0, "right", "up", None)[1])

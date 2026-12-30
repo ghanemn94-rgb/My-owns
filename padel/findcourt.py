@@ -70,6 +70,9 @@ def _project(P: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 class Lines:
     """خطوط فاتحة رفيعة في الصورة، وكم يبعد كل بكسل عن أقرب خط بنفس الاتجاه."""
 
+    either = False
+    weight = np.array([1.0, 1.0, 1.2, 0.6, 0.8, 1.6, 0.35, 0.35, 0.35])     # وزن كل خط. البعيد رفيع وممكن ما يبان، فوزنه أقل من القريب
+
     def __init__(self, img: np.ndarray):
         self.h, self.w = img.shape[:2]
         g = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (3, 3), 0)
@@ -92,6 +95,15 @@ class Lines:
         for ch in cv2.split(c):
             edge |= cv2.Canny(ch, 25, 60) > 0
         self.dt = np.stack([self._maps(on, ang), self._maps(edge, (np.degrees(np.arctan2(gy, gx)) + 90) % 180)])     # خط أبيض، أو حد بين لونين
+        if self.either:
+            # الشريط الأسود عريض ومعتم، وخيوط الشبكة رفيعة تختفي مع التنعيم
+            soft = cv2.GaussianBlur(g, (0, 0), 2.5)
+            low = cv2.morphologyEx(soft, cv2.MORPH_BLACKHAT, np.ones((k, k), np.uint8)).astype(np.float32)
+            gx, gy = cv2.Sobel(low, cv2.CV_32F, 1, 0), cv2.Sobel(low, cv2.CV_32F, 0, 1)
+            xx, yy, xy = b(gx * gx), b(gy * gy), b(gx * gy)
+            ink = (low > max(18.0, 3.0 * float(np.median(low)) + 8)) & (np.sqrt((xx - yy) ** 2 + 4 * xy * xy) / (xx + yy + 1e-3) > 0.6)
+            dark = self._maps(ink, (np.degrees(0.5 * np.arctan2(2 * xy, xx - yy)) + 90) % 180)
+            self.dt = np.stack([*self.dt, self.dt.min(0), np.minimum(self.dt[0], dark)])
 
     def _maps(self, on: np.ndarray, ang: np.ndarray) -> np.ndarray:
         out = np.empty((BINS, self.h, self.w), np.float32)
@@ -100,10 +112,13 @@ class Lines:
             out[i] = cv2.distanceTransform(255 - (on & (off < 15)).astype(np.uint8) * 255, cv2.DIST_L2, 5)
         return out
 
+    def place(self, P: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return _project(P, X)
+
     def far(self, P: np.ndarray, X: np.ndarray, D: np.ndarray, kind: np.ndarray, cap: float) -> tuple[np.ndarray, np.ndarray]:
         """(المسافة لأقرب خط بنفس الاتجاه، هل النقطة داخل الصورة) لكل كاميرا وكل نقطة."""
-        u, a = _project(P, X)
-        v, b = _project(P, X + D)
+        u, a = self.place(P, X)
+        v, b = self.place(P, X + D)
         x, y = np.rint(np.clip(u[..., 0], -9, self.w + 9)).astype(int), np.rint(np.clip(u[..., 1], -9, self.h + 9)).astype(int)
         ok = a & b & (x >= 0) & (x < self.w) & (y >= 0) & (y < self.h)
         t = np.degrees(np.arctan2(v[..., 1] - u[..., 1], v[..., 0] - u[..., 0])) % 180
@@ -111,19 +126,22 @@ class Lines:
         return np.where(ok, np.minimum(self.dt[kind[None], i, np.clip(y, 0, self.h - 1), np.clip(x, 0, self.w - 1)], cap), cap), ok
 
 
-# وزن كل خط. البعيد رفيع وممكن ما يبان، فوزنه أقل من القريب
-WEIGHT = np.array([1.0, 1.0, 1.2, 0.6, 0.8, 1.6, 0.35, 0.35, 0.35])
+def _edge(ln: Lines, k: np.ndarray) -> np.ndarray:
+    """0 خط أبيض، 1 حد بين لونين، 2 أي واحد منهم لأن خط الإرسال البعيد باهت، 3 شريط أبيض أو أسود للشبكة."""
+    if not ln.either:
+        return (k >= 6).astype(int)
+    return np.array([0, 0, 3, 2, 2, 0, 1, 1, 1])[k]
 
 
 def _residual(ln: Lines, q: np.ndarray, model, cap: float) -> np.ndarray:
     """(N, نقاط) بين 0 و1. آخر خط معكوس: الخسارة لما يكون فيه خط في مكان لازم يكون فاضي."""
     X, D, k = model
-    d, ok = ln.far(cameras(q, (ln.w, ln.h)), X, D, (k >= 6).astype(int), cap)
+    d, ok = ln.far(cameras(q, (ln.w, ln.h)), X, D, _edge(ln, k), cap)
     r = d / cap
     end = k == 5
     r[:, end] = np.where(ok[:, end], np.maximum(0.0, 1 - d[:, end] / min(cap, 5.0)), 0.0)
     r[:, ~end] = np.where(ok[:, ~end], r[:, ~end], 0.55)       # طرف خط برا الصورة: لا يثبت ولا ينفي
-    return r * np.sqrt(WEIGHT[k] / (k == 0).sum())
+    return r * np.sqrt(ln.weight[k] / (k == 0).sum())
 
 
 def _polish(ln: Lines, q: np.ndarray, model, cap: float, rounds: int) -> tuple[np.ndarray, np.ndarray]:
@@ -267,7 +285,7 @@ def _search(ln: Lines, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
 def support(ln: Lines, P: np.ndarray, near: float = 3.0) -> dict[str, float | None]:
     """كم من كل خط له أثر في الصورة. None إذا أغلبه برا الصورة."""
     X, D, k = _model(80)
-    d, ok = ln.far(P[None], X, D, (k >= 6).astype(int), 99.0)
+    d, ok = ln.far(P[None], X, D, _edge(ln, k), 99.0)
     out = {}
     for i, n in enumerate(("near", "mid_near", "net", "mid_far", "far", "beyond", "left", "right", "wall")):
         m = (k == i) & ok[0]
@@ -287,10 +305,191 @@ def trust(s: dict[str, float | None], cost: float, other: float | None) -> float
     return a
 
 
-def _open(img: np.ndarray) -> tuple[Lines, float]:
+LENS = np.array([0.0, 0.7])         # تقويس العدسة اللي نبحث فيه
+
+
+def bend(u: np.ndarray, k1: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    """عكس Court.undistort: من مكان النقطة بدون تقويس إلى مكانها في الصورة نفسها. k1 رقم لكل كاميرا، وما يقل عن صفر."""
+    mid, half = np.array(size, float) / 2, size[0] / 2
+    d = (u - mid) / half
+    r = np.linalg.norm(d, axis=-1, keepdims=True)
+    k = np.maximum(np.asarray(k1, float), 1e-6).reshape(-1, 1, 1)
+    p = 2 / np.sqrt(3 * k) * np.sinh(np.arcsinh(1.5 * r * np.sqrt(3 * k)) / 3)
+    return d * np.where(r > 1e-9, p / np.maximum(r, 1e-9), 1.0) * half + mid
+
+
+class Bent(Lines):
+    """نفس Lines، بس على الصورة الأصلية المقوّسة: كل كاميرا معها تقويسها."""
+
+    k1: np.ndarray
+    either = True
+    weight = np.array([1.0, 1.0, 0.8, 0.4, 0.8, 1.6, 0.8, 0.8, 0.8])       # أطراف الأرضية أوضح دليل لما الخطوط ناقصة
+
+    def place(self, P: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        u, ok = _project(P, X)
+        return bend(np.clip(u, -9e3, 9e3), self.k1, (self.w, self.h)), ok
+
+
+def _polish_bent(ln: Bent, q: np.ndarray, model, cap: float, rounds: int) -> tuple[np.ndarray, np.ndarray]:
+    """مثل _polish، والتقويس ثامن رقم يتحرك مع الكاميرا."""
+    lo, hi, h = np.r_[LOW, LENS[0]], np.r_[HIGH, LENS[1]], np.r_[STEP, 0.004] * max(1.0, cap / 6)
+
+    def res(q):
+        ln.k1 = q[:, 7]
+        return _residual(ln, q[:, :7], model, cap)
+
+    q, lam = np.clip(q, lo, hi), np.full(len(q), 1.0)
+    r = res(q)
+    c = (r ** 2).sum(1)
+    for _ in range(rounds):
+        J = np.stack([res(np.clip(q + h * e, lo, hi)) - r for e in np.eye(8)], 2)
+        A = np.einsum("nki,nkj->nij", J, J)
+        A += (lam[:, None] * (np.einsum("nii->ni", A) + 1e-4))[..., None] * np.eye(8)
+        d = np.linalg.solve(A, -np.einsum("nki,nk->ni", J, r)[..., None])[..., 0]
+        new = np.clip(q + np.clip(d, -12, 12) * h, lo, hi)
+        r2 = res(new)
+        c2 = (r2 ** 2).sum(1)
+        up = c2 < c
+        q[up], r[up], c[up] = new[up], r2[up], c2[up]
+        lam = np.where(up, lam * 0.4, lam * 4).clip(1e-3, 1e4)
+    return q, c
+
+
+def _middles(ln: Lines, most: int = 6) -> np.ndarray:
+    """خطوط ممكن تكون خط النص: طويلة وواقفة تقريبًا وقريبة من وسط الصورة. كل صف (x عند نص الارتفاع، الميل، y أعلاه، y أسفله)."""
+    s = cv2.HoughLinesP(ln.on.astype(np.uint8) * 255, 1, np.pi / 360, 60, minLineLength=int(ln.h * 0.2), maxLineGap=int(ln.h * 0.04))
+    if s is None:
+        return np.zeros((0, 4))
+    s = s.reshape(-1, 4).astype(float)
+    dy = s[:, 3] - s[:, 1]
+    s, dy = s[np.abs(dy) > 0.18 * ln.h], dy[np.abs(dy) > 0.18 * ln.h]
+    c = (s[:, 2] - s[:, 0]) / dy
+    M = np.c_[s[:, 0] + c * (ln.h / 2 - s[:, 1]), c][np.argsort(-np.abs(dy))]
+    keep: list[np.ndarray] = []
+    for m in M[(np.abs(M[:, 0] - ln.w / 2) < 0.3 * ln.w) & (np.abs(M[:, 1]) < 0.5)]:
+        if all(abs(m[0] - k[0]) + 200 * abs(m[1] - k[1]) > 0.012 * ln.w for k in keep):
+            keep.append(m)
+    out, y = [], np.arange(ln.h)
+    on = cv2.dilate(ln.on.astype(np.uint8), np.ones((1, 9), np.uint8)) > 0
+    for x0, c in keep[:most]:           # نمشي على الخط من وسطه لين يختفي، الشبكة تغطي جزء منه، فكل بداية قطعة منه ممكن تكون أعلاه
+        x = np.rint(x0 + c * (y - ln.h / 2)).astype(int)
+        hit = np.flatnonzero(on[y, np.clip(x, 0, ln.w - 1)] & (x >= 0) & (x < ln.w))
+        parts = [a for a in np.split(hit, np.flatnonzero(np.diff(hit) > 0.012 * ln.h) + 1) if len(a) > 0.008 * ln.h]
+        if not parts:
+            continue
+        end = max(parts, key=len)[-1]
+        if end > 0.6 * ln.h:
+            out += [(x0, c, a[0], end) for a in parts if a[0] < end - 0.2 * ln.h and a[0] > 0.05 * ln.h][-6:]
+    return np.array(out, float).reshape(-1, 4)
+
+
+def suggest_bent(img: np.ndarray, seed: int = 0, rounds: int = 28) -> list[dict]:
+    """للعدسة الواسعة: نبحث على الصورة نفسها عن الكاميرا والتقويس سوا، حتى لو نص خط الإرسال القريب تحت الصورة وما يبان إلا طرفيه.
+    يرجع أفضل الحلول المختلفة: [{court, cost, sup}] والأفضل أول."""
+    ln, s = _open(img, Bent)
+    if not ln.on.any():
+        return []
+    g, size = np.random.default_rng(seed), (ln.w, ln.h)
+    mid = _middles(ln)
+    if not len(mid):
+        return []
+    X = np.array([[W / 2, NET, 0.85], [W / 2, FAR_Y, 0], [1, FAR_Y, 0], [W - 1, FAR_Y, 0], [W / 2, NEAR_Y, 0], [W / 2, NET + 2.5, 0], [0, NET, 0], [W, NET, 0]], float)
+    Q = []
+    for _ in range(rounds):
+        n = 60000
+        q = np.c_[_start(g, n), g.uniform(*LENS, n)]
+        q[:, 5], q[:, 6], q[:, 4] = g.normal(0, 4, n), np.clip(g.normal(0, 1.5, n), LOW[6], HIGH[6]), 12
+        aim = mid[g.integers(0, len(mid), n)]
+        aim[::2, 2] = g.uniform(0.08, 0.6, len(aim[::2])) * ln.h        # انعكاس الزجاج يمد الخط فوق نهايته، فما نعتمد على بداياته بس
+        goal = np.stack([aim[:, 0] + aim[:, 1] * (aim[:, 2] - ln.h / 2), aim[:, 2]], 1)
+        # خط النص يبدأ من خط الإرسال البعيد: نوجّه كل كاميرا عشان يطلع هناك بالضبط، ونبقي اللي باقي الخط فيها على مكانه
+        at = lambda q: bend(np.clip(_project(cameras(q[:, :7], size), X[1:2])[0], -9e3, 9e3), q[:, 7], size)[:, 0]
+        for _ in range(4):
+            u = at(q)
+            J = np.stack([(at(q + 0.1 * np.eye(8)[i]) - u) / 0.1 for i in (4, 5)], 2) + 1e-3 * np.eye(2)
+            q[:, 4:6] += np.clip(np.linalg.solve(J, (goal - u)[..., None])[..., 0], -15, 15)
+        q = np.c_[np.clip(q[:, :7], LOW, HIGH), q[:, 7]]
+        u, ok = _project(cameras(q[:, :7], size), X)
+        u = bend(np.clip(u, -9e3, 9e3), q[:, 7], size)
+        into = (u[..., 0] > 0) & (u[..., 0] < ln.w) & (u[..., 1] > 0.02 * ln.h) & (u[..., 1] < ln.h)
+        end = u[:, 4, 1] - aim[:, 3]
+        end = np.where(aim[:, 3] > 0.97 * ln.h, np.maximum(0, -end), np.abs(end))         # وصل لآخر الصورة: القريب تحتها أو عندها
+        off = np.abs(u[:, 5, 0] - aim[:, 0] - aim[:, 1] * (u[:, 5, 1] - ln.h / 2))
+        ok = ok.all(1) & into[:, :4].all(1) & (np.abs(u[:, 1] - goal).max(1) < 0.01 * ln.w) & (off < 0.01 * ln.w) & (end < 0.05 * ln.h) & (u[:, 4, 1] < 1.35 * ln.h) & (u[:, 7, 0] - u[:, 6, 0] > 0.35 * ln.w)
+        Q.append(q[ok])
+    q = np.concatenate(Q)
+    q = q[:24000]
+    m, c = _model(14), []
+    for p in np.array_split(q, max(1, len(q) // 4000)):
+        ln.k1 = p[:, 7]
+        c.append((_residual(ln, p[:, :7], m, 30.0) ** 2).sum(1))
+    q = q[np.argsort(np.concatenate(c))[:900]]
+    for n, cap, times, most in ((18, 30.0, 10, 160), (28, 14.0, 12, 60), (48, 7.0, 14, 25), (64, 5.0, 20, 12)):
+        q, c = _polish_bent(ln, q, _model(n), cap, times)
+        o = np.argsort(c)[:most]
+        q, c = q[o], c[o]
+    # نفس المكان بتقويس مختلف: البحث يوقف أحيانًا على تقويس غلط
+    q = np.concatenate([np.c_[np.repeat(q[:, :7], 5, 0), np.tile(np.linspace(0.08, 0.62, 5), len(q))], q])
+    for n, cap, times in ((28, 14.0, 12), (64, 5.0, 20)):
+        q, c = _polish_bent(ln, q, _model(n), cap, times)
+    P = cameras(q[:, :7], size)
+    ln.k1 = q[:, 7]
+    c = c + 1.5 * (1 - _floor(ln, P, cv2.resize(img, size, interpolation=cv2.INTER_AREA)))
+    out: list[dict] = []
+    h, w = img.shape[:2]
+    for i in np.argsort(c):
+        H = np.linalg.inv(P[i][:, [0, 1, 3]]) @ np.diag([s, s, 1.0])
+        court = Court(H / H[2, 2], float(q[i, 7]), (w / 2, h / 2), w / 2)
+        if all(apart(court, o["court"]) > 0.35 for o in out):
+            ln.k1 = q[i, 7:]
+            out.append(dict(court=court, cost=float(c[i]), sup=support(ln, P[i])))
+    return out
+
+
+def trust_bent(R: list[dict]) -> float:
+    """الثقة في أول حل من suggest_bent. خط الإرسال القريب ممكن ما يبان، فلازم الباقي كله واضح، وما فيه ملعب ثاني قريب منه."""
+    if not R:
+        return 0.0
+    s = R[0]["sup"]
+    if any(s[k] is None for k in ("mid_near", "net", "far", "wall")):
+        return 0.0
+    edges = [s[k] for k in ("left", "right", "wall") if s[k] is not None]
+    v = [s["mid_near"], s["net"], s["far"], float(np.mean(edges))] + ([s["near"]] if s["near"] is not None else [])
+    a = float(np.clip((min(v) - 0.4) / 0.3, 0, 1)) * float(np.mean(v)) * float(np.clip(1 - 2 * (s["beyond"] or 0.0), 0, 1))
+    a *= float(np.clip((1.9 - R[0]["cost"]) / 0.4, 0, 1))
+    return round(a * (float(np.clip((R[1]["cost"] - R[0]["cost"]) / 0.3, 0, 1)) if len(R) > 1 else 1.0), 3)
+
+
+def _floor(ln: Bent, P: np.ndarray, img: np.ndarray) -> np.ndarray:
+    """كم من حدود الملعب داخلها لون الأرضية وبرّاها لون ثاني؟ 0–1 لكل كاميرا. السياج مليان خطوط تشبه الحدود، واللون يفرق بينهم."""
+    lab = cv2.cvtColor(cv2.GaussianBlur(img, (0, 0), 2), cv2.COLOR_BGR2LAB).astype(np.float32)
+    y, x = np.linspace(0.4, 16.5, 40), np.linspace(0.6, W - 0.6, 24)
+    z = lambda a, b: np.stack([np.broadcast_to(a, np.broadcast(a, b).shape), np.broadcast_to(b, np.broadcast(a, b).shape), np.zeros(np.broadcast(a, b).shape)], 1)
+    side = np.abs(y - NET) > 1.2            # العمود والباب عند الشبكة
+    y = y[side]
+    I_ = np.concatenate([z(0.45, y), z(W - 0.45, y), z(x, 0.5)])
+    O_ = np.concatenate([z(-0.35, y), z(W + 0.35, y), z(x, 0.0) + [0, 0, 0.5]])         # ورا: على الجدار نفسه فوق الأرض
+    F_ = z(np.tile(np.linspace(1.5, W - 1.5, 9), 5), np.repeat(np.linspace(NET + 1, NET + 5.5, 5), 9))
+
+    def look(X):
+        u, ok = ln.place(P, X)
+        x, y = np.rint(u[..., 0]), np.rint(u[..., 1])
+        ok &= (x >= 0) & (x < ln.w) & (y >= 0) & (y < ln.h)
+        v = lab[np.clip(y, 0, ln.h - 1).astype(int), np.clip(x, 0, ln.w - 1).astype(int)]
+        return np.where(ok[..., None], v, np.nan)
+
+    base = np.nanmedian(look(F_), 1)[:, None]
+    far = lambda v: np.linalg.norm((v - base) * [0.35, 1.0, 1.0], axis=2)          # الإضاءة تختلف في الملعب، واللون لا
+    i, o = far(look(I_)), far(look(O_))
+    see = np.isfinite(i) & np.isfinite(o)
+    return np.where(see, (i < 14) & (o > i + 6), 0).sum(1) / np.maximum(see.sum(1), 12)
+
+
+def _open(img: np.ndarray, kind: type[Lines] = Lines) -> tuple[Lines, float]:
     h, w = img.shape[:2]
     s = WIDTH / max(w, h)
-    return Lines(cv2.resize(img, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)), s
+    to = (round(w * s), round(h * s))
+    return kind(cv2.resize(img, to, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR)), s
 
 
 def camera_of(court: Court, size: tuple[int, int], tries: int = 80) -> tuple[np.ndarray, float]:

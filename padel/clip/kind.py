@@ -80,17 +80,26 @@ def signs(p: Person, t: float, hand: str, net: str, side: float | None, clear: b
     return out
 
 
-def low_kind(p: Person, t: float, hand: str, net: str) -> tuple[str, list[dict]]:
-    """تحت الكتف: فولي أو ضربة أرضية. الفرق الأكيد إن الكرة تنط، وهذا ما نشوفه، فالجواب دايم تخمين."""
+NEAR_NET, DEEP = 4.5, 6.95       # بالمتر من الشبكة. قريب منها الغالب فولي، وورا خط الإرسال الغالب أرضية. حدود اخترناها حنا
+
+
+def low_kind(p: Person, t: float, hand: str, net: str, from_net: float | None = None) -> tuple[str, list[dict]]:
+    """تحت الكتف: فولي أو ضربة أرضية. الفرق الأكيد إن الكرة تنط، وهذا ما نشوفه، فالجواب دايم تخمين.
+    from_net: كم تبعد عن الشبكة وقت الضربة، إذا عرفنا الملعب."""
+    E: list[dict] = []
+    if from_net is not None and from_net <= NEAR_NET:
+        E.append(dict(key="near_net", says="volley", w=1.5, v=round(from_net, 1)))
+    elif from_net is not None and from_net >= DEEP:
+        E.append(dict(key="deep", says="ground", w=1.5, v=round(from_net, 1)))
     H, body = I[f"{hand}_wrist"], [I[n] for n in ("left_shoulder", "right_shoulder", "left_hip", "right_hip")]
     q = p.cut(t - 0.6, t + 0.02)
     ok = (q.kps[:, [H, *body], 2] > 0.4).all(1) if len(q.t) else np.zeros(0, bool)
     if ok.sum() < 6:
-        return "ground", []
+        return E[0]["says"] if E else "ground", E
     w = (q.kps[ok, H, :2] - q.kps[ok][:, body, :2].mean(1)) / q.tall
     n = max(1, len(w) // 12)
     way = float(np.linalg.norm(np.diff(w[::n], axis=0), axis=1).sum())
-    E = [dict(key="short_swing" if way < COMPACT else "long_swing", says="volley" if way < COMPACT else "ground", w=1.0, v=round(way, 2))]
+    E += [dict(key="short_swing" if way < COMPACT else "long_swing", says="volley" if way < COMPACT else "ground", w=1.0, v=round(way, 2))]
     if net in ("up", "down"):
         right = (hand == "right") == (net == "up")
         x = float(np.median(w[-3:, 0])) * (1 if right else -1)
@@ -99,11 +108,11 @@ def low_kind(p: Person, t: float, hand: str, net: str) -> tuple[str, list[dict]]
     return E[0]["says"], E
 
 
-def name(p: Person, t: float, hand: str, net: str, side: float | None, clear: bool, high: bool = False, ball: dict | None = None) -> dict:
+def name(p: Person, t: float, hand: str, net: str, side: float | None, clear: bool, high: bool = False, ball: dict | None = None, from_net: float | None = None) -> dict:
     """{kind, sure, family, alts:[{kind, why}], signs, missing:[...], ask: هل نطلب تأكيد اللاعب}"""
     lv = level(p, t, hand)
     if lv == "low":
-        kind, E = low_kind(p, t, hand, net)
+        kind, E = low_kind(p, t, hand, net, from_net)
         return dict(kind=kind, sure=False, family="low", alts=[dict(kind="volley" if kind == "ground" else "ground", why="bounce")], signs=E, missing=["bounce", "racket_path"], ask=True)
     E = signs(p, t, hand, net, side, clear, high, ball)
     score = {k: sum(e["w"] for e in E if e["says"] == k) for k in ("smash", "bandeja")}

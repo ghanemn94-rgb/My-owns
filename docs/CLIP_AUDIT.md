@@ -163,3 +163,17 @@ One camera, one clip, no coach.
 - No motion data was downloaded. We found no openly licensed padel volley or overhead set that is clear for a commercial app. PadelVic has padel body data, but its data terms need a written yes from UPC. 3DTennisDS is tennis, and the owner asked for padel only.
 - CMU's library may be used inside products per copies of its notice (its own page was not read), but we found no padel in it.
 - Best route: film one coach from two or more cameras with written consent, lift to 3D with RTMPose, then retarget to the same body. Remotion was not needed; its free licence covers companies up to 3 people.
+
+## Phase 5: what three unseen clips exposed (2026-12-30)
+
+| Problem | Cause | Now |
+|---|---|---|
+| Court not found | Wide lens, near service line partly below the picture, black net tape, faint far line | `suggest_bent` in `padel/findcourt.py` searches camera and lens bend together on the raw picture, and checks the floor colour inside and outside the lines. About 25 to 32 s more, only when the normal search is not sure |
+| Teammate followed after the player left the picture | The nearest similar person was taken | The others are followed too, and whoever was seen beside the player cannot become the player (`follow.py`) |
+| Ducking or getting ready counted as a hit | Fast hand alone was enough | `touch` in `run.py`: seen, heard, silent clip, or unknown. Unknown gives no fault and no cause |
+| Volleys named ground | Only swing length was used | Distance from the net is now a sign too (`kind.py`). Our own limits |
+| Hit at the very start or end of a clip | Nothing visible before or after | Ignored in the first and last 0.3 s |
+
+Not solved: serve type, contact time off by half a second at times, small far hits, high backhand returns named bandeja. Numbers in [BLIND_TEST.md](BLIND_TEST.md).
+
+Checked again on the six older shots: same types and same faults. Two shot-choice answers that sit near a limit moved ("fine" to "depends", "depends" to "risky") because the court lines are placed up to about 0.2 m differently. A seen miss counts as a real swing, so its faults are still given.

@@ -87,27 +87,58 @@ def _size(b: np.ndarray) -> float:
     return float(b[3] - b[1])
 
 
-def _walk(D: list, i0: int, j0: int, step: int) -> dict[int, tuple[np.ndarray, bool]]:
+def _match(rest: list[tuple[np.ndarray, float]], B: np.ndarray, t: float) -> dict[int, tuple[int, float]]:
+    """{رقم الصندوق: (رقم الشخص من rest، كم يبعد عنه)}. كل واحد مع أقرب واحد له، الأقرب أول."""
+    P = []
+    for k, (q, s) in enumerate(rest):
+        for j, b in enumerate(B):
+            far = float(np.linalg.norm((b[:2] + b[2:] - q[:2] - q[2:]) / 2)) / max(_size(q), 1)
+            if far < 0.35 + 2.5 * min(abs(t - s), LOST_S) and abs(np.log(max(_size(b), 1) / max(_size(q), 1))) < 0.5:
+                P.append((far, j, k))
+    out: dict[int, tuple[int, float]] = {}
+    for far, j, k in sorted(P):
+        if j not in out and all(k != q for q, _ in out.values()):
+            out[j] = (k, far)
+    return out
+
+
+def _late(rest: list, found: set[int], t: float) -> list:
+    """اللي ما لقيناهم في هاللقطة نتذكر مكانهم شوي."""
+    return [r for k, r in enumerate(rest) if k not in found and abs(t - r[1]) <= LOST_S]
+
+
+def _walk(D: list, i0: int, j0: int, step: int, tall: float = np.inf) -> dict[int, tuple[np.ndarray, bool]]:
     """نمشي من لقطة الضغطة. يرجع {اللقطة: (الصندوق، متأكدين)}."""
     last, ref, seen = D[i0][1][j0], D[i0][2][j0], D[i0][0]
+    full = _size(last)              # طولك آخر مرة كنت كامل في الصورة، نقيس فيه كم تحركت
     out = {i0: (last, True)}
+    # الباقين نتبعهم بعد: اللي كان باين معك في نفس اللقطة مستحيل يكون أنت لما تطلع من الصورة
+    rest = [(b, D[i0][0]) for j, b in enumerate(D[i0][1]) if j != j0]
     i = i0 + step
     while 0 <= i < len(D):
         t, B, C = D[i]
         gap = abs(t - seen)
+        taken = _match(rest, B, t)
+        cut = lambda b: b[3] > 0.985 * tall            # رجوله تحت الصورة، فطول صندوقه مو طوله
         score = []
-        for b, c in zip(B, C):
-            far = float(np.linalg.norm((b[:2] + b[2:] - last[:2] - last[2:]) / 2)) / max(_size(last), 1)
+        for j, (b, c) in enumerate(zip(B, C)):
+            far = float(np.linalg.norm((b[:2] + b[2:] - last[:2] - last[2:]) / 2)) / max(full if cut(last) else _size(last), 1)
             look = float(np.linalg.norm(c - ref)) if np.isfinite(c).all() and np.isfinite(ref).all() else 0.7
             size = abs(np.log(max(_size(b), 1) / max(_size(last), 1)))
             # الشخص ما يقطع أكثر من طوله ونص تقريبًا في نص ثانية
-            ok = far < 0.35 + 2.5 * min(gap, LOST_S) and size < 0.5 and (gap <= LOST_S or look < 0.45)
+            if cut(b) or cut(last):
+                size *= 0.4
+            ok = not (j in taken and taken[j][1] < far) and far < 0.35 + 2.5 * min(gap, LOST_S) and size < 0.5 and (gap <= LOST_S or look < 0.45)
             score.append(far + 0.8 * look + 0.5 * size - 0.6 * _iou(b, last) if ok else np.inf)
         if score and np.isfinite(min(score)):
             o = np.argsort(score)
             sure = len(o) < 2 or score[o[1]] - score[o[0]] > 0.15
             last, seen = B[o[0]], t
+            full = full if cut(last) else _size(last)
             out[i] = (last, sure)
+            rest = [(b, t) for j, b in enumerate(B) if j != o[0]] + _late(rest, {k for j, (k, _) in taken.items() if j != o[0]}, t)
+        else:
+            rest = [(B[j], t) for j in taken] + _late(rest, {k for k, _ in taken.values()}, t)
         i += step
     return out
 
@@ -127,7 +158,7 @@ def follow(D: list, tap: dict, size: tuple[int, int]) -> tuple[np.ndarray, np.nd
         if inside.any():
             c = np.linalg.norm((B[:, :2] + B[:, 2:]) / 2 - p, axis=1) / (B[:, 3] - B[:, 1])
             j = int(np.argmin(np.where(inside, c, np.inf)))
-            got = _walk(D, int(i), j, 1) | _walk(D, int(i), j, -1)
+            got = _walk(D, int(i), j, 1, size[1]) | _walk(D, int(i), j, -1, size[1])
             ks = sorted(got)
             return np.array([D[k][0] for k in ks]), np.array([got[k][0] for k in ks]), float(np.mean([not got[k][1] for k in ks]))
     return None

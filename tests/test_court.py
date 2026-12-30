@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from padel.court import LINES, POINTS, Court, fit
-from padel.findcourt import apart, cameras, check, suggest, tape
+from padel.findcourt import apart, cameras, check, suggest, suggest_bent, tape, trust_bent
 
 SIZE = (1920, 1080)
 HANDLES = ("far_left", "far_right", "near_service_right", "near_service_left")
@@ -64,6 +64,16 @@ def test_we_are_not_sure_without_a_whole_court():
         a, b = rng.integers(0, (1920, 1080), 2), rng.integers(0, (1920, 1080), 2)
         cv2.line(blank, a.tolist(), b.tolist(), (240, 240, 240), 5, cv2.LINE_AA)
     assert suggest(blank)[1] < 0.55
+
+
+def test_wide_lens_court_is_found_with_its_bend():
+    im, true = look((3, 0.6, 5, 95, 20, 0, 0))
+    lens = Court(np.eye(3), 0.25, (960, 540), 960)
+    raw = np.stack(np.meshgrid(np.arange(1920), np.arange(1080)), -1).reshape(-1, 2).astype(float)
+    m = lens.undistort(raw).reshape(1080, 1920, 2).astype(np.float32)
+    R = suggest_bent(cv2.remap(im, m[..., 0], m[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))
+    assert R and apart(R[0]["court"], Court(true.H, 0.25, (960, 540), 960)) < 0.4
+    assert trust_bent(suggest_bent(np.full((1080, 1920, 3), 90, np.uint8))) == 0
 
 
 @pytest.mark.parametrize("spot", SPOTS[1:4])
