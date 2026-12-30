@@ -37,6 +37,8 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | What happened before the shot: opponent's contact, movement, reachable options, cause ([CLIP_AUDIT.md](CLIP_AUDIT.md)) | Implemented, narrow. It could read 1 of 6 real shots and says why on the others | `tests/test_read.py`, one shot checked frame by frame |
 | Feasibility gate, split step, evidence for every claim ([CLIP_AUDIT.md](CLIP_AUDIT.md), Phase 4) | Implemented, narrow. Same one readable real shot | Synthetic cases in `tests/test_read.py`, one real shot |
 | Blind test tool ([BLIND_TEST.md](BLIND_TEST.md)) | Tool runs. **No result**: no unseen clips, no coach labels | One known clip, to check the tool only |
+| Coach voices, choice page, film sound ([COACH_V5.md](COACH_V5.md)) | Working and tested with free local voices. Paid providers written, **never run** | `tests/test_voices.py`. Dialect not judged by the owner yet |
+| Coach movements and 3D coach ([COACH_V5.md](COACH_V5.md)) | 5 movements described, 4 drawn by code. The 3D film is a prototype outside the app | `tests/test_motion.py`, looked at by eye. No coach checked it |
 | Correction film, side-by-side comparison | Working and verified on those clips | Tests, looked at by eye |
 | Player DNA, plan, training log | Working and verified | Tests |
 | AI clip review and history coach | Implemented, **never run live** | Fake client only; no API key here |
