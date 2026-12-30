@@ -5,11 +5,11 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Category | Target | Imported | Two or more independent publishers | Reviewed by a person | Remaining |
 |---|---|---|---|---|---|
 | Techniques | 25 | 48 | 45 | 0 | 0 |
-| Mistakes | 250 | 173 | 139 | 0 | 77 |
+| Mistakes | 250 | 176 | 140 | 0 | 74 |
 | Root causes | 250 | 52 | – | 0 | 198 |
-| Corrections | 250 | 173 | 139 | 0 | 77 |
-| Drills | 150 | 157 | 73 | 0 | 0 |
-| Tactical scenarios | 100 | 90 | 53 | 0 | 10 |
+| Corrections | 250 | 176 | 140 | 0 | 74 |
+| Drills | 150 | 159 | 74 | 0 | 0 |
+| Tactical scenarios | 100 | 92 | 53 | 0 | 8 |
 | Metrics | – | 10 | – | 0 | – |
 | Studies | 50 | 50 | 11 | 0 | 0 |
 | Video links | 100 | 258 | – | 0 | 0 |
@@ -26,7 +26,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 
 - For studies, the fourth column counts papers read in full. The rest were read as abstracts.
 - "Reviewed by a person" is 0 because no coach has reviewed anything. The owner chose this.
-- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for 8). 68 were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish.** Where an item cites a video, it rests on what the coach says in the captions.
+- Videos are links. Each link, title and channel was checked, and the match to a technique rests on a written summary of the lesson (on the title alone for 8). 86 were opened in the owner's browser and had their captions or stills read. **None was watched from start to finish.** Where an item cites a video, it rests on what the coach says in the captions.
 - The targets were not filled with reworded copies. What is short stays short.
 
 ## By technique
@@ -34,16 +34,16 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Technique | Group | Mistakes | Drills | Scenarios | Studies | Video links | Two publishers |
 |---|---|---|---|---|---|---|---|
 | Bandeja | bandeja | 24 | 22 | 10 | 3 | 18 | yes |
-| Back glass defence | glass | 11 | 16 | 6 | 2 | 15 | yes |
-| Corner defence | glass | 9 | 3 | 4 | 1 | 11 | yes |
+| Back glass defence | glass | 12 | 17 | 6 | 2 | 15 | yes |
+| Corner defence | glass | 9 | 4 | 6 | 1 | 11 | yes |
 | Counter-wall (boast) | glass | 1 | 1 | 1 | 0 | 2 | yes |
-| Double glass | glass | 4 | 4 | 1 | 1 | 3 | yes |
-| Backhand | ground | 11 | 21 | 2 | 2 | 11 | yes |
-| Defensive backhand | ground | 7 | 6 | 3 | 0 | 0 | yes |
-| Defensive forehand | ground | 7 | 5 | 4 | 0 | 0 | yes |
+| Double glass | glass | 5 | 5 | 2 | 1 | 3 | yes |
+| Backhand | ground | 13 | 22 | 2 | 2 | 11 | yes |
+| Defensive backhand | ground | 7 | 6 | 4 | 0 | 0 | yes |
+| Defensive forehand | ground | 7 | 5 | 5 | 0 | 0 | yes |
 | Flat groundstroke | ground | 10 | 4 | 3 | 0 | 0 | yes |
-| Forehand | ground | 8 | 24 | 2 | 2 | 9 | yes |
-| Slice groundstroke | ground | 5 | 2 | 0 | 0 | 1 | yes |
+| Forehand | ground | 8 | 25 | 2 | 2 | 9 | yes |
+| Slice groundstroke | ground | 6 | 2 | 0 | 0 | 1 | yes |
 | Attacking lob | lob | 7 | 10 | 7 | 1 | 2 | yes |
 | Backhand lob | lob | 9 | 5 | 4 | 1 | 11 | yes |
 | Defensive lob | lob | 4 | 3 | 8 | 1 | 3 | yes |

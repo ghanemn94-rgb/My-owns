@@ -4,7 +4,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 
 | Check | Result |
 |---|---|
-| Items, links, sources | 1382, 3662, 765 |
+| Items, links, sources | 1392, 3705, 765 |
 | Mistakes without a cause, correction or technique | 0 |
 | Corrections without a drill | 0 |
 | Techniques without a drill | none |
@@ -13,7 +13,7 @@ Built by `tools/library_docs.py` from the content files. Do not edit by hand.
 | Items without a source | none |
 | Percentages without a source | none |
 | Near-duplicate pairs | none |
-| Sources disagree | `gkb.s.back.lob_middle`, `gkb.s.back.low_ball_going_back`, `gkb.t.kick_smash`. The app shows both views |
+| Sources disagree | `gkb.s.back.corner_soft_or_firm`, `gkb.s.back.corner_turn_or_open`, `gkb.s.back.lob_middle`, `gkb.s.back.low_ball_going_back`, `gkb.t.kick_smash`. The app shows both views |
 | Licence class does not match its text | none |
 | Data in the repository with unclear rights | `gkb.b.padeltracker100`. It was there before this work |
 | Source classes | B: 32, C: 4, D: 729 |

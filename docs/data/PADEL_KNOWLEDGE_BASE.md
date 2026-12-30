@@ -84,7 +84,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `f.glass_turn` | movement | Turning with the glass | اللف مع الزجاج | single source |
 | `f.weight` | movement | Weight transfer | نقل الوزن | multi source |
 
-## Mistakes (173)
+## Mistakes (176)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
@@ -107,7 +107,8 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.bandeja.too_under` | bandeja | Standing right under the ball | واقف تحت الكورة بالضبط | multi source |
 | `m.bandeja.late_turn` | bandeja | Turning late | اللف متأخر | multi source |
 | `m.place.level_race` | glass | Both partners run to the same corner | الاثنين تركضون لنفس الزاوية | multi source |
-| `m.glass.flat_feet_corner` | glass | Flat feet in the corner | رجولك ثابتة في الزاوية | single source |
+| `m.glass.change_prep` | glass | Changing your preparation at the last moment | تغير تجهيزك في آخر لحظة | single source |
+| `m.glass.flat_feet_corner` | glass | Flat feet in the corner | رجولك ثابتة في الزاوية | multi source |
 | `m.glass.side_cross` | glass | Forcing crosscourt off the side glass | تلعبها كروس بالغصب من الزجاج الجانبي | multi source |
 | `m.glass.big_swing` | glass | Full swing off the back glass | ضربة كاملة من الزجاج الخلفي | multi source |
 | `m.glass.before_wall` | glass | Hitting a deep ball before the glass | تضرب العميقة قبل الزجاج | multi source |
@@ -131,7 +132,9 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `m.forehand.no_turn` | ground | Hitting while facing the net | تضرب ووجهك للشبكة | multi source |
 | `m.mind.error_chain` | ground | One error becomes three | غلطة تصير ثلاث | multi source |
 | `m.slice.floating` | ground | Slice floats up | القص يطلع عالي | multi source |
+| `m.backhand.slice_low` | ground | Slicing a low backhand | سلايس على باكهاند واطي | single source |
 | `m.ground.tight_grip` | ground | Squeezing the handle | تعصر المسكة | multi source |
+| `m.backhand.step_across` | ground | Stepping across on a normal backhand | تقطع برجلك في باكهاند عادي | single source |
 | `m.defence.step_in` | ground | Stepping forward when you need time | تتقدم للكورة وأنت محتاج وقت | multi source |
 | `m.ground.stop_early` | ground | Stopping the racket at the ball | توقف المضرب عند الكورة | multi source |
 | `m.backhand.free_hand` | ground | The free hand leaves the racket early | يدك الحرة تترك المضرب بدري | multi source |
@@ -319,7 +322,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `r.ball_watching` | general | Watching the ball instead of the opponents | تراقب الكورة بدل الخصم | ai linked |
 | `r.weight_back` | general | Weight leaning back at contact | وزنك على ورا وقت الضربة | ai linked |
 
-## Tactical scenarios (90)
+## Tactical scenarios (92)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
@@ -333,10 +336,12 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `s.bandeja.stuck_middle` | bandeja | You hit the bandeja but cannot reach the net in time. | لعبت البانديخا وما تلحق ترجع للشبكة. | single source |
 | `s.back.slow_corner` | glass | A slow, low ball dying in the corner | كورة بطيئة وواطية تموت في الزاوية | multi source |
 | `s.back.deep_bounce` | glass | Ball bounces behind the service line | الكورة تنزل ورا خط الإرسال | multi source |
+| `s.back.corner_turn_or_open` | glass | Ball close to you in the corner: turn or open? | كورة قريبة منك في الزاوية: تلف ولا تفتح؟ | conflicting |
 | `s.back.corner_double` | glass | Ball into the corner, both glasses | كورة على الزاوية والزجاجين | multi source |
 | `s.back.low_after_glass` | glass | It comes off the glass, but low | رجعت من الزجاج لكن واطية | multi source |
 | `s.back.mesh_ball` | glass | The ball is going to the mesh | الكورة رايحة للشبك الحديد | single source |
 | `s.back.stuck_to_glass` | glass | The ball stays close to the back glass | الكورة لاصقة في الزجاج الخلفي | single source |
+| `s.back.corner_soft_or_firm` | glass | Under pressure in the corner: soft or firm? | مضغوط في الزاوية: هادية ولا قوية؟ | conflicting |
 | `s.back.opp_wide_apart` | ground | A big gap between the two of them | بينهم فراغ كبير | multi source |
 | `s.back.high_off_glass` | lob | Ball comes high off the back glass | الكورة ترجع عالية من الزجاج الخلفي | multi source |
 | `s.back.indoor_ceiling` | lob | Indoor court with a low ceiling | صالة سقفها واطي | single source |
@@ -752,7 +757,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `i.look.block_volley.1` | volley | The racket stays in view in front of the chest. | المضرب يبقى قدام صدرك. | multi source |
 | `i.look.aggressive_volley.1` | volley | Weight moves forward at contact. | وزنك يتقدم وقت الضربة. | multi source |
 
-## Drills (157)
+## Drills (159)
 
 | Id | Group | English | Arabic | Evidence |
 |---|---|---|---|---|
@@ -778,11 +783,12 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.match.forearm_slow` | fitness | Slow forearm work | تقوية الساعد ببطء | app design |
 | `d.match.chair_touch` | fitness | Squat to a chair | سكوات على كرسي | app design |
 | `d.match.core_antirot` | fitness | Trunk stability | ثبات الجذع | app design |
+| `d.glass.first_or_second` | glass | After one glass, then after two | بعد زجاج واحد، وبعدها بعد الاثنين | single source |
 | `d.glass.bandeja_read` | glass | Bandeja in, read it out | بانديخا داخلة، واقرأ الرجعة | multi source |
 | `d.glass.short_or_deep` | glass | Before or after the glass? | قبل الزجاج ولا بعده؟ | single source |
 | `d.glass.call_spot` | glass | Bounce, glass, hit | نطة، زجاج، ضربة | single source |
 | `d.glass.corner_catch` | glass | Catch in the corner | امسكها في الزاوية | multi source |
-| `d.ground.back_half` | glass | Glass-only rally | تبادل من الزجاج بس | single source |
+| `d.ground.back_half` | glass | Glass-only rally | تبادل من الزجاج بس | multi source |
 | `d.glass.two_feeds` | glass | One middle, one corner | وحدة نص ووحدة زاوية | multi source |
 | `d.glass.solo_rally` | glass | Rally with the glass | تبادل مع الزجاج | single source |
 | `d.match.glass_double` | glass | Side glass and back glass | زجاج جانبي وخلفي | single source |
@@ -802,6 +808,7 @@ Evidence: **multi source** means two or more independent publishers say it. **si
 | `d.match.half_power` | ground | Half-power points | نقاط بنص القوة | single source |
 | `d.point.no_winners` | ground | No winners game | ممنوع الضربة القاضية | single source |
 | `d.defence.one_v_two` | ground | One at the back against two | واحد ورا ضد اثنين | single source |
+| `d.glass.with_without` | ground | One with the glass, one without | وحدة بالزجاج ووحدة بدونه | single source |
 | `d.move.one_two` | ground | One, twooo | واحد، اثنيـن | single source |
 | `d.ground.wall` | ground | Rally with the glass | تبادل مع الزجاج | multi source |
 | `d.ground.shadow` | ground | Slow swings with the free hand | حركة بطيئة مع يدك الحرة | multi source |
