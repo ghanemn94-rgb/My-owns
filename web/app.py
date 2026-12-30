@@ -36,7 +36,7 @@ from padel.shots import LABELS
 from padel.storage import MatchFiles
 from padel.view import COURT_SURE, GRADES, MIN_MATCH_S, auto_conf, check_court, grade
 
-from . import accounts, auth, clip_pages, i18n, library_pages, md
+from . import accounts, auth, clip_pages, i18n, library_pages, voice_pages, md
 from .clip_pages import GONE
 from .jobs import MAX_BYTES, Worker, check_space, drive_id
 
@@ -599,6 +599,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         return r
 
     clip_pages.add(app, clip_pages.Kit(db, worker, me, page, need, person, app.state))
+    voice_pages.add(app, page, many_users)
     library_pages.add(app, lib, page, person, lambda pid: db.matches(me(), pid, "clip"), many_users)
     return app
 

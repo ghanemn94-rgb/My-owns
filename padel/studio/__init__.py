@@ -20,7 +20,8 @@ from . import tone
 
 HERE = Path(__file__).parent
 HOME = Path(os.environ.get("PADEL_STUDIO", str(config.MODELS_DIR / "studio")))
-VOICES = ("a", "b", "c")
+VOICES = ("a", "b", "c", "d", "e", "f")
+NAJDI = {"f": "d"}      # f هو صوت d بعد تعديل اللهجة النجدية (Fasee7)
 VOICE = "a"
 RATE = 48000
 READY = "ready-3"       # يتغير مع تغير النماذج، فاللي مجهز قبل يكمل الناقص بنفس الأمر
@@ -38,6 +39,11 @@ def python() -> Path:
 
 def ready() -> bool:
     return (HOME / READY).exists() and python().exists()
+
+
+def najdi() -> bool:
+    """تعديل اللهجة ينزل مع التجهيز. اللي جهز قبله يشتغل عنده الباقي، وهذا يحتاج `padel studio` مرة ثانية."""
+    return (HOME / "najdi" / "lora_weights.safetensors").exists()
 
 
 def mine() -> Path:
@@ -111,7 +117,8 @@ def say(texts: list[str], tick=lambda p: None, voice: str | None = None) -> tupl
     who = voice or os.environ.get("PADEL_VOICE") or ""
     own = who not in VOICES and mine().exists()
     with tempfile.TemporaryDirectory() as d:
-        work(dict(do="say", texts=texts, voice="me" if own else who if who in VOICES else VOICE, file=str(mine() if own else HERE / "voices.npz"), out=d), tick)
+        who = "me" if own else who if who in VOICES else VOICE
+        work(dict(do="say", texts=texts, voice=NAJDI.get(who, who), najdi=who in NAJDI, file=str(mine() if own else HERE / "voices.npz"), out=d), tick)
         X = [np.load(f"{d}/{i:03d}.npy") for i in range(len(texts))]
         return tone.match([_sound(None, x, "-af", f"asetrate={RATE * r:.0f},aresample={RATE},atempo={PACE / r:.5f}") for x, r in zip(X, tone.bend(X, RATE))], RATE), RATE
 

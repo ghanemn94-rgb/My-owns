@@ -164,8 +164,8 @@ def test_film_speaks_each_note_and_still_comes_out_if_the_voice_fails(ran, monke
     assert i.has_audio and abs(i.duration - m["s"]) < 0.5
     x = ingest.load_audio(f.path("fix-en.mp4"))
     rate = len(x) / i.duration
-    loud = sum(np.abs(x[int(k * rate):int((k + 1) * rate)]).mean() > 0.2 for k in range(int(i.duration)))
-    assert loud >= 3 * m["stops"]        # الكلام كامل داخل الوقفات
+    loud = sum(np.abs(x[int(k * rate):int((k + 1) * rate)]).mean() > 0.08 for k in range(int(i.duration)))
+    assert loud >= 3 * m["stops"]        # العلو صار ‎-16 LUFS. الكلام كامل داخل الوقفات
 
     def broken(*a, **k):
         raise RuntimeError("no model")
@@ -727,7 +727,7 @@ def test_paid_voice_stays_off_without_a_key(monkeypatch):
 
 
 def test_shot_names_get_vowels_for_the_voice_only():
-    assert "بَانْدِيخَا" in show.sound("والبانديخا هنا") and show.sound("والبانديخا").startswith("وال") and show.sound("السماشات") == "السماشات"
+    assert "بَانْدِيخَا" in show.sound("والبانديخا هنا") and show.sound("والبانديخا").startswith("وال") and show.sound("السماشات") == "السْمَاشَات" and show.sound("سماشاتهم") == "سماشاتهم"
 
 
 def test_each_shot_judged_by_its_own_type():
