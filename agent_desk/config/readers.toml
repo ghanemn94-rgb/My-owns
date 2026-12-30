@@ -1,0 +1,35 @@
+# القارئ يُستدعى بلا أي أداة. اسم النموذج لا يُكتب هنا: يُضبط بمتغير البيئة DESK_TIER_A/B/C
+# ويُسجَّل ختمه (hash) مع كل توقع، فأي تغيّر في النموذج ينكشف.
+[call]
+effort = "low"
+timeout_s = 180
+tries = 2
+workers = 6
+stop_before_open = 20        # دقيقة. بعدها تتوقف القراءة ويبدأ القرار بما قُرئ
+
+[news]
+main_tier = "A"
+twin_share = 0.25            # حصة الأسهم التي يقرؤها أيضاً قارئ بلا نص
+twin_min = 15                # ولا تقل عن هذا العدد، وإلا لا يُحسب له IC
+cutoff_minutes_before_open = 90
+max_symbols_per_item = 5
+max_chars = 6000
+max_packets = 150
+
+[earnings]
+main_tier = "A"
+max_chars = 14000
+
+[critic]
+main_tier = "A"
+top = 10
+veto_at = 0.70
+
+[monthly]
+main_tier = "A"
+days = 30
+max_chars = 9000
+
+[manager]
+main_tier = "A"
+rows = 60

@@ -1,0 +1,30 @@
+# القواعد الثابتة. أي تعديل يغيّر الختم في PROTOCOL.md ويبدأ سجلاً جديداً.
+[limits]
+max_gross = 1.0            # مجموع الأوزان لا يتجاوز رأس المال
+allow_short = false
+allow_margin = false
+instruments = ["us_stock", "us_etf", "spot_crypto"]
+min_ticket_usd = 500       # أصغر أمر ورقي
+cash_buffer = 0.01         # هامش لفرق سعر الافتتاح
+rebalance_band = 0.25      # يعاد الوزن في يوم التدوير فقط إذا انحرف أكثر من ربع قيمته
+
+[halal]
+allowed = ["HALAL"]
+max_age_days = 35          # تصنيف أقدم من ذلك يمنع الشراء
+crypto_allowed = ["BTC"]
+etf_allowed = ["SPUS", "GLD"]   # قائمة مغلقة، فلا يدخل أي صندوق برافعة أو عكسي
+
+[universe]
+min_price = 10.0
+min_median_dollar_volume = 50e6
+history_days = 273
+
+[book]
+start_usd = 25000          # افتراض لحساب العمولات فقط، وليس رصيداً حقيقياً
+
+[data]
+crypto_max_source_gap = 0.005
+
+[privacy]
+# ما دام المستودع عاماً يبقى السجل في private/ على الجهاز فقط ولا تُشغّل المهام المجدولة
+repo_private = false
