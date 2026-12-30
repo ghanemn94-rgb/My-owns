@@ -18,6 +18,7 @@ PICK = {
     "bandeja": ("bandeja", "gkb.o.bandeja.medium_lob.1"), "slow": ("bandeja", "gkb.o.bandeja.off_balance.1"), "safe": ("bandeja", "gkb.o.smash.short_lob.2"), "behind": ("bandeja", "gkb.o.smash.deep_lob.2"),
     "smash": ("smash", "gkb.o.smash.short_lob.1"), "placed": ("smash", "gkb.o.smash.middle_court.2"), "glass": ("glass", "gkb.o.bandeja.medium_lob.3"), "pass": ("glass", "gkb.o.bandeja.off_balance.2"), "leave": ("glass", "gkb.o.smash.deep_lob.1"),
 }
+VOLLEY = "gkb.o.volley.slow_high.2"
 # (المنطقة، ثابت؟): (الموقف في المرجع، المقترح، البديل، الأخطر)
 OFF = ("gkb.s.bandeja.off_balance", "slow", "pass", "placed")
 PLAN = {("near", True): ("gkb.s.smash.short_lob", "smash", "safe", None), ("mid", True): ("gkb.s.bandeja.medium_lob", "bandeja", "glass", "placed"),
@@ -61,6 +62,19 @@ def decide(kind: str, sure: bool, place: dict | None, checks: dict) -> dict:
     return dict(v=v, why="", zone=_zone(d), dist=round(d * 2) / 2, steady=steady, edge=bool(other), scenario=plan[0], best=opt(plan[1]), alt=opt(plan[2]), risk=opt(plan[3]), sure=sure,
                 me=place["hit"], mate=place["mate"], rivals=R, seen=["me", "steady"] + ["mate"] * bool(place["mate"]) + ["rivals"] * (len(R) == 2),
                 missing=["lob"] + ["mate"] * (not place["mate"]) + ["rivals"] * (len(R) != 2) + ["score"])
+
+
+def reach(c: dict, o: dict, kind: str) -> dict:
+    """نعدل المقترح باللي كان يمديك فعلًا. إذا الضربة العالية كانت مريحة، يبقى جواب المكان مثل ما هو."""
+    if c["v"] == "unknown" or o["v"] != "ok" or o["all"]["overhead"]["ease"] == "easy":
+        return c
+    R = sorted(r[0] for r in c["rivals"])
+    x = sum(R) / 2 if len(R) == 2 and R[1] - R[0] >= 3 else _side(c["rivals"])         # بين الخصمين إذا فيه مساحة، مثل ما يقول المرجع
+    high = c["best"]["key"] if c["best"]["kind"] != "glass" else "behind"
+    key = lambda k: "leave" if k == "bounce" else high if k == "overhead" else k
+    opt = lambda k: dict(key=key(k), kind="glass" if k == "bounce" else PICK[high][0] if k == "overhead" else "volley", id=VOLLEY if k not in ("bounce", "overhead") else PICK[key(k)][1], aim=None if k == "bounce" else [round(x, 1), 2.5], need=o["all"][k]) if k else None
+    v = "risky" if o["all"][o["best"]]["ease"] == "easy" and o["best"] != "overhead" else c["v"]
+    return c | dict(v=v, reach=True, best=opt(o["best"]), alt=opt(o["alt"]), risk=opt(o["risk"]), missing=[m for m in c["missing"] if m != "lob"])
 
 
 def rivals_are(R: list) -> str | None:

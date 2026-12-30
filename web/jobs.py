@@ -177,6 +177,7 @@ class Worker:
             ok = True
         finally:
             self.db.add_usage(owner, "clip", mid, config.CLAUDE_MODEL if b else "", *((b.tokens_in - was[1], b.tokens_out - was[2], b.spent - was[0]) if b else (0, 0, 0.0)), time.time() - began, ok)
+        self.db.save_reads(owner, m["player_id"], mid, A["shots"])
         up(status="done", stage="", progress=1.0, summary=dna.summarize(A, r))
 
 

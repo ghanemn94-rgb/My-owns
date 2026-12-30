@@ -24,7 +24,7 @@ SAY = {"ask": dict(ar="وش كان المفروض تلعب؟", en="What should y
 
 def text(o: dict, part: str, lang: str) -> str:
     """نص الخيار من المرجع نفسه. فاضي إذا المشرف أخفى الموقف."""
-    x = next((q for s in K.scenarios("smash") + K.scenarios("bandeja") for q in s["options"] if q["id"] == o["id"]), None)
+    x = next((q for s in [*K.scenarios("smash"), *K.scenarios("bandeja"), *K.scenarios("volley")] for q in s["options"] if q["id"] == o["id"]), None)
     return x[part][lang] if x else ""
 
 
@@ -42,7 +42,7 @@ def stops(s: dict, lang: str) -> list[dict]:
         if c[k]:
             n, why = words.PLAY[c[k]["key"]][lang], text(c[k], "trade_off" if k == "risk" else "why", lang)
             after = words.AFTER[c[k]["kind"]][lang] if k == "best" else ""
-            out.append(dict(show=k, head=f"{SAY[k][lang]}: {n}", body=f"{why} {after}".strip(), say=f"{SAY[k][lang]}{'،' if lang == 'ar' else ','} {n}. {words.CHANGES[c['zone']][lang] if k == 'alt' else f'{why} {after}'.strip()}", col=col))      # مع البديل نقول متى يصير هو الأفضل
+            out.append(dict(show=k, head=f"{SAY[k][lang]}: {n}", body=f"{why} {after}".strip(), say=f"{SAY[k][lang]}{'،' if lang == 'ar' else ','} {n}. {words.CHANGES['reach' if c.get('reach') else c['zone']][lang] if k == 'alt' else f'{why} {after}'.strip()}", col=col))      # مع البديل نقول متى يصير هو الأفضل
     return [dict(x, key=None, t=s["t"] - BEFORE, hold=3.2) for x in out]
 
 

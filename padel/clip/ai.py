@@ -15,7 +15,7 @@ from ..coach.facts import check_text
 from ..coach.images import to_block
 from ..ingest import frames
 from ..storage import MatchFiles
-from . import measure
+from . import measure, words
 from .follow import Person
 
 USD = 0.35                      # أعلى تكلفة لمقطع واحد
@@ -36,7 +36,9 @@ Rules:
 9. Write all text in {lang}.
 10. `type`: code named the shot from body movement and, when seen, the ball. `evidence` says why. Give your own reading from the whole sequence, not one frame. If the racket path and face are not clear, a vibora cannot be told from a bandeja: use sure=low. Your reading is shown as a second opinion, it does not replace the measured type.
 11. `cause`: for each finding say what earlier movement in the frames may have led to it, or leave it empty if the frames do not show it.
-12. Never infer grip, spin, speed, force or whether the ball went in. If it is not visible, leave it out."""
+12. Read the play before the technique, in this order: the situation (`read.situation`), the movement (`read.movement`), the shot choice (`read.options`), and only then the body. `read.root` is what code found to be the most likely cause. When it is a movement or choice problem, do not present shoulders, arm or balance as the cause: at contact they are results. Do not say "run faster" unless `read.speed_was_the_problem` is true. When `read` says unknown, say that the situation could not be read instead of guessing it.
+13. Do not take the shot type from the file name or from what anyone hoped to play. Do not judge the choice by how the point ended.
+14. Never infer grip, spin, speed, force or whether the ball went in. If it is not visible, leave it out."""
 LANG = {"ar": "simple spoken Saudi Arabic", "en": "plain English"}
 
 
@@ -97,6 +99,18 @@ def strip(files: MatchFiles, A: dict, s: dict, p: Person) -> np.ndarray | None:
     return np.hstack([cv2.resize(out[i][1], (w, h), interpolation=cv2.INTER_AREA) for i in sorted(out)]) if out else None
 
 
+def brief(s: dict) -> dict:
+    """قراءة اللعبة للمحلل: كلمات وحقائق مقيسة، بدون أرقام ينقلها للاعب."""
+    r = s.get("read") or {}
+    c, m, o, f = (r.get(k) or {} for k in ("cause", "moves", "options", "flight"))
+    if m.get("v") != "ok":
+        return dict(known=False, why=m.get("why") or "unknown")
+    return dict(known=True, situation=dict(ball_height_vs_body=words.level(m["height"], "en"), ball_side="backhand" if m["foot"] < -0.05 else "forehand" if m["foot"] > 0.05 else "at the body"),
+                movement=dict(stopped_when_opponent_hit=m["stop"], racket_late=m["late"], new_steps=m["steps"], one_long_reach=any(x["key"] == "one_reach" for x in c.get("found") or [])),
+                options={words.OPT[k]["en"]: dict(reachable=v["ease"]) for k, v in (o.get("all") or {}).items()}, suggested=words.OPT[o["best"]]["en"] if o.get("best") else None,
+                root=words.CAUSE[c["first"]]["en"] if c.get("first") else None, at_contact=[words.SYMPTOM[k]["en"] for k in c.get("symptoms") or [] if k in words.SYMPTOM], speed_was_the_problem=c.get("faster") == "yes")
+
+
 def review(files: MatchFiles, A: dict, profile: dict, client=None) -> tuple[dict | None, str]:
     """(المراجعة أو None، ملاحظة تنعرض). بدون مفتاح يرجع None والتقرير يطلع من القياسات."""
     if client is None:
@@ -108,6 +122,7 @@ def review(files: MatchFiles, A: dict, profile: dict, client=None) -> tuple[dict
     pick = sorted(measure.groups(A)[A["shot"]], key=lambda s: -s["conf"])[:MOST]
     data = dict(hand=profile["hand"], net_direction_in_image=A["net"], measurements={f"shot {i}": {k: v["v"] for k, v in s["checks"].items()} for i, s in enumerate(pick, 1)},
                 evidence={f"shot {i}": dict(type=s.get("kind"), certain=s.get("sure"), signs=[dict(sign=e["key"], says=e["says"]) for e in (s.get("who") or {}).get("signs", [])], not_visible=(s.get("who") or {}).get("missing", [])) for i, s in enumerate(pick, 1)},
+                read={f"shot {i}": brief(s) for i, s in enumerate(pick, 1)},
                 mistakes=[dict(id=m["id"], name=m["name"]["en"], visible=m["indicator"]["text"]["en"]) for m in M],
                 scenarios=[dict(id=s["id"], situation=s["situation"]["en"], options=[dict(id=o["id"], name=o["name"]["en"]) for o in s["options"]]) for s in K.scenarios(A["shot"])])
     text = "<data>\n" + json.dumps(data, ensure_ascii=False) + "\n</data>"

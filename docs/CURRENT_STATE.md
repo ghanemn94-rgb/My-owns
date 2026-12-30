@@ -34,6 +34,7 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | Shot type worked out from several signs, with alternatives (audit: [CLIP_AUDIT.md](CLIP_AUDIT.md)) | Implemented. 6 of 6 real overheads agree with Claude's own viewing, but the rules were tuned on the same clips | [accuracy.md](accuracy.md) |
 | Correct movement drawn beside the player's shot | Working. An illustration from the guide, not footage | `tests/test_model.py`, looked at by eye |
 | Was it the right shot? Court and positions from the clip, options from the guide ([CLIP_AUDIT.md](CLIP_AUDIT.md)) | Implemented for overheads, fixed camera. Ran on 6 real shots from one camera, not confirmed by anyone | `tests/test_tactics.py`, looked at by eye |
+| What happened before the shot: opponent's contact, movement, reachable options, cause ([CLIP_AUDIT.md](CLIP_AUDIT.md)) | Implemented, narrow. It could read 1 of 6 real shots and says why on the others | `tests/test_read.py`, one shot checked frame by frame |
 | Correction film, side-by-side comparison | Working and verified on those clips | Tests, looked at by eye |
 | Player DNA, plan, training log | Working and verified | Tests |
 | AI clip review and history coach | Implemented, **never run live** | Fake client only; no API key here |

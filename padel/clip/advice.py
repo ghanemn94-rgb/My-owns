@@ -44,6 +44,16 @@ def _sure(seen: int, conf: float, mixed: float) -> str:
     return "high" if seen >= 3 and conf >= 0.55 else "medium"
 
 
+def _lead(A: dict, C: dict) -> dict | None:
+    """السبب اللي نبدأ فيه: الأكثر تكرار بين ضربات المقطع، والأبدر إذا تساووا."""
+    if not C:
+        return None
+    n = {k: [r for r, c in C.items() if c["first"] == k] for k in {c["first"] for c in C.values()}}
+    k = max(n, key=lambda k: (len(n[k]), -list(C).index(n[k][0])))
+    known = sum((s.get("read") or {}).get("cause", {}).get("v", "unknown") != "unknown" for s in A["shots"])
+    return dict(cause=k, shot=n[k][0], refs=n[k], n=len(n[k]), seen=known, cue=C[n[k][0]]["cue"], drill=C[n[k][0]]["drill"])
+
+
 def advise(A: dict, profile: dict, review: dict | None, past: list[dict]) -> dict:
     shot, S = A["shot"], {s["id"]: s for s in A["shots"]}
     conf = sum(s["conf"] for s in A["shots"]) / max(len(A["shots"]), 1)
@@ -71,7 +81,11 @@ def advise(A: dict, profile: dict, review: dict | None, past: list[dict]) -> dic
                            src="ai", note=f["seen"], cause=f.get("cause", ""), t={r: S[r]["t"] for r in f["shots"]}, before=sum(any(p["mistake"] == m["id"] for p in q["priorities"]) for q in past), clips=len(past)))
     # الأولوية: اللي تكرر أكثر، وإذا تساووا فاللي يصير أول في الحركة لأنه ممكن يجر اللي بعده
     rank = {"high": 0, "medium": 1, "low": 2}
-    issues.sort(key=lambda i: (rank[i["sure"]], -round(i["n"] / max(i["seen"], 1) * IMPACT.get(i["key"], 1), 1), ORDER[i["phase"]]))
+    # اللعبة قبل التنفيذ: إذا السبب في حركتك أو اختيارك، فملاحظات الجسم في نفس الضربة تجي بعده
+    C = {s["id"]: s["read"]["cause"] for s in A["shots"] if (s.get("read") or {}).get("cause", {}).get("v") == "found"}
+    for i in issues:
+        i["after"] = bool(i["refs"]) and all(r in C and i["key"] in C[r]["after"] for r in i["refs"])
+    issues.sort(key=lambda i: (i["after"], rank[i["sure"]], -round(i["n"] / max(i["seen"], 1) * IMPACT.get(i["key"], 1), 1), ORDER[i["phase"]]))
     top = issues[:3]
     told: set = set()               # نفس الشيء ما نعيده تحت كل ملاحظة
     for i in top:
@@ -81,9 +95,10 @@ def advise(A: dict, profile: dict, review: dict | None, past: list[dict]) -> dic
     root = dict(first=chain[0]["mistake"], then=[i["mistake"] for i in chain[1:] if ORDER[i["phase"]] > ORDER[chain[0]["phase"]]]) if chain else None
     allowed = K.drills(shot, profile)
     drills = list(dict.fromkeys(d for i in top for d in K.get(i["mistake"])["drills"] if d in K.drills(i["shot"], profile)))
+    drills = list(dict.fromkeys([d for d in dict.fromkeys(c["drill"] for c in C.values()) if d and d in K.drills("volley", profile)] + drills))
     if not drills:
         drills = [d for d in allowed][:1]
     hit = {i["mistake"] for i in top}
     scen = sorted(K.scenarios(shot), key=lambda s: -len(hit & set(s["related_mistakes"])))
-    return dict(kb=K.version(), priorities=top, more=issues[3:], areas=areas(A), strengths=strong, unknown=unknown, root=root, drills=drills[:4], scenarios=[s["id"] for s in scen],
+    return dict(kb=K.version(), lead=_lead(A, C), priorities=top, more=issues[3:], areas=areas(A), strengths=strong, unknown=unknown, root=root, drills=drills[:4], scenarios=[s["id"] for s in scen],
                 alternative=(review or {}).get("alternative"), opinion=(review or {}).get("type"), story=(review or {}).get("story", ""), lang=(review or {}).get("lang"), hurt=bool(set(profile.get("injuries") or []) & (K.ARM | {"back"})))

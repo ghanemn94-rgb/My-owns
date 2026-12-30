@@ -10,6 +10,8 @@ Test evidence is in `tests/`. Actual cost covers paid services only; it was SAR 
 | 1 | Cause and What If | AI review, 12 scenarios | Main | Key | Implemented | 10 clean reports | fake client | API key | SAR 3 | |
 | 1 | Correction film | Slow motion, marks, text, local AI voice | Main | – | Redesigned (red, green, text under the picture); ran on 3 real clips with voice; nobody has judged the voice yet | Owner likes the voice | test_clips | – | 0 | |
 | 2 | Shot choice | Court, four positions, suggested shot and options, in film and page | Main | – | Ran on 6 real overheads from one camera; no ground truth | New clips agree | test_tactics | New real clips | 0 | |
+| 3 | Read the play first | Ball flight, footwork, reachable options, cause, history | Main | – | Works on 1 of 6 real shots, says so on the rest; no coach has confirmed it | New clips agree | test_read | New clips with the ball in view | 0 | |
+| 3 | 3D coach film | Coach starts at the player's place and steps to the ball | Main | – | Prototype for one shot, not in the app | Any shot, in the app | check script | Reference motion | 0 | |
 | 1 | English everywhere | Match pages, report, PDF, drills, guide | Main | Key | Fixed text verified; AI text in English not run live | No Arabic in English mode | test_english, test_web | API key | 0 | |
 | 1 | Player DNA | Evidence-linked profile | Main | – | Verified | Proof on each line | test_clips | – | 0 | 2026-12-29 |
 | 1 | Plan | 2 weeks, adapts to log | Main | – | Verified | Changes with evidence | test_clips | – | 0 | 2026-12-29 |

@@ -108,6 +108,17 @@ CREATE TABLE IF NOT EXISTS consent (
   created_at REAL NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('terms','training','guardian')), agreed INTEGER NOT NULL, version TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS consent_owner ON consent(owner_id, created_at);
+""", """
+CREATE TABLE IF NOT EXISTS movement_history (
+  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, player_id TEXT NOT NULL REFERENCES player(id) ON DELETE CASCADE, match_id TEXT NOT NULL REFERENCES match(id) ON DELETE CASCADE,
+  created_at REAL NOT NULL, shot_id TEXT NOT NULL, stop TEXT NOT NULL, racket_late TEXT NOT NULL, steps INTEGER, have REAL, cause TEXT, body TEXT NOT NULL CHECK (json_valid(body)), UNIQUE (match_id, shot_id)
+);
+CREATE TABLE IF NOT EXISTS decision_history (
+  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, player_id TEXT NOT NULL REFERENCES player(id) ON DELETE CASCADE, match_id TEXT NOT NULL REFERENCES match(id) ON DELETE CASCADE,
+  created_at REAL NOT NULL, shot_id TEXT NOT NULL, played TEXT NOT NULL, best TEXT, alt TEXT, risk TEXT, verdict TEXT NOT NULL, body TEXT NOT NULL CHECK (json_valid(body)), UNIQUE (match_id, shot_id)
+);
+CREATE INDEX IF NOT EXISTS movement_player ON movement_history(owner_id, player_id, created_at);
+CREATE INDEX IF NOT EXISTS decision_player ON decision_history(owner_id, player_id, created_at);
 """]
 
 _JSON = {"profile", "context", "setup", "summary"}
@@ -359,6 +370,28 @@ class DB:
         self._vacuum()
 
     # الحذف يمسح السجلات والملفات مع بعض
+    # حركتك وقراراتك عبر المقاطع
+    def save_reads(self, owner: str, player: str, mid: str, shots: list[dict]) -> None:
+        """نفس المقطع إذا انعاد تحليله يستبدل صفوفه هو بس. اللي ما قدرنا نحكم عليه ما ينحفظ."""
+        S = [s for s in shots if (s.get("read") or {}).get("moves", {}).get("v") == "ok"]
+        D = [s for s in shots if (s.get("choice") or {}).get("v", "unknown") != "unknown"]
+        now, slim = time.time(), lambda d: json.dumps({k: v for k, v in d.items() if k != "path"}, ensure_ascii=False)
+        with self._conn() as c:
+            for t in ("movement_history", "decision_history"):
+                c.execute(f"DELETE FROM {t} WHERE match_id=? AND owner_id=?", (mid, owner))
+            for s in S:
+                r = s["read"]
+                m = r["moves"]
+                c.execute("INSERT INTO movement_history VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (new_id(), owner, player, mid, now, s["id"], m["stop"], m["late"], m["steps"], r["flight"]["have"], r["cause"].get("first"), slim(m)))
+            for s in D:
+                x = s["choice"]
+                c.execute("INSERT INTO decision_history VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (new_id(), owner, player, mid, now, s["id"], s["kind"], *((x.get(k) or {}).get("key") for k in ("best", "alt", "risk")), x["v"], slim(x)))
+
+    def habits(self, owner: str, player: str, but: str = "") -> dict[str, int]:
+        """كل سبب: في كم مقطع ثاني شفناه."""
+        with self._conn() as c:
+            return {r["cause"]: r["n"] for r in c.execute("SELECT cause, COUNT(DISTINCT match_id) n FROM movement_history WHERE owner_id=? AND player_id=? AND match_id<>? AND cause IS NOT NULL GROUP BY cause", (owner, player, but))}
+
     def delete_match(self, owner: str, mid: str) -> bool:
         if not self.match(owner, mid):
             return False

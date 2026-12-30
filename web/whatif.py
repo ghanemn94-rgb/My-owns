@@ -9,6 +9,7 @@ from markupsafe import Markup
 
 from padel import knowledge as K
 from padel.clip import board, words
+from padel.clip.options import RISK
 
 from .i18n import LANG, both, t
 
@@ -74,7 +75,32 @@ def plays(r: dict) -> tuple[list[dict], list[str]]:
             why += [c["why"]] if c and c["why"] not in why else []
             continue
         O = [dict(k=k, name=both(words.PLAY[c[k]["key"]]), why=board.text(c[k], "why", g), cost=board.text(c[k], "trade_off", g), after=both(words.AFTER[c[k]["kind"]]) if k == "best" else "") for k in ("best", "alt", "risk") if c[k]]
-        out.append(dict(s=s, c=c, svg=real(c), options=O, where=words.situation(c, g), verdict=both(words.VERDICT[c["v"]]), change=both(words.CHANGES[c["zone"]]), missing=[both(words.MISSING[m]) for m in c["missing"]]))
+        out.append(dict(s=s, c=c, svg=real(c), options=O, where=words.situation(c, g), verdict=both(words.VERDICT[c["v"]]), change=both(words.CHANGES["reach" if c.get("reach") else c["zone"]]), missing=[both(words.MISSING[m]) for m in c["missing"]]))
+    return out, why
+
+
+def reads(r: dict, habits: dict) -> tuple[list[dict], list[str]]:
+    """قراءة اللعبة لكل ضربة قدرنا نتبع كرتها، وأسباب الباقي."""
+    g, out, why = LANG.get(), [], []
+    W, w = words, lambda d: words.say(d, LANG.get())
+    for s in r["shots"]:
+        q = s.get("read")
+        if not q or q["cause"]["v"] == "unknown":
+            why += [q["cause"]["why"]] if q and q["cause"]["why"] not in why else []
+            continue
+        f, m, o, c = q["flight"], q["moves"], q["options"], q["cause"]
+        side = t("على جهة الباك هاند منك", "on your backhand side") if m["foot"] < -0.08 else t("على جهة مضربك", "on your racket side") if m["foot"] > 0.08 else t("على خط جسمك", "in line with your body")
+        sit = (f"{t('من ضربة الخصم لين وصلتك الكورة', 'From your opponent hitting the ball to you hitting it:')} {W.second(f['have'], g)}. {t('الكورة وصلتك', 'The ball reached you')} {W.level(m['height'], g)}{t('، و', ' and ')}{side}. "
+               f"{t('لما ضرب الخصم كنت على بعد', 'When your opponent hit, you were')} {W.metres(round((m['start'][1] - 10) * 2) / 2, g)} {t('من الشبكة', 'from the net')}.")
+        n = m["steps"]
+        mv = [w(W.MOVE["stop"][m["stop"]]), w(W.MOVE["late"][m["late"]]), t("ما بانت خطوة جديدة بعد ضربة الخصم", "No new step was visible after your opponent hit") if not n else t("أخذت خطوة وحدة بعد ضربة الخصم", "You took one step after your opponent hit") if n == 1 else t("أخذت خطوتين بعد ضربة الخصم", "You took two steps after your opponent hit") if n == 2 else t(f"أخذت {n} خطوات بعد ضربة الخصم", f"You took {n} steps after your opponent hit")]
+        mv += [w(W.CAUSE["one_reach"])] if any(x["key"] == "one_reach" for x in c["found"]) else []
+        tag = {o["best"]: t("المقترح", "Suggested"), o["alt"]: t("بديل", "Another option"), o["risk"]: t("الأخطر", "Riskier")}
+        O = [dict(name=w(W.OPT[k]), tag=tag.get(k), ease=w(W.EASE[o["all"][k]["ease"]]), risk=w(W.RISK["high" if k == o["risk"] else RISK[k]]) if k in tag else "") for k in dict.fromkeys([o["best"], o["alt"], o["risk"], *o["all"]]) if k and (k in tag or k in ("overhead",))]
+        found = c["v"] == "found"
+        S = [w(W.SYMPTOM[k]) if k in W.SYMPTOM else both(W.CHECK[k])[1] for k in c["symptoms"]]
+        out.append(dict(s=s, t0=f["t0"], head=w(W.CAUSE[c["first"]]) if found else t("ما لقينا سبب واضح", "No clear cause found"), situation=sit, movement=mv, cause=w(W.CAUSE[c["first"]]) if found else "", fix=w(W.CAUSE[c["first"]]["fix"]) if found else "", again=habits.get(c["first"], 0) if found else 0,
+                        symptoms=t("، و", ". ").join(S), faster=w(W.FASTER[c["faster"]]) if found and c["faster"] else "", shoulders=c["shoulders"] == "no", drill=c.get("drill"), goal=w(W.GOAL[c["cue"]]) if found and c["cue"] in W.GOAL else "", maybe=t("، و", ", and ").join(w(W.MAYBE[k]) for k in c.get("maybe") or []), options=O))
     return out, why
 
 

@@ -65,3 +65,41 @@ Limits:
 - Opponents' places choose the side of the drawn target and are described in words. They do not change which shot is suggested.
 - The end of the point and the quality of the hit are never used.
 - A choose-first mode can show the options before the suggestion, because `tactics.decide` returns them separately. It is not built.
+
+## Phase 3: read the play before the technique (2026-12-30)
+
+**Why the earlier film blamed the shoulders.** `advice.py` could only choose among body checks taken around contact. It ranked them by how often they appeared and by a hand-set impact weight. Nothing measured the ball's flight, the opponent's contact, the player's steps, or what was reachable. The shoulders were the best answer to the wrong question. The drawn coach also stood at the ball from the start, so it hid the movement problem.
+
+| Step | How | State |
+|---|---|---|
+| Camera | `flight.Cam`: full camera from the court lines, one focal length, lens curve from `place.py` | Lines fit on the one clip used |
+| Incoming ball | `flight.incoming`: one path with gravity and air drag must pass through at least 10 seen points, start at an opponent and end near the player. Gives the opponent's contact time, height and landing point. Spin is ignored | 1 of 6 real shots. In 5 the ball left the picture or no single path fitted, so the page says it could not read the play |
+| Movement | `steps.moves`: feet on the court in metres. Did the player stop at the opponent's contact, when did the racket hand go up, new steps, one long reach, lean at contact | Same shot, checked frame by frame |
+| Options | `options.options`: for each shot, where to stand, how far, how fast, over the whole path. Nothing unreachable is suggested | Same shot |
+| Cause | `cause.find`: symptom, cause, evidence time, what else it could be, early or faster, would a shoulder turn alone have fixed it. No evidence gives "none" | Same shot |
+| Report | Section "What happened in the play?" comes before technique. Body notes from the same shot are marked "likely a result" and move down | Arabic and English, phone width |
+| History | Migration 4 adds `movement_history` and `decision_history`. A repeated cause is counted across clips | `tests/test_read.py` |
+| AI rules | Situation, movement and choice first. Never "run faster" unless speed was the problem. The file name is not evidence | Never run live (no key) |
+
+### The test shot (g2y, 21.56 s), from the unedited clip
+
+| Question | Answer | Evidence |
+|---|---|---|
+| What was attempted? | An overhead, improvised and leaning | Racket above the head at contact; the intention is unknown |
+| Was it a good choice? | Not from there | The ball was just above head height and on the left of a right-hander |
+| Backhand volley? | Yes, the most comfortable option | A place for it was about half a metre away or less |
+| Controlled overhead, bandeja, gancho? | Only by hurrying | About 1.6 m to cover in the time left. A gancho is not modelled separately |
+| Let it bounce? | Possible, safer, gives up the net | Lands about 3 m from the back glass |
+| Move earlier or faster? | Earlier. Speed was not the limit | About 0.9 s from the opponent's contact |
+| Stop advancing earlier? | Yes | Still moving at about 2.3 m/s when the opponent hit, no visible stop |
+| Main issue | Footwork and timing first, then choice | Racket up after more than half the time, then one long reach |
+| Would a shoulder turn alone have fixed it? | No | The ball's place next to the body forced the lean |
+
+This is one shot, one camera, and no coach has confirmed it. Distances are estimates from one camera.
+
+Limits:
+
+- Limits such as "still" (0.8 m/s), "calm" (1.5 m/s) and the shot zones are our choices, not from a study.
+- A high lob that leaves the top of the picture is not joined across the gap. A trial that joined pieces gave wrong paths, so it was removed.
+- The 3D coach film is a prototype for this one shot. Its movement is keyed by hand and checked by a script (racket meets ball, feet do not slide, floor, speed, racket and body). It is not in the app, where the film is still the earlier style.
+- `validated_reference_motions`, `coach_review_results` and a table for animation checks are not built: there is no reference motion or coach review to store.

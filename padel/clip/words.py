@@ -82,10 +82,11 @@ def say(d: dict, lang: str) -> str:
     return d.get(lang) or d["ar"]
 
 # وش كان المفروض تلعب؟
-PLAY = {"bandeja": dict(ar="بانديخا عميقة", en="Deep bandeja"), "slow": dict(ar="بانديخا هادية وعميقة", en="Slow, deep bandeja"), "safe": dict(ar="بانديخا عميقة", en="Deep bandeja"), "behind": dict(ar="بانديخا إذا صرت ورا الكورة", en="Bandeja if you are behind the ball"),
+PLAY = {"high_bh": dict(ar="فولي باك هاند عالي وعميق", en="High, deep backhand volley"), "high_fh": dict(ar="فولي فورهاند عالي وعميق", en="High, deep forehand volley"), "low_bh": dict(ar="فولي باك هاند هادي وعميق", en="Soft, deep backhand volley"), "low_fh": dict(ar="فولي فورهاند هادي وعميق", en="Soft, deep forehand volley"),
+        "bandeja": dict(ar="بانديخا عميقة", en="Deep bandeja"), "slow": dict(ar="بانديخا هادية وعميقة", en="Slow, deep bandeja"), "safe": dict(ar="بانديخا عميقة", en="Deep bandeja"), "behind": dict(ar="بانديخا إذا صرت ورا الكورة", en="Bandeja if you are behind the ball"),
         "smash": dict(ar="سماش على هدف", en="Smash to a target"), "placed": dict(ar="سماش من بعيد", en="Smash from far"), "glass": dict(ar="خلها للزجاج", en="Leave it for the glass"), "pass": dict(ar="خلها للزجاج", en="Leave it for the glass"), "leave": dict(ar="خلها للزجاج", en="Leave it for the glass")}
 VERDICT = {"depends": dict(ar="مكانك على الحد بين خيارين، وعمق اللوب يحسم", en="You were on the line between two options, and the depth of the lob decides"), "same": dict(ar="اختيارك مناسب لهالموقف", en="Your choice fits this situation"), "other": dict(ar="اختيارك ممكن، وفيه أفضل منه غالبًا", en="Your choice can work, but another is usually better"), "risky": dict(ar="اختيارك أخطر من اللازم هنا", en="Your choice was riskier than it needed to be")}
-CHANGES = {"near": dict(ar="إذا اللوب أعمق واضطريت ترجع، البانديخا أأمن.", en="If the lob were deeper and you had to move back, a bandeja would be safer."), "mid": dict(ar="إذا اللوب قصير ونازل قدامك وأنت ثابت، السماش يصير خيار زين. وإذا أعمق، خلها للزجاج.", en="If the lob were short, in front of you, and you were set, a smash would be a good option. If deeper, leave it for the glass."),
+CHANGES = {"reach": dict(ar="لو الكورة أعلى وعلى جهة مضربك، الضربة اللي فوق الراس تصير أفضل.", en="If the ball were higher and on your racket side, an overhead would be better."), "near": dict(ar="إذا اللوب أعمق واضطريت ترجع، البانديخا أأمن.", en="If the lob were deeper and you had to move back, a bandeja would be safer."), "mid": dict(ar="إذا اللوب قصير ونازل قدامك وأنت ثابت، السماش يصير خيار زين. وإذا أعمق، خلها للزجاج.", en="If the lob were short, in front of you, and you were set, a smash would be a good option. If deeper, leave it for the glass."),
            "back": dict(ar="إذا قدرت تصير ورا الكورة وأنت ثابت، البانديخا تنفع.", en="If you can get behind the ball and set, a bandeja works.")}
 RIVALS = {"back": dict(ar="الخصمين ورا في ملعبهم", en="Both opponents were deep in their court"), "net": dict(ar="الخصمين عند الشبكة", en="Both opponents were at the net"), "split": dict(ar="واحد من الخصمين قدام والثاني ورا", en="One opponent was up and the other back"), "mid": dict(ar="الخصمين في نص ملعبهم", en="Both opponents were in the middle of their side")}
 MISSING = {"lob": dict(ar="ارتفاع اللوب وعمقه", en="the height and depth of the lob"), "mate": dict(ar="مكان خويك", en="where your partner was"), "rivals": dict(ar="مكان الخصمين", en="where the opponents were"), "score": dict(ar="النتيجة", en="the score")}
@@ -93,7 +94,7 @@ NO_PLACE = {"court": dict(ar="خطوط الملعب ما بانت كاملة", e
 
 
 # بعد الضربة وين تروح
-AFTER = {"bandeja": dict(ar="وبعدها ارجع للشبكة مع خويك.", en="Then go back to the net with your partner."), "smash": dict(ar="وبعدها خلك جاهز، ممكن ترجع لك الكورة.", en="Then stay ready, the ball may come back."), "glass": dict(ar="ارجع وعط نفسك مساحة عن الزجاج، والعب الكورة بعده.", en="Move back, leave yourself space from the glass, and play the ball after it.")}
+AFTER = {"volley": dict(ar="وبعدها كمّل للشبكة مع خويك.", en="Then move up to the net with your partner."), "bandeja": dict(ar="وبعدها ارجع للشبكة مع خويك.", en="Then go back to the net with your partner."), "smash": dict(ar="وبعدها خلك جاهز، ممكن ترجع لك الكورة.", en="Then stay ready, the ball may come back."), "glass": dict(ar="ارجع وعط نفسك مساحة عن الزجاج، والعب الكورة بعده.", en="Move back, leave yourself space from the glass, and play the ball after it.")}
 
 
 def metres(d: float, lang: str) -> str:
@@ -113,3 +114,43 @@ def situation(c: dict, lang: str) -> str:
     if lang == "en":
         return f"You were {metres(c['dist'], lang)} from the net and {'not moving back' if c['steady'] else 'still moving back'}." + (f" {RIVALS[r][lang]}." if r else "")
     return f"كنت على بعد {metres(c['dist'], lang)} من الشبكة، و{'ما كنت ترجع لورا' if c['steady'] else 'كنت للحين ترجع لورا'}." + (f" {RIVALS[r][lang]}." if r else "")
+
+
+# قراءة اللعبة: وش صار قبل الضربة، ووش السبب
+OPT = {"overhead": dict(ar="ضربة فوق الراس", en="An overhead"), "high_fh": PLAY["high_fh"], "high_bh": PLAY["high_bh"], "low_fh": PLAY["low_fh"], "low_bh": PLAY["low_bh"], "bounce": dict(ar="تخليها تنزل وتطلع من الزجاج", en="Let it bounce and come off the glass")}
+MOVE = {
+    "stop": dict(no=dict(ar="ما وقفت لما ضرب الخصم الكورة، كنت للحين تمشي", en="You did not stop when your opponent hit the ball. You were still moving"), yes=dict(ar="وقفت لما ضرب الخصم الكورة", en="You stopped when your opponent hit the ball"),
+                 unknown=dict(ar="ما نجزم هل وقفت لما ضرب الخصم", en="We cannot say for sure if you stopped when your opponent hit")),
+    "late": dict(yes=dict(ar="مضربك بقى تحت أكثر من نص الوقت", en="Your racket stayed low for more than half of the time you had"), no=dict(ar="رفعت مضربك بدري", en="You raised your racket early"), unknown=dict(ar="ما نجزم على وقت رفع المضرب", en="We cannot say for sure when your racket went up")),
+}
+CAUSE = {
+    "no_stop": dict(ar="كنت للحين تمشي لما ضرب الخصم الكورة", en="You were still moving when your opponent hit the ball", fix=dict(ar="وقّف لحظة يضرب الخصم، وبعدها تحرك للكورة.", en="Stop at the moment your opponent hits, then move to the ball.")),
+    "late_racket": dict(ar="مضربك ارتفع متأخر", en="Your racket went up late", fix=dict(ar="جهّز مضربك قدامك أول ما تطلع الكورة من مضرب الخصم.", en="Get the racket ready in front of you as soon as the ball leaves your opponent.")),
+    "one_reach": dict(ar="مديت رجلك مدة وحدة طويلة بدل خطوات صغيرة", en="You took one long reach instead of small steps", fix=dict(ar="خذ خطوتين صغار، وخل بينك وبين الكورة مسافة ذراع.", en="Take two small steps and keep an arm's length from the ball.")),
+    "choice": dict(ar="لعبتها فوق راسك، ومكانها وارتفاعها ما يناسبون هالضربة", en="You played it as an overhead, but its place and height did not suit one", fix=dict(ar="شف الكورة على أي جهة قبل ما ترفع يدك.", en="See which side the ball is on before you raise your arm.")),
+    "no_time": dict(ar="ما كان فيه وقت توصل لأي ضربة مريحة", en="There was no time to reach any comfortable shot", fix=dict(ar="ردها عالية وعميقة وخذ وقت.", en="Send it back high and deep to buy time.")),
+}
+CUE = {"stop": dict(ar="ضرب الخصم؟ وقّف وجهّز.", en="They hit? Stop and get ready."), "racket": dict(ar="مضربك قدامك من بدري.", en="Racket up early."), "small": dict(ar="خطوات صغار، مو مدة وحدة.", en="Small steps, not one reach."), "side": dict(ar="يمين ولا يسار؟ قررها بدري.", en="Left or right? Decide early."), "leave": dict(ar="ما يمديك؟ ارفعها وخذ وقت.", en="No time? Lift it and reset.")}
+GOAL = {"stop": dict(ar="في أربع كور من خمس، رجولك واقفة لما يضرب الخصم.", en="On four balls out of five, your feet are still when your opponent hits."), "racket": dict(ar="في أربع كور من خمس، مضربك قدامك قبل ما تعدي الكورة الشبكة.", en="On four balls out of five, your racket is in front of you before the ball crosses the net."),
+        "small": dict(ar="في أربع كور من خمس، توصل بخطوتين صغار على الأقل.", en="On four balls out of five, get there with at least two small steps."), "side": dict(ar="في أربع كور من خمس، تقول يمين ولا يسار قبل ما تعدي الكورة الشبكة.", en="On four balls out of five, call left or right before the ball crosses the net.")}
+SYMPTOM = {"lean": dict(ar="جسمك مال كثير وقت الضربة", en="Your body was leaning a lot at contact"), "across": dict(ar="الكورة كانت على جهة الباك هاند منك، مو على جهة مضربك", en="The ball was on your backhand side, not your racket side"), "wide": dict(ar="الكورة كانت بعيدة عنك", en="The ball was far from you")}
+FASTER = {"no": dict(ar="السرعة مو المشكلة. كان يكفيك خطوات هادية.", en="Speed was not the problem. A few calm steps were enough."), "yes": dict(ar="كنت تحتاج تتحرك أسرع وأبدر.", en="You needed to move both earlier and faster."), "cannot": dict(ar="حتى لو أسرعت، ما كان يمديك توصل مرتاح.", en="Even moving faster, you could not have got there comfortably.")}
+MAYBE = {"plan": dict(ar="ما نعرف وش كنت ناوي", en="we do not know what you intended"), "read": dict(ar="ممكن حسبتها أعلى من كذا", en="you may have read it as higher than it was"), "camera": dict(ar="القياس من كاميرا وحدة، فالأرقام تقريبية", en="this is measured from one camera, so numbers are approximate")}
+NO_READ = {"ball": dict(ar="الكورة ما بانت من عند الخصم لين وصلتك", en="we could not follow the ball from your opponent to you"), "path": dict(ar="ما طلع لنا مسار واحد واضح للكورة", en="we could not find one clear path for the ball"), "depth": dict(ar="ما قدرنا نحسم بُعد الكورة", en="we could not settle how far away the ball was"),
+           "hidden": dict(ar="جسمك أو رجولك ما بانت طول الوقت", en="your body or feet were not visible the whole time"), "short": dict(ar="المقطع يبدأ بعد ضربة الخصم", en="the clip starts after your opponent's shot"), "far": WHY["far"], **NO_PLACE}
+RISK = {"low": dict(ar="خطرها قليل", en="Low risk"), "medium": dict(ar="خطرها متوسط", en="Medium risk"), "high": dict(ar="خطرها عالي", en="High risk")}
+EASE = {"easy": dict(ar="يمديك بخطوات هادية", en="Reachable with calm steps"), "hurry": dict(ar="يمديك بس لازم تستعجل", en="Reachable only if you hurry"), "no": dict(ar="ما يمديك", en="Not reachable in time")}
+
+
+def level(h: float, lang: str) -> str:
+    """ارتفاع الكرة بالنسبة لجسمك، بدون رقم."""
+    x = ("تحت خصرك", "below your waist") if h < 0.5 else ("بين خصرك وكتفك", "between your waist and shoulder") if h < 0.8 else ("بمستوى راسك تقريبًا", "around head height") if h < 1.08 else ("أعلى من راسك بشوي", "just above your head") if h < 1.22 else ("فوق راسك وتناسب الضربة العالية", "high enough for an overhead")
+    return x[lang == "en"]
+
+
+def second(s: float, lang: str) -> str:
+    """الوقت بالكلام، لأقرب ربع."""
+    q = round(s * 4)
+    if lang == "en":
+        return f"about {s:.1f} seconds"
+    return "تقريبًا " + {1: "ربع ثانية", 2: "نص ثانية", 3: "ثلاثة أرباع الثانية", 4: "ثانية", 5: "ثانية وربع", 6: "ثانية ونص", 7: "ثانية وثلاثة أرباع", 8: "ثانيتين"}.get(q, "أكثر من ثانيتين" if q > 8 else "أقل من ربع ثانية")

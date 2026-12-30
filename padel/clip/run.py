@@ -11,9 +11,10 @@ from typing import Callable
 import numpy as np
 
 from .. import audio, ingest
+from ..court import Court
 from ..players import RTM, Vision
 from ..storage import MatchFiles
-from . import ai, ball, camera, kind, measure, moment, phases, place, scenes, show, tactics
+from . import ai, ball, camera, cause, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
 from .advice import advise
 from .follow import BASE_FPS, FAST_FPS, Person, follow_all, merge, people, poses
 
@@ -141,7 +142,8 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
             c = dict(t=b["t"], how="ball", conf=0.9)
         S.append(dict(phases=phases.split(f, c["t"], hand), id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
         S[-1]["place"] = spot(c["t"])
-        S[-1]["choice"] = tactics.decide(S[-1]["kind"], S[-1]["sure"], S[-1]["place"], S[-1]["checks"])
+        S[-1]["read"] = read(video, size, person, hand, net, S[-1], scenes.span(cut["cuts"], c["t"], dur)[0])
+        S[-1]["choice"] = tactics.reach(tactics.decide(S[-1]["kind"], S[-1]["sure"], S[-1]["place"], S[-1]["checks"]), S[-1]["read"]["options"], S[-1]["kind"])
     seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0
     G = measure.groups(dict(shots=S, shot=shot))
     shot = next(iter(G))
@@ -150,6 +152,20 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     files.write_json("clip.json", out)
     tick("خلصنا القياس", 1.0)
     return out
+
+
+def read(video: Path, size: tuple, person: Person, hand: str, net: str, s: dict, a: float) -> dict:
+    """قراءة اللعبة قبل التنفيذ: الكرة الجاية، حركتك، وش كان يمديك، والسبب. {flight, moves, options, cause}"""
+    p, flip = s["place"], net == "down"
+    if p["v"] != "ok":
+        f = dict(v="unknown", why=p["why"])
+        m = f
+    else:
+        c = Court.from_dict(p["court"])
+        f = flight.incoming(video, c, size, person, s["t"], s["ball"]["path"], p["rivals"], a, flip, p["hit"])
+        m = steps.moves(flight.Cam(c, size), person, hand, f, flip) if f["v"] == "ok" else dict(v="unknown", why=f["why"])
+    o = options.options(f, m, hand)
+    return dict(flight=f, moves=m, options=o, cause=cause.find(s["kind"], f, m, o, s["checks"]))
 
 
 def coach(files: MatchFiles, profile: dict, context: dict, client=None, tick: Tick = lambda s, p: None, past: list[dict] | None = None) -> dict:
