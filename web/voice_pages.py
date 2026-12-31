@@ -8,7 +8,8 @@ import threading
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 
-from padel import voices
+from padel import learn, voices
+from padel.clip import words as W
 
 from .library_pages import admins
 
@@ -17,7 +18,7 @@ SAR = 3.75
 RIGHTS = {"yes": dict(ar="مسموح تجاريًا", en="Commercial use allowed"), "check": dict(ar="حسب خطتك عندهم", en="Depends on your plan"), "no": dict(ar="تجربة بس", en="Testing only")}
 
 
-def add(app: FastAPI, page, many_users: bool) -> None:
+def add(app: FastAPI, page, many_users: bool, db) -> None:
     busy: set[str] = set()
     one = threading.Lock()          # عينة وحدة كل مرة، النموذج يملأ الذاكرة
     failed: dict[str, bool] = {}
@@ -26,6 +27,23 @@ def add(app: FastAPI, page, many_users: bool) -> None:
         u = req.state.user if many_users else None
         if many_users and (not u or u["email"].lower() not in admins()):
             raise HTTPException(404, "الصفحة غير موجودة")
+
+    @app.get("/learn")
+    def learned(req: Request):
+        """وش تعلم التطبيق، وكم باقي، ونتيجة آخر تجربة."""
+        boss(req)
+        one = learn.Learner(db)
+        n = one.confirmed()
+        return page("learn.html", n=len(n), clips=len({e["clip"] for e in n}), on=one.current()[0], past=one.past(), need=(learn.NEED_SHOTS, learn.NEED_CLIPS), W=W, many=many_users, agreed=learn.ONE in one.agreed())
+
+    @app.post("/learn")
+    def learned_do(req: Request, do: str = Form(...)):
+        boss(req)
+        if do == "undo":
+            learn.Learner(db).undo()
+        elif do in ("yes", "no") and not many_users:        # بالحسابات كل واحد يوافق من صفحة حسابه
+            db.add_consent(learn.ONE, "training", do == "yes")
+        return RedirectResponse("/learn", 303)
 
     @app.get("/voices")
     def voices_page(req: Request):

@@ -1,4 +1,6 @@
-"""اختبار على مقاطع ما شافها النظام. python tools/blind_eval.py run مجلد_المقاطع مجلد_العمل
+"""اختبار على مقاطع ما شافها النظام. ثلاث خطوات:
+  python tools/blind_eval.py find مجلد_المقاطع مجلد_العمل      # يكتب taps.csv فيه لاعبين النص القريب، وصورة لكل مقطع عليها أرقامهم. راجع اليد (hand)
+  python tools/blind_eval.py run مجلد_المقاطع مجلد_العمل
 ثم: python tools/blind_eval.py score answers.csv مجلد_العمل
 
 run: يحلل كل مقطع باسم محايد (clip-01 …) وما ياخذ إلا مكان اللاعب ويده. ما يقرأ الإجابات أبدًا، ويرفض يشتغل إذا كانت مع المقاطع.
@@ -7,17 +9,22 @@ score: يقارن بعد ما خلص التحليل. answers.csv سطر لكل �
   file,t,kind,fault,option,glass,split,readable,who,case
   fault   مفتاح السبب (no_stop late_racket one_reach choice no_time) أو none، وoption الخيارات المقبولة مفصولة بمسافة، وglass: yes أو no (هل كان ينفع)
   split: yes أو no أو ?، وreadable: yes أو no (هل يقدر إنسان يحكم من المقطع)، وcase من CASES
+  ولاعب ثاني في نفس الفيديو: file يصير الاسم ومعه #2
 اللي ما كتبه المدرب يطلع null. وما نقول نسبة إذا العدد أقل من 10.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
+
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -28,6 +35,55 @@ VIDEO = (".mp4", ".mov", ".m4v")
 
 def rows(p: Path) -> list[dict]:
     return list(csv.DictReader(p.read_text("utf-8-sig").splitlines()))
+
+
+def find(src: Path, work: Path, vision=None) -> list[dict]:
+    """اللاعبين القريبين من الكاميرا في أوضح لقطة من أول المقطع. ما يحلل شيء، وما يكتب فوق taps.csv موجود."""
+    import cv2
+    from padel.clip.follow import people
+    from padel.ingest import probe
+    from padel.players import RTM
+    if (src / "taps.csv").exists():
+        raise SystemExit("taps.csv موجود. ما نكتب فوقه.")
+    work.mkdir(parents=True, exist_ok=True)
+    out, vis = [], vision or RTM()
+    for v in sorted(p for p in src.iterdir() if p.suffix.lower() in VIDEO):
+        end = min(8.0, float(probe(v).duration))
+        D = [(t, np.asarray(b, float)) for t, b, _ in people(v, vis, 0.0, end) if len(b)]
+        if not D:
+            print(f"{v.name}: ما لقينا أحد")
+            continue
+        cap = cv2.VideoCapture(str(v))
+        W, H = cap.get(3), cap.get(4)
+        big = lambda b: b[(b[:, 3] - b[:, 1]) > 0.2 * H]
+        inside = lambda b: b[(b[:, 0] > 2) & (b[:, 2] < W - 2) & (b[:, 3] < H - 2)]        # كامل داخل الصورة
+        t, b = max(D, key=lambda d: (min(2, len(inside(big(d[1])))), -d[0]))
+        b = inside(big(b))
+        b = b[np.argsort(b[:, 1] - b[:, 3])[:2]]
+        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        ok, im = cap.read()
+        cap.release()
+        for x0, y0, x1, y1 in b:
+            out.append(dict(file=v.name, t=round(float(t), 2), x=round(float(x0 + x1) / 2 / W, 4), y=round(float(y0 + y1) / 2 / H, 4), hand="right", net="up"))
+            if ok:
+                cv2.rectangle(im, (int(x0), int(y0)), (int(x1), int(y1)), (0, 255, 255), 3)
+                cv2.putText(im, f"clip-{len(out):02d}", (int(x0), int(y0) - 8), 0, 1.0, (0, 255, 255), 3)
+        if ok:
+            cv2.imwrite(str(work / f"who-{v.stem}.jpg"), im)
+    with (src / "taps.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, ["file", "t", "x", "y", "hand", "net"])
+        w.writeheader()
+        w.writerows(out)
+    return out
+
+
+def freeze(work: Path) -> dict:
+    """بصمة النسخة والأجوبة، تنكتب قبل ما أحد يشوف المقاطع. بعدها نعرف إذا تغير جواب."""
+    git = lambda *a: subprocess.run(["git", "-C", str(Path(__file__).parent), *a], capture_output=True, text=True).stdout.strip()
+    d = dict(version=git("rev-parse", "HEAD"), changed=git("status", "--porcelain", "--untracked-files=no").splitlines(), at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+             answers={str(p.relative_to(work)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(work.rglob("clip.json"))})
+    (work / "frozen.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf-8")
+    return d
 
 
 def run(src: Path, work: Path) -> dict:
@@ -41,6 +97,7 @@ def run(src: Path, work: Path) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     for i, x in enumerate(rows(src / "taps.csv"), 1):
         name = f"clip-{i:02d}"
+        who = x["file"] if x["file"] not in names else f"{x['file']}#{sum(k.split('#')[0] == x['file'] for k in names) + 1}"      # ثاني لاعب في نفس الفيديو
         f = MatchFiles("blind", name)
         shutil.rmtree(f.dir, ignore_errors=True)
         f.ensure()
@@ -50,10 +107,11 @@ def run(src: Path, work: Path) -> dict:
         try:
             R.prepare(f, tmp)
             R.analyze(f, dict(name="لاعب", hand=x["hand"], side="left", lang="ar"), dict(kind="clip", shot="auto", net=x["net"]), dict(taps=[dict(t=float(x["t"]), x=float(x["x"]), y=float(x["y"]))]))
-            names[x["file"]] = dict(clip=name, seconds=round(time.time() - t0, 1), error="")
+            names[who] = dict(clip=name, seconds=round(time.time() - t0, 1), error="")
         except Exception as e:  # noqa: BLE001 - نسجله ونكمل الباقي
-            names[x["file"]] = dict(clip=name, seconds=round(time.time() - t0, 1), error=str(e)[:200])
-    (work / "names.json").write_text(json.dumps(names, ensure_ascii=False, indent=1), "utf-8")
+            names[who] = dict(clip=name, seconds=round(time.time() - t0, 1), error=str(e)[:200])
+        (work / "names.json").write_text(json.dumps(names, ensure_ascii=False, indent=1), "utf-8")
+    freeze(work)
     return names
 
 
@@ -102,10 +160,13 @@ def score(A: list[dict], reports: dict[str, dict], names: dict[str, dict]) -> di
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4 or sys.argv[1] not in ("run", "score"):
+    if len(sys.argv) != 4 or sys.argv[1] not in ("find", "run", "score"):
         sys.exit(__doc__)
     a, b = Path(sys.argv[2]), Path(sys.argv[3])
-    if sys.argv[1] == "run":
+    if sys.argv[1] == "find":
+        for x in find(a, b):
+            print(x)
+    elif sys.argv[1] == "run":
         print(json.dumps(run(a, b), ensure_ascii=False, indent=1))
     else:
         N = json.loads((b / "names.json").read_text("utf-8"))

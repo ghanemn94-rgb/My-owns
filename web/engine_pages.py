@@ -44,6 +44,33 @@ def clip_plays(rules: Rules, r: dict) -> list[dict]:
     return out
 
 
+# الضربة اللي عرفناها ← درسها في المكتبة. الجهة تفرق في الفولي والأرضية، ولو ما بانت ما نخمّن
+LESSON = {"smash": "flat_smash", "bandeja": "bandeja", "vibora": "vibora", "serve": "serve", ("volley", "forehand_side"): "forehand_volley", ("volley", "backhand_side"): "backhand_volley",
+          ("ground", "forehand_side"): "forehand", ("ground", "backhand_side"): "backhand"}
+STEPS = (("prep", "preparation"), ("feet", "feet"), ("contact", "contact"), ("recover", "recovery"))
+# كم ثانية قبل الضربة يوصل المضرب لمستوى الراس. قريناها بالعين من دروس مدربين، لقطة لقطة: (من، إلى، عدد المدربين)
+EARLY = {"bandeja": (0.95, 1.35, 3), "vibora": (0.85, 0.9, 2)}
+
+
+def clip_lessons(lib: Store, r: dict) -> list[dict]:
+    """درس قصير لكل نوع ضربته، من المكتبة. كلام عام عن الضربة، مو شيء شفناه عليك. ومعه توقيت يدك جنب توقيت المدربين إذا عرفنا لحظة الضربة."""
+    out: dict[str, dict] = {}
+    for s in r["shots"]:
+        kind = s.get("kind") or r["shot"]
+        side = next((e["key"] for e in (s.get("who") or {}).get("signs") or [] if e["key"] in ("forehand_side", "backhand_side")), "")
+        tech = LESSON.get(kind) or LESSON.get((kind, side))
+        x = lib.get("gkb.t." + tech) if tech else None
+        if not x:
+            continue
+        b = x["body"]
+        F = {**b, **(b.get("phases") or {})}
+        g = out.setdefault(x["id"], dict(id=x["id"], name=x["name"], steps=[v for ks in STEPS if (v := next((F[k] for k in ks if isinstance(F.get(k), dict)), None))], early=EARLY.get(kind), times=[]))
+        up = (s.get("values") or {}).get("hand_up_s")
+        if g["early"] and up is not None and s.get("sure") and s.get("how") in ("ball", "you", "sound"):
+            g["times"].append(dict(id=s["id"], t=s["t"], up=round(up, 1), late=up < g["early"][0] - 0.15))        # الفرق الصغير من تقريب الوقت، ما نعلّق عليه
+    return [g for g in out.values() if g["steps"]]
+
+
 def add(app: FastAPI, lib: Store, rules: Rules, person, clips_of, weak_of) -> None:
     ok = lambda x: JSONResponse(x, headers={"Cache-Control": "private, no-store"})
 

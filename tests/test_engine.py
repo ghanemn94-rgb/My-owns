@@ -346,3 +346,14 @@ def test_admin_restores_a_version(app):
     assert "New" in app.get(f"/admin/kb/item?id={i}&old={h}").text
     app.post("/admin/kb/rollback", data=dict(id=i, revision=h))
     assert lib.get(i)["body"] == was and app.post("/admin/kb/rollback", data=dict(id=i, revision="x")).status_code == 422
+
+
+def test_clip_lessons_follow_the_shot_and_do_not_judge_unknown_times(lib):
+    from web.engine_pages import clip_lessons
+    S = lambda **k: dict(id="s1", t=2.0, sure=True, how="ball", values={}, who=dict(signs=[])) | k
+    r = dict(shot="bandeja", shots=[S(kind="bandeja", values=dict(hand_up_s=0.4)), S(kind="serve"), S(kind="volley"), S(kind="ground", who=dict(signs=[dict(key="backhand_side")]))])
+    got = {x["id"]: x for x in clip_lessons(lib, r)}
+    assert set(got) == {"gkb.t.bandeja", "gkb.t.serve", "gkb.t.backhand"}        # فولي بدون جهة واضحة: ما نخمّن
+    assert got["gkb.t.bandeja"]["times"][0]["late"] and all(len(x["steps"]) >= 3 for x in got.values())
+    for bad in (dict(how="motion"), dict(sure=False), dict(values={})):
+        assert not clip_lessons(lib, dict(shot="bandeja", shots=[S(kind="bandeja", **{"values": dict(hand_up_s=0.4)} | bad)]))[0]["times"]

@@ -1,6 +1,6 @@
 # Blind test
 
-`python tools/blind_eval.py run CLIPS WORK`, then `score answers.csv WORK`. The analysis only gets the player's place, hand and side. Answers are written by a coach who has not seen ours, and kept in another folder.
+Put the new clips in an empty folder, then `python tools/blind_eval.py find CLIPS WORK` (finds the near players, writes `taps.csv` and a picture to check), `run CLIPS WORK` (writes `frozen.json` with the version and a hash of every answer), then `score answers.csv WORK`. `find` was run on three old clips: five of six picks were right and one was an opponent, so check the picture. The analysis only gets the player's place, hand and side. Answers are written by a coach who has not seen ours, and kept in another folder.
 
 **State: one small real run (2026-12-30), no accuracy figure.** Three unseen clips from the owner, two players in each. The pushed version ran on them unchanged and its answers were frozen before anyone looked at the clips. The comparison is Claude's viewing of stills, not a coach's. The clips are private and are now tuning clips, so they cannot be used blind again.
 
@@ -14,7 +14,7 @@
 | Court lines | Found in none | Found in all three, checked by eye |
 | Followed the right player | Jumped to the teammate in one | No shared frames in any |
 
-The right column is tuning, not a test. What the run exposed and is still wrong: serves are not a type we know (named ground), some contact times are half a second off, small far hits are missed, and one backhand return with the arm up was named bandeja and got a free-hand fault it should not have. No cause was given for any shot: the ball could not be followed from the opponent.
+The right column is tuning, not a test. What the run exposed. Fixed on 2026-12-31 (tuned on these same clips): serves are a type now, and the high backhand return is no longer named bandeja. Still wrong: some contact times are half a second off, small far hits are missed, and the ball is followed from the opponent in only 4 of the 17 shots whose place on court is known.
 
 Still needed: at least 10 new clips with coach labels, at least one for each case: correct technique, wrong technique, good choice with bad execution, bad choice with good execution, footwork, overhead, volley, glass defence, shallow ball, unclear clip. Fixed phone behind the court, 60 fps, all lines and both glass corners visible, consent from everyone in the picture.
 

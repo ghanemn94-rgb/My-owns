@@ -22,6 +22,7 @@ G, DRAG = 9.81, 0.0195      # الجاذبية، ومقاومة الهواء ل�
 BACK_S = 1.9                # أبعد وقت ندور فيه قبل ضربتك
 FIT_PX, DEPTH_M = 1.8, 0.9  # أكبر خطأ نقبله على النقاط، وأكبر شك في بعد الكرة وقت ضربتك
 ENOUGH = 10                 # أقل عدد نقاط. ست نقاط تنطبق على مسارات كثيرة بالصدفة
+SURE, FULL = 18, 0.8        # لو بدأنا بدون نقاط مؤكدة (seek): نبي نقاط أكثر، وما يكون بينها فراغات
 LOW, HIGH = (22, 40, 95), (85, 255, 255)
 
 
@@ -137,6 +138,97 @@ def _dots(ims: list, K: list, h: float) -> list[np.ndarray]:
     return out
 
 
+def _pale(ims: list, K: list, h: float) -> list[np.ndarray]:
+    """مثل _dots، بس نقارن كل نقطة بالخلفية وراها: الكرة البعيدة تطلع باهتة، وتبقى أصفر من اللي وراها."""
+    back, out = np.median(np.array(ims[:: max(1, len(ims) // 15)]), 0).astype(np.uint8), []
+    b = cv2.cvtColor(back, cv2.COLOR_BGR2LAB).astype(np.int16)
+    for im, k in zip(ims, K):
+        a = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.int16)
+        m = ((a[..., 2] - b[..., 2] >= 8) & (a[..., 0] - b[..., 0] > -12) & (a[..., 0] > 95) & (cv2.absdiff(im, back).max(2) > 16)).astype(np.uint8) * 255
+        m[_body(k, m.shape, h) > 0] = 0
+        _, _, st, ce = cv2.connectedComponentsWithStats(m)
+        out.append(ce[1:][(st[1:, 4] >= 3) & (st[1:, 4] <= 0.006 * h * h) & (st[1:, 2:4].max(1) <= 0.35 * h)])
+    return out
+
+
+def _arc(P: np.ndarray, Q: np.ndarray, d: float, s: np.ndarray) -> np.ndarray:
+    """المسار الوحيد من P إلى Q في d ثانية، حل مباشر (المقاومة على السرعة المتوسطة). يرجع (المسار، الوقت، 3)."""
+    k = DRAG * np.maximum(np.linalg.norm(Q - P, axis=1), 0.5)[:, None] / d
+    e, g = (lambda x: (1 - np.exp(-k * x)) / k), np.array([0, 0, G])
+    return P[:, None] + ((Q - P + g * d / k) / e(d))[:, None] * e(s[None])[..., None] - g * (s[None] / k)[..., None]
+
+
+def seek(cam: Cam, c: np.ndarray, dots: list, k: float, rivals: list, me: list) -> tuple | None:
+    """بدون نقاط مؤكدة: نجرب كل مسار ممكن من عند خصم لعندك، وناخذ اللي تمر عليه الكرة في أكثر اللقطات.
+    dots بدون تقويس العدسة. يرجع (q, rms, cov, pts) أو None."""
+    size, cell, gate, D = cam.size, 4, 8.0, dots
+    w, h = size[0] // cell + 1, size[1] // cell + 1
+    M = np.zeros((len(D), h, w), np.float32)        # لكل لقطة: قرب كل مكان من أقرب نقطة
+    for i, d in enumerate(D):
+        u = (d / cell).round().astype(int)
+        u = u[(u >= 0).all(1) & (u[:, 0] < w) & (u[:, 1] < h)]
+        if len(u):
+            m = np.full((h, w), 255, np.uint8)
+            m[u[:, 1], u[:, 0]] = 0
+            M[i] = np.clip(1 - cv2.distanceTransform(m, cv2.DIST_L2, 5) * cell / gate, 0, 1)
+
+    def at_y(uv, y):
+        d = np.c_[(uv - cam.mid) / cam.p[6], np.ones(len(uv))] @ cam.R * [1, -1, 1]
+        return cam.eye + d * ((y - cam.eye[1]) / d[:, 1])[:, None]
+
+    late, got = [j for j in range(len(c)) if k - 0.22 <= c[j] <= k - 0.02 and len(D[j])][::3], []
+    for i in (i for i in range(len(c)) if k - 1.75 <= c[i] <= k - 0.35 and len(D[i]) and late):
+        fr = np.arange(i, late[-1] + 1)
+        for ox, y0 in ((o[0], o[1] + d) for o in rivals for d in (-0.6, 0.3)):
+            A = at_y(D[i], y0)
+            A = A[(np.abs(A[:, 0] - ox) < 1.8) & (A[:, 2] > 0.15) & (A[:, 2] < 3.2)]
+            for j, y1 in ((j, me[1] - d) for j in late for d in (1.0, 0.2)):
+                B = at_y(D[j], y0 + (y1 - y0) * (c[j] - c[i]) / (k - c[i]))
+                B = B[(B[:, 2] > 0.1) & (B[:, 2] < 5) & (np.abs(B[:, 0] - me[0]) < 3.5)]
+                if not len(A) or not len(B):
+                    continue
+                P = _arc(np.repeat(A, len(B), 0), np.tile(B, (len(A), 1)), c[j] - c[i], c[fr] - c[i])
+                P = P[(P[..., 2] > 0).all(1)]
+                if not len(P):
+                    continue
+                uv = cam.see(P).reshape(len(P), len(fr), 2)
+                x = np.nan_to_num(uv / cell, nan=-1, posinf=-1, neginf=-1).round().astype(int)
+                on = (x >= 0).all(2) & (x[..., 0] < w) & (x[..., 1] < h)
+                x[~on] = 0
+                v = np.where(on, M[fr[None], x[..., 1], x[..., 0]], 0)
+                z = int(v.sum(1).argmax())
+                got.append((float(v[z].sum()), i, {int(f): tuple(D[f][int(np.hypot(*(D[f] - uv[z, n]).T).argmin())]) for n, f in enumerate(fr) if v[z, n] > 0}))
+    best = None
+    for _, _, pts in sorted(got, key=lambda g: -g[0])[:4]:
+        r = _settle(cam, c, D, pts)
+        if r and (best is None or len(r[3]) - 3 * r[1] > len(best[3]) - 3 * best[1]):
+            best = r
+    n = sorted(best[3]) if best else []
+    return best if len(n) >= SURE and len(n) >= FULL * (n[-1] - n[0] + 1) else None
+
+
+def _settle(cam: Cam, c: np.ndarray, D: list, pts: dict) -> tuple | None:
+    """نعيد: أقرب نقطة للمسار، ثم المسار من النقاط، لين يثبت. فجوة أطول من ست لقطات تقطعه."""
+    q = None
+    for gate in (6, 4.5, 3.5, 3.5, 3.5, None):
+        i = np.array(sorted(pts))
+        if len(i) < 7:
+            return None
+        q, rms, cov, _ = _fit(cam, c[i], np.array([pts[j] for j in i]), q)
+        if gate is None:
+            return q, rms, cov, pts
+        fr, runs = np.arange(max(0, i[0] - 4), len(c)), [[]]
+        near = {}
+        for f, w in zip(fr, cam.see(fly(q, c[i[-1]], c[fr]))):
+            d = np.hypot(*(D[f] - w).T) if len(D[f]) else np.zeros(0)
+            if len(d) and d.min() < gate:
+                near[int(f)] = tuple(D[f][int(d.argmin())])
+                if runs[-1] and f - runs[-1][-1] > 6:
+                    runs.append([])
+                runs[-1].append(int(f))
+        pts = {j: near[j] for j in max(runs, key=len)}
+
+
 def incoming(video: Path, court: Court, size: tuple[int, int], p: Person, t: float, path: list, rivals: list, a: float = 0.0, flip: bool = False, me: list | None = None) -> dict:
     """path: نقاط الكرة حول الضربة من ball. a: بداية المشهد. يرجع {v, why, t0, start, hit, sd, land, apex, net, path, seen}.
 
@@ -144,8 +236,6 @@ def incoming(video: Path, court: Court, size: tuple[int, int], p: Person, t: flo
     """
     no = lambda why: dict(v="unknown", why=why)
     S = np.array([q for q in path if q[0] <= t + 0.005], float).reshape(-1, 3)
-    if len(S) < 6 or S[-1, 0] - S[0, 0] < 0.15:      # لوب طلع فوق الصورة: ما نربط قطعتين بعيدة بالتخمين
-        return no("ball")
     cam = Cam(court, size)
     if not cam.ok:
         return no("court")
@@ -156,21 +246,44 @@ def incoming(video: Path, court: Court, size: tuple[int, int], p: Person, t: flo
     dt, h = float(np.median(np.diff(T))), p.cut(t - 1.5, t + 1).tall
     if not np.isfinite(h):
         return no("far")
-    dots = _dots([im for _, im in F], [p.kps[int(np.abs(p.t - x).argmin())] for x in T], h)
-    seed = [(int(np.abs(T - s).argmin()), u, v) for s, u, v in S if np.abs(T - s).min() < 0.6 * dt]
-    best = None
-    for ph in (None, *range(5)) if 0.038 < dt < 0.042 else (None,):
-        c = _clock(T, T[0], dt, ph)
-        pts = {i: (u, v) for i, u, v in seed}
-        q, rms, cov, e = _grow(cam, c, pts, dots, size)
-        if q is not None and (best is None or (round(rms, 1), -len(pts)) < best[0]):
-            best = ((round(rms, 1), -len(pts)), q, rms, cov, pts, c)
+    ims, K = [im for _, im in F], [p.kps[int(np.abs(p.t - x).argmin())] for x in T]
+    best, clocks = None, (None, *range(5)) if 0.038 < dt < 0.042 else (None,)
+    sure = len(S) >= 6 and S[-1, 0] - S[0, 0] >= 0.15
+    if sure:        # نقاط مؤكدة عند المضرب: نبدأ منها ونرجع لورا
+        dots, seed = _dots(ims, K, h), [(int(np.abs(T - s).argmin()), u, v) for s, u, v in S if np.abs(T - s).min() < 0.6 * dt]
+        for ph in clocks:
+            c = _clock(T, T[0], dt, ph)
+            pts = {i: (u, v) for i, u, v in seed}
+            q, rms, cov, e = _grow(cam, c, pts, dots, size)
+            if q is not None and (best is None or (round(rms, 1), -len(pts)) < best[0]):
+                best = ((round(rms, 1), -len(pts)), q, rms, cov, pts, c)
+    out = _read(cam, best, T, t, rivals, flip, me) if sure else no("ball")
+    if out["v"] != "ok" and rivals and me is not None:
+        flat = [cam.to_flat(d) if len(d) else np.zeros((0, 2)) for d in _pale(ims, K, h)]
+        real = lambda o: [W - o[0], L - o[1]] if flip else list(o[:2])
+        r = seek(cam, T, flat, t, [real(o) for o in rivals], real(me))
+        best = None
+        for ph in clocks if r else ():
+            c = _clock(T, T[0], dt, ph)
+            z = _settle(cam, c, flat, dict(r[3]))
+            if z and len(z[3]) >= SURE and (best is None or (round(z[1], 1), -len(z[3])) < best[0]):
+                best = ((round(z[1], 1), -len(z[3])), *z, c)
+        new = _read(cam, best, T, t, rivals, flip, me)
+        out = new if new["v"] == "ok" else out
+    return out
+
+
+def _read(cam: Cam, best: tuple | None, T: np.ndarray, t: float, rivals: list, flip: bool, me: list | None) -> dict:
+    """المسار اللي طلع: هل نصدقه؟ ووش يقول عن الكرة؟"""
+    no = lambda why: dict(v="unknown", why=why)
     if best is None or best[2] > FIT_PX:
         return no("path")
     _, q, rms, cov, pts, c = best
     first, last = min(pts), max(pts)
     k = float(np.interp(t, T, c))
     at = lambda s: fly(q, c[last], np.array([s]))[0]
+    if at(k)[2] < 0.1 and 0 < k - c[last] < 0.2:        # لحظة الضربة متأخرة شوي: الكرة ما كملت لتحت الأرض، فناخذ آخر مكان شفناها فيه
+        k = float(c[last])
     # الشك: كم يتغير بعد الكرة وقت الضربة لو غلطت النقاط بمقدار الخطأ اللي شفناه
     sd = np.sqrt(np.maximum(np.diag(cov), 0)) * max(rms, 0.7)
     if sd[1] > DEPTH_M:
@@ -178,6 +291,13 @@ def incoming(video: Path, court: Court, size: tuple[int, int], p: Person, t: flo
     turn = lambda P: np.array([W - P[0], L - P[1], P[2]]) if flip else np.asarray(P)
     s = np.arange(c[first], k + 2.5, 0.02)
     X = fly(q, c[last], s)
+    dist = lambda P: min(float(np.hypot(*(turn(P)[:2] - np.array(o[:2])))) for o in rivals)
+    if rivals and dist(X[0]) > 2.5:         # أول لقطات الكرة تضيع قدام جسم الخصم. نكمل المسار لورا ربع ثانية بالكثير لين يوصل له
+        b = np.arange(c[first] - 0.24, c[first], 0.02)
+        Y = fly(q, c[last], b)
+        z = int(np.argmin([dist(y) if y[2] > 0.15 else np.inf for y in Y]))
+        if dist(Y[z]) < 1.8 and Y[z][2] > 0.15:
+            s, X = np.r_[b[z:], s], np.r_[Y[z:], X]
     # الخصم يضرب الكرة وهي عنده أو قدامه بشوي، فلو رجع المسار ورا ظهره نبدأ من عنده
     far = np.array([turn(x)[1] for x in X])
     o = min(rivals, key=lambda o: np.hypot(*(turn(X[0])[:2] - np.array(o))), default=None)

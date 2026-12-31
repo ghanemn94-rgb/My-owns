@@ -160,6 +160,14 @@ CREATE INDEX kb_item_kind2 ON kb_item(kind, category, status);
 CREATE INDEX kb_link_dst2 ON kb_link(dst, rel);
 CREATE INDEX kb_item_source_src2 ON kb_item_source(source_id);
 CREATE INDEX kb_revision_item2 ON kb_revision(item_id, created_at);
+""", """
+CREATE TABLE IF NOT EXISTS learned (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, created_at REAL NOT NULL, state TEXT NOT NULL CHECK (state IN ('on','off','no')), report TEXT NOT NULL CHECK (json_valid(report))
+);
+CREATE TABLE IF NOT EXISTS learned_example (
+  version INTEGER NOT NULL REFERENCES learned(id) ON DELETE CASCADE, owner_id TEXT NOT NULL, match_id TEXT NOT NULL REFERENCES match(id) ON DELETE CASCADE,
+  shot_id TEXT NOT NULL, facts TEXT NOT NULL CHECK (json_valid(facts)), rule TEXT NOT NULL, truth TEXT NOT NULL, PRIMARY KEY (version, match_id, shot_id)
+);
 """]
 
 _JSON = {"profile", "context", "setup", "summary"}
@@ -362,7 +370,7 @@ class DB:
         try:
             with self._conn() as c:
                 n = c.execute("UPDATE player SET owner_id=? WHERE owner_id=?", (new, old)).rowcount
-                for t in ("match", "correction", "usage_event", "training_log", "chat", "consent"):
+                for t in ("match", "correction", "usage_event", "training_log", "chat", "consent", "learned_example"):
                     c.execute(f"UPDATE {t} SET owner_id=? WHERE owner_id=?", (new, old))
         except sqlite3.Error:
             if moved:

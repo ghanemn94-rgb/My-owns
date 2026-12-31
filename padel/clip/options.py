@@ -80,6 +80,10 @@ def options(f: dict, m: dict, hand: str, aim: list | None = None) -> dict:
     order = [*air, "ground", "bounce", "gancho"] if m["start"][1] - NET <= CLOSE else ["overhead", "ground", "bounce", *air[1:], "gancho"]
     if A.get("bounce", {}).get("out"):
         order = ["bounce", *air]
+    for a, b in (("high_fh", "high_bh"), ("low_fh", "low_bh")):      # نفس السهولة: نقدم الجهة اللي الكرة جاية عليها، يعني الأقل حركة
+        if A.get(a, {}).get("ease") == A.get(b, {}).get("ease") in ("easy", "hurry") and A[b]["speed"] < A[a]["speed"]:
+            i = order.index(a)
+            order[i], order[i + 1] = b, a
     easy = [k for k in order if A.get(k, {}).get("ease") == "easy"]
     hurry = [k for k in order if A.get(k, {}).get("ease") == "hurry"]
     side = lambda k: k.split("_")[-1]

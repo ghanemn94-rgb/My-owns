@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-SHOT = {"smash": dict(ar="السماش", en="Smash"), "bandeja": dict(ar="البانديخا", en="Bandeja"), "vibora": dict(ar="الفيبورا", en="Vibora"), "volley": dict(ar="الفولي", en="Volley"), "ground": dict(ar="ضربة أرضية", en="Groundstroke")}
-MAYBE = {"smash": dict(ar="غالبًا سماش", en="Probably a smash"), "bandeja": dict(ar="غالبًا بانديخا", en="Probably a bandeja"), "vibora": dict(ar="غالبًا فيبورا", en="Probably a vibora"), "volley": dict(ar="غالبًا فولي", en="Probably a volley"), "ground": dict(ar="غالبًا ضربة أرضية", en="Probably a groundstroke")}
+SHOT = {"smash": dict(ar="السماش", en="Smash"), "bandeja": dict(ar="البانديخا", en="Bandeja"), "vibora": dict(ar="الفيبورا", en="Vibora"), "volley": dict(ar="الفولي", en="Volley"), "ground": dict(ar="ضربة أرضية", en="Groundstroke"), "serve": dict(ar="الإرسال", en="Serve")}
+MAYBE = {"smash": dict(ar="غالبًا سماش", en="Probably a smash"), "bandeja": dict(ar="غالبًا بانديخا", en="Probably a bandeja"), "vibora": dict(ar="غالبًا فيبورا", en="Probably a vibora"), "volley": dict(ar="غالبًا فولي", en="Probably a volley"), "ground": dict(ar="غالبًا ضربة أرضية", en="Probably a groundstroke"), "serve": dict(ar="غالبًا إرسال", en="Probably a serve")}
 # ليش قلنا هالنوع
 SIGN = {
     "ball_place": dict(smash=dict(ar="ضربت الكرة وهي فوقك", en="You met the ball above you"), bandeja=dict(ar="ضربت الكرة على جنبك، مو فوق راسك", en="You met the ball beside you, not above your head")),
@@ -11,11 +11,15 @@ SIGN = {
     "finish_across": dict(ar="يدك كملت عرض جسمك بعد الضربة", en="Your hand carried on across your body"), "finish_down": dict(ar="يدك نزلت لتحت بعد الضربة", en="Your hand came down after the shot"),
     "jump": dict(ar="نطيت وقت الضربة", en="You jumped into the shot"), "near_net": dict(ar="كنت قريب من الشبكة", en="You were close to the net"), "deep": dict(ar="كنت ورا خط الإرسال", en="You were behind the service line"), "short_swing": dict(ar="حركة يدك قبل الضربة كانت قصيرة", en="Your hand moved only a little before the shot"),
     "long_swing": dict(ar="سحبت يدك مسافة طويلة قبل الضربة", en="You took a long swing before the shot"), "forehand_side": dict(ar="من جهة الفورهاند", en="On the forehand side"), "backhand_side": dict(ar="من جهة الباكهاند", en="On the backhand side"),
+    "like": dict(ar="تشبه ضربات صححها لاعبين قبل", en="It looks like shots players corrected before"),
+    "stood_still": dict(ar="كنت واقف مكانك قبلها", en="You stood still before it"), "went_in": dict(ar="تقدمت للشبكة بعدها", en="You moved up to the net after it"), "shoulder_high": dict(ar="يدك ما عدّت راسك، ويدك الثانية كانت تحت", en="Your hand did not go above your head, and your other hand stayed down"),
 }
 # وش اللي كان بيخلينا نتأكد
 NEED = {
+    "like": dict(ar="هذا اللي قالته قواعدنا قبل ما نتعلم من التصحيحات", en="That is what our rules said before we learned from corrections"),
     "racket_path": dict(ar="ما نشوف كيف مر المضرب على الكرة ولفّها، وهذا اللي يفرق الفيبورا", en="We cannot see how the racket went around the ball or its spin, and that is what sets a vibora apart"),
     "ball": dict(ar="الكرة ما بانت بوضوح وقت الضربة", en="The ball was not clear at contact"), "view": dict(ar="زاوية التصوير ما تبين مكان الكرة منك", en="This camera angle does not show where the ball was from you"),
+    "rally": dict(ar="ما نشوف هل بدأت النقطة منها", en="We cannot see whether the point started with it"), "height": dict(ar="الكرة ما بانت، فما نعرف كم كان ارتفاعها", en="The ball was not clear, so we do not know how high it was"),
     "bounce": dict(ar="ما نعرف هل الكرة نطت قبل الضربة", en="We do not know if the ball bounced before the shot"),
 }
 STEPS = {"ready": dict(ar="الوقفة", en="Ready"), "move": dict(ar="التحرك", en="Moving"), "prepare": dict(ar="التجهيز", en="Preparing"), "load": dict(ar="ثني الركب", en="Loading"), "swing": dict(ar="التسريع", en="Swing"),
