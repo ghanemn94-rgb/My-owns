@@ -23,3 +23,11 @@
 - Band names come from Playtomic's [levels page](https://helpmanager.playtomic.com/hc/en-gb/articles/20563641264145-The-Playtomic-Levels-Algorithm), also through search. Arabic names are our translation. That page stops at 5.6. 6 to 7 as professional comes from their coaches' presentation. Between 5.6 and 6 we show no name.
 - To show "verified by Playtomic" we would need a partner club.
 - Old reports that hold a video estimate no longer show it.
+
+## Skill chart (2026-12-31)
+
+- Ghanem asked for a radar with percentages: bandeja on top, defence right, smash at the bottom, attack left. We added preparation, balance, contact and volley between them.
+- Technique axes: checks that looked right out of checks that could be measured. Attack and defence: how often the shot choice suited the situation, from the front or middle and from the back. Shots on the line between two options are not counted.
+- It is not a level and is never compared with other players. The page says so.
+- No number under 5 shots or from a single check, "early number" under 15 shots, latest 30 shots only. These limits are our own choice, not from a study.
+- The old "no scores" line on the profile page is gone. Nothing new is stored in its own table: the rows sit in the clip summary, and older clips are read from their `clip.json`.

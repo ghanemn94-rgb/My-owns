@@ -11,7 +11,7 @@ from fastapi import FastAPI, Form, HTTPException
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from padel import config, dna, knowledge as K, training
+from padel import config, dna, knowledge as K, kpi, training
 from padel.clip import camera, run, show, words as W
 from padel.coach import chat, history
 from padel.coach.claude import Budget, CoachError, OverBudget, available
@@ -233,11 +233,24 @@ def add(app: FastAPI, k: Kit) -> None:
         D = dna.build(C)
         return p, C, D, training.build(p["profile"], D, log), log
 
+    def skills(clips: list[dict]) -> dict:
+        """مخطط المهارات من كل مقاطعه. المقاطع اللي قبل المخطط ما فيها kpi، فنقراها من ملفها."""
+        S: list[dict] = []
+        for c in clips:
+            if c["status"] == "done" and c["summary"].get("kind") == "clip":
+                r = c["summary"].get("kpi")
+                if r is None:
+                    A = MatchFiles(me(), c["id"], db.path.parent).read_json("clip.json")
+                    r = kpi.rows(A) if A else []
+                S += r
+        return kpi.build(S)
+
     @app.get("/players/{pid}/dna")
     def dna_page(pid: str):
         p, C, D, _, log = whole(pid)
         moves = {b["shot"]: dna.change(b["prev"]["summary"], b["last"]["summary"]) for b in D["by"] if b["prev"]}
-        return page("dna.html", p=p, D=D, W=W, K=K, moves=moves, trained=len(log), matches=[m for m in db.matches(me(), pid) if m["status"] == "done"])
+        Q = skills(C)
+        return page("dna.html", p=p, D=D, Q=Q, G=kpi.shape(Q), need=kpi.MIN_SHOTS, W=W, K=K, moves=moves, trained=len(log), matches=[m for m in db.matches(me(), pid) if m["status"] == "done"])
 
     @app.get("/players/{pid}/plan")
     def plan_page(pid: str):

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import knowledge as K
+from . import knowledge as K, kpi
 
 SHOTS = ("smash", "bandeja", "vibora", "volley")
 LAST = 5            # نحكم على آخر 5 مقاطع لكل ضربة، والقديم للتاريخ
@@ -16,7 +16,7 @@ def summarize(A: dict, r: dict) -> dict:
     V = {k: [s["values"][k] for s in S if s["values"].get(k) is not None] for k in {k for s in S for k in s["values"]}}
     return dict(kind="clip", shot=A["shot"], net=A["net"], hand=A["hand"], fixed=A["fixed"], fps=A["fps"], n=len(S), best=(r.get("film") or {}).get("shot") or A["shots"][0]["id"],
                 checks={k: {x: c[x] for x in ("v", "ok", "issue", "seen", "why")} for k, c in A["summary"].items()}, priorities=[dict(mistake=p["mistake"], key=p["key"], sure=p["sure"]) for p in r["priorities"] if p.get("shot", A["shot"]) == A["shot"]],
-                values={k: round(sorted(v)[len(v) // 2], 2) for k, v in V.items()}, ai=r["ai"], cost=r["cost"])
+                values={k: round(sorted(v)[len(v) // 2], 2) for k, v in V.items()}, ai=r["ai"], cost=r["cost"], kpi=kpi.rows(A))
 
 
 def comparable(a: dict, b: dict) -> str:
