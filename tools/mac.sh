@@ -23,7 +23,7 @@ cat > "Grow padel.command" <<X
 cd "$PWD"
 export PATH="$PWD/.venv/bin:\$PATH"
 export PADEL_DATA_DIR="$DATA"
-(sleep 4; open http://127.0.0.1:8000) &
+(for i in \$(seq 90); do curl -fs -o /dev/null http://127.0.0.1:8000 && break; sleep 1; done; open http://127.0.0.1:8000) &
 exec .venv/bin/padel serve
 X
 cat > "Claude key.command" <<X

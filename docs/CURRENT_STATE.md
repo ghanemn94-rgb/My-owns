@@ -41,6 +41,7 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | Coach movements and 3D coach ([COACH_V5.md](COACH_V5.md)) | 5 movements described, 4 drawn by code. The 3D film is a prototype outside the app | `tests/test_motion.py`, looked at by eye. No coach checked it |
 | Correction film, side-by-side comparison | Working and verified on those clips | Tests, looked at by eye |
 | Player DNA, plan, training log | Working and verified | Tests |
+| Skill chart: 8 percentages from measured checks and shot choice (`padel/kpi.py`, top of the profile page) | Working on **synthetic** shots. An axis with under 5 shots shows no number. Defence and attack cover overheads only | `tests/test_kpi.py`, looked at by eye |
 | AI clip review and history coach | Implemented, **never run live** | Fake client only; no API key here |
 | Official Playtomic level | Working and verified as player-entered | Tests. The app no longer estimates any level |
 | Coaching library, search, sessions, admin page | Working and verified | `tests/test_library.py`. Counts in [data/ENGINE_REPORT.md](data/ENGINE_REPORT.md), none reviewed by a coach. See [data/](data/README.md) |
