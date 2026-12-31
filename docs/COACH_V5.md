@@ -35,6 +35,16 @@ Written 2026-12-30. Every line says what was really run. "Seen" means looked at 
 - Wrist corrected 2026-12-30: the hand was bent about 90° back in the first two films, with the palm toward the net on a backhand. Now the back of the hand faces the net and the wrist bends 14° at contact, 35° at most elsewhere. The movement study found it, not a coach.
 - Small holes where the shorts showed through the shirt are painted over after drawing (`specks.py`).
 
+## Strokes modelled on instructional videos, 2026-12-31
+
+Seven strokes now have a drawn movement: bandeja, flat smash, vibora, forehand and backhand off the back glass, forehand and backhand volley. They are previews outside the app, not yet accepted by the owner.
+
+- Source: times and poses read by eye from paused frames of coaches' videos. No footage, tracing or pose data is used. Angles are about 15 degrees either way.
+- Drawn by code, not motion capture. The ball path is synthetic. No coach has checked them.
+- Thin sources: the flat smash, the back-glass backhand (one player) and the backhand volley (order and poses only, so its times are our own choice). The timing of single steps is our own in every stroke.
+- Checked by number: the ball meets the racket centre at contact, and planted feet move less than 2 cm. Checked by eye: stills at 16 moments from two or three sides against the notes.
+- Known flaws: one leg is stretched by up to 7 cm for part of the back-glass backhand finish, and up to 6 cm in the forehand.
+
 ## Colours in the film
 
 Blue `#38BDF8` what we saw. Red `#FF625F` the problem. Green `#22C982` the correction. Yellow `#FBBF24` depends, or look here. Dark `#101827`. Font Alexandria (OFL).
