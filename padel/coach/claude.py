@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import threading
@@ -19,6 +20,9 @@ PRICES = {"claude-opus-5-6": (4.0, 20.0)}
 WORST = (10.0, 50.0)
 
 
+KEY = ""   # من Keychain على الماك (coach/key.py). ما نحطه في البيئة عشان ما تاخذه البرامج اللي نشغلها
+
+
 class OverBudget(RuntimeError):
     pass
 
@@ -28,7 +32,7 @@ class CoachError(RuntimeError):
 
 
 def available() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+    return bool(KEY or os.environ.get("ANTHROPIC_API_KEY"))
 
 
 def image_tokens(w: int, h: int) -> int:
@@ -74,7 +78,7 @@ class Claude:
     def __init__(self, budget: Budget, client: anthropic.Anthropic | None = None, model: str | None = None):
         self.budget = budget
         self.model = model or config.CLAUDE_MODEL
-        self.client = client or anthropic.Anthropic(max_retries=4, timeout=300)
+        self.client = client or anthropic.Anthropic(api_key=KEY or None, max_retries=4, timeout=300)
 
     def ask(self, system: str, content: list[dict], schema: type[T], max_tokens: int, effort: str, est_input: int) -> T:
         """طلب واحد بشكل محدد."""
@@ -108,7 +112,7 @@ class Claude:
             if r.stop_reason == "refusal":
                 raise CoachError("المحلل رفض هذا الجزء.")
             return r
-        except ValidationError as e:
+        except (ValidationError, json.JSONDecodeError) as e:
             cost = cost or held  # ما نعرف التكلفة الفعلية، فنحسب الأسوأ
             raise CoachError("رد المحلل بشكل غير متوقع.") from e
         except anthropic.AuthenticationError as e:

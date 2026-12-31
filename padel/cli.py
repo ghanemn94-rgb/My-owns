@@ -17,8 +17,41 @@ def serve(x: argparse.Namespace) -> None:
     if x.accounts:
         from . import config
         config.ACCOUNTS = True
+    from .coach import claude, key
+    if not claude.available():
+        claude.KEY = key.load()
+    print("الكوتش الذكي: " + ("له مفتاح." if claude.available() else "بدون مفتاح. شغّل padel key وحطه."))
     print(f"التطبيق شغال على http://{x.host}:{x.port}")
     uvicorn.run(create_app(), host=x.host, port=x.port, log_level="warning")
+
+
+def ai_key(x: argparse.Namespace) -> None:
+    """يحفظ مفتاح Claude في Keychain ويجربه بسؤال صغير."""
+    import getpass
+
+    from .coach import claude, key
+
+    if not key.mac():
+        raise SystemExit("هذا الأمر للماك. على غيره حط المفتاح في ANTHROPIC_API_KEY.")
+    if x.forget:
+        print("انحذف المفتاح من هالجهاز." if key.forget() else "ما فيه مفتاح محفوظ.")
+        return
+    if not x.check:
+        try:
+            if not key.save(getpass.getpass("الصق المفتاح واضغط Enter (ما راح يظهر شيء): ").strip()):
+                raise SystemExit("ما انحفظ المفتاح في Keychain.")
+        except ValueError as e:
+            raise SystemExit(str(e))
+        print("انحفظ في Keychain.")
+    claude.KEY = key.load()
+    if not claude.available():
+        raise SystemExit("ما فيه مفتاح محفوظ. شغّل padel key")
+    b = claude.Budget(0.05)
+    try:
+        claude.Claude(b).say("Reply with one short Arabic sentence.", [{"role": "user", "content": "قل: الكوتش جاهز"}], 2000, "low", 60)
+    except claude.CoachError as e:
+        raise SystemExit(f"المفتاح محفوظ بس ما اشتغل. {e}")
+    print(f"جربناه واشتغل. كلفت التجربة {b.spent:.4f}$. الحين شغّل: padel serve")
 
 
 def account(x: argparse.Namespace) -> None:
@@ -147,6 +180,10 @@ def main() -> None:
     v.add_argument("--port", type=int, default=8000)
     v.add_argument("--accounts", action="store_true", help="كل شخص بحسابه. رمز PADEL_PASSCODE يصير رمز الدعوة للتسجيل")
     v.set_defaults(fn=serve)
+    k = s.add_parser("key", help="يحفظ مفتاح Claude في Keychain على الماك ويجربه")
+    k.add_argument("--check", action="store_true", help="يجرب المحفوظ بدون ما يطلب مفتاح")
+    k.add_argument("--forget", action="store_true", help="يحذفه من الجهاز")
+    k.set_defaults(fn=ai_key)
     c = s.add_parser("account", help="claim: ينقل بياناتك الحالية لحسابك. password: كلمة سر جديدة. link: رابط يغير منه كلمة سره بنفسه")
     c.add_argument("do", choices=["claim", "password", "link"])
     c.add_argument("email")

@@ -7,6 +7,7 @@ AI padel coach. Python 3.12+, FastAPI, SQLite, Jinja, plain JavaScript. Start wi
 ```bash
 pip install -e '.[dev]'
 padel serve --accounts      # with accounts; without the flag, one owner
+padel key                   # Mac: store the Claude key in Keychain and try it
 padel usage --days 30       # AI spending
 padel backup FOLDER         # checked copy; `padel restore COPY EMPTY_FOLDER` brings it back
 python -m pytest -q tests/test_clips.py     # run files in parallel; the whole suite is slow
