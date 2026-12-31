@@ -54,6 +54,23 @@ def ai_key(x: argparse.Namespace) -> None:
     print(f"جربناه واشتغل. كلفت التجربة {b.spent:.4f}$. الحين شغّل: padel serve")
 
 
+def learn(x: argparse.Namespace) -> None:
+    """وش تعلم التطبيق من التصحيحات. --now يجرب نسخة جديدة، و--undo يرجع للي قبلها."""
+    from .db import DB
+    from .learn import NEED_CLIPS, NEED_SHOTS, Learner
+
+    one = Learner(DB())
+    if x.undo:
+        v = one.undo()
+        print(f"رجعنا للنسخة {v}." if v else "رجعنا للقواعد بدون تعلم.")
+        return
+    r = one.step(force=True) if x.now else None
+    n = one.confirmed()
+    print(f"ضربات مؤكدة ممكن نتعلم منها: {len(n)} من {NEED_SHOTS}، من {len({e['clip'] for e in n})} مقطع من {NEED_CLIPS}. الشغالة: نسخة {one.current()[0]} (صفر = القواعد بس)")
+    if r:
+        print(f"التجربة على مقاطع مخبية: كان صح {r['before']}، وصار {r['after']}. تصلح {r['fixed']} وتخرب {r['broke']}. " + ("دخلت." if r["ok"] else {"few": "العدد قليل، فما دخلت.", "worse": "خربت نوع كان ينعرف، فما دخلت.", "same": "ما تحسنت بما يكفي، فما دخلت."}[r["why"]]))
+
+
 def account(x: argparse.Namespace) -> None:
     """بيانات النسخة الشخصية لحساب، أو كلمة سر جديدة لواحد نسيها."""
     import getpass
@@ -184,6 +201,10 @@ def main() -> None:
     k.add_argument("--check", action="store_true", help="يجرب المحفوظ بدون ما يطلب مفتاح")
     k.add_argument("--forget", action="store_true", help="يحذفه من الجهاز")
     k.set_defaults(fn=ai_key)
+    n = s.add_parser("learn", help="وش تعلم التطبيق من تصحيحات اللاعبين")
+    n.add_argument("--now", action="store_true", help="يجرب نسخة جديدة الحين، وما يدخلها إلا إذا نجحت")
+    n.add_argument("--undo", action="store_true", help="يرجع للنسخة اللي قبل")
+    n.set_defaults(fn=learn)
     c = s.add_parser("account", help="claim: ينقل بياناتك الحالية لحسابك. password: كلمة سر جديدة. link: رابط يغير منه كلمة سره بنفسه")
     c.add_argument("do", choices=["claim", "password", "link"])
     c.add_argument("email")

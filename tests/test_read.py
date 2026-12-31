@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 import pytest
 
-from padel.clip import advice, ai, cause, claims, flight, options, steps, tactics, words
+from padel.clip import advice, ai, cause, claims, flight, kind, options, steps, tactics, words
 from padel.clip.follow import Person
 from padel.court import Court
 from padel.db import DB
@@ -85,6 +85,64 @@ def test_camera_and_ball_are_recovered_from_a_drawn_video(tmp_path, court):
     # ما فيه خصم عند بداية المسار، أو الكرة بانت لحظة بس: ما ندري
     assert flight.incoming(tmp_path / "v.mp4", court, SIZE, p, t, path, [[8.5, 8.0]])["v"] == "unknown"
     assert flight.incoming(tmp_path / "v.mp4", court, SIZE, p, t, path[-4:], [[2.2, 2.0]])["why"] == "ball"
+
+
+def _pale(tmp_path, q=None, t0=1.2, t=2.12, seed=0):
+    """كرة بعيدة باهتة، ومعها كل لقطة نقاط صفراء عشوائية. q=None: النقاط بس، وما فيه كرة."""
+    v, rng = cv2.VideoWriter(str(tmp_path / "p.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 30, SIZE), np.random.default_rng(seed)
+    for i in range(75):
+        s, im = i / 30, np.full((720, 1280, 3), (150, 90, 40), np.uint8)
+        for x, y in rng.uniform([200, 60], [1080, 650], (15, 2)):
+            cv2.circle(im, (int(x), int(y)), 3, (150, 190, 180), -1, cv2.LINE_AA)
+        if q is not None and t0 <= s <= t:
+            u = look(flight.fly(np.array(q), t0, np.array([s]))[0])[0]
+            cv2.circle(im, (int(u[0] * 16), int(u[1] * 16)), 4 * 16, (165, 200, 185), -1, cv2.LINE_AA, 4)
+        v.write(im)
+    v.release()
+    return tmp_path / "p.mp4"
+
+
+def test_pale_ball_is_followed_without_any_seed(tmp_path, court):
+    q, t = [2.0, 2.2, 1.3, 0.4, 13.5, 5.2], 2.12
+    want = flight.fly(np.array(q), 1.2, np.array([t]))[0]
+    f = flight.incoming(_pale(tmp_path, q), court, SIZE, walk(T, STAND(T) + [2.5, 0], 9), t, [], [[2.2, 2.0], [7.0, 3.0]], me=[3.2, 14.6])
+    assert f["v"] == "ok" and f["seen"] >= flight.SURE and abs(f["t0"] - 1.2) < 0.1 and np.abs(np.array(f["hit"]) - want).max() < 0.4
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_random_yellow_dots_are_not_a_ball(tmp_path, court, seed):
+    f = flight.incoming(_pale(tmp_path, seed=seed), court, SIZE, walk(T, STAND(T) + [2.5, 0], 9), 2.12, [], [[2.2, 2.0], [7.0, 3.0]], me=[3.2, 14.6])
+    assert f == dict(v="unknown", why="ball")
+
+
+def _swung(t, X, hit, y=0.6):
+    """walk، ومعها يد تضرب عند hit تحت الكتف."""
+    p = walk(t, X, 99)
+    k = p.kps.copy()
+    w = np.interp(t, [hit - 0.15, hit, hit + 0.15], [-0.45, 0.45, 0.3])
+    tall = (k[:, 15, 1] - k[:, 0, 1]) / 0.92
+    k[:, I["right_wrist"], 0] = k[:, 0, 0] + w * tall
+    k[:, I["right_wrist"], 1] = k[:, 15, 1] - y * tall
+    return Person(t, k)
+
+
+def test_serve_needs_standing_before_and_going_in_after():
+    t = np.arange(0, 6, 1 / 30)
+    y = lambda *v: np.c_[np.full(len(t), 6.5), np.interp(t, *v)]
+    serve = _swung(t, y([3.1, 4.8], [17.3, 13.0]), 3.0)
+    assert [round(x, 1) for x in kind.serves(serve, "right", "up")] == [3.0]
+    assert kind.name(serve, 3.0, "right", "up", True, True)["kind"] == "serve" and not kind.name(serve, 3.0, "right", "up", True, True)["sure"]
+    for other in (y([0, 6], [17.3, 17.3]), y([1.5, 4.8], [17.3, 11.0])):        # بقى مكانه، أو كان يمشي قبل الضربة
+        assert not kind.serves(_swung(t, other, 3.0), "right", "up")
+
+
+def test_shoulder_high_return_is_not_an_overhead_and_missing_joints_are_not_guessed():
+    t = np.arange(0, 4, 1 / 30)
+    p = _swung(t, np.tile([6.5, 16.0], (len(t), 1)), 2.0, 0.84)
+    assert kind.high_return(p, 2.0, "right", "up")[0]["key"] == "shoulder_high"
+    k = p.kps.copy()
+    k[:, I["nose"], :2] = np.nan
+    assert kind.high_return(Person(t, k), 2.0, "right", "up") == []
 
 
 def cam(court):
@@ -314,3 +372,16 @@ def test_blind_score_counts_and_admits_missing_data(tmp_path):
     (tmp_path / "answers.csv").write_text("x")
     with pytest.raises(SystemExit):
         b.run(tmp_path, tmp_path / "w")
+
+
+def test_side_with_less_movement_comes_first_when_both_are_easy(court):
+    seen = set()
+    for x in np.arange(1.5, 6.0, 0.3):
+        o = options.options(struck(ball([x, 2.0, 1.0, 0.0, 12.0, 4.2]), 2.0), dict(v="ok", why="", tall=1.75, start=[3.4, 12.9], vel=[0, 0], speed=0.0, net=2.9, glass=7.1), "right")
+        A = o["all"]
+        for k in ("high", "low"):
+            if A[k + "_fh"]["ease"] == A[k + "_bh"]["ease"] in ("easy", "hurry") and o["best"].startswith(k):
+                want = "bh" if A[k + "_bh"]["speed"] < A[k + "_fh"]["speed"] else "fh"
+                assert o["best"] == f"{k}_{want}", x
+                seen.add(want)
+    assert seen == {"fh", "bh"}

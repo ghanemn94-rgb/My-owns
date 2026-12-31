@@ -177,3 +177,26 @@ One camera, one clip, no coach.
 Not solved: serve type, contact time off by half a second at times, small far hits, high backhand returns named bandeja. Numbers in [BLIND_TEST.md](BLIND_TEST.md).
 
 Checked again on the six older shots: same types and same faults. Two shot-choice answers that sit near a limit moved ("fine" to "depends", "depends" to "risky") because the court lines are placed up to about 0.2 m differently. A seen miss counts as a real swing, so its faults are still given.
+
+## Phase 6: serve, high returns, pale balls, learning (2026-12-31)
+
+Real clips are the owner's tuning clips, so nothing here is an accuracy figure.
+
+| Problem | Cause | Now |
+|---|---|---|
+| Serve not a type | No rule for it | `serve` in `kind.py`: stood still before, moved to the net after. Always "probably". No serve faults are judged |
+| High return named bandeja with a free-hand fault | Any raised hand counted as an overhead | `high_return`: hand not clearly above the head and the other hand down gives groundstroke, with bandeja as the alternative |
+| Ball rarely followed from the opponent | A far ball is pale, so the colour rule missed it, and the search needed sure points next to the racket | `seek` in `flight.py`: compares each dot with the background behind it, then tries every gravity path from an opponent to the player and keeps the one the ball is on in most frames. Needs 18 points with few gaps. 3 to 4 s a shot |
+| Lessons stored, not used | Only shot choice read the library | A lesson per shot type found in the report, marked as general advice |
+
+Tried and dropped: finding small far hits from weak hand moves plus a change in the ball's path. On the tuning clips it found one real hit and five doubtful ones.
+
+Not solved: small far hits, a ball that bounces before the hit or is hidden by players, contact time off by up to half a second at times.
+
+`learn.py` learns the shot type only. Contact time, faults and ball path do not improve by themselves.
+
+Found while re-running all nine player-clips, and fixed the same day:
+
+- A free-hand fault on a real smash came from the pose reader drawing both wrists on one point. Those moments are now skipped, and that shot says "not seen". The other real free-hand fault stays.
+- A serve found by the search was lost when the shot was named from its short window. It is now named from the whole clip.
+- When forehand and backhand are equally easy, the side that needs less movement comes first.

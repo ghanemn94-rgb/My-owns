@@ -10,7 +10,7 @@ from typing import Callable
 
 import numpy as np
 
-from .. import audio, ingest
+from .. import audio, ingest, learn
 from ..court import NET, Court
 from ..players import RTM, Vision
 from ..storage import MatchFiles
@@ -67,8 +67,8 @@ def trim(files: MatchFiles, a: float, b: float) -> dict:
     return _look(files, v["source_fps"], lambda s, p: None)
 
 
-def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision: Vision | None = None, tick: Tick = lambda s, p: None) -> dict:
-    """setup: {taps:[{t,x,y}], key: ثانية الضربة أو None, exact, drop:[أوقات حركات مو ضربات], kinds:[{t, kind} تصحيح اللاعب للنوع]}. يحفظ clip.json."""
+def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision: Vision | None = None, tick: Tick = lambda s, p: None, known: list | None = None) -> dict:
+    """known: ضربات أكدها لاعبون (padel/learn.py). setup: {taps:[{t,x,y}], key: ثانية الضربة أو None, exact, drop:[أوقات حركات مو ضربات], kinds:[{t, kind} تصحيح اللاعب للنوع]}. يحفظ clip.json."""
     began = time.time()
     video, view = files.path("video.mp4"), files.read_json("view.json")
     size, dur, hand = tuple(view["size"]), view["duration"], profile["hand"]
@@ -106,7 +106,11 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         above = [s for s in cand if level[s["t"]] == "overhead"]
         low = shot == "volley" or shot == "auto" and not above
         cand = [s for s in cand if level[s["t"]] in ("low" if low else "overhead", "unknown")]
-        near = sorted(s["t"] for s in sorted(cand, key=lambda s: (-s["sound"], -s["speed"]))[:MOST])
+        near = [s["t"] for s in sorted(cand, key=lambda s: (-s["sound"], -s["speed"]))[:MOST]]
+        if shot == "auto":      # الإرسال ينعرف من اللي قبله وبعده، فنضيفه حتى لو المقطع فيه ضربات فوق الراس
+            start = [t for t in kind.serves(base, hand, net) if EDGE < t < dur - EDGE and all(abs(t - d) > 0.6 for d in drop) and all(abs(t - s["t"]) > 0.6 for s in above)][:2]
+            near = [t for t in near if all(abs(t - s) > 1.0 for s in start)][:MOST - len(start)] + start
+        near.sort()
     if not near:
         raise ingest.BadVideo("ما لقينا الضربة لحالنا. حدد لحظة الضربة بنفسك، وتأكد إن جسمك باين كامل.")
     fast = []
@@ -146,8 +150,9 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
             c = dict(t=b["t"], how="ball", conf=0.9)
         where = spot(c["t"])
         from_net = where["hit"][1] - NET if where["v"] == "ok" else None
-        S.append(dict(phases=phases.split(f, c["t"], hand), id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b, from_net) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
+        S.append(dict(phases=phases.split(f, c["t"], hand), id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b, from_net, lambda k, t=c["t"], d=from_net: learn.guess(known or [], learn.facts(person, t, hand, net, d), k), kind.serve_near(person, c["t"], hand, net)) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
         S[-1]["place"] = where
+        S[-1]["facts"] = learn.facts(person, c["t"], hand, net, from_net)
         S[-1]["touch"] = touch(c, on, b)
         if S[-1]["touch"] == "unknown":     # ممكن تكون انحناءة أو تهيئة. ما نطلع غلط من ضربة ما تأكدنا إنها صارت
             for q in S[-1]["checks"].values():

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import logging
+import re
+import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -44,7 +46,34 @@ def _rate(s: str) -> float:
     return float(a) / float(b or 1) if float(b or 1) else 0.0
 
 
+def _probe_plain(path: Path) -> Info:
+    """بدون ffprobe: نقرا نفس المعلومات من كلام ffmpeg. نحتاجه على جهاز ما فيه إلا ffmpeg اللي يجي مع مكتبة بايثون."""
+    try:
+        s = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path)], capture_output=True, text=True, errors="replace").stderr
+    except FileNotFoundError:
+        raise BadVideo("ناقص برنامج ffmpeg على الجهاز.") from None
+    s = s.split("Output #")[0]
+    v = next((x for x in re.split(r"(?=Stream #)", s) if re.match(r"Stream #\S+ Video:|Stream #[^\n]*?: Video:", x) and "(attached pic)" not in x.split("\n")[0]), None)
+    long = re.search(r"Duration: (\d+):(\d+):([\d.]+)", s)
+    if not v:
+        raise BadVideo("الملف ما فيه فيديو." if long else "ما قدرنا نقرأ الفيديو. تأكد إن الملف سليم وكامل الرفع.")
+    line = v.split("\n")[0]
+    size = re.search(r", (\d{2,5})x(\d{2,5})", line)
+    dur = int(long[1]) * 3600 + int(long[2]) * 60 + float(long[3]) if long else 0.0
+    if not size or dur < 1:
+        raise BadVideo("الفيديو قصير جدًا أو ناقص.")
+    w, h = int(size[1]), int(size[2])
+    rot = re.search(r"rotation of (-?[\d.]+)", v)
+    if rot and round(abs(float(rot[1]))) in (90, 270):
+        w, h = h, w
+    num = lambda unit: next((float(m[1]) * (1000 if m[2] else 1) for m in [re.search(rf"([\d.]+)(k?) {unit}\b", line)] if m), 0.0)
+    avg, real = num("fps"), num("tbr")
+    return Info(dur, w, h, avg or real, bool(re.search(r"Stream #[^\n]*?: Audio:", s)), re.search(r"Video: (\w+)", line)[1], abs(avg - real) > 0.5)
+
+
 def probe(path: Path) -> Info:
+    if not shutil.which("ffprobe"):
+        return _probe_plain(path)
     d = json.loads(_run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)]))
     v = next((s for s in d["streams"] if s["codec_type"] == "video" and not s.get("disposition", {}).get("attached_pic")), None)
     if not v:

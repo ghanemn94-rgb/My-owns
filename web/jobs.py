@@ -19,6 +19,7 @@ from padel.coach import run as coach_run
 from padel.coach.claude import CoachError
 from padel.db import DB
 from padel.ingest import BadVideo, probe
+from padel.learn import Learner
 from padel.storage import MatchFiles
 
 log = logging.getLogger("padel")
@@ -163,7 +164,7 @@ class Worker:
         up(status="running", progress=0.0, error="")
         for q in [*files.dir.glob("fix-*.mp4"), *files.dir.glob("vs-*.mp4")]:
             q.unlink()
-        A = clip_run.analyze(files, p, m["context"], m["setup"], self.vision, lambda s, q: tick(s, q, 0, 0.7))
+        A = clip_run.analyze(files, p, m["context"], m["setup"], self.vision, lambda s, q: tick(s, q, 0, 0.7), Learner(self.db).current()[1])
         past = [r for c in self.db.matches(owner, m["player_id"], "clip") if c["id"] != mid and c["status"] == "done" and c["created_at"] < m["created_at"]
                 and (r := MatchFiles(owner, c["id"], self.db.path.parent).read_json("report.json"))]
         n = time.localtime()
@@ -179,6 +180,7 @@ class Worker:
             self.db.add_usage(owner, "clip", mid, config.CLAUDE_MODEL if b else "", *((b.tokens_in - was[1], b.tokens_out - was[2], b.spent - was[0]) if b else (0, 0, 0.0)), time.time() - began, ok)
         self.db.save_reads(owner, m["player_id"], mid, A["shots"])
         up(status="done", stage="", progress=1.0, summary=dna.summarize(A, r))
+        Learner(self.db).step()
 
 
 class Gone(Exception):

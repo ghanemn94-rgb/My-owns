@@ -16,6 +16,7 @@ from padel.clip import camera, run, show, words as W
 from padel.coach import chat, history
 from padel.coach.claude import Budget, CoachError, OverBudget, available
 from padel.db import DB
+from padel.learn import Learner
 from padel.library import coach as library
 from padel.profile import ClipContext, Profile
 from padel.storage import MatchFiles
@@ -102,7 +103,7 @@ def add(app: FastAPI, k: Kit) -> None:
         return RedirectResponse(f"/c/{cid}", 303)
 
     @app.get("/c/{cid}")
-    def clip_page(cid: str, edit: int = 0):
+    def clip_page(cid: str, edit: int = 0, ok: str = ""):
         m, f = clip(cid)
         p = k.person(m["player_id"])
         if m["status"] == "uploading":
@@ -116,7 +117,7 @@ def add(app: FastAPI, k: Kit) -> None:
         if m["status"] == "done" and r:
             r["shot_t"] = {s["id"]: s["t"] for s in r["shots"]}
             old = [c for c in clips_of(m["player_id"]) if c["status"] == "done" and c["created_at"] < m["created_at"] and not dna.comparable(c["summary"], m["summary"])]
-            return page("clip.html", gone=not f.has("video.mp4"), m=m, p=p, r=r, W=W, K=K, cards=whatif.cards(r, p["profile"]["side"]), plays=whatif.plays(r), guide=engine_pages.clip_plays(k.state.rules, r), reads=whatif.reads(r, db.habits(me(), m["player_id"], cid)), prev=old[-1] if old else None, both_here=bool(old) and f.has("video.mp4") and MatchFiles(me(), old[-1]["id"], db.path.parent).has("video.mp4"), change=dna.change(old[-1]["summary"], m["summary"]) if old else [],
+            return page("clip.html", gone=not f.has("video.mp4"), said={c["event_id"] for c in db.corrections(me(), cid) if c["field"] == "kind" and c["old"] == c["new"]}, thanks=ok, m=m, p=p, r=r, W=W, K=K, cards=whatif.cards(r, p["profile"]["side"]), plays=whatif.plays(r), guide=engine_pages.clip_plays(k.state.rules, r), lessons=engine_pages.clip_lessons(k.state.lib, r), reads=whatif.reads(r, db.habits(me(), m["player_id"], cid)), prev=old[-1] if old else None, both_here=bool(old) and f.has("video.mp4") and MatchFiles(me(), old[-1]["id"], db.path.parent).has("video.mp4"), change=dna.change(old[-1]["summary"], m["summary"]) if old else [],
                         tips=[camera.TIPS[c["key"]] for c in r["camera"] if not c["ok"]])
         return page("wait.html", m=m, p=p, has_video=f.has("view.json"), clip=True)
 
@@ -161,7 +162,7 @@ def add(app: FastAPI, k: Kit) -> None:
         return RedirectResponse(f"/c/{cid}", 303)
 
     @app.post("/c/{cid}/kind")
-    def clip_kind(cid: str, at: float = Form(...), kind: Literal["smash", "bandeja", "vibora", "volley"] = Form(...)):
+    def clip_kind(cid: str, at: float = Form(...), kind: Literal["smash", "bandeja", "vibora", "volley", "ground", "serve"] = Form(...)):
         """النوع نعرفه لحالنا. هذا بس إذا اللاعب شاف إنه غلط."""
         m, f = clip(cid, "done")
         if not f.has("video.mp4"):
@@ -169,6 +170,10 @@ def add(app: FastAPI, k: Kit) -> None:
         s = next((s for s in (f.read_json("report.json") or {}).get("shots", []) if abs(s["t"] - at) < 0.05), None)
         if s is None:
             raise HTTPException(404, "الضربة غير موجودة")
+        if kind == (s.get("kind") or m["context"]["shot"]):        # قال: صح. نتعلم منها وما نعيد التحليل
+            db.add_correction(me(), cid, s["id"], "kind", kind, kind)
+            Learner(db).step()
+            return RedirectResponse(f"/c/{cid}?ok={s['id']}", 303)
         su = m["setup"]
         db.update_match(me(), cid, setup=su | dict(kinds=[*(x for x in su.get("kinds") or [] if abs(x["t"] - at) >= 0.4), dict(t=at, kind=kind)]))
         db.add_correction(me(), cid, s["id"], "kind", s.get("kind") or m["context"]["shot"], kind)

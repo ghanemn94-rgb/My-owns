@@ -8,6 +8,7 @@ AI padel coach. Python 3.12+, FastAPI, SQLite, Jinja, plain JavaScript. Start wi
 pip install -e '.[dev]'
 padel serve --accounts      # with accounts; without the flag, one owner
 padel key                   # Mac: store the Claude key in Keychain and try it
+padel learn                 # what it learned from corrections; --now tries, --undo goes back
 padel usage --days 30       # AI spending
 padel backup FOLDER         # checked copy; `padel restore COPY EMPTY_FOLDER` brings it back
 python -m pytest -q tests/test_clips.py     # run files in parallel; the whole suite is slow
@@ -20,6 +21,7 @@ python tools/economics.py   # cost tables
 - `padel/knowledge/kb.json`: built elsewhere from the coaching files. Do not edit by hand.
 - `padel/library/`: coaching library and the rules that choose a shot (`decide.py`). How it works: `docs/data/KNOWLEDGE_ENGINE.md`.
 - `padel/dna.py`, `padel/kpi.py`, `padel/training.py`: profile, skill chart and plan. `padel/coach/`: AI text and chats.
+- `padel/learn.py`: learns the shot type from players' corrections. A version is used only if it beats the last one on clips it did not learn from.
 - `web/`: pages. `padel/lang.py` (match reports) and `web/i18n.py`: English and Arabic. Code comments are in Arabic.
 
 ## Rules

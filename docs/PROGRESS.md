@@ -10,9 +10,12 @@ Test evidence is in `tests/`. Actual cost covers paid services only; it was SAR 
 | 1 | Cause and What If | AI review, 12 scenarios | Main | Key | Implemented | 10 clean reports | fake client | API key | SAR 3 | |
 | 1 | Correction film | Slow motion, marks, text, local AI voice | Main | – | Redesigned (red, green, text under the picture); ran on 3 real clips with voice; nobody has judged the voice yet | Owner likes the voice | test_clips | – | 0 | |
 | 2 | Shot choice | Court, four positions, suggested shot and options, in film and page | Main | – | Ran on 6 real overheads from one camera; no ground truth | New clips agree | test_tactics | New real clips | 0 | |
-| 3 | Read the play first | Ball flight, footwork, reachable options, cause, history | Main | – | Works on 1 of 6 real shots, says so on the rest; no coach has confirmed it | New clips agree | test_read | New clips with the ball in view | 0 | |
+| 3 | Read the play first | Ball flight, footwork, reachable options, cause, history | Main | – | Ball followed from the opponent on 4 of 17 real shots with a known court place (was 1); says so on the rest. Balls that bounce first are not covered. No coach has confirmed it | New clips agree | test_read | New clips with the ball in view | 0 | |
 | 3 | 3D coach film | Coach starts at the player's place and steps to the ball | Main | – | Prototype for one shot, not in the app | Any shot, in the app | check script | Reference motion | 0 | |
 | 1 | English everywhere | Match pages, report, PDF, drills, guide | Main | Key | Fixed text verified; AI text in English not run live | No Arabic in English mode | test_english, test_web | API key | 0 | |
+| 1 | Learning from corrections | Confirm or correct a shot type; a new version is used only if it wins on held-out clips and no type gets worse; undo | Main | Consent | Verified on made-up numbers only (`padel/learn.py`) | 30 confirmed shots from 10 clips | test_learn | Real corrections | 0 | |
+| 1 | Lessons in the report | A short lesson per shot type found, and hand timing beside the coaches' for bandeja and vibora | Main | – | Verified on synthetic | Owner reads it | test_engine | – | 0 | |
+| 1 | Claude key on the Mac | Kept in Keychain, tried with one small call | Main | Key | Tested with a fake Keychain; not run on a Mac | Real answer on the Mac | test_key | API key | – | |
 | 1 | Player DNA | Evidence-linked profile | Main | – | Verified | Proof on each line | test_clips | – | 0 | 2026-12-29 |
 | 1 | Plan | 2 weeks, adapts to log | Main | – | Verified | Changes with evidence | test_clips | – | 0 | 2026-12-29 |
 | 1 | Coach | History chat, 2 languages | Main | Key | Implemented | 20 of 20 | fake client | API key | SAR 2 | |

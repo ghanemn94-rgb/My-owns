@@ -107,6 +107,15 @@ def test_each_fault_is_caught_alone(change, key):
     assert bad[key] == "issue" and [k for k, v in bad.items() if v == "issue"] == [key]
 
 
+def test_free_hand_drawn_on_the_racket_hand_is_not_judged():
+    """القارئ أحيانًا يحط اليدين على نفس النقطة. هذا مو دليل إن اليد الحرة نازلة."""
+    from padel.clip import measure
+    from padel.tracks import I
+    p = _smash()
+    p.kps[:, I["left_wrist"]] = p.kps[:, I["right_wrist"]]
+    assert measure.measure(p, 2.0, "smash", "right", "up", True, True)["checks"]["no_free_hand"]["v"] == "unknown"
+
+
 def test_a_lifted_foot_is_not_a_step_and_side_views_do_not_judge_the_arm():
     from padel.clip import measure
     look = lambda net, **c: measure.measure(_smash(**c), 2.0, "smash", "right", net, True, True)["checks"]
@@ -762,7 +771,25 @@ def test_player_can_correct_the_type(ctx, raw):
     assert c.post(f"/c/{cid}/kind", data=dict(at=s["t"], kind=new), follow_redirects=False).status_code == 303
     w.run(db.next_job())
     x = next(q for q in MatchFiles("local", cid, db.path.parent).read_json("report.json")["shots"] if abs(q["t"] - s["t"]) < 0.4)
-    assert x["kind"] == new and x["by"] == "you"
+    assert x["kind"] == new and x["by"] == "you" and x["rule"] == s["kind"] and any(v is not None for v in x["facts"])
+    assert "/learn" in c.get(f"/c/{cid}").text and c.get("/learn").status_code == 200
+
+
+def test_confirming_the_type_saves_it_without_a_new_analysis(ctx, raw):
+    c, db, w, _ = ctx
+    cid = upload(c, w, db, player(c), raw[True])
+    c.post(f"/c/{cid}/setup", json=dict(tap=dict(t=1, x=.5, y=.6), net="up"))
+    w.run(db.next_job())
+    s = MatchFiles("local", cid, db.path.parent).read_json("report.json")["shots"][0]
+    c.post(f"/c/{cid}/kind", data=dict(at=s["t"], kind=s["kind"]))
+    assert db.next_job() is None and db.corrections("local", cid)[0]["new"] == s["kind"]
+    assert "أكدت النوع" in c.get(f"/c/{cid}").text
+    c.post("/learn", data=dict(do="yes"))
+    assert "1 / 30" in c.get("/learn").text
+    # نوع ما له قواعد تقييم: يتحلل عادي وما ينكسر شيء
+    c.post(f"/c/{cid}/kind", data=dict(at=s["t"], kind="serve"))
+    w.run(db.next_job())
+    assert db.match("local", cid)["status"] == "done" and c.get(f"/c/{cid}").status_code == 200
 
 
 def test_teammate_is_not_taken_when_you_leave_the_picture():

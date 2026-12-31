@@ -86,6 +86,9 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
 
     # التجهيز
     q = part(*READY, F, LS, RS, most=0.4)
+    if q:       # إذا انحطت اليدين على نفس النقطة، غالبًا القارئ لخبط الحرة بيد المضرب. ما نحكم من هاللحظات
+        apart = np.hypot(*(q[1][:, I["left_wrist"], :2] - q[1][:, I["right_wrist"], :2]).T) / h > 0.1
+        q = (q[0][apart], q[1][apart]) if apart.sum() >= max(2, 0.4 * len(p.cut(t + READY[0], t + READY[1]).t)) else None
     if q:
         d = (y(q[1], LS, RS) - q[1][:, F, 1]) / h
         put("no_free_hand", float(np.quantile(d, 1 - HELD)), at=q[0][int(d.argmax())])
@@ -227,12 +230,16 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
     return dict(checks=checks, values={k: round(v, 2) for k, v in values.items() if np.isfinite(v)}, tall=round(h, 1), side=None if side is None else round(side, 1), clear=clear)
 
 
-def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None, from_net: float | None = None) -> dict:
-    """نفس measure، بس shot يقدر يكون auto: نعرف النوع أول، وبعدها نحكم بقواعده."""
+def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None, from_net: float | None = None, like=None, start: list[dict] | None = None) -> dict:
+    """like: دالة تاخذ النوع وترجع نوع ثاني إذا تعلمناه من تصحيحات. نفس measure، بس shot يقدر يكون auto: نعرف النوع أول، وبعدها نحكم بقواعده."""
     if shot != "auto":
-        return measure(p, t, shot, hand, net, fixed, high, ball) | dict(kind=shot, sure=True, by="you")
+        out = measure(p, t, shot, hand, net, fixed, high, ball)
+        return out | dict(kind=shot, sure=True, by="you", rule=kind_of.name(p, t, hand, net, out["side"], out["clear"], high, ball, from_net, start)["kind"])
     first = measure(p, t, "smash", hand, net, fixed, high, ball)
-    who = kind_of.name(p, t, hand, net, first["side"], first["clear"], high, ball, from_net)
+    who = kind_of.name(p, t, hand, net, first["side"], first["clear"], high, ball, from_net, start)
+    rule = who["kind"]
+    if new := like(rule) if like else None:
+        who = who | dict(kind=new, sure=False, alts=[dict(kind=rule, why="like")], signs=[dict(key="like", says=new, w=0.0, v=None)], ask=True)
     kind, sure = who["kind"], who["sure"]
     out = first if kind == "smash" else measure(p, t, kind, hand, net, fixed, high, ball)
     for k in ("wide_contact", "above_head"):        # النوع نفسه طلع من هالزاوية، فما نحكم عليها مرتين
@@ -241,7 +248,7 @@ def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high
         for k, c in out["checks"].items():
             if k not in BOTH and k != "missed_ball" and c["v"] != "unknown":
                 c |= dict(v="unknown", why="type")
-    return out | dict(kind=kind, sure=sure, by="app", who=who)
+    return out | dict(kind=kind, sure=sure, by="learned" if new else "app", who=who, rule=rule)
 
 
 def groups(A: dict) -> dict[str, list[dict]]:
