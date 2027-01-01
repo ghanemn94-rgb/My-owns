@@ -13,7 +13,7 @@ from collections import deque
 from functools import lru_cache
 from pathlib import Path
 
-from padel import care, config, dna, pipeline, talkvideo
+from padel import care, clips, config, dna, pipeline, talkvideo
 from padel.clip import ai as clip_ai, run as clip_run
 from padel.coach import run as coach_run
 from padel.coach.claude import CoachError
@@ -135,7 +135,11 @@ class Worker:
             up(status="running", progress=0.0, error="")
             if job != "coach":
                 sensor = files.read_json("sensor_sync.json")
-                pipeline.analyze(files, p["profile"], m["context"], m["setup"], self.vision, lambda s, q: tick(s, q, 0, 0.8), sensor)
+                pipeline.analyze(files, p["profile"], m["context"], m["setup"], self.vision, lambda s, q: tick(s, q, 0, 0.75), sensor)
+                try:
+                    clips.play_only(files, files.read_json("analysis.json")["rallies"], lambda q: tick("نقص التوقفات", q, 0.75, 0.8))
+                except (subprocess.CalledProcessError, OSError):     # التقرير أهم من النسخة المختصرة
+                    log.exception("ما طلعت النسخة المختصرة للمباراة %s", mid)
             r = coach_run.coach(files, p["profile"], m["context"], self.db.corrections(owner, mid), self.client,
                                 lambda s, q: tick(s, q, 0.8 if job != "coach" else 0.0, 1))
             for q in ("report.pdf", "report-en.pdf"):

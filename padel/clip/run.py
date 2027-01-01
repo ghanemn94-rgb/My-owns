@@ -14,7 +14,7 @@ from .. import audio, ingest, learn
 from ..court import NET, Court
 from ..players import RTM, Vision
 from ..storage import MatchFiles
-from . import ai, ball, camera, cause, claims, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
+from . import ai, ball, basic, camera, cause, claims, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
 from .advice import advise
 from .follow import BASE_FPS, FAST_FPS, Person, follow_all, merge, people, poses
 
@@ -24,7 +24,7 @@ SHOTS = ("smash", "bandeja", "vibora", "volley")
 ASK = ("auto", *SHOTS)   # auto: التطبيق يعرف النوع لحاله، وهذا الأساس
 MOST = 6                # أكثر عدد ضربات في المقطع
 EDGE = 0.3              # ضربة في أول المقطع أو آخره ما بان وش قبلها، فما نحسبها
-LATE = 0.2              # ث: الكرة وصلت قبل الوقت اللي طلع من حركة اليد بأكثر من كذا
+LATE, SLIP = 0.2, 0.05    # ث: كم لازم يبعد وقت الكرة عن وقتنا عشان ناخذه: إذا وقتنا من الصوت، وإذا من حركة اليد بس
 FAINT = 3               # كم حركة خفيفة نفحصها بالكرة في المقطع. كل وحدة تاخذ وقت
 WIN = 1.6               # ثانية قبل الضربة وبعدها بكل اللقطات
 
@@ -164,9 +164,9 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         if b["v"] == "hit" and c["how"] != "you":           # تغير مسار الكرة أدق من سرعة اليد
             c = dict(t=b["t"], how="ball", conf=0.9)
         where, start = spot(c["t"]), kind.serve_near(person, c["t"], hand, net)
-        fly = found.get(c["t"]) or coming(c["t"], where, sorted(b["path"]), bool(start))
-        if fly["v"] == "ok" and c["how"] not in ("you", "ball") and abs(fly["t"] - c["t"]) > LATE and all(abs(fly["t"] - o["t"]) > 0.5 for o in hits if o is not c):
-            c = dict(t=fly["t"], how="path", conf=0.8)          # الكرة وصلتك قبل أسرع حركة ليدك بوقت واضح: هذي لحظة الضربة
+        first, fly = c, found.get(c["t"]) or coming(c["t"], where, sorted(b["path"]), bool(start))
+        if fly["v"] == "ok" and c["how"] not in ("you", "ball", "path") and abs(fly["t"] - c["t"]) > (LATE if c["how"] == "sound" else SLIP) and all(abs(fly["t"] - o["t"]) > 0.5 for o in hits if o is not c):
+            c = dict(t=fly["t"], how="path", conf=0.8)          # الكرة وصلتك قبل أسرع حركة ليدك: هذي لحظة الضربة
             where = spot(c["t"])
         bounced = None if fly["v"] != "ok" or start else True if fly["bounced"] else False if fly["hit"][2] > 0.3 and not fly.get("wall") else None
         from_net = where["hit"][1] - NET if where["v"] == "ok" else None
@@ -174,10 +174,13 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         S[-1]["place"] = where
         S[-1]["facts"] = learn.facts(person, c["t"], hand, net, from_net)
         S[-1]["touch"] = touch(c, on, b)
+        if S[-1]["touch"] == "unknown" and c is not first:      # عدلنا الوقت من مسار الكرة، والصوت كان جنب الوقت الأول
+            S[-1]["touch"] = touch(first, on, b)
         if S[-1]["touch"] == "unknown":     # ممكن تكون انحناءة أو تهيئة. ما نطلع غلط من ضربة ما تأكدنا إنها صارت
             for q in S[-1]["checks"].values():
                 if q["v"] != "unknown":
                     q |= dict(v="unknown", why="hit")
+        S[-1]["basic"] = basic.look(person, S[-1], hand, net, view["fixed"], high)
         S[-1]["read"] = read(size, person, hand, net, S[-1], fly)
         S[-1]["choice"] = tactics.reach(tactics.decide(S[-1]["kind"], S[-1]["sure"], S[-1]["place"], S[-1]["checks"]), S[-1]["read"]["options"], S[-1]["kind"])
     seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0

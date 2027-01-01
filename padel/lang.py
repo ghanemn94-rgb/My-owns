@@ -29,7 +29,7 @@ EN = {
     "عدد الضربات طلع أكثر من المعقول. ممكن فيه شبك قدام الكاميرا أو ملاعب جنبكم، فأرقامك تقريبية. خل قدام الجوال زجاج مو شبك.": "We counted more shots than is likely. There may be a fence in front of the camera or courts beside you, so your numbers are approximate. Film through glass, not fence.",
     "بعض الأرقام تقريبية لأن اللعب أو الضربات اللي شفناها قليلة.": "Some numbers are approximate because we saw little play or few shots.",
     # المراحل
-    "نجهز الفيديو": "Preparing the video", "ننزّل الفيديو من Drive": "Downloading the video from Drive", "نسمع صوت الضربات": "Listening for shots", "نحدد وقت اللعب": "Finding the playing time", "نتابع حركة اللاعبين": "Following the players",
+    "نجهز الفيديو": "Preparing the video", "ننزّل الفيديو من Drive": "Downloading the video from Drive", "نسمع صوت الضربات": "Listening for shots", "نحدد وقت اللعب": "Finding the playing time", "نقص التوقفات": "Cutting the stops", "نتابع حركة اللاعبين": "Following the players",
     "نحدد الضربات والنقاط": "Finding the shots and points", "نعرف أي واحد أنت": "Working out which player is you", "المحلل يراجع نقاطك": "Reviewing your points", "نكتب التقرير": "Writing the report", "نجهز المقاطع": "Making the clips",
     # الأخطاء
     "ما قدرنا نحدد مكانك من الضغطة. اختر لقطة ثانية تكون فيها واضح واضغط على نفسك مرة ثانية.": "We could not place you from that tap. Choose another frame where you are clear and tap yourself again.",

@@ -186,7 +186,7 @@ Real clips are the owner's tuning clips, so nothing here is an accuracy figure.
 |---|---|---|
 | Serve not a type | No rule for it | `serve` in `kind.py`: stood still before, moved to the net after. Always "probably". No serve faults are judged |
 | High return named bandeja with a free-hand fault | Any raised hand counted as an overhead | `high_return`: hand not clearly above the head and the other hand down gives groundstroke, with bandeja as the alternative |
-| Ball rarely followed from the opponent | A far ball is pale, so the colour rule missed it, and the search needed sure points next to the racket | `seek` in `flight.py`: compares each dot with the background behind it, then tries every gravity path from an opponent to the player and keeps the one the ball is on in most frames. Needs 18 points with few gaps. 3 to 4 s a shot |
+| Ball rarely followed from the opponent | A far ball is pale, so the colour rule missed it, and the search needed sure points next to the racket | `seek` in `flight.py`: compares each dot with the background behind it, then tries every gravity path from an opponent to the player and keeps the one the ball is on in most frames. Replaced by `hunt.py` in Phase 7 |
 | Lessons stored, not used | Only shot choice read the library | A lesson per shot type found in the report, marked as general advice |
 
 Tried and dropped: finding small far hits from weak hand moves plus a change in the ball's path. On the tuning clips it found one real hit and five doubtful ones.
@@ -200,3 +200,26 @@ Found while re-running all nine player-clips, and fixed the same day:
 - A free-hand fault on a real smash came from the pose reader drawing both wrists on one point. Those moments are now skipped, and that shot says "not seen". The other real free-hand fault stays.
 - A serve found by the search was lost when the shot was named from its short window. It is now named from the whole clip.
 - When forehand and backhand are equally easy, the side that needs less movement comes first.
+
+## Phase 7: balls that bounce or leave the picture, contact time, missed hits (2027-01-01)
+
+Same tuning clips, so still no accuracy figure for real play. "Before" is commit 353b08d9.
+
+| What | Before | After | How it was checked |
+|---|---|---|---|
+| Incoming ball followed, non-serve shots with a known court place | 4 of 16 | 10 of 16, plus one weak hit that was missed before | Ball crops looked at frame by frame on the new ones |
+| Same search on the dots turned upside down, where no real ball exists | – | 0 of 18 accepted | `hunt.trust` was set from this |
+| Contact time on five shots timed by eye | off by 0.23 s on average | 0.08 s | Times written from stills before the change |
+| Visible hits missed | 3 of 16 | 2 of 16 | A faint swing now counts if the ball itself arrives then. 26 faint swings tried: 1 accepted, and it is a real hit |
+
+How it works (`hunt.py`): try gravity paths from each opponent to the player, straight or with one bounce, and score each with a log-likelihood per frame: a yellow dot exactly where the ball should be counts for it, more so where there are few dots, and an empty place counts against it. Out of the picture counts for nothing, which is what lets lobs through. Clear yellow dots first, then pale ones. The moment the ball leaves its path next to the player is the contact. A seen bounce settles volley or groundstroke, and the measured bounce replaces the assumed one in `physics.py`.
+
+**Synthetic balls** (`tools/ball_synth.py`, drawn on real frames that had no real path; not real accuracy, run before the contact-time and clear-dots-first changes): straight 26 of 27 found, bounced 18 of 24, lobs 13 of 27. 56 of the 57 found were within 0.5 m. Nothing was invented in 27 empty runs.
+
+**Found while re-running every clip, and fixed:** a real smash was named a serve because of a serve-like move next to it (since 353b08d9), and "racket late" was said on lobs where the racket was up well over half a second before the hit.
+
+**Tried and dropped:** a "ball too far from you" fault for volleys. Its one case came from a contact time 0.08 s late; the picture did not show it.
+
+**CourtSense ball model** (TrackNet, private comparison, not in the app): through the same search it gave 5 of 16 alone at its own 384x640 size, and none on the twelve shots of the three newer videos at 720x1280. It found one lob we miss. Code and this model file are MIT, trained on PadelTracker100 (CC BY 4.0, professional match footage). Its YOLO files are AGPL-3.0: not usable in a closed app without an Ultralytics licence.
+
+Not solved: the ball through bodies, very fast balls seen in a few frames, hits outside the picture. Faults that depend on the distance to the ball need contact within about 0.03 s, which 25 frames a second cannot give.

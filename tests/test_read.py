@@ -416,3 +416,19 @@ def test_side_with_less_movement_comes_first_when_both_are_easy(court):
                 assert o["best"] == f"{k}_{want}", x
                 seen.add(want)
     assert seen == {"fh", "bh"}
+
+
+def test_overhead_next_to_a_serve_like_move_is_not_a_serve(monkeypatch):
+    monkeypatch.setattr(kind, "serves", lambda *a: [1.0])
+    monkeypatch.setattr(kind, "serve", lambda *a: [dict(key="stood_still", says="serve", w=1.5, v=0.1)])
+    for lv, want in (("overhead", 0), ("low", 1)):
+        monkeypatch.setattr(kind, "level", lambda *a, lv=lv: lv)
+        assert len(kind.serve_near(None, 1.2, "right", "up")) == want
+
+
+def test_racket_up_half_a_second_before_a_lob_is_not_late(court):
+    """لوب يطير ثانيتين: رفعت مضربك قبل الضربة بست أعشار الثانية، يعني بعد ثلثين الوقت، ومع كذا بدري."""
+    t = np.arange(0.0, 4.0, 1 / 25)
+    f = struck(ball([2.0, 2.5, 1.0, 0.6, 7.0, 10.6]), 3.0)
+    late = lambda up: steps.moves(flight.Cam(court, SIZE), walk(t, np.tile([3.4, 14.8], (len(t), 1)), up), "right", f)["late"]
+    assert (late(2.4), late(2.7)) == ("no", "yes")

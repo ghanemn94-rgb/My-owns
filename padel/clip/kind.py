@@ -128,7 +128,9 @@ def serves(p: Person, hand: str, net: str) -> list[float]:
 
 
 def serve_near(p: Person, t: float, hand: str, net: str) -> list[dict]:
-    """أدلة أقرب إرسال لهاللحظة، أو فاضي."""
+    """أدلة أقرب إرسال لهاللحظة، أو فاضي. ضربة ويدك فوق راسك مو إرسال، حتى لو جنبها حركة تشبهه."""
+    if level(p, t, hand) == "overhead":
+        return []
     s = min(serves(p, hand, net), key=lambda s: abs(s - t), default=None)
     return serve(p, s, hand, net) if s is not None and abs(s - t) < 0.4 else []
 

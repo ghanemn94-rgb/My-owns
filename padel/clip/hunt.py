@@ -179,6 +179,13 @@ def _reach(t: np.ndarray, X: np.ndarray, me: list) -> float | None:
     return float(t[int(d.argmin())]) if d.min() < 1.5 else None
 
 
+def _met(sky: Sky, pts: dict, t1: float) -> float:
+    """لحظة الضربة: إذا كانت الكرة باينة لقطة ورا لقطة وبعدها تركت المسار قبل ما توصل لك بشوي، فالمضرب هو اللي غيّرها."""
+    i, n = np.array(sorted(pts)), max(pts)
+    dt = float(np.median(np.diff(sky.c)))
+    return min(t1, float(sky.c[n]) + dt / 2) if (i > n - 5).sum() >= 4 and t1 - sky.c[n] < 0.3 else t1
+
+
 def direct(sky: Sky, k: float, rivals: list, me: list, S: dict, top: int = 80) -> dict | None:
     """الكرة ما لمست الأرض. {q, c0, rms, cov, pts, proof}"""
     c, ends = sky.c, []
@@ -206,7 +213,7 @@ def direct(sky: Sky, k: float, rivals: list, me: list, S: dict, top: int = 80) -
         uv = sky.cam.see(fly(q, last, c[fr]))
         e, n = sky.proof(fr, uv), int(sky.inside(uv).sum())
         if best is None or e > best["proof"]:
-            best = dict(q=q, c0=float(last), rms=rms, cov=cov, pts=pts, proof=e, seen=n, t0=t0, t1=t1)
+            best = dict(q=q, c0=float(last), rms=rms, cov=cov, pts=pts, proof=e, seen=n, t0=t0, t1=_met(sky, pts, t1))
     return best
 
 
@@ -297,7 +304,7 @@ def bounced(sky: Sky, k: float, rivals: list, me: list, S: dict, top: int = 14) 
             uv, post = sky.cam.see(_two(y, c[fr])), int(((c[i] > y[2]) & (c[i] <= t1)).sum())
             g = sky.proof(fr, uv)
             if post >= 4 and (best is None or g > best["proof"]):
-                best = dict(y=y, rms=rms, cov=np.linalg.pinv(s.jac.T @ s.jac), pts=pts, pre=int((c[i] <= y[2]).sum()), post=post, proof=g, seen=int(sky.inside(uv).sum()), t0=t0, t1=t1)
+                best = dict(y=y, rms=rms, cov=np.linalg.pinv(s.jac.T @ s.jac), pts=pts, pre=int((c[i] <= y[2]).sum()), post=post, proof=g, seen=int(sky.inside(uv).sum()), t0=t0, t1=max(_met(sky, pts, t1), float(y[2]) + 0.06))
     return best
 
 

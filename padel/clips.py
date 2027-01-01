@@ -5,6 +5,7 @@ from __future__ import annotations
 import secrets
 import shutil
 import subprocess
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -72,6 +73,41 @@ def make(files: MatchFiles, clips: list[dict]) -> None:
     v = files.path("video.mp4")
     with ThreadPoolExecutor(2) as ex:
         list(ex.map(lambda c: _cut(v, c["t0"], c["t1"], files.path(f"clips/{c['id']}.mp4")), clips))
+
+
+JOIN_S = 3.0        # وقفة أقصر من كذا ما نقصها: ممكن فاتتنا ضربة وسط النقطة، وقص النقطة أسوأ من ثلاث ثواني زيادة
+
+
+def play_spans(rallies: list[dict], end: float) -> list[tuple[float, float]]:
+    """أوقات اللعب بس، من قبل أول ضربة بشوي إلى بعد آخر ضربة."""
+    out: list[tuple[float, float]] = []
+    for a, b in sorted((max(0.0, r["t0"] - 0.8), min(end, r["t1"] + 0.5)) for r in rallies):
+        if out and a <= out[-1][1] + JOIN_S:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        elif b > a:
+            out.append((a, b))
+    return out
+
+
+def play_only(files: MatchFiles, rallies: list[dict], tick=lambda p: None) -> float | None:
+    """نسخة من المباراة بدون التوقفات: play.mp4. ترجع مدتها، أو None إذا ما لقينا نقاط."""
+    dst, v = files.path("play.mp4"), files.path("video.mp4")
+    dst.unlink(missing_ok=True)
+    S = play_spans(rallies, probe(v).duration)
+    if not S:
+        return None
+    with tempfile.TemporaryDirectory(dir=files.dir) as d:
+        def one(i: int) -> None:
+            a, b = S[i]
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.3f}", "-i", str(v), "-t", f"{b - a:.3f}", "-vf", "scale='min(1280,iw)':-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
+                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-ar", "44100", "-ac", "1", f"{d}/{i:04d}.ts"], check=True)
+        with ThreadPoolExecutor(2) as ex:
+            for n, _ in enumerate(ex.map(one, range(len(S)))):
+                tick((n + 1) / len(S))
+        Path(d, "l.txt").write_text("".join(f"file '{i:04d}.ts'\n" for i in range(len(S))))
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", f"{d}/l.txt", "-c", "copy", "-movflags", "+faststart", f"{d}/play.mp4"], check=True)
+        Path(d, "play.mp4").replace(dst)
+    return round(probe(dst).duration, 1)
 
 
 def vertical(files: MatchFiles, analysis: dict, clip: dict) -> Path:

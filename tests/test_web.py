@@ -652,3 +652,20 @@ def test_a_half_written_file_is_never_taken_as_finished(tmp_path, monkeypatch):
     assert not list(tmp_path.iterdir())
     w.save(tmp_path / "a.npz")
     assert [p.name for p in tmp_path.iterdir()] == ["a.npz"] and len(Window.load(tmp_path / "a.npz").tracks.t) == 2
+
+
+def test_short_match_keeps_every_point_and_drops_the_stops(done):
+    from padel import clips
+    from padel.ingest import probe
+
+    c, _, _, _, mid, f, _ = done
+    # r1 وr2 بينهم ثانيتين: ممكن ضربة فاتتنا، فما نقصها. r3 بعد 20 ثانية وقفة
+    S = clips.play_spans([dict(t0=10.0, t1=20.0), dict(t0=23.0, t1=30.0), dict(t0=50.0, t1=60.0)], 60.2)
+    assert S == [(9.2, 30.5), (49.2, 60.2)]
+    assert c.get(f"/m/{mid}/play").status_code == 404 and 'id="short"' not in c.get(f"/m/{mid}").text
+    R = f.read_json("analysis.json")["rallies"]
+    s = clips.play_only(f, R)
+    assert abs(s - 6 * 13.3) < 1.5 and abs(probe(f.path("play.mp4")).duration - s) < 0.2
+    assert 'id="short"' in c.get(f"/m/{mid}").text
+    assert c.get(f"/m/{mid}/play", headers={"Range": "bytes=0-99"}).status_code == 206
+    assert clips.play_only(f, []) is None and not f.has("play.mp4")

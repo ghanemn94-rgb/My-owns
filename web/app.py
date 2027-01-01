@@ -361,7 +361,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             r["ask"] = [] if gone else open_asks(m, r)
             if gone:        # انحذف بعد المدة: التقرير يبقى بدون أزرار "شوفها"
                 r |= dict(clips=[], spans={})
-            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, gone=gone, can_fix=f.has("reviews_final.json") and not gone, ai_on=available() and not gone, talk=None if gone else worker.talk_state(me(), mid), chat=chat.pack(r) if available() else None))
+            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, gone=gone, short=f.has("play.mp4") and not gone, can_fix=f.has("reviews_final.json") and not gone, ai_on=available() and not gone, talk=None if gone else worker.talk_state(me(), mid), chat=chat.pack(r) if available() else None))
         return page("wait.html", m=m, p=p, has_video=f.has("video.mp4"))
 
     @app.get("/m/{mid}/status")
@@ -471,6 +471,14 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         if not f.has("video.mp4"):
             raise HTTPException(404, "ما فيه فيديو")
         return FileResponse(f.path("video.mp4"), media_type="video/mp4")
+
+    @app.get("/m/{mid}/play")
+    def play(mid: str, dl: bool = False):
+        """المباراة بدون التوقفات."""
+        _, f = full(mid)
+        if not f.has("play.mp4"):
+            raise HTTPException(404, "ما فيه نسخة مختصرة")
+        return FileResponse(f.path("play.mp4"), media_type="video/mp4", filename="padel-play.mp4" if dl else None)
 
     @app.get("/m/{mid}/clip/{cid}")
     async def clip(mid: str, cid: str, share: bool = False):

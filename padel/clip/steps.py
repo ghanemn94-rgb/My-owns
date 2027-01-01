@@ -15,6 +15,7 @@ from .follow import Person
 STILL, GO = 0.8, 1.0        # م/ث: أبطأ من هذا واقف، وأسرع من هذا ماشي. بينهم ما نجزم
 ANKLE = 0.09                # متر: الكعب عن الأرض. بدونه يطلع مكانك أبعد من الحقيقي
 SOON, SLOW_UP = 0.35, 0.5   # من الوقت المتاح: المضرب ارتفع بدري، أو تأخر
+READY = 0.5                 # ث قبل الضربة: المضرب فوق قبلها بنص ثانية مو متأخر، حتى لو اللوب عطاك وقت طويل. حد اخترناه حنا
 LEAN, WIDE = 20.0, 0.5      # درجة ميلان عن الرجول، ونسبة من طولك بين الرجلين: مد طويل
 
 
@@ -117,7 +118,7 @@ def moves(cam: Cam, p: Person, hand: str, f: dict, flip: bool = False) -> dict:
             break
     have = t - t0
     part = None if up is None else (up - t0) / have
-    late = "unknown" if part is None else "no" if part <= SOON else "yes" if part >= SLOW_UP else "unknown"
+    late = "unknown" if part is None else "no" if part <= SOON or t - up >= READY else "yes" if part >= SLOW_UP else "unknown"
 
     P = {a: [x for x in _plants(T, F[a]) if x[1] > t0 - 0.4 and x[0] < t + 0.1] for a in F}
     new = {a: [x for x in P[a] if t0 + 0.05 < x[0] < t - 0.03] for a in P}

@@ -41,7 +41,8 @@ It had no short-clip analysis, player history, adaptive plan, English, accounts,
 | Coach movements and 3D coach ([COACH_V5.md](COACH_V5.md)) | 5 movements described, 4 drawn by code. The 3D film is a prototype outside the app | `tests/test_motion.py`, looked at by eye. No coach checked it |
 | Correction film, side-by-side comparison | Working and verified on those clips | Tests, looked at by eye |
 | Player DNA, plan, training log | Working and verified | Tests |
-| Stroke quality radar, and court heat map with attack and defence (`padel/kpi.py`, top of the profile page) | Working on **synthetic** shots and matches. Under 5 shots shows no number. Shot choice covers bandeja and smash only | `tests/test_kpi.py`, looked at by eye |
+| Stroke quality radar (all 9 strokes), and court heat map with attack and defence (`padel/kpi.py`, top of the profile page) | Percentages shown on **synthetic** shots and matches only. Under 5 shots shows no number. Lob and glass are not recognised, vibora only after a correction. Shot choice covers bandeja and smash only | `tests/test_kpi.py`, looked at by eye |
+| First body checks for serve, forehand and backhand (`padel/clip/basic.py`) | On **real** tuning clips: 4 serves read, no fault reported on them. 2 forehands named but not counted (player not behind the service line). No real backhand read yet | `tests/test_kpi.py`, frames looked at by eye, no coach |
 | AI clip review and history coach | Implemented, **never run live** | Fake client only; no API key here |
 | Official Playtomic level | Working and verified as player-entered | Tests. The app no longer estimates any level |
 | Coaching library, search, sessions, admin page | Working and verified | `tests/test_library.py`. Counts in [data/ENGINE_REPORT.md](data/ENGINE_REPORT.md), none reviewed by a coach. See [data/](data/README.md) |

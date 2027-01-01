@@ -27,7 +27,11 @@
 ## Stroke quality and court play (2026-12-31, split 2027-01-01)
 
 - Ghanem asked for a percentage chart, then said strokes and play are two different things and must not share one chart. The profile page now has two blocks.
-- **Stroke quality:** a radar of strokes only (bandeja, smash, volley; vibora once the player corrects a shot to it). A percentage is the checks that looked right out of those that could be measured. Preparation, contact and balance are detail under each stroke, never axes.
+- **Stroke quality:** a radar of strokes only. Ghanem wants every padel stroke on it (2027-01-01): bandeja, smash, volley, forehand, backhand, serve, lob, glass, vibora. A percentage is the checks that looked right out of those that could be measured. Preparation, contact and balance are detail under each stroke, never axes.
+- Forehand, backhand and serve use a first set of body-only checks (`padel/clip/basic.py`), taken from the library lessons. Their limits are our own choice. They feed the chart only, not the clip report. A groundstroke counts only when the player was behind the service line or confirmed the type, because the bounce is not seen.
+- Two checks were dropped after real clips (2027-01-01). Serve contact height: the contact time can be a quarter of a second off and the hidden hand is drawn wrongly, so it reported a fault that was not there. Racket side: with a late contact time the end of a forehand looks like a backhand, so such a shot is left out instead. Stepping in after a serve counts only when the player confirmed the serve, because the app recognises a serve by that same step.
+- Lob and glass have no number: the app cannot recognise them until it follows the bounce and the walls. Vibora counts once the player corrects a shot to it. The page says so for each.
+- Clips analysed before this need a new analysis before their serves and groundstrokes count.
 - **Play on court:** a heat map, then attack (front and middle) and defence (beyond 7.5 m from the net). Each has two numbers: how often the shot choice suited the situation, and technique in those shots. Shots on the line between two options are not counted as choices.
 - The map shows where the player stands in the last 5 matches. With no match it shows where clip shots were hit from, and the page says which one it is.
 - It is not a level and is never compared with other players. The page says so.
