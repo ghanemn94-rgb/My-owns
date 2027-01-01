@@ -39,3 +39,7 @@
 - No new table: rows sit in the clip summary, and older clips are read from their `clip.json`.
 
 **2027-01-01, long match uploads.** The browser sends the file's index and only the bytes of the chosen minutes (`padel/mp4part.py`); the server writes them in place in a sparse file and ffmpeg cuts from it. Nothing is re-encoded on the phone, so quality is unchanged. Shrinking on the phone would need in-browser video encoding, which could not be tested on an iPhone here. Uploading in the background needs a native app.
+
+## Upload over an unreliable path (2027-01-01)
+
+Pieces of 1 MB, four at a time, any order; 20 s of silence ends a piece and it is sent again. The page names the real reason (no reach, offline, server error) and only after 12 s without progress. Checked with forced drops (`tools/slow_net.py`): 2.2 GB in Chromium and 5.84 GB in macOS WebKit (`tools/webkit_upload.swift`), synthetic files, received identical. Not proven on an iPhone. Videos of 500 MB or more that land in `PADEL_INBOX` are offered on the upload page (single-owner mode only).

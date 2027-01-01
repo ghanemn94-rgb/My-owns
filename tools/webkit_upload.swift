@@ -11,6 +11,8 @@ final class T: NSObject, WKUIDelegate, WKNavigationDelegate {
     var picked = false, last = "", printed = Date.distantPast
     func say(_ s: String) { print(String(format: "%.0fs ", Date().timeIntervalSince(t0)) + s); fflush(stdout) }
     func go() {
+        // النافذة مخفية، والصفحة لازم تحسب نفسها قدام المستخدم
+        w.configuration.userContentController.addUserScript(WKUserScript(source: "Object.defineProperty(document, 'hidden', { get: () => false })", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         w.uiDelegate = self; w.navigationDelegate = self
         w.load(URLRequest(url: url))
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in self.look() }

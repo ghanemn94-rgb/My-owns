@@ -91,6 +91,7 @@ class Ask(BaseModel):
 
 
 PIECE, HEAD = 1 << 20, 256 << 10        # قطعة صغيرة: لو ضاعت ما نخسر إلا هي
+INBOX_MIN = 500_000_000       # مباراة، مو أي مقطع صغير في المجلد
 TRACE = ("hidden", "shown", "left", "crash", "read", "dim", "start", "back", "stall", "net", "offline", "server", "speed", "nolock")
 
 
@@ -454,7 +455,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             try:
                 for p in d.iterdir():
                     st = p.stat()
-                    if p.suffix.lower() in (".mov", ".mp4", ".m4v") and p.is_file() and not p.is_symlink() and st.st_size > 1 << 20 and 5 < time.time() - max(st.st_ctime, st.st_mtime) < 3 * 86400:
+                    if p.suffix.lower() in (".mov", ".mp4", ".m4v") and p.is_file() and not p.is_symlink() and st.st_size >= INBOX_MIN and 5 < time.time() - max(st.st_ctime, st.st_mtime) < 3 * 86400:
                         out[sha256(f"{p}/{st.st_size}".encode()).hexdigest()[:16]] = p
             except OSError:
                 continue

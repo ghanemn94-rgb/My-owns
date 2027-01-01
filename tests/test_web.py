@@ -145,6 +145,11 @@ def test_a_video_that_reached_the_mac_another_way(ctx, tmp_path, monkeypatch):
     v = box / "IMG_1.MOV"
     v.write_bytes(os.urandom(3 << 20))
     (box / "secret.txt").write_bytes(b"x" * (3 << 20))
+    t0 = time.time()
+    with monkeypatch.context() as k:
+        k.setattr("web.app.time.time", lambda: t0 + 10)
+        assert c.get(f"/m/{mid}/inbox").json() == []     # صغير، مو مباراة
+    monkeypatch.setattr("web.app.INBOX_MIN", 1 << 20)
     assert c.get(f"/m/{mid}/inbox").json() == []         # لسا يوصل
     t = time.time()
     monkeypatch.setattr("web.app.time.time", lambda: t + 10)

@@ -80,7 +80,7 @@ const send = async (f, P, open) => {
       const r = await put(`/m/${id}/piece?i=${i}`, body, n => { mine += n; fly += n; });
       if (r.ok) {
         fly -= mine; have += len(i); tries = 0;
-        if (bad && Date.now() - last > 5000) tell('back', (Date.now() - last) / 1000);
+        if (bad && Date.now() - last > 5000) { tell(bad.k, bad.code); tell('back', (Date.now() - last) / 1000); }
         last = Date.now(); bad = null;
         if (++good % 20 === 0 && lanes < LANES) lanes++;
         if (r.j.done) end = 'done';
