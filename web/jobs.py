@@ -226,4 +226,4 @@ def check_space(folder: Path, size: int) -> None:
     if size > MAX_BYTES:
         raise BadVideo("الفيديو أكبر من 20 قيقا.")
     if shutil.disk_usage(folder).free < size * 1.4 + 2 * 1024**3:
-        raise BadVideo("ما فيه مساحة كافية على الجهاز لهذا الفيديو.")
+        raise BadVideo("المساحة الفاضية على الجهاز ما تكفي هذا الفيديو. فضّ مساحة، أو قص الفيديو وارفع جزء منه.")

@@ -286,10 +286,17 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         return RedirectResponse(f"/m/{mid}", 303)
 
     @app.get("/m/{mid}/offset")
-    def offset(mid: str):
+    def offset(mid: str, total: int = 0):
+        """كم وصلنا. ومع total نتأكد من المساحة قبل أول قطعة، عشان الجوال يعرض السبب بدل ما يحسب النت انقطع."""
         _, f = need(mid)
         q = f.path("upload.part")
-        return {"offset": q.stat().st_size if q.exists() else 0}
+        have = q.stat().st_size if q.exists() else 0
+        if total and not have:
+            try:
+                check_space(f.dir, total)
+            except ingest.BadVideo as e:
+                raise HTTPException(413, str(e))
+        return {"offset": have}
 
     @app.put("/m/{mid}/chunk")
     async def chunk(mid: str, req: Request, offset: int, total: int):
@@ -298,6 +305,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             raise HTTPException(409, "الفيديو مرفوع من قبل")
         q = f.path("upload.part")
         have = q.stat().st_size if q.exists() else 0
+        data = await req.body()     # نقرأ القطعة قبل أي رفض، وإلا المتصفح يشوفه انقطاع
         if offset != have:
             return JSONResponse({"offset": have}, 409)
         if offset == 0:
@@ -305,7 +313,6 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
                 check_space(f.dir, total)
             except ingest.BadVideo as e:
                 raise HTTPException(413, str(e))
-        data = await req.body()
         if len(data) > 32 << 20 or have + len(data) > min(total, MAX_BYTES):
             raise HTTPException(413, "حجم غير متوقع")
         with open(q, "ab") as w:

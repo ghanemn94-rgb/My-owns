@@ -669,3 +669,14 @@ def test_short_match_keeps_every_point_and_drops_the_stops(done):
     assert 'id="short"' in c.get(f"/m/{mid}").text
     assert c.get(f"/m/{mid}/play", headers={"Range": "bytes=0-99"}).status_code == 206
     assert clips.play_only(f, []) is None and not f.has("play.mp4")
+
+
+def test_no_space_is_said_before_the_first_piece(ctx, monkeypatch):
+    from collections import namedtuple
+
+    c, _, _ = ctx
+    mid = match(c, player(c))
+    monkeypatch.setattr("web.jobs.shutil.disk_usage", lambda p: namedtuple("U", "total used free")(0, 0, 17 * 1024**3))
+    r = c.get(f"/m/{mid}/offset?total=12654279545")
+    assert r.status_code == 413 and "المساحة" in r.json()["error"]
+    assert c.get(f"/m/{mid}/offset?total=5000000000").json() == {"offset": 0}

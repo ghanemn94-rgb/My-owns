@@ -11,7 +11,13 @@ const upload = async inp => {
   try { lock = await navigator.wakeLock?.request('screen'); } catch {}
   const key = 'up-' + id, sig = `${f.name}/${f.size}/${f.lastModified}`;
   msg.textContent = '0%';
-  let off = (await (await fetch(`/m/${id}/offset`)).json()).offset, fails = 0;
+  let first;
+  for (let n = 0; !first; n++) {
+    try { const r = await fetch(`/m/${id}/offset?total=${f.size}`); first = { ok: r.ok, ...await r.json() }; }
+    catch { msg.textContent = S.off; await wait(Math.min(30000, 1500 * 2 ** n)); }
+  }
+  if (!first.ok) { msg.textContent = first.error || S.bad; lockAll(false); return; }
+  let off = first.offset, fails = 0;
   if (off && localStorage.getItem(key) && localStorage.getItem(key) !== sig) {
     msg.textContent = S.other;
     lockAll(false); return;

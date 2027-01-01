@@ -20,7 +20,7 @@ EN = {
     "الفيديو انحذف بعد المدة المختارة. التقرير باقي.": "The video was deleted after the chosen time. The report is still here.",
     "الفيديو مو جاهز": "The video is not ready", "الفيديو مرفوع من قبل": "The video is already uploaded",
     "صار خطأ غير متوقع. جرب مرة ثانية، وإذا تكرر أرسل لنا وقت المحاولة.": "Something unexpected went wrong. Try again, and if it repeats tell us when you tried.",
-    "الفيديو أكبر من 20 قيقا.": "The video is larger than 20 GB.", "ما فيه مساحة كافية على الجهاز لهذا الفيديو.": "There is not enough space for this video.",
+    "الفيديو أكبر من 20 قيقا.": "The video is larger than 20 GB.", "المساحة الفاضية على الجهاز ما تكفي هذا الفيديو. فضّ مساحة، أو قص الفيديو وارفع جزء منه.": "There is not enough free space for this video. Free some space, or trim the video and upload part of it.",
     "المباراة غير موجودة": "Not found", "اللاعب غير موجود": "Player not found", "التقرير مو جاهز": "The report is not ready",
     "ما قدرنا نقرأ الفيديو. تأكد إن الملف سليم وكامل الرفع.": "We could not read the video. Check that the file is complete.", "الملف ما فيه فيديو.": "This file has no video.", "الفيديو قصير جدًا أو ناقص.": "The video is too short or incomplete.",
     "ما قدرنا نقرأ الفيديو. جرب ملف ثاني أو صدّره من جديد.": "We could not read the video. Try another file or export it again.",
