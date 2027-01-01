@@ -24,10 +24,12 @@
 - To show "verified by Playtomic" we would need a partner club.
 - Old reports that hold a video estimate no longer show it.
 
-## Skill chart (2026-12-31)
+## Stroke quality and court play (2026-12-31, split 2027-01-01)
 
-- Ghanem asked for a radar with percentages: bandeja on top, defence right, smash at the bottom, attack left. We added preparation, balance, contact and volley between them.
-- Technique axes: checks that looked right out of checks that could be measured. Attack and defence: how often the shot choice suited the situation, from the front or middle and from the back. Shots on the line between two options are not counted.
+- Ghanem asked for a percentage chart, then said strokes and play are two different things and must not share one chart. The profile page now has two blocks.
+- **Stroke quality:** a radar of strokes only (bandeja, smash, volley; vibora once the player corrects a shot to it). A percentage is the checks that looked right out of those that could be measured. Preparation, contact and balance are detail under each stroke, never axes.
+- **Play on court:** a heat map, then attack (front and middle) and defence (beyond 7.5 m from the net). Each has two numbers: how often the shot choice suited the situation, and technique in those shots. Shots on the line between two options are not counted as choices.
+- The map shows where the player stands in the last 5 matches. With no match it shows where clip shots were hit from, and the page says which one it is.
 - It is not a level and is never compared with other players. The page says so.
-- No number under 5 shots or from a single check, "early number" under 15 shots, latest 30 shots only. These limits are our own choice, not from a study.
-- The old "no scores" line on the profile page is gone. Nothing new is stored in its own table: the rows sit in the clip summary, and older clips are read from their `clip.json`.
+- No number under 5 shots, "early number" under 15, latest 30 shots only. A whole stroke also needs two different checks. These limits are our own choice, not from a study.
+- No new table: rows sit in the clip summary, and older clips are read from their `clip.json`.

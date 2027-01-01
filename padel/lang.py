@@ -206,8 +206,8 @@ def deep(x):
 
 
 _N = {"clip": ("مقطع واحد", "مقطعين", "مقاطع", "مقطع", "clip"), "shot": ("ضربة وحدة", "ضربتين", "ضربات", "ضربة", "shot"), "time": ("مرة", "مرتين", "مرات", "مرة", "time"), "note": ("ملاحظة", "ملاحظتين", "ملاحظات", "ملاحظة", "thing to work on"),
-      "point": ("نقطة وحدة", "نقطتين", "نقاط", "نقطة", "point"), "person": ("شخص واحد", "شخصين", "أشخاص", "شخص", "person")}
-_S = {"note": "things to work on", "person": "people"}
+      "point": ("نقطة وحدة", "نقطتين", "نقاط", "نقطة", "point"), "match": ("مباراة وحدة", "مباراتين", "مباريات", "مباراة", "match"), "person": ("شخص واحد", "شخصين", "أشخاص", "شخص", "person")}
+_S = {"match": "matches", "note": "things to work on", "person": "people"}
 
 
 def num(n: int, of: str) -> str:
