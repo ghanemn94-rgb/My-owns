@@ -16,6 +16,7 @@ from padel.storage import MatchFiles
 from web import app as webapp, i18n
 
 import clip_sim as sim
+from test_web import sent
 
 CTX, PROF = dict(kind="clip", shot="smash", net="up"), dict(name="سالم", hand="right", side="right")
 SETUP = dict(taps=[dict(t=1.0, x=.5, y=.6)], key=None, exact=False, drop=[])
@@ -398,7 +399,7 @@ def upload(c, w, db, pid, path):
     r = c.post(f"/clip/new?player={pid}", data=dict(consent="1"), follow_redirects=False)
     cid = r.headers["location"].split("/")[-1]
     b = path.read_bytes()
-    assert c.put(f"/m/{cid}/chunk?offset=0&total={len(b)}", content=b).json()["done"]
+    assert sent(c, cid, b)["done"]
     w.run(db.next_job())
     return cid
 

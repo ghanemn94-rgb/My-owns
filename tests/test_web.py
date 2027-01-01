@@ -2,6 +2,7 @@
 
 import itertools
 import json
+import os
 import re
 import shutil
 import time
@@ -57,6 +58,15 @@ def test_only_three_questions_are_required(ctx):
     assert re.search(r'value="knee" checked', c.get(f"/players/{pid}").text)
 
 
+def sent(c, mid, b):
+    """يرفع ملف كامل مثل ما يرفعه الجوال."""
+    P = c.post(f"/m/{mid}/begin?size={len(b)}", content=b[:256 << 10]).json()
+    assert "todo" in P, P
+    for i in P["todo"]:
+        r = c.put(f"/m/{mid}/piece?i={i}", content=b[i * P["piece"]:(i + 1) * P["piece"]])
+    return r.json()
+
+
 def test_consent_is_required(ctx):
     c, *_ = ctx
     r = c.post(f"/new?player={player(c)}", data=dict(kind="friendly", side="left"))
@@ -66,31 +76,96 @@ def test_consent_is_required(ctx):
 def test_upload_resumes_and_delete_wipes_everything(ctx, tmp_path):
     c, db, _ = ctx
     mid = match(c, player(c))
-    body = bytes(range(256)) * 40
-    assert c.put(f"/m/{mid}/chunk?offset=0&total={len(body)}", content=body[:4000]).json() == {"offset": 4000, "done": False}
-    r = c.put(f"/m/{mid}/chunk?offset=0&total={len(body)}", content=body[:4000])        # نفس القطعة مرتين بعد انقطاع
-    assert r.status_code == 409 and r.json()["offset"] == 4000
-    assert c.get(f"/m/{mid}/offset").json() == {"offset": 4000}
-    assert c.put(f"/m/{mid}/chunk?offset=4000&total={len(body)}", content=body[4000:]).json()["done"]
+    body = os.urandom(2 * 2**20 + 5000)
+    begin = lambda b, q="": c.post(f"/m/{mid}/begin?size={len(b)}{q}", content=b[:256 << 10])
+    put = lambda i, d=None: c.put(f"/m/{mid}/piece?i={i}", content=body[i << 20:(i + 1) << 20] if d is None else d)
+    assert begin(body).json()["todo"] == [0, 1, 2]
+    assert put(2).json() == {"done": False} and put(2).json() == {"done": False}       # بأي ترتيب، ومرتين ما تضر
+    assert put(0, b"x" * 100).status_code == 413 and put(3).status_code == 413
+    assert begin(body).json()["todo"] == [0, 1]
+    other = b"z" * len(body)
+    assert begin(other).status_code == 409 and begin(other).json()["other"] and begin(body).json()["todo"] == [0, 1]
+    assert put(1).json() == {"done": False} and put(0).json() == {"done": True}
     f = MatchFiles("local", mid, tmp_path)
     assert f.path("original").read_bytes() == body and db.match("local", mid)["status"] == "queued"
-    assert c.put(f"/m/{mid}/chunk?offset=0&total=5", content=b"12345").status_code == 409
+    assert put(0).json() == {"done": True} and begin(body).status_code == 409 and f.path("original").read_bytes() == body
     d = f.dir
     assert c.post(f"/m/{mid}/delete", follow_redirects=False).status_code == 303
     assert not d.exists() and c.get(f"/m/{mid}").status_code == 404
 
 
+def test_an_upload_from_the_older_version_carries_on(ctx, tmp_path):
+    c, _, _ = ctx
+    mid = match(c, player(c))
+    f = MatchFiles("local", mid, tmp_path)
+    body = os.urandom(4 * 2**20 + 9)
+    f.path("upload.part").write_bytes(body[:2 * 2**20 + 77])
+    f.write_json("part.json", dict(size=len(body), at=5, have=0, ranges=[], cut=None))
+    P = c.post(f"/m/{mid}/begin?size={len(body)}", content=body[:256 << 10]).json()
+    assert P["todo"] == [2, 3, 4]
+    for i in P["todo"]:
+        r = c.put(f"/m/{mid}/piece?i={i}", content=body[i << 20:(i + 1) << 20])
+    assert r.json()["done"] and f.path("original").read_bytes() == body
+
+
+def test_drive_download_carries_on_after_a_drop(tmp_path, monkeypatch):
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    body, asked = os.urandom(5 * 2**20), []
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            a = int(self.headers["Range"][6:-1])
+            asked.append(a)
+            self.send_response(206)
+            self.send_header("Content-Range", f"bytes {a}-{len(body) - 1}/{len(body)}")
+            self.send_header("Content-Length", str(len(body) - a))
+            self.end_headers()
+            self.wfile.write(body[a:a + 2 * 2**20 + 10])        # ينقطع قبل ما يكمل
+
+        def log_message(self, *a):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    monkeypatch.setattr(jobs, "DRIVE", f"http://127.0.0.1:{srv.server_port}/download")
+    monkeypatch.setattr(jobs, "RETRY", 0)
+    jobs.fetch_drive("https://drive.google.com/file/d/" + "a" * 30 + "/view", tmp_path / "v", lambda p: None)
+    srv.shutdown()
+    assert (tmp_path / "v").read_bytes() == body and len(asked) == 3 and asked[1] > 0
+
+
+def test_a_video_that_reached_the_mac_another_way(ctx, tmp_path, monkeypatch):
+    c, db, _ = ctx
+    box = tmp_path / "box"
+    box.mkdir()
+    monkeypatch.setattr("padel.config.INBOX", [box])
+    mid = match(c, player(c))
+    v = box / "IMG_1.MOV"
+    v.write_bytes(os.urandom(3 << 20))
+    (box / "secret.txt").write_bytes(b"x" * (3 << 20))
+    assert c.get(f"/m/{mid}/inbox").json() == []         # لسا يوصل
+    t = time.time()
+    monkeypatch.setattr("web.app.time.time", lambda: t + 10)
+    L = c.get(f"/m/{mid}/inbox").json()
+    assert [x["name"] for x in L] == ["IMG_1.MOV"] and 'id="inbox"' in c.get(f"/m/{mid}").text
+    assert c.post(f"/m/{mid}/inbox", data=dict(file="../x")).status_code == 404
+    assert c.post(f"/m/{mid}/inbox", data=dict(file=L[0]["id"]), follow_redirects=False).status_code == 303
+    assert MatchFiles("local", mid, tmp_path).path("original").read_bytes() == v.read_bytes() and db.match("local", mid)["status"] == "queued"
+
+
 def test_bad_video_gives_a_clear_message(ctx, tmp_path):
     c, db, w = ctx
     mid = match(c, player(c))
-    c.put(f"/m/{mid}/chunk?offset=0&total=5", content=b"12345")
+    sent(c, mid, b"12345")
     w.run(db.next_job())
     m = db.match("local", mid)
     assert m["status"] == "failed" and re.search("[ء-ي]", m["error"]) and "Traceback" not in m["error"]
     page = c.get(f"/m/{mid}").text
     assert m["error"] in page and "ارفع فيديو ثاني" in page
     c.post(f"/m/{mid}/restart")
-    assert db.match("local", mid)["status"] == "uploading" and c.get(f"/m/{mid}/offset").json()["offset"] == 0
+    assert db.match("local", mid)["status"] == "uploading" and c.post(f"/m/{mid}/begin?size=5", content=b"12345").json()["todo"] == [0]
 
 
 def test_drive_links():
@@ -677,6 +752,7 @@ def test_no_space_is_said_before_the_first_piece(ctx, monkeypatch):
     c, _, _ = ctx
     mid = match(c, player(c))
     monkeypatch.setattr("web.jobs.shutil.disk_usage", lambda p: namedtuple("U", "total used free")(0, 0, 17 * 1024**3))
-    r = c.get(f"/m/{mid}/offset?total=12654279545")
+    begin = lambda n: c.post(f"/m/{mid}/begin?size={n}", content=b"a" * (256 << 10))
+    r = begin(12654279545)
     assert r.status_code == 413 and "المساحة" in r.json()["error"] and r.json()["most"] < r.json()["need"] == 12654279545
-    assert c.get(f"/m/{mid}/offset?total=5000000000").json() == {"offset": 0}
+    assert len(begin(5000000000).json()["todo"]) == 4769

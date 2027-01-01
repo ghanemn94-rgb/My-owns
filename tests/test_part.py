@@ -4,7 +4,7 @@ import subprocess
 
 import numpy as np
 import pytest
-from test_web import ctx, match, player  # noqa: F401
+from test_web import ctx, match, player, sent  # noqa: F401
 
 from padel import mp4part, pipeline
 from padel.ingest import probe
@@ -39,17 +39,16 @@ def test_only_the_chosen_minutes_are_sent(ctx, tmp_path, name, extra):
     assert c.post(f"/m/{mid}/index?size={len(b)}&at={at}", content=moov).json()["seconds"] == pytest.approx(60, abs=0.2)
     pick = lambda: c.post(f"/m/{mid}/part?start=30&length=12").json()
     P = pick()
-    assert P["cut"] == [30.0, 42.0] and P["total"] < 0.5 * len(b) and P["offset"] == 0
+    assert P["cut"] == [30.0, 42.0] and P["total"] < 0.5 * len(b) and len(P["todo"]) == -(-P["total"] // P["piece"])
     flat = b"".join(b[x:y] for x, y in P["ranges"])
-    k = len(flat) // 3
-    put = lambda o, d: c.put(f"/m/{mid}/piece?offset={o}", content=d)
-    assert put(0, flat[:k]).json() == {"offset": k, "done": False}
-    assert put(0, flat[:k]).status_code == 409                      # نفس القطعة مرتين بعد انقطاع
-    c.post(f"/m/{mid}/index?size={len(b)}&at={at}", content=moov)   # فتح الصفحة واختار نفس الملف ونفس الجزء
-    assert pick()["offset"] == k
+    put = lambda i: c.put(f"/m/{mid}/piece?i={i}", content=flat[i * P["piece"]:(i + 1) * P["piece"]])
+    n = len(P["todo"])
+    assert n > 1 and put(n - 1).json() == {"done": False}
+    r = c.post(f"/m/{mid}/index?size={len(b)}&at={at}", content=moov).json()       # فتح الصفحة واختار نفس الملف ونفس الجزء
+    assert r["saved"] == round(100 / n) and r["cut"] == [30.0, 42.0] and pick()["todo"] == list(range(n - 1))
     f.path("upload.part").unlink()                                  # انمسح الناقص: يبدأ من أوله، وما يكمل على فراغ
-    assert put(k, flat[k:]).json() == {"offset": 0}
-    assert put(0, flat[:k]).json()["offset"] == k and put(k, flat[k:]).json()["done"]
+    assert put(0).json() == {"again": True} and pick()["todo"] == list(range(n))
+    assert [put(i).json()["done"] for i in range(n)] == [False] * (n - 1) + [True]
     assert db.next_job()["stage"] == "prepare"
     pipeline.prepare(f, f.path("original"))
     out = f.path("video.mp4")
@@ -64,11 +63,9 @@ def test_changing_to_the_whole_file_starts_clean(ctx, tmp_path):
     at, moov = index(b)
     mid = match(c, player(c))
     c.post(f"/m/{mid}/index?size={len(b)}&at={at}", content=moov)
-    P = c.post(f"/m/{mid}/part?start=5&length=10").json()
-    x, y = P["ranges"][0]
-    c.put(f"/m/{mid}/piece?offset=0", content=b[x:x + 1000])
-    assert c.get(f"/m/{mid}/offset?total={len(b)}").json() == {"offset": 0}
-    assert c.put(f"/m/{mid}/chunk?offset=0&total={len(b)}", content=b).json()["done"]
+    P = c.post(f"/m/{mid}/part?start=5&length=40").json()
+    c.put(f"/m/{mid}/piece?i=0", content=b"".join(b[x:y] for x, y in P["ranges"])[:P["piece"]])
+    assert sent(c, mid, b)["done"]
     assert MatchFiles("local", mid, tmp_path).path("original").read_bytes() == b
 
 

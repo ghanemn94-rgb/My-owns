@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import http.client
 import logging
 import re
 import shutil
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 from collections import deque
 from functools import lru_cache
@@ -24,6 +26,7 @@ from padel.storage import MatchFiles
 
 log = logging.getLogger("padel")
 MAX_BYTES = 20 * 1024**3
+DRIVE, RETRY = "https://drive.usercontent.google.com/download", 1.0
 
 
 @lru_cache(maxsize=256)
@@ -200,26 +203,46 @@ def fetch_drive(url: str, dst: Path, tick) -> None:
     fid = drive_id(url)
     if not fid:
         raise BadVideo("الرابط مو رابط ملف من Google Drive.")
-    q = urllib.request.Request(f"https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t", headers={"User-Agent": "Mozilla/5.0"})
-    try:
-        r = urllib.request.urlopen(q, timeout=60)
-    except OSError as e:
-        raise BadVideo("ما قدرنا نفتح الرابط. تأكد إن المشاركة على (أي شخص معه الرابط).") from e
-    with r:
-        if "text/html" in r.headers.get("Content-Type", ""):
-            raise BadVideo("الملف مو متاح. غيّر المشاركة في Drive إلى (أي شخص معه الرابط) وجرب مرة ثانية.")
-        size = int(r.headers.get("Content-Length") or 0)
-        check_space(dst.parent, size)
-        got = 0
-        with open(dst, "wb") as f:
-            while b := r.read(4 << 20):
-                got += len(b)
-                if got > MAX_BYTES:
-                    raise BadVideo("الفيديو أكبر من 20 قيقا.")
-                f.write(b)
-                tick(got / size if size else 0.5)
-        if size and got != size:
-            raise BadVideo("التنزيل انقطع. جرب مرة ثانية.")
+    page = "الملف مو متاح. غيّر المشاركة في Drive إلى (أي شخص معه الرابط) وجرب مرة ثانية."
+    size = got = fails = 0
+    dst.unlink(missing_ok=True)
+    while not size or got < size:       # لو انقطع التنزيل نكمل من مكانه
+        q = urllib.request.Request(f"{DRIVE}?id={fid}&export=download&confirm=t", headers={"User-Agent": "Mozilla/5.0", "Range": f"bytes={got}-"})
+        was = got
+        try:
+            with urllib.request.urlopen(q, timeout=60) as r:
+                if "text/html" in r.headers.get("Content-Type", ""):
+                    raise BadVideo(page)
+                part = re.fullmatch(r"bytes (\d+)-\d+/(\d+)", r.headers.get("Content-Range") or "")
+                if r.status != 206 or not part or int(part[1]) != got:       # ما قبل يكمل: من الأول
+                    got = was = 0
+                    size = int(r.headers.get("Content-Length") or 0)
+                elif size and size != int(part[2]):
+                    raise BadVideo("الملف تغير في Drive وقت التنزيل. جرب مرة ثانية.")
+                else:
+                    size = int(part[2])
+                if not got:
+                    check_space(dst.parent, size)
+                with open(dst, "r+b" if got else "wb") as f:
+                    f.seek(got)
+                    while b := r.read(1 << 20):
+                        got += len(b)
+                        if got > MAX_BYTES:
+                            raise BadVideo("الفيديو أكبر من 20 قيقا.")
+                        f.write(b)
+                        tick(got / size if size else 0.5)
+                if not size:
+                    return
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:
+                raise BadVideo(page) from e
+        except (OSError, http.client.HTTPException) as e:
+            log.warning("تنزيل Drive تعثر عند %d: %s", got, type(e).__name__)
+        fails = 0 if got > was else fails + 1
+        if got < size or not size:
+            if fails > 7:
+                raise BadVideo("التنزيل من Drive انقطع أكثر من مرة. جرب بعد شوي.")
+            time.sleep(min(30, 2 ** fails) * RETRY)
 
 
 def room(folder: Path) -> int:

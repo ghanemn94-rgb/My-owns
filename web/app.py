@@ -8,9 +8,13 @@ import logging
 import os
 import re
 import secrets
+import shutil
+import subprocess
+import sys
 import time
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
+from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
@@ -21,6 +25,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import ClientDisconnect
 
 from padel import benchmark, clips, config, ingest, mp4part
 from padel.coach import chat, level
@@ -83,6 +88,10 @@ class Turn(BaseModel):
 
 class Ask(BaseModel):
     turns: list[Turn] = Field(min_length=1, max_length=chat.MAX_TURNS + 1)
+
+
+PIECE, HEAD = 1 << 20, 256 << 10        # قطعة صغيرة: لو ضاعت ما نخسر إلا هي
+TRACE = ("hidden", "shown", "left", "crash", "read", "dim", "start", "back", "stall", "net", "offline", "server", "speed", "nolock")
 
 
 def create_app(worker_args: dict | None = None, start_worker: bool = True, with_accounts: bool | None = None) -> FastAPI:
@@ -287,34 +296,78 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         MatchFiles(me(), mid, db.path.parent).ensure()
         return RedirectResponse(f"/m/{mid}", 303)
 
-    @app.get("/m/{mid}/offset")
-    def offset(mid: str, total: int = 0):
-        """كم وصلنا. ومع total نتأكد من المساحة قبل أول قطعة، عشان الجوال يعرض السبب بدل ما يحسب النت انقطع."""
-        _, f = need(mid)
+    def sending(mid: str) -> tuple[dict, MatchFiles]:
+        m, f = need(mid)
+        if m["status"] not in ("uploading", "failed"):
+            raise HTTPException(409, "الفيديو مرفوع من قبل")
+        return m, f
+
+    def state(f: MatchFiles) -> dict | None:
+        """الرفع الناقص: part.json فيه وش المطلوب، وgot.part بايت لكل قطعة وصلت."""
+        P = f.read_json("part.json")
+        return P if P and P.get("n") and f.has("upload.part") and f.has("got.part") and f.path("got.part").stat().st_size == P["n"] else None
+
+    def older(f: MatchFiles) -> int:
+        """رفع ناقص من النسخة القديمة: بايتات ورا بعض من أول الملف."""
+        P, q = f.read_json("part.json") or {}, f.path("upload.part")
+        return q.stat().st_size if q.exists() and not P.get("ranges") else 0
+
+    def plan(f: MatchFiles, size: int, R: list, cut: list | None, sig: str, fresh: bool = False):
+        """يرد القطع الناقصة. نفس الملف ونفس الاختيار يكمل من مكانه، مهما كان ترتيب اللي وصل."""
+        total, old = sum(b - a for a, b in R), state(f)
+        same = bool(old) and (old["size"], old["ranges"], old["sig"]) == (size, [list(r) for r in R], sig)
         q = f.path("upload.part")
-        have = q.stat().st_size if q.exists() and not (f.read_json("part.json") or {}).get("ranges") else 0
-        if total and not have:
-            try:
-                check_space(f.dir, total)
-            except ingest.BadVideo as e:
-                return JSONResponse({"error": i18n.t(str(e)), "need": total, "most": max(0, room(f.dir))}, 413)
-        return {"offset": have}
+        had = 0
+        if not old and cut is None and HEAD <= older(f) <= size:
+            with open(q, "rb") as w:
+                if sha256(w.read(HEAD)).hexdigest() == sig:
+                    had = older(f) // PIECE
+        if old and not same and not fresh and old["cut"] is None and cut is None and any(f.path("got.part").read_bytes()):
+            return JSONResponse({"error": i18n.t("هذا مو نفس الملف اللي بديت فيه."), "other": True}, 409)
+        left = total - had * PIECE if not same else total - sum(f.path("got.part").read_bytes()) * PIECE
+        try:
+            check_space(f.dir, max(left, 0))
+        except ingest.BadVideo as e:
+            return JSONResponse({"error": i18n.t(str(e)), "need": total, "most": max(0, room(f.dir))}, 413)
+        if not same:
+            n = -(-total // PIECE)
+            if not had:
+                q.unlink(missing_ok=True)
+            with open(q, "ab") as w:        # الملف بطوله الأصلي، والفاضي منه ما ياخذ مساحة
+                w.truncate(size)
+            if cut is not None:
+                at, idx = f.read_json("index.json")["at"], f.path("index.part").read_bytes()
+                with open(q, "r+b") as w:
+                    for x, b in [(at, idx), *mp4part.frame(size, at, len(idx))]:
+                        w.seek(x)
+                        w.write(b)
+            f.path("got.part").write_bytes(b"\1" * had + b"\0" * (n - had))
+            f.write_json("part.json", dict(size=size, ranges=R, cut=cut, sig=sig, n=n))
+        got = f.path("got.part").read_bytes()
+        return {"ranges": R, "total": total, "cut": cut, "piece": PIECE, "todo": [i for i, g in enumerate(got) if not g]}
 
     @app.post("/m/{mid}/trace", status_code=204)
-    def trace(mid: str, e: str):
+    def trace(mid: str, e: str, n: float = 0):
         """وش صار لصفحة الرفع في الجوال. للسجل بس."""
         need(mid)
-        if e in ("hidden", "shown", "left", "crash", "read", "dim"):
-            log.warning("صفحة الرفع: %s", e)
+        if e in TRACE:
+            log.warning("صفحة الرفع: %s %g", e, n)
         return Response(status_code=204)
+
+    @app.post("/m/{mid}/begin")
+    async def begin(mid: str, req: Request, size: int, fresh: bool = False):
+        """الملف كامل. يوصلنا أوله عشان نعرف إنه نفس الملف لو كمل بعدين."""
+        _, f = sending(mid)
+        head = await req.body()
+        if size < 1 or len(head) != min(size, HEAD):
+            raise HTTPException(422, "حجم غير متوقع")
+        return await run_in_threadpool(plan, f, size, [[0, size]], None, sha256(head).hexdigest(), fresh)
 
     @app.post("/m/{mid}/index")
     async def index(mid: str, req: Request, size: int, at: int):
         """فهرس الفيديو من الجوال، ومنه نعرف طوله ونقدر ناخذ جزء منه. at: مكان الفهرس في الملف."""
-        m, f = need(mid)
+        _, f = sending(mid)
         b = await req.body()
-        if m["status"] not in ("uploading", "failed"):
-            raise HTTPException(409, "الفيديو مرفوع من قبل")
         if len(b) > 96 << 20 or not 0 <= at <= size - len(b):
             raise HTTPException(413, "حجم غير متوقع")
         try:
@@ -322,114 +375,117 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             mp4part.frame(size, at, len(b))
         except mp4part.NoIndex:
             raise HTTPException(422, "ما نقدر ناخذ جزء من هذا الملف. ارفعه كامل.")
-        old = f.read_json("part.json") or {}
-        if not (old.get("ranges") and (old["size"], old["at"]) == (size, at)):       # نفس الملف؟ نخلي اللي وصل
-            if old.get("ranges"):
-                f.path("upload.part").unlink(missing_ok=True)
-            old = {}
         f.path("index.part").write_bytes(b)
-        f.write_json("part.json", old or dict(size=size, at=at, have=0, ranges=[], cut=None))
-        return {"seconds": round(mp4part.seconds(T), 1)}
+        f.write_json("index.json", dict(size=size, at=at))
+        P = state(f)
+        out = {"seconds": round(mp4part.seconds(T), 1)}
+        if P and P["size"] == size:        # بدأ قبل: نوريه اختياره ووين وصل
+            out |= dict(saved=round(100 * sum(f.path("got.part").read_bytes()) / P["n"]), cut=P["cut"])
+        elif 0 < older(f) <= size:
+            out |= dict(saved=round(100 * older(f) / size), cut=None)
+        return out
 
     @app.post("/m/{mid}/part")
     def part(mid: str, start: float, length: float):
         """نحدد البايتات اللي نحتاجها للجزء. نفس الاختيار مرة ثانية يكمل من مكانه."""
-        m, f = need(mid)
-        P = f.read_json("part.json")
-        if m["status"] not in ("uploading", "failed") or not P or not f.has("index.part"):
+        _, f = sending(mid)
+        I = f.read_json("index.json")
+        if not I or not f.has("index.part"):
             raise HTTPException(409, "اختر الفيديو من جديد")
-        T = mp4part.tracks(f.path("index.part").read_bytes())
+        idx = f.path("index.part").read_bytes()
+        T = mp4part.tracks(idx)
         end = mp4part.seconds(T)
         a = min(max(0.0, start), max(0.0, end - 10))
         cut = [round(a, 2), round(min(end, a + max(10.0, length)), 2)]
         try:
-            R = mp4part.need(T, *cut, P["size"])
+            R = mp4part.need(T, *cut, I["size"])
         except (mp4part.NoIndex, ValueError):
             raise HTTPException(422, "ما نقدر ناخذ جزء من هذا الملف. ارفعه كامل.")
-        total = sum(b - a for a, b in R)
-        try:
-            check_space(f.dir, total)
-        except ingest.BadVideo as e:
-            return JSONResponse({"error": i18n.t(str(e)), "need": total, "most": max(0, room(f.dir))}, 413)
-        if P["ranges"] == R and P["cut"] == cut and f.has("upload.part"):
-            return {"ranges": R, "total": total, "cut": cut, "offset": P["have"]}
-        f.path("upload.part").unlink(missing_ok=True)
-        f.write_json("part.json", P | dict(ranges=R, cut=cut, have=0))
-        return {"ranges": R, "total": total, "cut": cut, "offset": 0}
+        return plan(f, I["size"], R, cut, sha256(idx).hexdigest())
 
     @app.put("/m/{mid}/piece")
-    async def piece(mid: str, req: Request, offset: int):
-        """offset داخل الأجزاء المطلوبة ورا بعض، ونكتب كل بايت في مكانه الأصلي."""
+    async def piece(mid: str, req: Request, i: int):
+        """قطعة رقم i من الأجزاء المطلوبة ورا بعض. توصل بأي ترتيب، وتكرارها ما يضر."""
+        try:
+            data = await req.body()     # نقراها قبل أي رفض، وإلا الجوال يشوفه انقطاع
+        except ClientDisconnect:
+            log.warning("صفحة الرفع: القطعة %d انقطعت قبل ما تكمل", i)
+            return Response(status_code=400)
         m, f = need(mid)
-        data = await req.body()
-        P = f.read_json("part.json")
-        if m["status"] not in ("uploading", "failed") or not P or not P["ranges"]:
-            raise HTTPException(409, "اختر الفيديو من جديد")
-        if offset != P["have"]:
-            return JSONResponse({"offset": P["have"]}, 409)
+        if m["status"] not in ("uploading", "failed"):      # قطعة متأخرة بعد ما اكتمل الملف
+            return {"done": True}
+        P = state(f)
+        if not P:
+            return JSONResponse({"again": True}, 409)
         total = sum(b - a for a, b in P["ranges"])
-        if len(data) > 32 << 20 or offset + len(data) > total:
+        if not 0 <= i < P["n"] or len(data) != min(PIECE, total - i * PIECE):
             raise HTTPException(413, "حجم غير متوقع")
-        q = f.path("upload.part")
-        if not q.exists() and offset:       # انمسح اللي وصل قبل، فنبدأ من أوله
-            f.write_json("part.json", P | dict(have=0))
-            return JSONResponse({"offset": 0}, 409)
-        if not q.exists():
-            with open(q, "wb") as w:        # الملف بطوله الأصلي، والفاضي منه ما ياخذ مساحة
-                w.truncate(P["size"])
-                idx = f.path("index.part").read_bytes()
-                w.seek(P["at"])
-                w.write(idx)
-                for at, b in mp4part.frame(P["size"], P["at"], len(idx)):
-                    w.seek(at)
-                    w.write(b)
-        with open(q, "r+b") as w:
-            s, left = 0, data
+        # من هنا لآخره بدون await، فما تدخل قطعتين على بعض
+        with open(f.path("upload.part"), "r+b") as w:
+            s, left, pos = 0, data, i * PIECE
             for a, b in P["ranges"]:
                 n = b - a
-                if left and offset < s + n:
-                    k = min(len(left), s + n - offset)
-                    w.seek(a + offset - s)
+                if left and pos < s + n:
+                    k = min(len(left), s + n - pos)
+                    w.seek(a + pos - s)
                     w.write(left[:k])
-                    left, offset = left[k:], offset + k
+                    left, pos = left[k:], pos + k
                 s += n
-        P["have"] += len(data)
-        f.write_json("part.json", P)
-        if P["have"] == total:
-            q.replace(f.path("original"))
-            f.path("index.part").unlink(missing_ok=True)
-            db.queue(me(), mid, "prepare")
-            worker.wake()
-        return {"offset": P["have"], "done": P["have"] == total}
+        with open(f.path("got.part"), "r+b") as w:
+            w.seek(i)
+            w.write(b"\1")
+            w.seek(0)
+            done = b"\0" not in w.read()
+        if done:
+            arrived(mid, f, f.path("upload.part"))
+        return {"done": done}
 
-    @app.put("/m/{mid}/chunk")
-    async def chunk(mid: str, req: Request, offset: int, total: int):
-        m, f = need(mid)
-        if m["status"] not in ("uploading", "failed"):
-            raise HTTPException(409, "الفيديو مرفوع من قبل")
-        q = f.path("upload.part")
-        if (f.read_json("part.json") or {}).get("ranges"):      # كان مختار جزء، وغير رايه ورفعه كامل
-            for n in ("upload.part", "index.part", "part.json"):
-                f.path(n).unlink(missing_ok=True)
-        have = q.stat().st_size if q.exists() else 0
-        data = await req.body()     # نقرأ القطعة قبل أي رفض، وإلا المتصفح يشوفه انقطاع
-        if offset != have:
-            return JSONResponse({"offset": have}, 409)
-        if offset == 0:
+    def arrived(mid: str, f: MatchFiles, q: Path) -> None:
+        q.replace(f.path("original"))
+        for n in ("index.part", "index.json", "got.part", "upload.part"):
+            f.path(n).unlink(missing_ok=True)
+        db.queue(me(), mid, "prepare")
+        worker.wake()
+
+    # فيديو وصل الجهاز من برا الصفحة: AirDrop أو Tailscale أو iCloud. للجهاز الخاص فقط، بدون حسابات
+    def inbox() -> dict[str, Path]:
+        out = {}
+        for d in config.INBOX if not many_users else ():
             try:
-                check_space(f.dir, total)
-            except ingest.BadVideo as e:
-                raise HTTPException(413, str(e))
-        if len(data) > 32 << 20 or have + len(data) > min(total, MAX_BYTES):
-            raise HTTPException(413, "حجم غير متوقع")
-        with open(q, "ab") as w:
-            w.write(data)
-        have += len(data)
-        if have == total:
-            q.replace(f.path("original"))
-            db.queue(me(), mid, "prepare")
-            worker.wake()
-        return {"offset": have, "done": have == total}
+                for p in d.iterdir():
+                    st = p.stat()
+                    if p.suffix.lower() in (".mov", ".mp4", ".m4v") and p.is_file() and not p.is_symlink() and st.st_size > 1 << 20 and 5 < time.time() - max(st.st_ctime, st.st_mtime) < 3 * 86400:
+                        out[sha256(f"{p}/{st.st_size}".encode()).hexdigest()[:16]] = p
+            except OSError:
+                continue
+        return out
+
+    @app.get("/m/{mid}/inbox")
+    def inbox_list(mid: str):
+        sending(mid)
+        return [dict(id=k, name=p.name, gb=round(p.stat().st_size / 1e9, 2)) for k, p in sorted(inbox().items(), key=lambda x: -x[1].stat().st_ctime)[:5]]
+
+    @app.post("/m/{mid}/inbox")
+    def inbox_take(mid: str, file: str = Form("")):
+        """ناخذ نسخة، والأصل يبقى مكانه."""
+        _, f = sending(mid)
+        p = inbox().get(file)
+        if not p:
+            raise HTTPException(404, "ما لقينا الفيديو. حدّث الصفحة.")
+        try:
+            check_space(f.dir, p.stat().st_size)
+        except ingest.BadVideo as e:
+            raise HTTPException(413, i18n.t(str(e)))
+        q = f.path("inbox.part")
+        q.unlink(missing_ok=True)
+        if sys.platform != "darwin" or subprocess.run(["cp", "-c", str(p), str(q)], capture_output=True).returncode:       # على الماك نسخة فورية ما تاخذ مساحة
+            shutil.copyfile(p, q)
+        if q.stat().st_size != p.stat().st_size:
+            q.unlink()
+            raise HTTPException(409, "الفيديو لسا يوصل. جرب بعد دقيقة.")
+        f.path("part.json").unlink(missing_ok=True)
+        arrived(mid, f, q)
+        return RedirectResponse(f"/m/{mid}", 303)
 
     @app.post("/m/{mid}/drive")
     def drive(mid: str, url: str = Form("")):
@@ -467,7 +523,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             return RedirectResponse(f"/c/{mid}", 303)
         p = person(m["player_id"])
         if m["status"] == "uploading":
-            return page("upload.html", m=m, p=p)
+            return page("upload.html", m=m, p=p, inbox=bool(config.INBOX) and not many_users)
         if m["status"] == "setup":
             return RedirectResponse(f"/m/{mid}/setup", 303)
         if m["status"] == "done" and (r := f.read_json("report.json")):

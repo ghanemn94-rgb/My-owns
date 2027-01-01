@@ -16,6 +16,7 @@ BUDGET_USD = float(os.environ.get("PADEL_BUDGET_USD", "6"))
 CHAT_USD = float(os.environ.get("PADEL_CHAT_USD", "0.5"))      # محادثة الكوتش لكل مباراة
 
 MONTH_USD = float(os.environ.get("PADEL_MONTH_USD", "130"))    # سقف الذكاء لكل المستخدمين بالشهر (تقريبًا 490 ريال). بعده التقرير يطلع من القياس بس
+INBOX = [Path(d).expanduser() for d in os.environ.get("PADEL_INBOX", "").split(os.pathsep) if d]        # مجلدات يوصلها فيديو من الجوال بدون الصفحة (AirDrop وغيره)
 ACCOUNTS = os.environ.get("PADEL_ACCOUNTS", "") == "1"         # حسابات ببريد وكلمة سر. بدونها نسخة شخصية بمالك واحد
 DAILY_CLIPS = int(os.environ.get("PADEL_DAILY_CLIPS", "20"))    # مقاطع لكل حساب باليوم
 

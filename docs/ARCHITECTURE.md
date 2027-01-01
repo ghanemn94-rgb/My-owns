@@ -123,7 +123,7 @@ sequenceDiagram
   participant W as Web
   participant D as Disk
   participant K as Worker
-  P->>W: consent, shot, chunks up to 32 MB
+  P->>W: consent, shot, 1 MB pieces, 4 at a time
   W->>D: append at the known offset
   P->>W: after a cut, asks for the offset and goes on
   W->>K: queue prepare
@@ -319,7 +319,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   B[Browser] --> A1["/login /signup /account"]
-  B --> A2["/clip/new, /m/id/chunk, /c/id/..."]
+  B --> A2["/clip/new, /m/id/piece, /c/id/..."]
   B --> A3["/players/id/dna, plan, log, coach"]
   B --> A4["/m/id: full match pages"]
   A2 --> CL[Claude Messages API]
@@ -333,7 +333,7 @@ flowchart LR
 |---|---|---|
 | `POST /signup`, `/login`, `/logout` | Account and session | Anyone, slowed after wrong tries |
 | `GET /account/export`, `POST /account/delete` | Take or erase everything | Owner |
-| `POST /clip/new`, `PUT /m/{id}/chunk` | New clip and its upload | Owner, daily limit |
+| `POST /clip/new`, `POST /m/{id}/begin`, `PUT /m/{id}/piece` | New clip and its upload | Owner, daily limit |
 | `POST /c/{id}/trim`, `/setup`, `/drop` | Trim, choose yourself, reject a false shot | Owner |
 | `GET /c/{id}`, `/film`, `/c/{b}/vs/{a}` | Report, film, comparison | Owner |
 | `GET /players/{id}/dna`, `/plan`, `POST /avail`, `/log` | Profile, plan, training log | Owner |
