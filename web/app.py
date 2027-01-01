@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import logging
 import os
 import re
 import secrets
@@ -44,6 +45,7 @@ from .jobs import MAX_BYTES, Worker, check_space, room, drive_id
 HERE = Path(__file__).parent
 COOKIE = "padel"
 WHO: ContextVar[str] = ContextVar("who", default=config.DEFAULT_OWNER)      # صاحب الطلب: من جلسته، أو المالك الوحيد
+log = logging.getLogger("padel")
 HANDLES = ["far_left", "far_right", "near_service_right", "near_service_left"]
 KIND_CHOICES = {k: v for k, v in LABELS.items() if k != "overhead"} | {"not_a_shot": "مو ضربة"}
 OUTCOMES = {"winner": {"us": "إحنا", "them": "هم", "unknown": "ما أدري"},
@@ -297,6 +299,14 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             except ingest.BadVideo as e:
                 return JSONResponse({"error": i18n.t(str(e)), "need": total, "most": max(0, room(f.dir))}, 413)
         return {"offset": have}
+
+    @app.post("/m/{mid}/trace", status_code=204)
+    def trace(mid: str, e: str):
+        """وش صار لصفحة الرفع في الجوال. للسجل بس."""
+        need(mid)
+        if e in ("hidden", "shown", "left", "crash", "read", "dim"):
+            log.warning("صفحة الرفع: %s", e)
+        return Response(status_code=204)
 
     @app.post("/m/{mid}/index")
     async def index(mid: str, req: Request, size: int, at: int):
