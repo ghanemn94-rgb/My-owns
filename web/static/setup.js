@@ -54,16 +54,26 @@ function zoom(k) {      // الإصبع يغطي النقطة، فنكبرها �
   c.setTransform(z, 0, 0, z, 140 - x * z, 140 - y * z); c.strokeStyle = '#DDF23F'; c.lineWidth = 3 / z;
   for (const p of lines.children) c.stroke(new Path2D(p.getAttribute('d')));
 }
+// عدسة واسعة تقوّس الخطوط: نفس معادلة padel/court.py. flat يعدل النقطة، وbent يرجعها لمكانها في الصورة
+const B = D.bend || 0, S = W / 2;
+const flat = ([x, y]) => { const a = (x - S) / S, b = (y - H / 2) / S, k = 1 + B * (a * a + b * b); return [a * k * S + S, b * k * S + H / 2]; };
+const bent = (x, y) => {
+  if (!B) return [x, y];
+  const a = (x - S) / S, b = (y - H / 2) / S, R = Math.hypot(a, b) || 1e-9; let r = R / Math.cbrt(1 + Math.abs(B) * R * R);
+  for (let i = 0; i < 25; i++) r -= (r + B * r ** 3 - R) / Math.max(1 + 3 * B * r * r, 0.05);
+  return [a * r / R * S + S, b * r / R * S + H / 2];
+};
 function draw() {
   lines.replaceChildren();
-  const h = solve(names.map(k => D.model[k]), names.map(k => P[k]));
-  if (h) { const w = h[6] * 5 + h[7] * 3.05 + 1; far.setAttribute('x', (h[0] * 5 + h[1] * 3.05 + h[2]) / w); far.setAttribute('y', (h[3] * 5 + h[4] * 3.05 + h[5]) / w - W / 60); }
+  const h = solve(names.map(k => D.model[k]), names.map(k => flat(P[k])));
+  if (h) { const w = h[6] * 5 + h[7] * 3.05 + 1; const q = bent((h[0] * 5 + h[1] * 3.05 + h[2]) / w, (h[3] * 5 + h[4] * 3.05 + h[5]) / w); far.setAttribute('x', q[0]); far.setAttribute('y', q[1] - W / 60); }
   if (h) for (const [a, b] of [...D.lines, ...D.edges]) {
     let d = '', pen = false;
     for (let i = 0; i <= 20; i++) {
       const x = a[0] + (b[0] - a[0]) * i / 20, y = a[1] + (b[1] - a[1]) * i / 20, w = h[6] * x + h[7] * y + 1;
       if (w <= 1e-6) { pen = false; continue; }
-      d += `${pen ? 'L' : 'M'}${((h[0] * x + h[1] * y + h[2]) / w).toFixed(1)} ${((h[3] * x + h[4] * y + h[5]) / w).toFixed(1)}`; pen = true;
+      const q = bent((h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w);
+      d += `${pen ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`; pen = true;
     }
     el('path', a[1] === 10 && b[1] === 10 ? { d, 'stroke-dasharray': `${W / 80} ${W / 120}` } : { d }, lines);      // الشبكة متقطعة
   }

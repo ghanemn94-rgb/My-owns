@@ -61,10 +61,11 @@ class Court:
         if not self.k1:
             return u
         d = (u - self.center) / self.scale
-        p = d.copy()
-        for _ in range(12):
-            p = d / (1 + self.k1 * (p**2).sum(-1, keepdims=True))
-        return p * self.scale + self.center
+        R = np.linalg.norm(d, axis=-1, keepdims=True)
+        r = R / (1 + np.abs(self.k1) * R**2) ** (1 / 3)
+        for _ in range(25):         # نيوتن على r + k1 r³ = R. التكرار البسيط ما كان يوصل عند أطراف الصورة
+            r = r - (r + self.k1 * r**3 - R) / np.maximum(1 + 3 * self.k1 * r**2, 0.05)
+        return d * np.where(R > 1e-12, r / np.maximum(R, 1e-12), 1.0) * self.scale + self.center
 
     def as_dict(self) -> dict:
         return dict(H=self.H.tolist(), k1=self.k1, center=list(self.center), scale=self.scale, error_m=self.error_m)
@@ -74,8 +75,8 @@ class Court:
         return cls(np.array(d["H"], float), d.get("k1", 0.0), tuple(d.get("center", (0, 0))), d.get("scale", 1.0), d.get("error_m"))
 
 
-def fit(points_px: dict[str, tuple[float, float]], size: tuple[int, int]) -> Court:
-    """من 4 نقاط أو أكثر. مع 7 نقاط أو أكثر نقدّر تشوه العدسة بعد."""
+def fit(points_px: dict[str, tuple[float, float]], size: tuple[int, int], k1: float = 0.0) -> Court:
+    """من 4 نقاط أو أكثر. k1: تقويس العدسة إذا لقيناه من الصورة. بدونه، ومع 7 نقاط أو أكثر، نقدّره من النقاط."""
     names = [n for n in points_px if n in POINTS]
     if len(names) < 4:
         raise ValueError("نحتاج 4 نقاط على الأقل")
@@ -95,8 +96,8 @@ def fit(points_px: dict[str, tuple[float, float]], size: tuple[int, int]) -> Cou
         e = float(np.sqrt(((c.to_m(px) - m) ** 2).sum(-1).mean()))
         return c, e
 
-    best, err = solve(0.0)
-    if len(names) >= 7:
+    best, err = solve(k1)
+    if len(names) >= 7 and not k1:
         for k in np.linspace(-0.3, 0.3, 61):
             c, e = solve(float(k))
             if e < err * 0.7:

@@ -47,7 +47,7 @@ def prepare(files: MatchFiles, src: Path, tick: Tick = lambda s, p: None) -> dic
 
 def court_from_setup(setup: dict, size: tuple[int, int]) -> Court | None:
     pts = {k: tuple(v) for k, v in (setup.get("court_points") or {}).items()}
-    return fit(pts, size) if len(pts) >= 4 else None
+    return fit(pts, size, setup.get("court_bend") or 0.0) if len(pts) >= 4 else None
 
 
 def _split(a: float, b: float) -> list[tuple[float, float]]:
@@ -101,7 +101,7 @@ def _run_jobs(fn, jobs: list, vision: Vision | None, tick: Callable[[float], Non
 
 def _key(setup: dict) -> str:
     """نفس الملعب = نفس التتبع، فلو صححت مكانك بس ما نعيد الشغل الطويل."""
-    q = json.dumps([setup.get("no_court"), setup.get("court_points")], sort_keys=True)
+    q = json.dumps([setup.get("no_court"), setup.get("court_points")] + [b for b in [setup.get("court_bend")] if b], sort_keys=True)
     return hashlib.sha256(q.encode()).hexdigest()[:8]
 
 

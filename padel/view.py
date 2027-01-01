@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 from .court import Court
-from .findcourt import WIDTH, check, suggest
+from .findcourt import WIDTH, apart, check, suggest
 from .ingest import Info, sparse_frames
 
 GRADES = {
@@ -70,9 +70,13 @@ def inspect(video: Path, info: Info, n: int = 24, bg_to: Path | None = None) -> 
     bg = np.median(np.stack([big(f) for _, f in fr[:: max(1, len(fr) // 15)]]), axis=0).astype(np.uint8) if fixed else big(fr[len(fr) // 2][1])
     if bg_to is not None:
         cv2.imwrite(str(bg_to), bg, [cv2.IMWRITE_JPEG_QUALITY, 93])
-    court, conf = suggest(bg)
+    from .clip.place import find        # كاميرات النوادي عدستها واسعة، فنلقى التقويس مع الملعب
+    court, conf = find(bg)
+    if court is None:                   # اقتراح يعدله اللاعب، وما نقول إننا متأكدين منه
+        court, conf = suggest(bg)
+        conf = min(conf, COURT_SURE - 0.01)
     if court is not None:
-        court = Court(court.H @ np.diag([k, k, 1.0]), 0.0, (fr[0][1].shape[1] / 2, fr[0][1].shape[0] / 2), fr[0][1].shape[1] / 2)
+        court = Court(court.H @ np.diag([k, k, 1.0]), court.k1, (fr[0][1].shape[1] / 2, fr[0][1].shape[0] / 2), fr[0][1].shape[1] / 2)
     notes = []
     if bright < 55:
         notes.append("الإضاءة ضعيفة، فممكن نفوّت ضربات في الجهة البعيدة.")
@@ -98,9 +102,17 @@ def check_court(bg: Path, court: Court, v: dict) -> float | None:
     im = cv2.imread(str(bg)) if bg.exists() else None
     if im is None:
         return None
+    if auto_conf(v) >= COURT_SURE and apart(court, Court.from_dict(v["court"])) < 0.25:      # وافق على اقتراحنا كما هو
+        return auto_conf(v)
     k = im.shape[1] / v["size"][0]
     move = lambda c: Court(c.H @ np.diag([1 / k, 1 / k, 1.0]), c.k1, (c.center[0] * k, c.center[1] * k), c.scale * k)
-    return check(im, move(court), move(Court.from_dict(v["court"])) if auto_conf(v) >= COURT_SURE else None)
+    auto = move(Court.from_dict(v["court"])) if auto_conf(v) >= COURT_SURE else None
+    if court.k1:                        # نعدل تقويس الصورة أول، والملعب بعدها خطوطه مستقيمة
+        from .clip.place import unbend
+        im = unbend(im, court.k1)
+        flat = lambda c: Court(c.H)
+        return check(im, flat(move(court)), flat(auto) if auto is not None and auto.k1 == court.k1 else None)
+    return check(im, move(court), auto)
 
 
 def grade(duration: float, fixed: bool, court: Court | None, size: tuple[int, int]) -> str:

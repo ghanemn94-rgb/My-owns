@@ -87,3 +87,16 @@ def test_marked_court_is_checked_against_the_picture(spot):
     left, right = q[:, :2] / q[:, 2:]
     wrong = fit({"far_service_left": tuple(left), "far_service_right": tuple(right), **{k: v for k, v in corners(true).items() if "near" in k}}, SIZE)
     assert check(im, wrong) < 0.55 and check(im, wrong, auto=true) < 0.3
+
+
+def test_wide_lens_point_comes_back_to_its_place():
+    """كاميرا نادي تقوّس الخطوط: النقطة عند طرف الصورة لازم ترجع لمكانها، وتأكيد الملعب يحفظ التقويس."""
+    c = Court(np.eye(3), 0.49, (640, 360), 640)
+    p = np.array([[5.0, 700.0], [1270.0, 690.0], [640.0, 360.0], [-60.0, 650.0]])
+    assert np.abs(c.to_px(c.undistort(p)) - p).max() < 1e-6
+    H = np.linalg.inv(np.array([[60.0, -8.0, 340.0], [0.0, 30.0, 150.0], [0.0, -0.012, 1.0]]))
+    a = Court(H, 0.4, (640, 360), 640)
+    pts = {k: tuple(a.to_px([POINTS[k]])[0]) for k in ("far_left", "far_right", "near_service_right", "near_service_left")}
+    b = fit(pts, (1280, 720), 0.4)
+    m = np.array([[5.0, 10.0], [2.0, 14.0], [9.0, 5.0]])
+    assert np.abs(b.to_px(m) - a.to_px(m)).max() < 0.5 and np.abs(fit(pts, (1280, 720)).to_px(m) - a.to_px(m)).max() > 3
