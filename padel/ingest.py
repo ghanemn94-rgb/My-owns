@@ -89,19 +89,20 @@ def probe(path: Path) -> Info:
     return Info(dur, w, h, avg or real, any(s["codec_type"] == "audio" for s in d["streams"]), v["codec_name"], abs(avg - real) > 0.5)
 
 
-def make_proxy(src: Path, dst: Path, info: Info, tick: Callable[[float], None] = lambda p: None, top: float = config.PROXY_FPS) -> Path:
+def make_proxy(src: Path, dst: Path, info: Info, tick: Callable[[float], None] = lambda p: None, top: float = config.PROXY_FPS, cut: tuple[float, float] | None = None) -> Path:
     """نسخة 30 لقطة ثابتة، بعرض 1920 كحد أقصى، تشتغل في المتصفح ويسهل القفز داخلها."""
     fps = min(top, info.fps or top)
     vf = f"fps={fps:.3f},scale='min({config.PROXY_WIDTH},iw)':-2,format=yuv420p"
     tmp = dst.with_name(dst.stem + ".part.mp4")
-    cmd = ["ffmpeg", "-y", "-v", "error", "-nostats", "-progress", "pipe:1", "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
+    part = ["-ss", f"{cut[0]:.3f}", "-t", f"{cut[1] - cut[0]:.3f}"] if cut else []
+    cmd = ["ffmpeg", "-y", "-v", "error", "-nostats", "-progress", "pipe:1", *part, "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast",
            "-crf", "26", "-g", "60", "-c:a", "aac", "-b:a", "96k", "-ac", "1", "-movflags", "+faststart", "-map_metadata", "-1", str(tmp)]
     with tempfile.TemporaryFile("w+") as err:      # ملف عشان ما يتعلق لو كثرت رسائل الأخطاء
         with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=err, text=True) as p:
             try:
                 for ln in p.stdout:
                     if ln.startswith("out_time_us=") and ln[12:].strip().isdigit():
-                        tick(min(1.0, int(ln[12:]) / 1e6 / info.duration))
+                        tick(min(1.0, int(ln[12:]) / 1e6 / (cut[1] - cut[0] if cut else info.duration)))
             except BaseException:       # المستخدم حذف المباراة أو وقف التطبيق
                 p.kill()
                 raise

@@ -678,5 +678,5 @@ def test_no_space_is_said_before_the_first_piece(ctx, monkeypatch):
     mid = match(c, player(c))
     monkeypatch.setattr("web.jobs.shutil.disk_usage", lambda p: namedtuple("U", "total used free")(0, 0, 17 * 1024**3))
     r = c.get(f"/m/{mid}/offset?total=12654279545")
-    assert r.status_code == 413 and "المساحة" in r.json()["error"]
+    assert r.status_code == 413 and "المساحة" in r.json()["error"] and r.json()["most"] < r.json()["need"] == 12654279545
     assert c.get(f"/m/{mid}/offset?total=5000000000").json() == {"offset": 0}

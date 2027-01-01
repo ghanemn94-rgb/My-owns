@@ -222,8 +222,13 @@ def fetch_drive(url: str, dst: Path, tick) -> None:
             raise BadVideo("التنزيل انقطع. جرب مرة ثانية.")
 
 
+def room(folder: Path) -> int:
+    """أكبر فيديو تكفيه المساحة: هو ونسخته الموحدة، ويبقى للجهاز 2 قيقا."""
+    return int((shutil.disk_usage(folder).free - 2 * 1024**3) / 1.4)
+
+
 def check_space(folder: Path, size: int) -> None:
     if size > MAX_BYTES:
         raise BadVideo("الفيديو أكبر من 20 قيقا.")
-    if shutil.disk_usage(folder).free < size * 1.4 + 2 * 1024**3:
+    if size > room(folder):
         raise BadVideo("المساحة الفاضية على الجهاز ما تكفي هذا الفيديو. فضّ مساحة، أو قص الفيديو وارفع جزء منه.")

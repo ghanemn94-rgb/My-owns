@@ -37,3 +37,5 @@
 - It is not a level and is never compared with other players. The page says so.
 - No number under 5 shots, "early number" under 15, latest 30 shots only. A whole stroke also needs two different checks. These limits are our own choice, not from a study.
 - No new table: rows sit in the clip summary, and older clips are read from their `clip.json`.
+
+**2027-01-01, long match uploads.** The browser sends the file's index and only the bytes of the chosen minutes (`padel/mp4part.py`); the server writes them in place in a sparse file and ffmpeg cuts from it. Nothing is re-encoded on the phone, so quality is unchanged. Shrinking on the phone would need in-browser video encoding, which could not be tested on an iPhone here. Uploading in the background needs a native app.

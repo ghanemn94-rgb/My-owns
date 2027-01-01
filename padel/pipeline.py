@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import multiprocessing
@@ -28,10 +29,14 @@ CHUNK_S = 12.0
 def prepare(files: MatchFiles, src: Path, tick: Tick = lambda s, p: None) -> dict:
     """بعد الرفع مباشرة: نسخة موحدة، تقييم التصوير، واقتراح الملعب. بعدها المستخدم يأكد ويضغط على نفسه."""
     info = ingest.probe(src)
+    cut = (files.read_json("part.json") or {}).get("cut")       # اختار جزء من المباراة
+    if cut:
+        cut = (cut[0], min(cut[1], info.duration))
+        info = dataclasses.replace(info, duration=cut[1] - cut[0])
     tick("نجهز الفيديو", 0.05)
     proxy = files.path("video.mp4")
     if not proxy.exists():
-        ingest.make_proxy(src, proxy, info, lambda p: tick("نجهز الفيديو", 0.05 + 0.8 * p))
+        ingest.make_proxy(src, proxy, info, lambda p: tick("نجهز الفيديو", 0.05 + 0.8 * p), cut=cut)
     tick("نقيّم التصوير", 0.87)
     q = view.inspect(proxy, ingest.probe(proxy), bg_to=files.path("court.jpg"))
     q["source"] = dict(width=info.width, height=info.height, fps=round(info.fps, 1), has_audio=info.has_audio, vfr=info.vfr)

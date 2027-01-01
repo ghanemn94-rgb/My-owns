@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from padel import benchmark, clips, config, ingest
+from padel import benchmark, clips, config, ingest, mp4part
 from padel.coach import chat, level
 from padel.coach.claude import Budget, Claude, CoachError, OverBudget, available
 from padel.coach.progress import before_after, closer
@@ -39,7 +39,7 @@ from padel.view import COURT_SURE, GRADES, MIN_MATCH_S, auto_conf, check_court, 
 
 from . import accounts, auth, clip_pages, engine_pages, i18n, library_pages, voice_pages, md
 from .clip_pages import GONE
-from .jobs import MAX_BYTES, Worker, check_space, drive_id
+from .jobs import MAX_BYTES, Worker, check_space, room, drive_id
 
 HERE = Path(__file__).parent
 COOKIE = "padel"
@@ -134,7 +134,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         r.headers["Referrer-Policy"] = "same-origin"
         if not req.url.path.startswith("/static/"):
             r.headers.setdefault("Cache-Control", "private, no-store" if "text/html" in r.headers.get("content-type", "") else "private")
-        r.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+        r.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
         return r
 
 
@@ -290,13 +290,107 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         """كم وصلنا. ومع total نتأكد من المساحة قبل أول قطعة، عشان الجوال يعرض السبب بدل ما يحسب النت انقطع."""
         _, f = need(mid)
         q = f.path("upload.part")
-        have = q.stat().st_size if q.exists() else 0
+        have = q.stat().st_size if q.exists() and not (f.read_json("part.json") or {}).get("ranges") else 0
         if total and not have:
             try:
                 check_space(f.dir, total)
             except ingest.BadVideo as e:
-                raise HTTPException(413, str(e))
+                return JSONResponse({"error": i18n.t(str(e)), "need": total, "most": max(0, room(f.dir))}, 413)
         return {"offset": have}
+
+    @app.post("/m/{mid}/index")
+    async def index(mid: str, req: Request, size: int, at: int):
+        """فهرس الفيديو من الجوال، ومنه نعرف طوله ونقدر ناخذ جزء منه. at: مكان الفهرس في الملف."""
+        m, f = need(mid)
+        b = await req.body()
+        if m["status"] not in ("uploading", "failed"):
+            raise HTTPException(409, "الفيديو مرفوع من قبل")
+        if len(b) > 96 << 20 or not 0 <= at <= size - len(b):
+            raise HTTPException(413, "حجم غير متوقع")
+        try:
+            T = await run_in_threadpool(mp4part.tracks, b)
+            mp4part.frame(size, at, len(b))
+        except mp4part.NoIndex:
+            raise HTTPException(422, "ما نقدر ناخذ جزء من هذا الملف. ارفعه كامل.")
+        old = f.read_json("part.json") or {}
+        if not (old.get("ranges") and (old["size"], old["at"]) == (size, at)):       # نفس الملف؟ نخلي اللي وصل
+            if old.get("ranges"):
+                f.path("upload.part").unlink(missing_ok=True)
+            old = {}
+        f.path("index.part").write_bytes(b)
+        f.write_json("part.json", old or dict(size=size, at=at, have=0, ranges=[], cut=None))
+        return {"seconds": round(mp4part.seconds(T), 1)}
+
+    @app.post("/m/{mid}/part")
+    def part(mid: str, start: float, length: float):
+        """نحدد البايتات اللي نحتاجها للجزء. نفس الاختيار مرة ثانية يكمل من مكانه."""
+        m, f = need(mid)
+        P = f.read_json("part.json")
+        if m["status"] not in ("uploading", "failed") or not P or not f.has("index.part"):
+            raise HTTPException(409, "اختر الفيديو من جديد")
+        T = mp4part.tracks(f.path("index.part").read_bytes())
+        end = mp4part.seconds(T)
+        a = min(max(0.0, start), max(0.0, end - 10))
+        cut = [round(a, 2), round(min(end, a + max(10.0, length)), 2)]
+        try:
+            R = mp4part.need(T, *cut, P["size"])
+        except (mp4part.NoIndex, ValueError):
+            raise HTTPException(422, "ما نقدر ناخذ جزء من هذا الملف. ارفعه كامل.")
+        total = sum(b - a for a, b in R)
+        try:
+            check_space(f.dir, total)
+        except ingest.BadVideo as e:
+            return JSONResponse({"error": i18n.t(str(e)), "need": total, "most": max(0, room(f.dir))}, 413)
+        if P["ranges"] == R and P["cut"] == cut and f.has("upload.part"):
+            return {"ranges": R, "total": total, "cut": cut, "offset": P["have"]}
+        f.path("upload.part").unlink(missing_ok=True)
+        f.write_json("part.json", P | dict(ranges=R, cut=cut, have=0))
+        return {"ranges": R, "total": total, "cut": cut, "offset": 0}
+
+    @app.put("/m/{mid}/piece")
+    async def piece(mid: str, req: Request, offset: int):
+        """offset داخل الأجزاء المطلوبة ورا بعض، ونكتب كل بايت في مكانه الأصلي."""
+        m, f = need(mid)
+        data = await req.body()
+        P = f.read_json("part.json")
+        if m["status"] not in ("uploading", "failed") or not P or not P["ranges"]:
+            raise HTTPException(409, "اختر الفيديو من جديد")
+        if offset != P["have"]:
+            return JSONResponse({"offset": P["have"]}, 409)
+        total = sum(b - a for a, b in P["ranges"])
+        if len(data) > 32 << 20 or offset + len(data) > total:
+            raise HTTPException(413, "حجم غير متوقع")
+        q = f.path("upload.part")
+        if not q.exists() and offset:       # انمسح اللي وصل قبل، فنبدأ من أوله
+            f.write_json("part.json", P | dict(have=0))
+            return JSONResponse({"offset": 0}, 409)
+        if not q.exists():
+            with open(q, "wb") as w:        # الملف بطوله الأصلي، والفاضي منه ما ياخذ مساحة
+                w.truncate(P["size"])
+                idx = f.path("index.part").read_bytes()
+                w.seek(P["at"])
+                w.write(idx)
+                for at, b in mp4part.frame(P["size"], P["at"], len(idx)):
+                    w.seek(at)
+                    w.write(b)
+        with open(q, "r+b") as w:
+            s, left = 0, data
+            for a, b in P["ranges"]:
+                n = b - a
+                if left and offset < s + n:
+                    k = min(len(left), s + n - offset)
+                    w.seek(a + offset - s)
+                    w.write(left[:k])
+                    left, offset = left[k:], offset + k
+                s += n
+        P["have"] += len(data)
+        f.write_json("part.json", P)
+        if P["have"] == total:
+            q.replace(f.path("original"))
+            f.path("index.part").unlink(missing_ok=True)
+            db.queue(me(), mid, "prepare")
+            worker.wake()
+        return {"offset": P["have"], "done": P["have"] == total}
 
     @app.put("/m/{mid}/chunk")
     async def chunk(mid: str, req: Request, offset: int, total: int):
@@ -304,6 +398,9 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         if m["status"] not in ("uploading", "failed"):
             raise HTTPException(409, "الفيديو مرفوع من قبل")
         q = f.path("upload.part")
+        if (f.read_json("part.json") or {}).get("ranges"):      # كان مختار جزء، وغير رايه ورفعه كامل
+            for n in ("upload.part", "index.part", "part.json"):
+                f.path(n).unlink(missing_ok=True)
         have = q.stat().st_size if q.exists() else 0
         data = await req.body()     # نقرأ القطعة قبل أي رفض، وإلا المتصفح يشوفه انقطاع
         if offset != have:

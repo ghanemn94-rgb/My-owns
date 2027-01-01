@@ -5,6 +5,7 @@ Test evidence is in `tests/`. Actual cost covers paid services only; it was SAR 
 | Release | Feature | Deliverable | Done by | Depends on | Status | Accepted when | Evidence | Blocker | Cost est. | Done |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Upload | Resume, trim, tap | Main | – | Verified on synthetic | 5 phones | test_clips | Real phones | 0 | 2026-12-29 |
+| 1 | Part of a match | The phone sends only the chosen minutes of a long video | Main | – | Verified on synthetic videos up to 4.4 GB in desktop Chromium; not yet on an iPhone | 5 phones | test_part | Real phones | 0 | |
 | 1 | Camera advice | 7 checks, live check | Main | – | Implemented | 9 of 10 agree | test_clips | Real clips | 0 | |
 | 1 | Technique | Own checks per type, type from several signs, phases, replays not counted | Main | – | Ran on 6 real overheads, faults caught in 5; tuned on the same clips | AI_PIPELINE targets | test_clips | New real clips | 0 | |
 | 1 | Cause and What If | AI review, 12 scenarios | Main | Key | Implemented | 10 clean reports | fake client | API key | SAR 3 | |
