@@ -10,6 +10,7 @@ const upload = async inp => {
   lockAll(true); bar.hidden = false;
   try { lock = await navigator.wakeLock?.request('screen'); } catch {}
   const key = 'up-' + id, sig = `${f.name}/${f.size}/${f.lastModified}`;
+  msg.textContent = '0%';
   let off = (await (await fetch(`/m/${id}/offset`)).json()).offset, fails = 0;
   if (off && localStorage.getItem(key) && localStorage.getItem(key) !== sig) {
     msg.textContent = S.other;
@@ -38,4 +39,4 @@ const upload = async inp => {
   lock?.release?.();
   location.reload();
 };
-pick.forEach(i => { i.onchange = () => upload(i); });
+pick.forEach(i => { i.onclick = () => { i.value = ''; }; i.onchange = () => upload(i); });       // نفس الملف مرة ثانية لازم يبدأ من جديد
