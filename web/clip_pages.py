@@ -238,24 +238,33 @@ def add(app: FastAPI, k: Kit) -> None:
         D = dna.build(C)
         return p, C, D, training.build(p["profile"], D, log), log
 
-    def skills(clips: list[dict]) -> dict:
-        """مخطط المهارات من كل مقاطعه. المقاطع اللي قبل المخطط ما فيها kpi، فنقراها من ملفها."""
+    def shot_rows(clips: list[dict]) -> list[dict]:
+        """كل ضربات اللاعب لأرقام ملفه. الملخصات القديمة ينقصها المكان أو الأسطر كلها، فنقراها من ملف المقطع."""
         S: list[dict] = []
         for c in clips:
             if c["status"] == "done" and c["summary"].get("kind") == "clip":
                 r = c["summary"].get("kpi")
-                if r is None:
+                if r is None or any("at" not in s for s in r):
                     A = MatchFiles(me(), c["id"], db.path.parent).read_json("clip.json")
                     r = kpi.rows(A) if A else []
                 S += r
-        return kpi.build(S)
+        return S
+
+    def maps(M: list[dict]) -> list[dict]:
+        """مكانه في آخر مبارياته. M من الأحدث للأقدم."""
+        out = []
+        for m in M[:kpi.MATCHES][::-1]:
+            r = MatchFiles(me(), m["id"], db.path.parent).read_json("report.json") or {}
+            out.append(dict(heat=r.get("heatmap") or [], zones={k: v for k, v in (m["summary"].get("metrics") or {}).items() if k in ("net_pct", "mid_pct", "back_pct")}))
+        return out
 
     @app.get("/players/{pid}/dna")
     def dna_page(pid: str):
         p, C, D, _, log = whole(pid)
         moves = {b["shot"]: dna.change(b["prev"]["summary"], b["last"]["summary"]) for b in D["by"] if b["prev"]}
-        Q = skills(C)
-        return page("dna.html", p=p, D=D, Q=Q, G=kpi.shape(Q), need=kpi.MIN_SHOTS, W=W, K=K, moves=moves, trained=len(log), matches=[m for m in db.matches(me(), pid) if m["status"] == "done"])
+        S, M = shot_rows(C), [m for m in db.matches(me(), pid) if m["status"] == "done"]
+        Q = kpi.strokes(S)
+        return page("dna.html", p=p, D=D, Q=Q, G=kpi.shape(Q), Y=kpi.play(S, maps(M)), need=kpi.MIN_SHOTS, W=W, K=K, moves=moves, trained=len(log), matches=M)
 
     @app.get("/players/{pid}/plan")
     def plan_page(pid: str):

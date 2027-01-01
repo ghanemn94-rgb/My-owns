@@ -1,68 +1,99 @@
-"""مخطط المهارات: كل محور نسبة من أشياء انقاست فعلًا في ضربات اللاعب، ومعها كم ضربة وراها.
+"""أرقام ملف اللاعب، في عرضين منفصلين (طلب غانم: الضربات شيء، واللعب في الملعب شيء).
+
+1. جودة الضربات (strokes): كل محور ضربة، ونسبتها من العلامات اللي انقاست وطلعت سليمة. التجهيز ولحظة الضربة والتوازن تفصيل تحت الضربة، مو محاور جنبها.
+2. اللعب في الملعب (play): خريطة حرارية لمكانه، والهجوم والدفاع: هل اختار ضربة تناسب موقفه (clip/tactics.py)، وكيف نفذها.
 
 - مو مستوى ولا مقارنة بغيره. المستوى رقم Playtomic بس (padel/coach/level.py).
-- محاور التنفيذ: من العلامات اللي انقاست، كم وحدة طلعت سليمة. اللي ما بان ما يدخل في الحساب.
-- الهجوم والدفاع: من الضربات اللي عرفنا مكانه فيها، كم مرة اختار ضربة تناسب موقفه (clip/tactics.py). نفس الضربة، سؤال ثاني.
-- محور ما وصل الحد الأدنى ما له رقم، ونقول كم باقي.
+- اللي ما وصل الحد الأدنى ما له رقم، ونقول كم باقي.
 """
 
 from __future__ import annotations
 
 import math
 
+import numpy as np
+
 from .clip.measure import INDICATORS
+from .clip.tactics import BACK
+from .court import NET
 
 MIN_SHOTS = 5       # أقل من كذا ضربة وحدة تقلب النسبة. حد اخترناه حنا، مو من دراسة
-MIN_CHECKS = 2      # محور من علامة وحدة ما يمثل الضربة
+MIN_CHECKS = 2      # نسبة ضربة من علامة وحدة ما تمثلها
 SURE_SHOTS = 15     # تحتها نكتب (رقم أولي)
-LAST = 30           # آخر 30 ضربة لكل محور، عشان الرقم يتغير مع اللاعب
+LAST = 30           # آخر 30 ضربة لكل رقم، عشان يتغير مع اللاعب
+MATCHES = 5         # الخريطة من آخر 5 مباريات
 
 BALANCE = ("moving_back", "one_leg", "off_balance", "no_recovery")
-PREP = tuple(k for k, d in INDICATORS.items() if d["phase"] == "prep")
-CONTACT = tuple(k for k, d in INDICATORS.items() if d["phase"] == "contact" and k not in BALANCE)
-# بترتيب الرسم مع عقارب الساعة من فوق: بانديخا فوق، دفاع يمين، سماش تحت، هجوم يسار (طلب غانم)
-AXES: dict[str, dict] = {
-    "bandeja": dict(kind="bandeja"), "prep": dict(keys=PREP), "defence": dict(zone=("back",)), "balance": dict(keys=BALANCE),
-    "smash": dict(kind="smash"), "contact": dict(keys=CONTACT), "attack": dict(zone=("near", "mid")), "volley": dict(kind="volley"),
-}
+PARTS = {"prep": tuple(k for k, d in INDICATORS.items() if d["phase"] == "prep"),
+         "contact": tuple(k for k, d in INDICATORS.items() if d["phase"] == "contact" and k not in BALANCE), "balance": BALANCE}
+STROKES = ("bandeja", "vibora", "smash", "volley")      # مع عقارب الساعة من فوق: البانديخا فوق والسماش تحت. الضربات اللي لها قواعد تقييم بس
+AREAS = ("attack", "defence")
 
 
 def rows(A: dict) -> list[dict]:
-    """سطر صغير لكل ضربة من clip.json، ينحفظ مع ملخص المقطع. kind فاضي إذا ما تأكدنا من النوع."""
+    """سطر صغير لكل ضربة من clip.json، ينحفظ مع ملخص المقطع. kind فاضي إذا ما تأكدنا من النوع، وat مكانه بالمتر (الشبكة عند 10، وآخر ملعبه 20)."""
     out = []
     for s in A["shots"]:
-        kind, c = s.get("kind") or A["shot"], s.get("choice") or {}
+        kind, c, p = s.get("kind") or A["shot"], s.get("choice") or {}, s.get("place") or {}
         # الفولي ما نتأكد منه من الحركة لحالها، فنقبله إذا كان عند الشبكة
         near = any(e["key"] == "near_net" and e["says"] == "volley" for e in (s.get("who") or {}).get("signs", []))
-        sure = s.get("sure", True) or kind == "volley" and near
+        sure, hit = s.get("sure", True) or kind == "volley" and near, s.get("touch") != "unknown"
         out.append(dict(kind=kind if sure else "", ok=[k for k, x in s["checks"].items() if x["v"] == "ok"], bad=[k for k, x in s["checks"].items() if x["v"] == "issue"],
-                        zone=c.get("zone") if sure and s.get("touch") != "unknown" and c.get("v") in ("same", "other", "risky") else None, v=c.get("v")))      # depends: على الحد، فما نحسبها له ولا عليه
+                        v=c["v"] if sure and hit and c.get("v") in ("same", "other", "risky") else None, at=p["hit"] if hit and p.get("v") == "ok" else None))      # depends: على الحد، فما نحسبها له ولا عليه
     return out
 
 
-def _axis(key: str, S: list[dict]) -> dict:
-    d = AXES[key]
-    if "zone" in d:
-        hit = [s for s in S if s["zone"] in d["zone"]][-LAST:]
-        good, of, worst, kinds = sum(s["v"] != "risky" for s in hit), len(hit), None, MIN_CHECKS
-    else:
-        use = lambda s, v: [k for k in s[v] if "keys" not in d or k in d["keys"]]
-        hit = [s for s in S if ("kind" not in d or s["kind"] == d["kind"]) and (use(s, "ok") or use(s, "bad"))][-LAST:]
-        ok, bad = [k for s in hit for k in use(s, "ok")], [k for s in hit for k in use(s, "bad")]
-        good, of, kinds = len(ok), len(ok) + len(bad), len({*ok, *bad})
-        worst = max(sorted(set(bad)), key=lambda k: (bad.count(k) / (bad.count(k) + ok.count(k)), bad.count(k)), default=None)
-        worst = worst and dict(key=worst, bad=bad.count(worst), of=bad.count(worst) + ok.count(worst))
-    n = len(hit)
-    ready = n >= MIN_SHOTS and kinds >= MIN_CHECKS
-    return dict(key=key, choice="zone" in d, pct=round(100 * good / of) if ready else None, good=good, of=of, shots=n, need=max(0, MIN_SHOTS - n), early=ready and n < SURE_SHOTS, worst=worst if ready else None)
+def _quality(S: list[dict], keys=None, checks: int = MIN_CHECKS) -> dict:
+    """كم علامة سليمة من اللي انقاست. keys: جزء من الضربة بس."""
+    use = lambda s, v: [k for k in s[v] if keys is None or k in keys]
+    S = [s for s in S if use(s, "ok") or use(s, "bad")][-LAST:]
+    ok, bad = [k for s in S for k in use(s, "ok")], [k for s in S for k in use(s, "bad")]
+    worst = max(sorted(set(bad)), key=lambda k: (bad.count(k) / (bad.count(k) + ok.count(k)), bad.count(k)), default=None)
+    r = _number(len(ok), len(ok) + len(bad), len(S), len({*ok, *bad}) >= checks)
+    return r | dict(worst=dict(key=worst, bad=bad.count(worst), of=bad.count(worst) + ok.count(worst)) if worst and r["pct"] is not None else None)
 
 
-def build(shots: list[dict]) -> dict:
-    """shots: أسطر rows من الأقدم للأحدث."""
-    A = [_axis(k, shots) for k in AXES]
+def _number(good: int, of: int, n: int, enough: bool = True) -> dict:
+    ready = n >= MIN_SHOTS and enough
+    return dict(pct=round(100 * good / of) if ready else None, good=good, of=of, shots=n, need=max(0, MIN_SHOTS - n), early=ready and n < SURE_SHOTS)
+
+
+def strokes(S: list[dict]) -> dict:
+    """S: أسطر rows من الأقدم للأحدث."""
+    A = []
+    for k in STROKES:
+        mine = [s for s in S if s["kind"] == k]
+        if k == "vibora" and not mine:      # ما نعرفها لحالنا، فمحورها الفاضي يكسر الرسم بدون فايدة
+            continue
+        parts = [dict(key=p, **_quality(mine, keys, 1)) for p, keys in PARTS.items() if any(k in INDICATORS[x]["shots"] for x in keys)]
+        A.append(dict(key=k, **_quality(mine), parts=parts))
     K = [a for a in A if a["pct"] is not None]
     low = min(K, key=lambda a: a["pct"], default=None)
-    return dict(axes=A, ready=len(K), shots=len(shots), low=low["key"] if low and len(K) >= 2 and low["pct"] < max(a["pct"] for a in K) else None)
+    return dict(axes=A, ready=len(K), low=low["key"] if low and len(K) >= 2 and low["pct"] < max(a["pct"] for a in K) else None)
+
+
+def play(S: list[dict], matches: list[dict]) -> dict:
+    """matches: [{heat: خريطة 10×10 من تقرير المباراة أو فاضي, zones: {net_pct, mid_pct, back_pct}}] من الأقدم للأحدث.
+
+    الخريطة من وقوفه في المباريات. إذا ما عنده مباراة، من أماكن ضرباته في المقاطع، ونقول وش هي."""
+    M = [m for m in matches if m["heat"]][-MATCHES:]
+    spots = [s["at"] for s in S if s["at"]][-LAST:]
+    heat, src = [], None
+    if M:
+        heat, src = np.mean([m["heat"] for m in M], 0), "match"
+    elif len(spots) >= MIN_SHOTS:
+        heat, src = np.histogram2d([p[1] - NET for p in spots], [p[0] for p in spots], bins=(10, 10), range=((0, 10), (0, 10)))[0], "clip"
+    if src:
+        heat = (heat / max(float(np.max(heat)), 1e-9)).round(3).tolist()
+    Z = [m["zones"] for m in M if len(m["zones"]) == 3]
+    back = lambda s: s["at"][1] - NET > BACK
+    area = dict(attack=[s for s in S if s["at"] and not back(s)], defence=[s for s in S if s["at"] and back(s)])
+    out = []
+    for k in AREAS:
+        c = [s for s in area[k] if s["v"]][-LAST:]
+        out.append(dict(key=k, choice=_number(sum(s["v"] != "risky" for s in c), len(c), len(c)), doing=_quality(area[k])))
+    return dict(heat=heat, src=src, matches=len(M), spots=[[round(p[0], 1), round(p[1] - NET, 1)] for p in spots] if src == "clip" else [], n=len(spots), need=max(0, MIN_SHOTS - len(spots)),
+                zones={k: round(float(np.mean([z[k] for z in Z]))) for k in ("net_pct", "mid_pct", "back_pct")} if Z else {}, areas=out)
 
 
 def shape(K: dict, cx: float = 220, cy: float = 200, r: float = 132) -> dict:
