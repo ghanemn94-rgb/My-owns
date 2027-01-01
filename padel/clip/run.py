@@ -24,6 +24,8 @@ SHOTS = ("smash", "bandeja", "vibora", "volley")
 ASK = ("auto", *SHOTS)   # auto: التطبيق يعرف النوع لحاله، وهذا الأساس
 MOST = 6                # أكثر عدد ضربات في المقطع
 EDGE = 0.3              # ضربة في أول المقطع أو آخره ما بان وش قبلها، فما نحسبها
+LATE = 0.2              # ث: الكرة وصلت قبل الوقت اللي طلع من حركة اليد بأكثر من كذا
+FAINT = 3               # كم حركة خفيفة نفحصها بالكرة في المقطع. كل وحدة تاخذ وقت
 WIN = 1.6               # ثانية قبل الضربة وبعدها بكل اللقطات
 
 
@@ -138,8 +140,21 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         c = courts[e][0]
         return place.where(c, D, T, B, person, t, net) | dict(court=c.as_dict()) if c else dict(v="unknown", why="court")
 
+    def coming(t: float, at: dict, path: list, start: bool = False) -> dict:
+        if at["v"] != "ok":
+            return dict(v="unknown", why=at["why"])
+        return flight.incoming(video, Court.from_dict(at["court"]), size, person, t, path, at["rivals"], scenes.span(cut["cuts"], t, dur)[0], net == "down", None if start else at["hit"])
+
+    found = {}
+    if key is None and shot == "auto" and view["fixed"]:        # حركات خفيفة ما دخلت فوق (لاعب بعيد أو فولي قصير): تنحسب ضربة بس إذا الكرة نفسها وصلتك وقتها
+        for t in moment.faint(person, hand, [c["t"] for c in hits] + list(again) + drop, EDGE + 0.7, dur - EDGE)[:max(0, min(FAINT, MOST - len(hits)))]:
+            tick("ندور على ضربات فاتتنا", 0.97)
+            if (fly := coming(t, spot(t), []))["v"] == "ok" and abs(fly["t"] - t) < 2 * LATE and all(abs(fly["t"] - c["t"]) > 0.6 for c in hits):
+                found[fly["t"]] = fly
+                hits.append(dict(t=fly["t"], how="path", conf=0.7))
+                fast.append(person.cut(max(scenes.span(cut["cuts"], t, dur)[0], t - WIN), t + WIN))
     S = []
-    for c, f in zip(hits, fast):
+    for c, f in sorted(zip(hits, fast), key=lambda q: q[0]["t"]):
         if c["t"] in again:     # إعادة لنفس الضربة، مو ضربة جديدة
             continue
         if cut["cuts"]:
@@ -148,9 +163,14 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         b = ball.see(video, person, c["t"], hand, view["fixed"], scenes.span(cut["cuts"], c["t"], dur))
         if b["v"] == "hit" and c["how"] != "you":           # تغير مسار الكرة أدق من سرعة اليد
             c = dict(t=b["t"], how="ball", conf=0.9)
-        where = spot(c["t"])
+        where, start = spot(c["t"]), kind.serve_near(person, c["t"], hand, net)
+        fly = found.get(c["t"]) or coming(c["t"], where, sorted(b["path"]), bool(start))
+        if fly["v"] == "ok" and c["how"] not in ("you", "ball") and abs(fly["t"] - c["t"]) > LATE and all(abs(fly["t"] - o["t"]) > 0.5 for o in hits if o is not c):
+            c = dict(t=fly["t"], how="path", conf=0.8)          # الكرة وصلتك قبل أسرع حركة ليدك بوقت واضح: هذي لحظة الضربة
+            where = spot(c["t"])
+        bounced = None if fly["v"] != "ok" or start else True if fly["bounced"] else False if fly["hit"][2] > 0.3 and not fly.get("wall") else None
         from_net = where["hit"][1] - NET if where["v"] == "ok" else None
-        S.append(dict(phases=phases.split(f, c["t"], hand), id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b, from_net, lambda k, t=c["t"], d=from_net: learn.guess(known or [], learn.facts(person, t, hand, net, d), k), kind.serve_near(person, c["t"], hand, net)) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
+        S.append(dict(phases=phases.split(f, c["t"], hand), id=f"s{int(round(c['t'] * 100)):07d}", t=round(c["t"], 3), how=c["how"], conf=c["conf"]) | measure.judge(f, c["t"], next((x["kind"] for x in setup.get("kinds") or [] if abs(x["t"] - c["t"]) < 0.4), shot), hand, net, view["fixed"], high, b, from_net, lambda k, t=c["t"], d=from_net: learn.guess(known or [], learn.facts(person, t, hand, net, d), k), start, bounced) | dict(ball=b | dict(path=[[round(float(v), 3) for v in q] for q in sorted(b["path"])])))
         S[-1]["place"] = where
         S[-1]["facts"] = learn.facts(person, c["t"], hand, net, from_net)
         S[-1]["touch"] = touch(c, on, b)
@@ -158,7 +178,7 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
             for q in S[-1]["checks"].values():
                 if q["v"] != "unknown":
                     q |= dict(v="unknown", why="hit")
-        S[-1]["read"] = read(video, size, person, hand, net, S[-1], scenes.span(cut["cuts"], c["t"], dur)[0])
+        S[-1]["read"] = read(size, person, hand, net, S[-1], fly)
         S[-1]["choice"] = tactics.reach(tactics.decide(S[-1]["kind"], S[-1]["sure"], S[-1]["place"], S[-1]["checks"]), S[-1]["read"]["options"], S[-1]["kind"])
     seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0
     G = measure.groups(dict(shots=S, shot=shot))
@@ -171,7 +191,7 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
 
 
 def touch(c: dict, sounds, ball: dict | None = None) -> str:
-    """seen: اللاعب حددها أو مسار الكرة تغيّر. missed: شفنا الكرة تكمل طريقها بدون ما يلمسها. heard: صوت ضربة جنبها. silent: المقطع بدون صوت. unknown: حركة يد بس."""
+    """seen: اللاعب حددها، أو مسار الكرة تغيّر. missed: شفنا الكرة تكمل طريقها بدون ما يلمسها. heard: صوت ضربة جنبها. silent: المقطع بدون صوت. unknown: حركة يد بس."""
     if c["how"] in ("you", "ball"):
         return "seen"
     if ball and ball["v"] == "miss":        # ضربة صدق بس فاتته الكرة، فأغلاطها تنقال
@@ -181,16 +201,9 @@ def touch(c: dict, sounds, ball: dict | None = None) -> str:
     return "heard" if min(abs(float(s) - c["t"]) for s in sounds) <= moment.NEAR_SOUND_S else "unknown"
 
 
-def read(video: Path, size: tuple, person: Person, hand: str, net: str, s: dict, a: float) -> dict:
-    """قراءة اللعبة قبل التنفيذ: الكرة الجاية، حركتك، وش كان يمديك، والسبب. {flight, moves, options, cause}"""
-    p, flip = s["place"], net == "down"
-    if p["v"] != "ok":
-        f = dict(v="unknown", why=p["why"])
-        m = f
-    else:
-        c = Court.from_dict(p["court"])
-        f = flight.incoming(video, c, size, person, s["t"], s["ball"]["path"], p["rivals"], a, flip, p["hit"])
-        m = steps.moves(flight.Cam(c, size), person, hand, f, flip) if f["v"] == "ok" else dict(v="unknown", why=f["why"])
+def read(size: tuple, person: Person, hand: str, net: str, s: dict, f: dict) -> dict:
+    """قراءة اللعبة قبل التنفيذ: f الكرة الجاية من flight، وبعدها حركتك، وش كان يمديك، والسبب. {flight, moves, options, cause}"""
+    m = steps.moves(flight.Cam(Court.from_dict(s["place"]["court"]), size), person, hand, f, net == "down") if f["v"] == "ok" else dict(v="unknown", why=f["why"])
     o = options.options(f, m, hand)
     c = dict(v="unknown", why="hit") if s.get("touch") == "unknown" else cause.find(s["kind"], f, m, o, s["checks"])
     L = claims.build(f, m, o, c)

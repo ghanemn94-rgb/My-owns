@@ -12,6 +12,7 @@ SIGN = {
     "jump": dict(ar="نطيت وقت الضربة", en="You jumped into the shot"), "near_net": dict(ar="كنت قريب من الشبكة", en="You were close to the net"), "deep": dict(ar="كنت ورا خط الإرسال", en="You were behind the service line"), "short_swing": dict(ar="حركة يدك قبل الضربة كانت قصيرة", en="Your hand moved only a little before the shot"),
     "long_swing": dict(ar="سحبت يدك مسافة طويلة قبل الضربة", en="You took a long swing before the shot"), "forehand_side": dict(ar="من جهة الفورهاند", en="On the forehand side"), "backhand_side": dict(ar="من جهة الباكهاند", en="On the backhand side"),
     "like": dict(ar="تشبه ضربات صححها لاعبين قبل", en="It looks like shots players corrected before"),
+    "bounced": dict(ar="الكورة نزلت الأرض قبل ما تضربها", en="The ball bounced before you hit it"), "in_air": dict(ar="ضربت الكورة قبل ما تنزل الأرض", en="You hit the ball before it bounced"),
     "stood_still": dict(ar="كنت واقف مكانك قبلها", en="You stood still before it"), "went_in": dict(ar="تقدمت للشبكة بعدها", en="You moved up to the net after it"), "shoulder_high": dict(ar="يدك ما عدّت راسك، ويدك الثانية كانت تحت", en="Your hand did not go above your head, and your other hand stayed down"),
 }
 # وش اللي كان بيخلينا نتأكد

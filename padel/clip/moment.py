@@ -46,6 +46,20 @@ def swings(p: Person, hand: str, sounds: np.ndarray, most: int = 6) -> list[dict
     return sorted(pick[:most], key=lambda q: q["t"])
 
 
+FAINT = 1.3             # طول/ث: أضعف حركة نسأل الكرة عنها
+
+
+def faint(p: Person, hand: str, have: list[float], a: float, b: float) -> list[float]:
+    """أوقات حركات خفيفة تبعد ثانية عن الضربات المعروفة (سحبة الضربة ونهايتها مو ضربة ثانية)، الأسرع أول. ما نسميها ضربة، بس تستاهل نشوف هل الكرة وصلت وقتها."""
+    v, out = np.nan_to_num(hand_speed(p, hand), nan=0.0), []
+    for i in np.argsort(-v):
+        if v[i] < FAINT:
+            break
+        if a < p.t[i] < b and all(abs(p.t[i] - t) >= 1.0 for t in have) and all(abs(p.t[i] - t) > 0.7 for t in out):
+            out.append(float(p.t[i]))
+    return out
+
+
 def _reach(p: Person, hand: str, i: int) -> int:
     """فوق الراس، أسرع حركة لليد تجي بعد الضربة وهي نازلة. الضربة قبلها: آخر لقطة واليد في أعلى مكان."""
     w = p.kps[:, I[f"{hand}_wrist"]]

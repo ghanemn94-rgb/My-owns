@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 import pytest
 
-from padel.clip import advice, ai, cause, claims, flight, kind, options, steps, tactics, words
+from padel.clip import advice, ai, cause, claims, flight, hunt, kind, moment, options, steps, tactics, words
 from padel.clip.follow import Person
 from padel.court import Court
 from padel.db import DB
@@ -87,15 +87,15 @@ def test_camera_and_ball_are_recovered_from_a_drawn_video(tmp_path, court):
     assert flight.incoming(tmp_path / "v.mp4", court, SIZE, p, t, path[-4:], [[2.2, 2.0]])["why"] == "ball"
 
 
-def _pale(tmp_path, q=None, t0=1.2, t=2.12, seed=0):
+def _pale(tmp_path, q=None, t0=1.2, t=2.12, seed=0, at=None, far=75):
     """كرة بعيدة باهتة، ومعها كل لقطة نقاط صفراء عشوائية. q=None: النقاط بس، وما فيه كرة."""
     v, rng = cv2.VideoWriter(str(tmp_path / "p.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 30, SIZE), np.random.default_rng(seed)
-    for i in range(75):
+    for i in range(far):
         s, im = i / 30, np.full((720, 1280, 3), (150, 90, 40), np.uint8)
         for x, y in rng.uniform([200, 60], [1080, 650], (15, 2)):
             cv2.circle(im, (int(x), int(y)), 3, (150, 190, 180), -1, cv2.LINE_AA)
         if q is not None and t0 <= s <= t:
-            u = look(flight.fly(np.array(q), t0, np.array([s]))[0])[0]
+            u = look((at or (lambda s: flight.fly(np.array(q), t0, np.array([s]))[0]))(s))[0]
             cv2.circle(im, (int(u[0] * 16), int(u[1] * 16)), 4 * 16, (165, 200, 185), -1, cv2.LINE_AA, 4)
         v.write(im)
     v.release()
@@ -104,9 +104,40 @@ def _pale(tmp_path, q=None, t0=1.2, t=2.12, seed=0):
 
 def test_pale_ball_is_followed_without_any_seed(tmp_path, court):
     q, t = [2.0, 2.2, 1.3, 0.4, 13.5, 5.2], 2.12
-    want = flight.fly(np.array(q), 1.2, np.array([t]))[0]
     f = flight.incoming(_pale(tmp_path, q), court, SIZE, walk(T, STAND(T) + [2.5, 0], 9), t, [], [[2.2, 2.0], [7.0, 3.0]], me=[3.2, 14.6])
-    assert f["v"] == "ok" and f["seen"] >= flight.SURE and abs(f["t0"] - 1.2) < 0.1 and np.abs(np.array(f["hit"]) - want).max() < 0.4
+    want = flight.fly(np.array(q), 1.2, np.array([f["t"]]))[0]
+    assert f["v"] == "ok" and abs(f["t"] - t) < 0.06 and f["seen"] >= 18 and not f["bounced"] and abs(f["t0"] - 1.2) < 0.1 and np.abs(np.array(f["hit"]) - want).max() < 0.4
+
+
+def test_ball_that_bounced_first_is_followed_and_called_ground(tmp_path, court):
+    """كرة تنزل الأرض قدامك وبعدها توصلك. نفس المسار مرسوم، ونعرف وين نزلت."""
+    y = np.array([3.0, 13.0, 1.9, 0.3, 11.0, -5.5, 0.2, 7.0, 4.0, 0.0])
+    at = lambda s: hunt._two(y, np.array([s]))[0]
+    t0 = next(s for s in np.arange(0.8, 1.9, 0.01) if at(s)[1] > 2.6)
+    t = next(s for s in np.arange(1.95, 3, 0.01) if at(s)[1] > 16.0)
+    f = flight.incoming(_pale(tmp_path, 1, t0, t, at=at, far=90), court, SIZE, walk(np.arange(0, 3.4, 1 / 25), np.tile([5.9, 15.0], (85, 1)), 9), t, [], [[at(t0)[0], 2.6], [7.0, 3.0]], me=[3.4, 16.2])
+    assert f["v"] == "ok" and f["bounced"] and np.hypot(f["land"][1] - 3, f["land"][2] - 13) < 0.3 and abs(f["land"][0] - 1.9) < 0.05 and abs(f["t"] - t) < 0.12
+    assert f["path"][-1][0] <= f["land"][0] < f["rise"][0][0] + 0.01 and options.physics.floor(f) == ((f["keeps"][0],), (f["keeps"][1],))
+    p = _swung(np.arange(0, 3, 1 / 30), STAND(np.arange(0, 3, 1 / 30)), 1.5)
+    who = lambda b: kind.name(p, 1.5, "right", "up", None, True, bounced=b)
+    assert [(who(b)["kind"], who(b)["sure"]) for b in (True, False)] == [("ground", True), ("volley", True)] and not who(None)["sure"]
+
+
+def test_lob_that_leaves_the_picture_is_followed(tmp_path, court):
+    """لوب يطلع فوق الصورة ويرجع: ما تبان منه إلا البداية والنهاية."""
+    q, t = [2.0, 2.5, 1.0, 0.6, 7.0, 10.6], 3.0
+    X = flight.fly(np.array(q), 1.0, s := np.arange(1.0, t, 1 / 30))
+    out = (look(X)[:, 1] < 0).mean()
+    assert out > 0.3
+    f = flight.incoming(_pale(tmp_path, q, 1.0, t, far=100), court, SIZE, walk(np.arange(0, 3.4, 1 / 25), np.tile([5.9, 14.0], (85, 1)), 9), t, [], [[2.2, 2.3], [7.0, 3.0]], me=[float(X[-1, 0]), float(X[-1, 1]) + 0.4])
+    assert f["v"] == "ok" and not f["bounced"] and abs(f["apex"][3] - X[:, 2].max()) < 0.4 and np.abs(np.array(f["hit"]) - X[-1]).max() < 0.5
+
+
+def test_faint_swings_are_only_asked_about_when_far_from_known_hits():
+    t = np.arange(0, 6, 1 / 30)
+    p = _swung(t, np.tile([3.4, 14.8], (len(t), 1)), 3.0)
+    k = moment.faint(p, "right", [], 0.5, 5.5)
+    assert k and abs(k[0] - 3.0) < 0.2 and not moment.faint(p, "right", [3.5], 0.5, 5.5)
 
 
 @pytest.mark.parametrize("seed", range(3))

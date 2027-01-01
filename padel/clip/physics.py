@@ -54,6 +54,11 @@ def after(s: list, up: float, on: float, glass: float) -> dict:
     return dict(wall="side" if side else "back", t=float(t + T[n]), z=float(p[2]), first=np.c_[t + T[:n], first[:n]], back=np.c_[t + T[n] + T[:m], b[:m]])
 
 
+def floor(f: dict) -> tuple[tuple, tuple]:
+    """كم يبقى من السرعة بعد الأرض (لفوق، ولقدام). إذا شفنا النطة نفسها ناخذها، وإلا المدى التقريبي."""
+    return ((f["keeps"][0],), (f["keeps"][1],)) if f.get("keeps") else (FLOOR_UP, FLOOR_ON)
+
+
 def coasting(m: dict, wait: float) -> np.ndarray:
     """وين جسمك بعد وقت القرار: اندفاعك ما يوقف في لحظة."""
     return np.array(m["start"], float) + np.array(m.get("vel") or [0.0, 0.0]) * wait / 2
@@ -83,7 +88,7 @@ def glass(f: dict, m: dict, wait: float, easy_air: bool, hurry: float) -> dict:
     if not A:
         return dict(v="insufficient", why="evidence", checks=dict.fromkeys(ask, "unknown"))
     S, R = coasting(m, wait), []
-    for s, (u, o, g) in product(A, product(FLOOR_UP, FLOOR_ON, GLASS)):
+    for s, (u, o, g) in product(A, product(*floor(f), GLASS)):
         q = after(s, u, o, g)
         inside = 0 <= s[1] <= W and s[2] <= L
         can = reach(q["back"], S, f["t0"], wait, m["tall"]) if q["wall"] and inside else None

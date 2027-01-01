@@ -71,7 +71,7 @@ def options(f: dict, m: dict, hand: str, aim: list | None = None) -> dict:
         A["bounce"] = dict(ease="no", why=gate["why"]) if gate["v"] != "supported" else dict(ease="easy" if gate["speed"] <= EASY else "hurry", why="time", speed=gate["speed"], move=gate["move"], t=f["land"][0], stand=[f["land"][1], min(f["land"][2] + 0.3, L - 1.5)], ball=f["land"][1:])
         A["ground"] = dict(ease="no", why="ball")
         if q := physics.landing(f):
-            P = physics.after(q[0], float(np.mean(physics.FLOOR_UP)), float(np.mean(physics.FLOOR_ON)), 0.7)["first"].tolist()
+            P = physics.after(q[0], *(float(np.mean(v)) for v in physics.floor(f)), 0.7)["first"].tolist()
             G = [g for k in ("low_fh", "low_bh") if (g := _need(f, m, ZONE[k], hand, P))]
             A["ground"] = put(min(G, key=lambda g: g["speed"], default=None))
             if A["ground"]["ease"] != "no" and easy_air and A["ground"]["stand"][1] - S[1] > physics.RETREAT:

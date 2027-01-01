@@ -230,15 +230,15 @@ def measure(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, hi
     return dict(checks=checks, values={k: round(v, 2) for k, v in values.items() if np.isfinite(v)}, tall=round(h, 1), side=None if side is None else round(side, 1), clear=clear)
 
 
-def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None, from_net: float | None = None, like=None, start: list[dict] | None = None) -> dict:
+def judge(p: Person, t: float, shot: str, hand: str, net: str, fixed: bool, high: bool = False, ball: dict | None = None, from_net: float | None = None, like=None, start: list[dict] | None = None, bounced: bool | None = None) -> dict:
     """like: دالة تاخذ النوع وترجع نوع ثاني إذا تعلمناه من تصحيحات. نفس measure، بس shot يقدر يكون auto: نعرف النوع أول، وبعدها نحكم بقواعده."""
     if shot != "auto":
         out = measure(p, t, shot, hand, net, fixed, high, ball)
-        return out | dict(kind=shot, sure=True, by="you", rule=kind_of.name(p, t, hand, net, out["side"], out["clear"], high, ball, from_net, start)["kind"])
+        return out | dict(kind=shot, sure=True, by="you", rule=kind_of.name(p, t, hand, net, out["side"], out["clear"], high, ball, from_net, start, bounced)["kind"])
     first = measure(p, t, "smash", hand, net, fixed, high, ball)
-    who = kind_of.name(p, t, hand, net, first["side"], first["clear"], high, ball, from_net, start)
+    who = kind_of.name(p, t, hand, net, first["side"], first["clear"], high, ball, from_net, start, bounced)
     rule = who["kind"]
-    if new := like(rule) if like else None:
+    if new := like(rule) if like and not (who["sure"] and who["family"] == "low") else None:      # شفنا الكرة تنزل أو ما تنزل: هذا أقوى من التشابه
         who = who | dict(kind=new, sure=False, alts=[dict(kind=rule, why="like")], signs=[dict(key="like", says=new, w=0.0, v=None)], ask=True)
     kind, sure = who["kind"], who["sure"]
     out = first if kind == "smash" else measure(p, t, kind, hand, net, fixed, high, ball)

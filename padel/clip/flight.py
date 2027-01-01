@@ -22,7 +22,6 @@ G, DRAG = 9.81, 0.0195      # الجاذبية، ومقاومة الهواء ل�
 BACK_S = 1.9                # أبعد وقت ندور فيه قبل ضربتك
 FIT_PX, DEPTH_M = 1.8, 0.9  # أكبر خطأ نقبله على النقاط، وأكبر شك في بعد الكرة وقت ضربتك
 ENOUGH = 10                 # أقل عدد نقاط. ست نقاط تنطبق على مسارات كثيرة بالصدفة
-SURE, FULL = 18, 0.8        # لو بدأنا بدون نقاط مؤكدة (seek): نبي نقاط أكثر، وما يكون بينها فراغات
 LOW, HIGH = (22, 40, 95), (85, 255, 255)
 
 
@@ -80,9 +79,9 @@ class Cam:
 
 
 def fly(q: np.ndarray, t0: float, T: np.ndarray, drag: float = DRAG) -> np.ndarray:
-    """مكان الكرة في الأوقات T (مرتبة). q: المكان والسرعة عند t0."""
-    T, out = np.asarray(T, float), np.zeros((len(T), 3))
-    acc = lambda v: np.array([0, 0, -G]) - drag * min(float(np.sqrt(v @ v)), 60.0) * v      # الرجوع في الوقت يكبّر السرعة، فنحط لها سقف
+    """مكان الكرة في الأوقات T (مرتبة). q: المكان والسرعة عند t0، وممكن سابع: تسارع زايد لتحت من الدوران."""
+    T, out, g = np.asarray(T, float), np.zeros((len(T), 3)), G + (q[6] if len(q) > 6 else 0.0)
+    acc = lambda v: np.array([0, 0, -g]) - drag * min(float(np.sqrt(v @ v)), 60.0) * v      # الرجوع في الوقت يكبّر السرعة، فنحط لها سقف
     for way in (1, -1):         # قدام في الوقت، وورا
         x, v, t = np.array(q[:3], float), np.array(q[3:6], float), t0
         for i in [i for i in range(len(T)) if (T[i] >= t0) == (way == 1)][::way]:
@@ -92,6 +91,24 @@ def fly(q: np.ndarray, t0: float, T: np.ndarray, drag: float = DRAG) -> np.ndarr
                 m = v + acc(v) * h / 2          # نص الخطوة، أدق بكثير من الخطوة الكاملة
                 x, v = x + m * h, v + acc(m) * h
             t, out[i] = T[i], x
+    return out
+
+
+def _fan(Q: np.ndarray, t0: float, T: np.ndarray) -> np.ndarray:
+    """fly لعدة مسارات مرة وحدة، بنفس الخطوات. يرجع (المسار، الوقت، 3)."""
+    T, out = np.asarray(T, float), np.zeros((len(Q), len(T), 3))
+    g = np.zeros((len(Q), 3))
+    g[:, 2] = -G - (Q[:, 6] if Q.shape[1] > 6 else 0.0)
+    acc = lambda v: g - DRAG * np.minimum(np.sqrt((v * v).sum(1, keepdims=True)), 60.0) * v
+    for way in (1, -1):
+        x, v, t = Q[:, :3].astype(float), Q[:, 3:6].astype(float), t0
+        for i in [i for i in range(len(T)) if (T[i] >= t0) == (way == 1)][::way]:
+            n = max(1, int(np.ceil(abs(T[i] - t) / 0.045)))
+            h = (T[i] - t) / n
+            for _ in range(n):
+                m = v + acc(v) * h / 2
+                x, v = x + m * h, v + acc(m) * h
+            t, out[:, i] = T[i], x
     return out
 
 
@@ -116,12 +133,19 @@ def _guess(cam: Cam, t: np.ndarray, uv: np.ndarray) -> np.ndarray:
     return np.linalg.lstsq(np.array(A), np.array(b), rcond=None)[0]
 
 
-def _fit(cam: Cam, t: np.ndarray, uv: np.ndarray, q0: np.ndarray | None) -> tuple[np.ndarray, float, np.ndarray, np.ndarray]:
+def _fit(cam: Cam, t: np.ndarray, uv: np.ndarray, q0: np.ndarray | None, most: int = 40) -> tuple[np.ndarray, float, np.ndarray, np.ndarray]:
     def f(q):
         r = (cam.see(fly(q, t[-1], t)) - uv).ravel()
         return np.sign(r) * np.sqrt(2 * (np.sqrt(1 + r * r) - 1))       # نقطة غلط وحدة ما تسحب المسار كله
 
-    best = least_squares(f, _guess(cam, t, uv) if q0 is None else q0, x_scale=[1, 1, 1, 2, 5, 3], max_nfev=40)
+    def jac(q):         # كل الإزاحات مرة وحدة، أسرع من least_squares لحالها
+        d = np.array([1e-4, 1e-4, 1e-4, 1e-3, 1e-3, 1e-3])
+        X = _fan(np.r_[q[None], q + np.diag(d)], t[-1], t)
+        r = (cam.see(X.reshape(-1, 3)).reshape(7, -1, 2) - uv).reshape(7, -1)
+        r = np.sign(r) * np.sqrt(2 * (np.sqrt(1 + r * r) - 1))
+        return ((r[1:] - r[0]) / d[:, None]).T
+
+    best = least_squares(f, _guess(cam, t, uv) if q0 is None else q0, jac=jac, x_scale=[1, 1, 1, 2, 5, 3], max_nfev=most)
     e = np.hypot(*(cam.see(fly(best.x, t[-1], t)) - uv).T)
     return best.x, float(np.sqrt(np.mean(np.minimum(e, 6) ** 2))), np.linalg.pinv(best.jac.T @ best.jac), e
 
@@ -158,88 +182,21 @@ def _arc(P: np.ndarray, Q: np.ndarray, d: float, s: np.ndarray) -> np.ndarray:
     return P[:, None] + ((Q - P + g * d / k) / e(d))[:, None] * e(s[None])[..., None] - g * (s[None] / k)[..., None]
 
 
-def seek(cam: Cam, c: np.ndarray, dots: list, k: float, rivals: list, me: list) -> tuple | None:
-    """بدون نقاط مؤكدة: نجرب كل مسار ممكن من عند خصم لعندك، وناخذ اللي تمر عليه الكرة في أكثر اللقطات.
-    dots بدون تقويس العدسة. يرجع (q, rms, cov, pts) أو None."""
-    size, cell, gate, D = cam.size, 4, 8.0, dots
-    w, h = size[0] // cell + 1, size[1] // cell + 1
-    M = np.zeros((len(D), h, w), np.float32)        # لكل لقطة: قرب كل مكان من أقرب نقطة
-    for i, d in enumerate(D):
-        u = (d / cell).round().astype(int)
-        u = u[(u >= 0).all(1) & (u[:, 0] < w) & (u[:, 1] < h)]
-        if len(u):
-            m = np.full((h, w), 255, np.uint8)
-            m[u[:, 1], u[:, 0]] = 0
-            M[i] = np.clip(1 - cv2.distanceTransform(m, cv2.DIST_L2, 5) * cell / gate, 0, 1)
-
-    def at_y(uv, y):
-        d = np.c_[(uv - cam.mid) / cam.p[6], np.ones(len(uv))] @ cam.R * [1, -1, 1]
-        return cam.eye + d * ((y - cam.eye[1]) / d[:, 1])[:, None]
-
-    late, got = [j for j in range(len(c)) if k - 0.22 <= c[j] <= k - 0.02 and len(D[j])][::3], []
-    for i in (i for i in range(len(c)) if k - 1.75 <= c[i] <= k - 0.35 and len(D[i]) and late):
-        fr = np.arange(i, late[-1] + 1)
-        for ox, y0 in ((o[0], o[1] + d) for o in rivals for d in (-0.6, 0.3)):
-            A = at_y(D[i], y0)
-            A = A[(np.abs(A[:, 0] - ox) < 1.8) & (A[:, 2] > 0.15) & (A[:, 2] < 3.2)]
-            for j, y1 in ((j, me[1] - d) for j in late for d in (1.0, 0.2)):
-                B = at_y(D[j], y0 + (y1 - y0) * (c[j] - c[i]) / (k - c[i]))
-                B = B[(B[:, 2] > 0.1) & (B[:, 2] < 5) & (np.abs(B[:, 0] - me[0]) < 3.5)]
-                if not len(A) or not len(B):
-                    continue
-                P = _arc(np.repeat(A, len(B), 0), np.tile(B, (len(A), 1)), c[j] - c[i], c[fr] - c[i])
-                P = P[(P[..., 2] > 0).all(1)]
-                if not len(P):
-                    continue
-                uv = cam.see(P).reshape(len(P), len(fr), 2)
-                x = np.nan_to_num(uv / cell, nan=-1, posinf=-1, neginf=-1).round().astype(int)
-                on = (x >= 0).all(2) & (x[..., 0] < w) & (x[..., 1] < h)
-                x[~on] = 0
-                v = np.where(on, M[fr[None], x[..., 1], x[..., 0]], 0)
-                z = int(v.sum(1).argmax())
-                got.append((float(v[z].sum()), i, {int(f): tuple(D[f][int(np.hypot(*(D[f] - uv[z, n]).T).argmin())]) for n, f in enumerate(fr) if v[z, n] > 0}))
-    best = None
-    for _, _, pts in sorted(got, key=lambda g: -g[0])[:4]:
-        r = _settle(cam, c, D, pts)
-        if r and (best is None or len(r[3]) - 3 * r[1] > len(best[3]) - 3 * best[1]):
-            best = r
-    n = sorted(best[3]) if best else []
-    return best if len(n) >= SURE and len(n) >= FULL * (n[-1] - n[0] + 1) else None
-
-
-def _settle(cam: Cam, c: np.ndarray, D: list, pts: dict) -> tuple | None:
-    """نعيد: أقرب نقطة للمسار، ثم المسار من النقاط، لين يثبت. فجوة أطول من ست لقطات تقطعه."""
-    q = None
-    for gate in (6, 4.5, 3.5, 3.5, 3.5, None):
-        i = np.array(sorted(pts))
-        if len(i) < 7:
-            return None
-        q, rms, cov, _ = _fit(cam, c[i], np.array([pts[j] for j in i]), q)
-        if gate is None:
-            return q, rms, cov, pts
-        fr, runs = np.arange(max(0, i[0] - 4), len(c)), [[]]
-        near = {}
-        for f, w in zip(fr, cam.see(fly(q, c[i[-1]], c[fr]))):
-            d = np.hypot(*(D[f] - w).T) if len(D[f]) else np.zeros(0)
-            if len(d) and d.min() < gate:
-                near[int(f)] = tuple(D[f][int(d.argmin())])
-                if runs[-1] and f - runs[-1][-1] > 6:
-                    runs.append([])
-                runs[-1].append(int(f))
-        pts = {j: near[j] for j in max(runs, key=len)}
-
-
 def incoming(video: Path, court: Court, size: tuple[int, int], p: Person, t: float, path: list, rivals: list, a: float = 0.0, flip: bool = False, me: list | None = None) -> dict:
-    """path: نقاط الكرة حول الضربة من ball. a: بداية المشهد. يرجع {v, why, t0, start, hit, sd, land, apex, net, path, seen}.
+    """path: نقاط الكرة حول الضربة من ball. a: بداية المشهد. يرجع {v, why, t0, t, start, hit, sd, land, bounced, apex, net, path, seen}.
 
-    t0: أول لحظة صارت الكرة فيها على هالمسار، يعني ضربة الخصم. كل الأماكن (x, y, z) وأنت في النص القريب.
+    t0: أول لحظة صارت الكرة فيها على هالمسار، يعني ضربة الخصم. t: متى وصلتك الكرة. bounced: نزلت الأرض قبل ضربتك.
+    كل الأماكن (x, y, z) وأنت في النص القريب. path: الكرة لين أول نطة.
     """
+    from . import hunt
+
     no = lambda why: dict(v="unknown", why=why)
     S = np.array([q for q in path if q[0] <= t + 0.005], float).reshape(-1, 3)
     cam = Cam(court, size)
     if not cam.ok:
         return no("court")
-    F = list(frames(video, 60, max(a, t - BACK_S), t + 0.05))
+    look = bool(rivals) and me is not None
+    F = list(frames(video, 60, max(a, t - (hunt.AGO + 0.1 if look else BACK_S)), t + 0.05))
     if len(F) < 10:
         return no("short")
     T = np.array([x for x, _ in F])
@@ -258,25 +215,45 @@ def incoming(video: Path, court: Court, size: tuple[int, int], p: Person, t: flo
             if q is not None and (best is None or (round(rms, 1), -len(pts)) < best[0]):
                 best = ((round(rms, 1), -len(pts)), q, rms, cov, pts, c)
     out = _read(cam, best, T, t, rivals, flip, me) if sure else no("ball")
-    if out["v"] != "ok" and rivals and me is not None:
-        flat = [cam.to_flat(d) if len(d) else np.zeros((0, 2)) for d in _pale(ims, K, h)]
+    if out["v"] != "ok" and look:
         real = lambda o: [W - o[0], L - o[1]] if flip else list(o[:2])
-        r = seek(cam, T, flat, t, [real(o) for o in rivals], real(me))
-        best = None
-        for ph in clocks if r else ():
-            c = _clock(T, T[0], dt, ph)
-            z = _settle(cam, c, flat, dict(r[3]))
-            if z and len(z[3]) >= SURE and (best is None or (round(z[1], 1), -len(z[3])) < best[0]):
-                best = ((round(z[1], 1), -len(z[3])), *z, c)
-        new = _read(cam, best, T, t, rivals, flip, me)
-        out = new if new["v"] == "ok" else out
+        for see in (_dots, _pale):      # الأصفر الواضح أول: نقاطه قليلة فالبحث أسرع وما يتلخبط. وبعده الباهت
+            flat = [cam.to_flat(d) if len(d) else np.zeros((0, 2)) for d in see(ims, K, h)]
+            r = hunt.find(cam, T, flat, t, [real(o) for o in rivals], real(me), clocks[1:] or clocks)
+            if not r or not hunt.trust(r[1]):
+                continue
+            kind, b, c = r
+            new = _read(cam, (0, b["q"], b["rms"], b["cov"], b["pts"], c), T, float(np.interp(b["t1"], c, T)), rivals, flip, me, True) if kind == "direct" else _bounced(b, c, T, flip)
+            if new["v"] == "ok":
+                return new
     return out
 
 
-def _read(cam: Cam, best: tuple | None, T: np.ndarray, t: float, rivals: list, flip: bool, me: list | None) -> dict:
-    """المسار اللي طلع: هل نصدقه؟ ووش يقول عن الكرة؟"""
+def _bounced(b: dict, c: np.ndarray, T: np.ndarray, flip: bool) -> dict:
+    """نفس جواب _read، لكرة نزلت الأرض وبعدها وصلتك. path لين النطة، وrise من النطة لين ضربتك."""
+    from .hunt import _two
+
+    y, sd = b["y"], np.sqrt(np.maximum(np.diag(b["cov"]), 0)) * max(b["rms"], 0.7)
+    turn = lambda P: np.array([W - P[0], L - P[1], P[2]]) if flip else np.asarray(P)
+    r = lambda P: [round(float(v), 2) for v in turn(P)]
+    clip = lambda x: round(float(np.interp(x, c, T) if x <= c[-1] else T[-1] + x - c[-1]), 3)
+    s, u = np.arange(b["t0"], y[2], 0.02), np.arange(y[2] + 0.001, b["t1"], 0.02)
+    X, Y, hit = _two(y, s), _two(y, u), _two(y, np.array([b["t1"]]))[0]
+    cross, top, way = np.where(np.diff(np.sign(X[:, 1] - NET)))[0], int(X[:, 2].argmax()), np.array([-1, -1, 1]) if flip else np.ones(3)
+    draw, spread = np.random.default_rng(0).multivariate_normal(y[:6], b["cov"][:6, :6] * max(b["rms"], 0.7) ** 2, 24, check_valid="ignore"), []
+    for d in [y[:6], *draw]:
+        if 0 <= d[0] <= W and 0 <= d[1] <= L:
+            p = turn(np.r_[d[:2], 0.033])
+            spread.append([clip(d[2]), *(round(float(e), 3) for e in (p[0], p[1], *(d[3:6] * way)))])
+    return dict(v="ok", why="", bounced=True, spread=spread, t0=clip(b["t0"]), t=clip(b["t1"]), have=round(float(b["t1"] - b["t0"]), 2), start=r(X[0]), hit=r(hit), sd=[round(float(v), 2) for v in sd[:3]], fit=round(b["rms"], 2), seen=len(b["pts"]),
+                apex=[clip(s[top]), *r(X[top])], net=r(X[cross[0]]) if len(cross) else None, land=[clip(y[2]), *r(np.r_[y[:2], 0.033])], wall=False, path=[[clip(a), *r(p)] for a, p in zip(s[::2], X[::2])], rise=[[clip(a), *r(p)] for a, p in zip(u[::2], Y[::2])],
+                keeps=[round(float(-y[8] / y[5]), 2), round(float(np.hypot(*y[6:8]) / max(np.hypot(*y[3:5]), 0.1)), 2)])
+
+
+def _read(cam: Cam, best: tuple | None, T: np.ndarray, t: float, rivals: list, flip: bool, me: list | None, hunted: bool = False) -> dict:
+    """المسار اللي طلع: هل نصدقه؟ ووش يقول عن الكرة؟ hunted: من hunt، وهناك انفحص بدليل أقوى من عدد النقاط."""
     no = lambda why: dict(v="unknown", why=why)
-    if best is None or best[2] > FIT_PX:
+    if best is None or best[2] > (2.0 if hunted else FIT_PX):
         return no("path")
     _, q, rms, cov, pts, c = best
     first, last = min(pts), max(pts)
@@ -310,7 +287,7 @@ def _read(cam: Cam, best: tuple | None, T: np.ndarray, t: float, rivals: list, f
     clip = lambda x: round(float(np.interp(x, c, T) if x <= c[-1] else T[-1] + x - c[-1]), 3)        # من الوقت الحقيقي لوقت الفيديو
     near = min((float(np.hypot(*(turn(start)[:2] - np.array(o)))) for o in rivals), default=None)
     # نصدقه إذا بدأ من عند خصم، ووصل لمكانك أنت، ومعه نقاط كفاية
-    if near is None or near > 2.5 or turn(start)[1] > NET or start[2] < 0.15 or len(pts) < ENOUGH or me is not None and abs(turn(hit)[1] - me[1]) > 2.0:
+    if near is None or near > 2.5 or turn(start)[1] > NET or start[2] < 0.15 or len(pts) < (7 if hunted else ENOUGH) or me is not None and abs(turn(hit)[1] - me[1]) > 2.0:
         return no("path")
     cross = np.where(np.diff(np.sign(X[:, 1] - NET)))[0]
     top = int(X[: end + 1, 2].argmax())
@@ -324,7 +301,7 @@ def _read(cam: Cam, best: tuple | None, T: np.ndarray, t: float, rivals: list, f
         if n > 0 and not ((Y[:n, 1] > L) | (Y[:n, 0] < 0) | (Y[:n, 0] > W)).any():
             u, w = turn(Y[n]), (Y[n] - Y[n - 1]) / 0.02 * ([-1, -1, 1] if flip else 1)
             spread.append([clip(g[n]), *(round(float(e), 3) for e in (u[0], u[1], *w))])
-    return dict(v="ok", why="", spread=spread, t0=clip(s[0]), t=round(float(t), 3), have=round(k - float(s[0]), 2), start=r(start), hit=r(hit), sd=[round(float(v), 2) for v in sd[:3]], fit=round(rms, 2), seen=len(pts),
+    return dict(v="ok", why="", bounced=False, spread=spread, t0=clip(s[0]), t=round(float(t), 3), have=round(k - float(s[0]), 2), start=r(start), hit=r(hit), sd=[round(float(v), 2) for v in sd[:3]], fit=round(rms, 2), seen=len(pts),
                 apex=[clip(s[top]), *r(X[top])], net=r(X[cross[0]]) if len(cross) else None,
                 land=[clip(s[end]), *r(X[end])] if len(down) else None, wall=bool(len(glass)), path=[[clip(a), *r(b)] for a, b in zip(s[: end + 1: 2], X[: end + 1: 2])])
 

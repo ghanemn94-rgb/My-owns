@@ -184,11 +184,14 @@ def low_kind(p: Person, t: float, hand: str, net: str, from_net: float | None = 
     return E[0]["says"], E
 
 
-def name(p: Person, t: float, hand: str, net: str, side: float | None, clear: bool, high: bool = False, ball: dict | None = None, from_net: float | None = None, start: list[dict] | None = None) -> dict:
-    """start: أدلة الإرسال من المقطع كله (serve_near)، لأن p حول الضربة بس. {kind, sure, family, alts:[{kind, why}], signs, missing:[...], ask: هل نطلب تأكيد اللاعب}"""
+def name(p: Person, t: float, hand: str, net: str, side: float | None, clear: bool, high: bool = False, ball: dict | None = None, from_net: float | None = None, start: list[dict] | None = None, bounced: bool | None = None) -> dict:
+    """bounced: هل الكرة نزلت الأرض قبل الضربة، من مسارها (flight)، وهذا يحسم بين الفولي والأرضية. None: ما ندري. start: أدلة الإرسال من المقطع كله (serve_near)، لأن p حول الضربة بس. {kind, sure, family, alts:[{kind, why}], signs, missing:[...], ask: هل نطلب تأكيد اللاعب}"""
     if E := start or serve(p, t, hand, net):
         return dict(kind="serve", sure=False, family="start", alts=[dict(kind="ground", why="rally")], signs=E, missing=["rally"], ask=False)
     lv = level(p, t, hand)
+    if bounced is not None and (lv == "low" or lv != "low" and not (ball and ball["v"] == "hit") and high_return(p, t, hand, net)):
+        kind, E = "ground" if bounced else "volley", low_kind(p, t, hand, net, from_net)[1]
+        return dict(kind=kind, sure=True, family="low", alts=[], signs=[dict(key="bounced" if bounced else "in_air", says=kind, w=3.0, v=None)] + [e for e in E if e["says"] in ("", kind)], missing=["racket_path"], ask=False)
     if lv != "low" and not (ball and ball["v"] == "hit") and (E := high_return(p, t, hand, net)):
         return dict(kind="ground", sure=False, family="low", alts=[dict(kind="bandeja", why="height")], signs=E, missing=["bounce", "racket_path"], ask=True)
     if lv == "low":
