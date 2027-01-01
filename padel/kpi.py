@@ -13,6 +13,7 @@ import math
 
 import numpy as np
 
+from .clip.basic import CHECKS
 from .clip.measure import INDICATORS
 from .clip.tactics import BACK
 from .court import NET
@@ -24,9 +25,12 @@ LAST = 30           # آخر 30 ضربة لكل رقم، عشان يتغير م�
 MATCHES = 5         # الخريطة من آخر 5 مباريات
 
 BALANCE = ("moving_back", "one_leg", "off_balance", "no_recovery")
-PARTS = {"prep": tuple(k for k, d in INDICATORS.items() if d["phase"] == "prep"),
-         "contact": tuple(k for k, d in INDICATORS.items() if d["phase"] == "contact" and k not in BALANCE), "balance": BALANCE}
-STROKES = ("bandeja", "vibora", "smash", "volley")      # مع عقارب الساعة من فوق: البانديخا فوق والسماش تحت. الضربات اللي لها قواعد تقييم بس
+USES = {k: d["shots"] for k, d in INDICATORS.items()} | {k: s for k, (s, _) in CHECKS.items()}        # العلامة: لأي ضربة
+_part = {k: "balance" if k in BALANCE else d["phase"] for k, d in INDICATORS.items()} | {k: part for k, (_, part) in CHECKS.items()}
+PARTS = {p: tuple(k for k, x in _part.items() if x == p) for p in ("prep", "contact", "balance")}
+# مع عقارب الساعة من فوق. اللي نقيسها جنب بعض عشان يتصل الرسم، وبعدها اللي ما نقدر نقيسها
+STROKES = ("bandeja", "smash", "volley", "forehand", "backhand", "serve", "lob", "glass", "vibora")
+BLIND = ("lob", "glass")        # ما نتعرف عليها للحين: تحتاج مسار الكرة ونطتها على الأرض والزجاج
 AREAS = ("attack", "defence")
 
 
@@ -37,8 +41,10 @@ def rows(A: dict) -> list[dict]:
         kind, c, p = s.get("kind") or A["shot"], s.get("choice") or {}, s.get("place") or {}
         # الفولي ما نتأكد منه من الحركة لحالها، فنقبله إذا كان عند الشبكة
         near = any(e["key"] == "near_net" and e["says"] == "volley" for e in (s.get("who") or {}).get("signs", []))
-        sure, hit = s.get("sure", True) or kind == "volley" and near, s.get("touch") != "unknown"
-        out.append(dict(kind=kind if sure else "", ok=[k for k, x in s["checks"].items() if x["v"] == "ok"], bad=[k for k, x in s["checks"].items() if x["v"] == "issue"],
+        sure, hit, checks = s.get("sure", True) or kind == "volley" and near, s.get("touch") != "unknown", s["checks"]
+        if x := s.get("basic"):         # إرسال أو فورهاند أو باكهاند
+            kind, sure, checks = x["kind"], x["sure"], x["checks"]
+        out.append(dict(kind=kind if sure else "", ok=[k for k, x in checks.items() if x["v"] == "ok"], bad=[k for k, x in checks.items() if x["v"] == "issue"],
                         v=c["v"] if sure and hit and c.get("v") in ("same", "other", "risky") else None, at=p["hit"] if hit and p.get("v") == "ok" else None))      # depends: على الحد، فما نحسبها له ولا عليه
     return out
 
@@ -63,10 +69,8 @@ def strokes(S: list[dict]) -> dict:
     A = []
     for k in STROKES:
         mine = [s for s in S if s["kind"] == k]
-        if k == "vibora" and not mine:      # ما نعرفها لحالنا، فمحورها الفاضي يكسر الرسم بدون فايدة
-            continue
-        parts = [dict(key=p, **_quality(mine, keys, 1)) for p, keys in PARTS.items() if any(k in INDICATORS[x]["shots"] for x in keys)]
-        A.append(dict(key=k, **_quality(mine), parts=parts))
+        parts = [dict(key=p, **_quality(mine, keys, 1)) for p, keys in PARTS.items() if any(k in USES[x] for x in keys)]
+        A.append(dict(key=k, **_quality(mine), parts=parts, blind=k in BLIND, seen=len(mine)))
     K = [a for a in A if a["pct"] is not None]
     low = min(K, key=lambda a: a["pct"], default=None)
     return dict(axes=A, ready=len(K), low=low["key"] if low and len(K) >= 2 and low["pct"] < max(a["pct"] for a in K) else None)

@@ -24,15 +24,23 @@ def areas(*S):
     return {a["key"]: a for a in kpi.play(rows(*S), [])["areas"]}
 
 
-def test_strokes_chart_holds_strokes_only():
-    assert set(axes()) == {"bandeja", "smash", "volley"}
-    P = {p["key"]: p["end"] for p in kpi.shape(kpi.strokes(rows(shot("vibora"))))["points"]}
-    assert set(P) == {"bandeja", "smash", "volley", "vibora"}
-    assert P["bandeja"][1] < 200 and P["smash"][1] > 200 and P["bandeja"][0] == P["smash"][0] == 220
+def test_every_stroke_is_on_the_chart_and_nothing_else():
+    assert list(axes()) == ["bandeja", "smash", "volley", "forehand", "backhand", "serve", "lob", "glass", "vibora"]
+    assert {k for k, a in axes().items() if a["blind"]} == {"lob", "glass"} and all(a["pct"] is None for a in axes().values())
+
+
+def basic(kind, sure=True, **v):
+    return dict(shot("serve" if kind == "serve" else "ground"), sure=False, checks={}, basic=dict(kind=kind, sure=sure, checks={k: dict(v=x) for k, x in v.items()}))
+
+
+def test_serve_forehand_and_backhand_use_their_own_checks():
+    A = axes(*[basic("backhand", turn="ok", two_hands="issue", stay_up="unknown")] * 5, *[basic("serve", serve_ready="ok", stay_up="issue")] * 5, *[basic("forehand", sure=False, turn="ok", stay_up="ok")] * 5)
+    assert A["backhand"]["pct"] == 50 and A["backhand"]["worst"]["key"] == "two_hands" and A["serve"]["pct"] == 50
+    assert A["forehand"]["shots"] == 0          # ما تأكدنا إنها أرضية
 
 
 def test_every_check_belongs_to_one_part():
-    assert sorted(sum(kpi.PARTS.values(), ())) == sorted(kpi.INDICATORS)
+    assert sorted(sum(kpi.PARTS.values(), ())) == sorted([*kpi.INDICATORS, *kpi.CHECKS])
     assert [p["key"] for p in axes()["volley"]["parts"]] == ["prep"]        # ما عندنا علامات للباقي في الفولي
 
 
@@ -80,9 +88,9 @@ def test_only_latest_shots_count():
 
 
 def test_line_never_crosses_a_missing_axis():
-    S = [shot(k, ok=["no_free_hand", "not_side_on"]) for k in ("bandeja", "smash")] * 5
-    assert len(kpi.shape(kpi.strokes(rows(*S)))["edges"]) == 1
-    assert not kpi.shape(kpi.strokes(rows(*S, shot("vibora"))))["edges"]
+    good = lambda k: [shot(k, ok=["no_free_hand", "not_side_on"])] * 5
+    assert len(kpi.shape(kpi.strokes(rows(*good("bandeja"), *good("smash"))))["edges"]) == 1
+    assert not kpi.shape(kpi.strokes(rows(*good("bandeja"), *good("volley"))))["edges"]
 
 
 @pytest.fixture
@@ -114,3 +122,41 @@ def test_old_summaries_are_read_again_from_the_clip_file(ctx):
     db.update_match("local", m, status="done", summary=dict(kind="clip", shot="bandeja", net="up", hand="right", n=5, best="s1", checks={}, priorities=[], values={}, ai=False, cost=0, kpi=[dict(kind="bandeja", ok=[], bad=[], zone=None, v=None)]))
     t = c.get(f"/players/{pid}/dna").text
     assert 'class="dot"' in t and 'class="ht"' in t and "5 من 5 ضربات" in t
+
+
+def body(hand="right", up=-0.1, across=0.4, free=None, walk=0.0, lean=0.0, turn=0.0):
+    """جسم مرسوم من ورا، طوله 400. up: يد المضرب فوق الحوض، across: لجهة اليمين، free: بعد اليد الثانية عن يد المضرب، وكلها من طوله."""
+    import numpy as np
+    from padel.clip.follow import Person
+    from padel.tracks import I
+    t = np.arange(0, 4, 1 / 30)
+    K = np.ones((len(t), max(I.values()) + 1, 3)) * [500.0, 500.0, 1.0]
+    y = -walk * 400 * np.clip(t - 2, 0, 1)
+    wide = np.where(t < 1.0, 40, 40 * (1 - turn))
+    off = "left" if hand == "right" else "right"
+    w = np.c_[500 + across * 400 + 0 * t, 480 - up * 400 + y]
+    for n, x, h in (("nose", 0 * t, 300), ("left_shoulder", -wide, 350), ("right_shoulder", wide, 350), ("left_hip", -25 + 0 * t, 480), ("right_hip", 25 + 0 * t, 480), ("left_ankle", -30 + 0 * t, 680), ("right_ankle", 30 + 0 * t, 680)):
+        K[:, I[n], :2] = np.c_[500 + x + (lean * 130 if h < 400 else 0), h + y]
+    K[:, I[f"{hand}_wrist"], :2] = w
+    K[:, I[f"{off}_wrist"], :2] = w - [(free if free is not None else 0.1) * 400, 0]
+    return Person(t, K)
+
+
+def test_body_checks_for_serve_and_backhand():
+    from padel.clip import basic as B
+    from padel.tracks import I
+    s = lambda k, *e, **x: dict(t=2.0, kind=k, touch="heard", by="app", who=dict(signs=[dict(key=q, says=k) for q in e])) | x
+    look = lambda p, q, **k: B.look(p, q, k.get("hand", "right"), "up", True, True)
+    r = look(body(up=0.3, walk=0.5), s("serve", "stood_still", "went_in"))
+    assert r["sure"] and r["kind"] == "serve" and r["checks"]["serve_ready"]["v"] == "ok" and r["checks"]["serve_step"]["v"] == "unknown"      # عرفناه من تقدمك، فما نمدحك عليه
+    assert look(body(up=-0.1, walk=0.5), s("serve", by="you"))["checks"]["serve_step"]["v"] == "ok"
+    r = look(body(up=-0.3, walk=0.0), s("serve", by="you"))
+    assert r["checks"]["serve_ready"]["v"] == "issue" and r["checks"]["serve_step"]["v"] == "issue"
+    r = look(body(across=-0.4, free=0.05), s("ground", "deep", "backhand_side"))
+    assert r["kind"] == "backhand" and r["sure"] and r["checks"]["two_hands"]["v"] == "ok"
+    assert look(body(across=-0.4, free=0.5), s("ground", "backhand_side"))["checks"]["two_hands"]["v"] == "issue" and not look(body(across=-0.4), s("ground", "backhand_side"))["sure"]
+    assert look(body(hand="left", across=-0.4), s("ground", "deep"), hand="left")["kind"] == "forehand"
+    assert look(body(), s("ground", touch="unknown")) == {} and look(body(), s("smash")) == {}
+    p = body(across=-0.4)
+    p.kps[p.t < 1.8, I["right_wrist"], 0] = 660          # كانت يمين قبلها ربع ثانية: يمكن هذي نهاية الفورهاند
+    assert look(p, s("ground", "deep")) == {}

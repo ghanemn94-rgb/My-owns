@@ -14,7 +14,7 @@ from .. import audio, ingest, learn
 from ..court import NET, Court
 from ..players import RTM, Vision
 from ..storage import MatchFiles
-from . import ai, ball, camera, cause, claims, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
+from . import ai, ball, basic, camera, cause, claims, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
 from .advice import advise
 from .follow import BASE_FPS, FAST_FPS, Person, follow_all, merge, people, poses
 
@@ -158,6 +158,7 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
             for q in S[-1]["checks"].values():
                 if q["v"] != "unknown":
                     q |= dict(v="unknown", why="hit")
+        S[-1]["basic"] = basic.look(person, S[-1], hand, net, view["fixed"], high)
         S[-1]["read"] = read(video, size, person, hand, net, S[-1], scenes.span(cut["cuts"], c["t"], dur)[0])
         S[-1]["choice"] = tactics.reach(tactics.decide(S[-1]["kind"], S[-1]["sure"], S[-1]["place"], S[-1]["checks"]), S[-1]["read"]["options"], S[-1]["kind"])
     seen = float(np.isfinite(person.kps[:, 0, 0]).mean()) if len(person.t) else 0.0

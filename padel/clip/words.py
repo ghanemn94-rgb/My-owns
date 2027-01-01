@@ -58,6 +58,15 @@ CHECK = {
 # أجزاء كل ضربة، والهجوم والدفاع في صفحة الملف
 PART = {"prep": dict(ar="التجهيز", en="Preparation"), "contact": dict(ar="لحظة الضربة", en="Contact"), "balance": dict(ar="التوازن", en="Balance")}
 AREA_PLAY = {"attack": dict(ar=("الهجوم", "وأنت قدام أو بنص الملعب"), en=("Attack", "From the front or middle")), "defence": dict(ar=("الدفاع", "وأنت ورا في ملعبك"), en=("Defence", "From the back of your court"))}
+# كل الضربات في مخطط الجودة
+STROKE = {k: SHOT[k] for k in ("bandeja", "smash", "volley", "vibora", "serve")} | {"forehand": dict(ar="الفورهاند", en="Forehand"), "backhand": dict(ar="الباكهاند", en="Backhand"), "lob": dict(ar="اللوب", en="Lob"), "glass": dict(ar="الزجاج", en="Glass")}
+# علامات padel/clip/basic.py لما تكون ملاحظة
+BASIC = {
+    "serve_ready": dict(ar="المضرب كان نازل قبل الإرسال", en="Your racket hand stayed low before the serve"),
+    "serve_step": dict(ar="ما تقدمت على طول بعد الإرسال", en="You did not step in straight after the serve"), "turn": dict(ar="كتوفك بقت مواجهة للشبكة قبل الضربة", en="Your shoulders stayed facing the net before the shot"),
+    "two_hands": dict(ar="يدك الثانية ما كانت مع المضرب وأنت تجهز", en="Your free hand was not with the racket as you prepared"),
+    "stay_up": dict(ar="جسمك انحنى كثير بعد الضربة", en="Your body bent over after the shot"),
+}
 FACT = {"still_moving": dict(ar="جسمك كان للحين يتحرك قبل الضربة بأقل من ربع ثانية", en="your body was still moving less than a quarter of a second before contact")}
 AREA = {"technique": dict(ar="تنفيذ الضربة", en="Technique"), "position": dict(ar="التوازن والرجوع", en="Balance and recovery"), "decision": dict(ar="اختيار الضربة", en="Shot choice")}
 AREA_V = {"depends": dict(ar="على الحد بين خيارين", en="On the line between two options"), "risky": dict(ar="فيه خيار أهدى منها", en="There was a calmer option"), "fits": dict(ar="مناسبة لمكانك وتوازنك", en="It suited your place and balance"), "issue": dict(ar="فيها شيء تصلحه", en="Something to fix"), "clean": dict(ar="ما مسكنا غلط في اللي شفناه", en="No mistake caught in what we could see"), "unknown": dict(ar="ما نقدر نحكم", en="We cannot judge")}
