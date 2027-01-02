@@ -17,7 +17,7 @@ import numpy as np
 
 from . import audio, benchmark, config, ingest, metrics, quality, rallies, sensors, shots, view
 from .court import Court, fit
-from .players import RTM, Vision, Window, active_windows, coarse, find_me, smooth_me_no_court, stitch, track_window
+from .players import RTM, Vision, Window, active_windows, coarse, fetch, find_me, smooth_me_no_court, stitch, track_window
 from .quality import SURE_ME
 from .storage import MatchFiles
 from .tracks import Tracks
@@ -79,6 +79,15 @@ def _track_job(a: tuple) -> str:
     return out
 
 
+def _hands() -> int:
+    """كم عملية سوا: نواة لكل وحدة، وما نزيد عن وحدة لكل 2 جيجا ذاكرة عشان ما يضيق الجهاز."""
+    try:
+        ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+    except (ValueError, OSError):
+        ram = 8.0
+    return max(1, min(os.cpu_count() or 1, round(ram / 2)))
+
+
 def _run_jobs(fn, jobs: list, vision: Vision | None, tick: Callable[[float], None]) -> list:
     """كل نواة تاخذ قطعة. أسرع 1.8 مرة من نموذج واحد على كل الأنوية."""
     global _VIS
@@ -91,7 +100,8 @@ def _run_jobs(fn, jobs: list, vision: Vision | None, tick: Callable[[float], Non
             out[i] = fn(j)
             tick((i + 1) / len(jobs))
         return out
-    with ProcessPoolExecutor(min(len(jobs), max(1, os.cpu_count() or 1)), initializer=_init_worker,
+    fetch()
+    with ProcessPoolExecutor(min(len(jobs), _hands()), initializer=_init_worker,
                              mp_context=multiprocessing.get_context("spawn")) as ex:
         fs = {ex.submit(fn, j): i for i, j in enumerate(jobs)}
         try:

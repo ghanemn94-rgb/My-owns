@@ -257,3 +257,23 @@ def test_a_player_blocking_the_picture_is_not_a_moved_camera():
     assert moved.sum() == 1 and not nudged
     assert f(still + [(0.024, 0.29), (0.023, 0.3)])[1]              # انزاحت وبقت كذا
     assert f([(0.2, 0.3), (0.1, 0.1), (1.0, 0.0), (0.3, 0.25)] * 5)[0].mean() == 1      # تصوير باليد
+
+
+def test_models_are_fetched_once_and_a_broken_file_is_fetched_again(tmp_path, monkeypatch):
+    """أول تحليل على جهاز جديد طاح لأن كل العمليات تنزّل في نفس المجلد."""
+    from padel import pipeline, players
+    from rtmlib.tools import file as hub
+    good = players.fetch()[1]
+    asked = []
+
+    def fake(url, progress=True):
+        f = tmp_path / f"{url.split('/')[-1]}.onnx"
+        if not f.exists():
+            asked.append(url)
+            f.write_bytes(b"half" if len(asked) == 1 else open(good, "rb").read())
+        return str(f)
+
+    monkeypatch.setattr(hub, "download_checkpoint", fake)
+    players.fetch()
+    assert len(asked) == 3 and asked[0] == asked[1]
+    assert 1 <= pipeline._hands() <= (__import__("os").cpu_count() or 1)

@@ -64,6 +64,30 @@ class RTM:
         return np.asarray(out, float)
 
 
+def fetch(mode: str = "balanced") -> list[str]:
+    """ننزّل النموذجين مرة وحدة وبعملية وحدة قبل ما نوزع الشغل.
+
+    أول تحليل على جهاز جديد: كل نواة كانت تنزّل وتفك الضغط في نفس المجلد، فوحدة تمسح ملف الثانية والتحليل يطيح.
+    """
+    import onnxruntime as ort
+    from rtmlib import Body
+    from rtmlib.tools.file import download_checkpoint
+
+    out = []
+    for url in (Body.MODE[mode]["det"], Body.MODE["balanced"]["pose"]):
+        for again in (False, True):
+            f = Path(download_checkpoint(url, progress=False))
+            try:
+                ort.InferenceSession(str(f), providers=["CPUExecutionProvider"])
+                break
+            except Exception:       # ملف ناقص من تنزيل انقطع: نمسحه وننزّله مرة ثانية
+                if again:
+                    raise
+                f.unlink(missing_ok=True)
+        out.append(str(f))
+    return out
+
+
 def court_roi(court: Court | None, size: tuple[int, int]) -> tuple[int, int, int, int]:
     """نقص الصورة على الملعب عشان اللاعب البعيد يطلع أكبر للنموذج."""
     w, h = size
