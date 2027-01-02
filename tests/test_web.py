@@ -8,6 +8,7 @@ import shutil
 import time
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from markupsafe import escape
@@ -250,6 +251,24 @@ def test_wrong_court_is_questioned_before_we_start(ctx, tmp_path, monkeypatch):
     db.update_match("local", mid, status="done")
     assert send(court_points=again, court_ok=False, tap=dict(t=90, x=.4, y=.5)).status_code == 200       # نفس الملعب، بس حدد نفسه مرة ثانية
     assert len(db.match("local", mid)["setup"]["taps"]) == 2
+
+
+def test_lines_stay_in_place_when_the_near_line_leaves_the_picture(ctx, tmp_path):
+    """جوال بالطول على 0.5x: خط الإرسال القريب يطلع برا الصورة بكثير، وكنا نقرب طرفه فتنعوج كل الخطوط."""
+    from padel.court import Court, fit
+    from padel.findcourt import apart, cameras
+    c, db, *_ = ctx
+    mid = match(c, player(c))
+    f = MatchFiles("local", mid, tmp_path)
+    w, h = 1920, 3414
+    P = cameras(np.array([[1.7, 0.1, 5, 98, 0, 0, 0.7]]), (w, h))[0]
+    true = Court(np.linalg.inv(P[:, [0, 1, 3]]), 0.0, (w / 2, h / 2), w / 2)
+    f.write_json("view.json", dict(size=[w, h], duration=600, fixed=True, court=true.as_dict(), court_conf=0.6, court_v=2, notes=[], pick_time=10))
+    for setup in ({}, dict(court_points=dict(far_left=[5, 5], far_right=[9, 5], near_service_right=[9, 9], near_service_left=[1, 9]), no_court=True, court_ok=False, taps=[])):
+        db.update_match("local", mid, status="setup", setup=setup)
+        data = json.loads(re.search(r'id="data">(.*?)</script>', c.get(f"/m/{mid}/setup").text, re.S).group(1))
+        assert apart(fit(data["points"], (w, h)), true) < 0.02
+        assert all(0 <= x <= w and 0 <= y <= h for x, y in data["points"].values())
 
 
 def test_guide_renders():
