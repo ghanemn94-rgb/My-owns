@@ -20,6 +20,7 @@ from padel.learn import Learner
 from padel.library import coach as library
 from padel.profile import ClipContext, Profile
 from padel.storage import MatchFiles
+from padel.view import COURT_SURE, auto_conf
 
 from . import engine_pages, i18n, library_pages, whatif
 from .i18n import LANG, t
@@ -112,7 +113,8 @@ def add(app: FastAPI, k: Kit) -> None:
         if v and (m["status"] == "setup" or edit and m["status"] in ("done", "failed") and f.has("video.mp4")):
             su = m["setup"]
             data = dict(id=cid, size=v["size"], duration=v["duration"], fps=v["fps"], long=v["long"], tap=(su.get("taps") or [None])[-1], key=su.get("key"), max=run.MAX_S, min=run.MIN_S)
-            return page("clip_setup.html", m=m, p=p, v=v, data=data, W=W, tips=[camera.TIPS[c["key"]] for c in v["checks"] if not c["ok"]])
+            court = None if "court_by" not in v else "mine" if su.get("court_points") else "sure" if auto_conf(v) >= COURT_SURE else "ask"
+            return page("clip_setup.html", m=m, p=p, v=v, court=court, data=data, W=W, tips=[camera.TIPS[c["key"]] for c in v["checks"] if not c["ok"]])
         r = f.read_json("report.json")
         if m["status"] == "done" and r:
             r["shot_t"] = {s["id"]: s["t"] for s in r["shots"]}
@@ -143,7 +145,7 @@ def add(app: FastAPI, k: Kit) -> None:
             raise HTTPException(422, "اختر من ثانيتين إلى 60 ثانية.")
         if max(s.tap.t, s.key or 0) > v["duration"] + 0.1:
             raise HTTPException(422, "الوقت برا المقطع")
-        db.update_match(me(), cid, context=m["context"] | dict(shot=s.shot, net=s.net, lang=LANG.get()), setup=dict(taps=[s.tap.model_dump()], key=s.key, exact=s.key is not None, drop=[]))
+        db.update_match(me(), cid, context=m["context"] | dict(shot=s.shot, net=s.net, lang=LANG.get()), setup=dict(taps=[s.tap.model_dump()], key=s.key, exact=s.key is not None, drop=[]) | {x: m["setup"][x] for x in ("court_points", "court_bend") if x in m["setup"]})
         db.queue(me(), cid, "analyze")
         k.worker.wake()
         return {"next": f"/c/{cid}"}

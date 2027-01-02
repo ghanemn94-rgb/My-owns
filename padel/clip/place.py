@@ -11,6 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .. import config
 from ..court import NET, L, W, Court
 from ..findcourt import apart, suggest, suggest_bent, trust, trust_bent
 from ..ingest import sparse_frames
@@ -38,6 +39,10 @@ def find(im: np.ndarray) -> tuple[Court | None, float]:
 
     الثقة في محاولة وحدة تتغير كثير من صورة لصورة. اللي نصدقه: محاولات بتقويس مختلف تطلع كلها بنفس الملعب.
     """
+    if config.COURT_AI:
+        from .. import courtai
+        c, conf = courtai.find(im)
+        return (c if conf >= courtai.SURE else None), conf
     h, w = im.shape[:2]
     wrap = lambda c, k: Court(c.H, k, (w / 2, h / 2), w / 2)
     c, conf = suggest(im)
@@ -67,13 +72,17 @@ def _agree(C: list[tuple[Court, float, float]]) -> tuple[Court | None, float]:
     return (max(group, key=lambda c: c[1])[0], round(conf, 3)) if n[i] >= AGREE and conf >= SURE else (None, round(conf * n[i] / len(C), 3))
 
 
-def court_of(video: Path, a: float, b: float, n: int = 21) -> tuple[Court | None, float]:
-    """الملعب في المشهد من a إلى b. None إذا ما وثقنا."""
+def still(video: Path, a: float, b: float, n: int = 21) -> np.ndarray | None:
+    """الملعب بدون لاعبين."""
     ts = np.linspace(a + 0.03 * (b - a), b - 0.03 * (b - a), n).tolist()
     F = [f for _, f in sparse_frames(video, ts)]
-    if len(F) < 5:
-        return None, 0.0
-    return find(np.median(np.stack(F), 0).astype(np.uint8))
+    return np.median(np.stack(F), 0).astype(np.uint8) if len(F) >= 5 else None
+
+
+def court_of(video: Path, a: float, b: float, n: int = 21) -> tuple[Court | None, float]:
+    """الملعب في المشهد من a إلى b. None إذا ما وثقنا."""
+    bg = still(video, a, b, n)
+    return find(bg) if bg is not None else (None, 0.0)
 
 
 def _spots(court: Court, B: np.ndarray, far_side: bool) -> np.ndarray:

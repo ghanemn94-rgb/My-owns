@@ -70,7 +70,7 @@ def _project(P: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 class Lines:
     """خطوط فاتحة رفيعة في الصورة، وكم يبعد كل بكسل عن أقرب خط بنفس الاتجاه."""
 
-    either = False
+    either = named = False
     weight = np.array([1.0, 1.0, 1.2, 0.6, 0.8, 1.6, 0.35, 0.35, 0.35])     # وزن كل خط. البعيد رفيع وممكن ما يبان، فوزنه أقل من القريب
 
     def __init__(self, img: np.ndarray):
@@ -128,6 +128,8 @@ class Lines:
 
 def _edge(ln: Lines, k: np.ndarray) -> np.ndarray:
     """0 خط أبيض، 1 حد بين لونين، 2 أي واحد منهم لأن خط الإرسال البعيد باهت، 3 شريط أبيض أو أسود للشبكة."""
+    if ln.named:                # courtai.py: كل خط له خريطته
+        return k
     if not ln.either:
         return (k >= 6).astype(int)
     return np.array([0, 0, 3, 2, 2, 0, 1, 1, 1])[k]

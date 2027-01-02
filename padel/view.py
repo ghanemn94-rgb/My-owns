@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from . import config
 from .court import Court
 from .findcourt import WIDTH, apart, check, suggest
 from .ingest import Info, sparse_frames
@@ -70,11 +71,7 @@ def inspect(video: Path, info: Info, n: int = 24, bg_to: Path | None = None) -> 
     bg = np.median(np.stack([big(f) for _, f in fr[:: max(1, len(fr) // 15)]]), axis=0).astype(np.uint8) if fixed else big(fr[len(fr) // 2][1])
     if bg_to is not None:
         cv2.imwrite(str(bg_to), bg, [cv2.IMWRITE_JPEG_QUALITY, 93])
-    from .clip.place import find        # كاميرات النوادي عدستها واسعة، فنلقى التقويس مع الملعب
-    court, conf = find(bg)
-    if court is None:                   # اقتراح يعدله اللاعب، وما نقول إننا متأكدين منه
-        court, conf = suggest(bg)
-        conf = min(conf, COURT_SURE - 0.01)
+    court, conf, finder = propose(bg)
     if court is not None:
         court = Court(court.H @ np.diag([k, k, 1.0]), court.k1, (fr[0][1].shape[1] / 2, fr[0][1].shape[0] / 2), fr[0][1].shape[1] / 2)
     notes = []
@@ -89,7 +86,20 @@ def inspect(video: Path, info: Info, n: int = 24, bg_to: Path | None = None) -> 
     if not info.has_audio:
         notes.append("ما فيه صوت، والصوت يساعدنا نحدد وقت كل ضربة.")
     return dict(fixed=fixed, moved_pct=round(float(100 * moved.mean()), 1), nudged=nudged, brightness=round(bright, 1), sharpness=round(sharp, 1),
-                court=court.as_dict() if court else None, court_conf=round(conf, 2), court_v=2, notes=notes, size=[fr[0][1].shape[1], fr[0][1].shape[0]])
+                court=court.as_dict() if court else None, court_conf=round(conf, 2), court_v=2, court_by=finder, notes=notes, size=[fr[0][1].shape[1], fr[0][1].shape[0]])
+
+
+def propose(bg: np.ndarray) -> tuple[Court | None, float, str]:
+    """(الملعب، الثقة، مين لقاه). ثقة أقل من COURT_SURE: اقتراح يعدله اللاعب، وما نقول إننا متأكدين منه."""
+    if config.COURT_AI:
+        from . import courtai
+        return *courtai.find(bg), "ai"
+    from .clip.place import find        # كاميرات النوادي عدستها واسعة، فنلقى التقويس مع الملعب
+    court, conf = find(bg)
+    if court is None:
+        court, conf = suggest(bg)
+        conf = min(conf, COURT_SURE - 0.01)
+    return court, conf, "lines"
 
 
 def auto_conf(v: dict) -> float:

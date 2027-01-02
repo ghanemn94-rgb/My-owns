@@ -8,12 +8,14 @@ from datetime import date
 from pathlib import Path
 from typing import Callable
 
+import cv2
 import numpy as np
 
-from .. import audio, ingest, learn
-from ..court import NET, Court
+from .. import audio, config, ingest, learn
+from ..court import NET, Court, fit
 from ..players import RTM, Vision
 from ..storage import MatchFiles
+from ..view import propose
 from . import ai, ball, basic, camera, cause, claims, flight, kind, measure, moment, options, phases, place, scenes, show, steps, tactics
 from .advice import advise
 from .follow import BASE_FPS, FAST_FPS, Person, follow_all, merge, people, poses
@@ -48,6 +50,12 @@ def _look(files: MatchFiles, source_fps: float, tick: Tick) -> dict:
     got = ingest.probe(video)
     cut = scenes.look(video)
     v = camera.inspect(video, got, source_fps, cuts=cut["cuts"]) | cut | dict(size=[got.width, got.height], duration=round(got.duration, 2), fps=round(got.fps, 2), source_fps=round(source_fps, 1), long=got.duration > MAX_S + 0.5)
+    if config.COURT_AI and v["fixed"] and not cut["cuts"] and not v["long"]:       # إذا ما وثقنا في الخطوط، يقدر اللاعب يصححها قبل التحليل
+        bg = place.still(video, 0.0, got.duration)
+        if bg is not None:
+            cv2.imwrite(str(files.path("court.jpg")), bg, [cv2.IMWRITE_JPEG_QUALITY, 93])
+            c, conf, by = propose(bg)
+            v |= dict(court=c.as_dict() if c else None, court_conf=round(conf, 2), court_v=2, court_by=by)
     files.write_json("view.json", v)
     tick("جاهز للتأكيد", 1.0)
     return v
@@ -129,12 +137,15 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
     again = scenes.repeats(person, [c["t"] for c in hits], cut["still"], cut["cuts"], bool(alien))
     tick("نشوف مكانك في الملعب", 0.97)
     courts: dict[tuple, tuple] = {}
+    hand_court = fit({k: tuple(p) for k, p in setup["court_points"].items()}, size, setup.get("court_bend") or 0.0) if setup.get("court_points") else None      # صححها اللاعب بإصبعه
 
     def spot(t: float) -> dict:
         """مكانك ومكان الباقين قبل الضربة، إذا الكاميرا ثابتة وخطوط الملعب باينة."""
         if not view["fixed"]:
             return dict(v="unknown", why="camera")
         e = scenes.span(cut["cuts"], t, dur)
+        if hand_court and not cut["cuts"]:
+            courts.setdefault(e, (hand_court, 1.0))
         if e not in courts:
             courts[e] = place.court_of(video, *e) if len(courts) < 2 else (None, 0.0)
         c = courts[e][0]

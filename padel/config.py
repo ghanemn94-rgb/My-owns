@@ -30,6 +30,8 @@ MAIL = os.environ.get("PADEL_MAIL", "")
 MAIL_FROM = os.environ.get("PADEL_MAIL_FROM", "")
 TERMS = "2026-12-29"                                            # نسخة نص الموافقات. تتغير كل ما تغير النص
 
+COURT_AI = os.environ.get("PADEL_COURT_AI", "") == "1"         # خطوط الملعب من النموذج (padel/courtai.py). مطفي لين يوافق صاحب التطبيق
+
 PROXY_WIDTH = 1920
 PROXY_FPS = 30
 POSE_FPS = 15

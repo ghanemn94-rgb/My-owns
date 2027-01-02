@@ -168,6 +168,13 @@ CREATE TABLE IF NOT EXISTS learned_example (
   version INTEGER NOT NULL REFERENCES learned(id) ON DELETE CASCADE, owner_id TEXT NOT NULL, match_id TEXT NOT NULL REFERENCES match(id) ON DELETE CASCADE,
   shot_id TEXT NOT NULL, facts TEXT NOT NULL CHECK (json_valid(facts)), rule TEXT NOT NULL, truth TEXT NOT NULL, PRIMARY KEY (version, match_id, shot_id)
 );
+""", """
+CREATE TABLE IF NOT EXISTS court_fix (
+  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, match_id TEXT NOT NULL REFERENCES match(id) ON DELETE CASCADE, created_at REAL NOT NULL,
+  finder TEXT NOT NULL CHECK (finder IN ('ai','lines')), guess TEXT CHECK (guess IS NULL OR json_valid(guess)), conf REAL NOT NULL,
+  points TEXT NOT NULL CHECK (json_valid(points)), bend REAL NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, off_m REAL
+);
+CREATE INDEX IF NOT EXISTS court_fix_owner ON court_fix(owner_id, created_at);
 """]
 
 _JSON = {"profile", "context", "setup", "summary"}
@@ -278,6 +285,15 @@ class DB:
         with self._conn() as c:
             return [dict(r) for r in c.execute("SELECT * FROM correction WHERE owner_id=? AND match_id=? ORDER BY created_at", (owner, mid))]
 
+    def add_court_fix(self, owner: str, mid: str, finder: str, guess: dict | None, conf: float, points: dict, bend: float, size: tuple[int, int], off: float | None) -> None:
+        """اللاعب صحح خطوط الملعب: نحفظ اقتراحنا وتصحيحه. التدريب عليها يحتاج موافقة التدريب لحالها (consent)."""
+        with self._conn() as c:
+            c.execute("INSERT INTO court_fix VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (new_id(), owner, mid, time.time(), finder, json.dumps(guess) if guess else None, conf, json.dumps(points), bend, *size, off))
+
+    def court_fixes(self, owner: str) -> list[dict]:
+        with self._conn() as c:
+            return [dict(r) | dict(guess=json.loads(r["guess"]) if r["guess"] else None, points=json.loads(r["points"])) for r in c.execute("SELECT * FROM court_fix WHERE owner_id=? ORDER BY created_at", (owner,))]
+
     # الحسابات. نحفظ بصمة كلمة السر والجلسة، مو نفسها
     def add_user(self, email: str, pass_hash: str, lang: str) -> str | None:
         uid = new_id()
@@ -370,7 +386,7 @@ class DB:
         try:
             with self._conn() as c:
                 n = c.execute("UPDATE player SET owner_id=? WHERE owner_id=?", (new, old)).rowcount
-                for t in ("match", "correction", "usage_event", "training_log", "chat", "consent", "learned_example"):
+                for t in ("match", "correction", "usage_event", "training_log", "chat", "consent", "learned_example", "court_fix"):
                     c.execute(f"UPDATE {t} SET owner_id=? WHERE owner_id=?", (new, old))
         except sqlite3.Error:
             if moved:

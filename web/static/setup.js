@@ -12,7 +12,7 @@ const at = (e, box) => { const r = box.getBoundingClientRect(); return [(e.clien
 // اللقطة والضغط على نفسك
 time.max = Math.max(0, D.duration - 0.5); time.value = D.t;
 const showTime = () => { const t = Math.round(time.value); clock.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-const load = () => { const u = `/m/${D.id}/frame?t=${time.value}`; pick.querySelector('img').src = u; court.querySelector('img').src = u; };
+const load = () => { const u = `/m/${D.id}/frame?t=${time.value}`; if (!D.only) pick.querySelector('img').src = u; court.querySelector('img').src = u; };
 time.oninput = showTime;
 time.onchange = () => { tap = null; pick.querySelector('svg').replaceChildren(); ready(); load(); };
 pick.addEventListener('click', e => {
@@ -24,7 +24,7 @@ pick.addEventListener('click', e => {
   el('circle', { cx: x * W, cy: y * H, r: W * 0.028, fill: 'none', stroke: '#DDF23F', 'stroke-width': W / 300 }, s);
   ready();
 });
-const ready = () => { go.disabled = !(tap && (no.checked || ok.checked || s2.hidden)); if (enough) enough.disabled = go.disabled; };
+const ready = () => { go.disabled = !((tap || D.only) && (no.checked || ok.checked || s2.hidden)); if (enough) enough.disabled = go.disabled; };
 ok.onchange = ready;
 
 // الملعب: نحل المصفوفة من النقاط الأربع ونرسم الخطوط
@@ -91,14 +91,14 @@ names.forEach(k => {
   g.addEventListener('focus', () => hname.textContent = D.labels[k]);
   g.addEventListener('keydown', e => { const m = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key]; if (m) { P[k] = [P[k][0] + m[0], P[k][1] + m[1]]; draw(); moved(); e.preventDefault(); } });
 });
-no.checked = D.no_court;
+no.checked = D.no_court; if (D.auto) ok.checked = true;       // واثقين: ما عليه إلا يضغط على نفسه. وأي تعديل يرجّع سؤال التأكيد
 no.onchange = () => { court.style.opacity = no.checked ? .35 : 1; document.getElementById('okrow').hidden = no.checked; ready(); };
 if (D.again && (D.ok || D.no_court) && location.search.includes('t=')) s2.hidden = true;
 no.onchange(); draw(); showTime(); load();
 
 const send = async more => {
   go.disabled = true; if (enough) enough.disabled = true; err.textContent = '';
-  const r = await fetch(`/m/${D.id}/setup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ court_points: P, no_court: no.checked, court_ok: ok.checked, sure, more, tap: { ...tap, ask: D.ask } }) }).catch(() => null);
+  const r = await fetch(D.only ? `/c/${D.id}/court` : `/m/${D.id}/setup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ court_points: P, no_court: no.checked, court_ok: ok.checked, sure, more, tap: { ...tap, ask: D.ask } }) }).catch(() => null);
   const j = r && await r.json().catch(() => ({}));
   if (r?.ok) location.href = j.next;
   else { err.textContent = j?.error || T('ما وصل الطلب. جرب مرة ثانية.', 'The request did not go through. Try again.'); ready(); if (j?.doubt) { sure = true; go.textContent = T('كمّل بأرقام تقريبية', 'Continue with approximate numbers'); } }

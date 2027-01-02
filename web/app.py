@@ -41,6 +41,7 @@ from padel.profile import MATCH_QUESTIONS, PLAYER_QUESTIONS, MatchContext, Profi
 from padel.report import render
 from padel.shots import LABELS
 from padel.storage import MatchFiles
+from padel.findcourt import apart
 from padel.view import COURT_SURE, GRADES, MIN_MATCH_S, auto_conf, check_court, grade
 
 from . import accounts, auth, clip_pages, engine_pages, i18n, library_pages, voice_pages, md
@@ -51,6 +52,8 @@ HERE = Path(__file__).parent
 COOKIE = "padel"
 WHO: ContextVar[str] = ContextVar("who", default=config.DEFAULT_OWNER)      # صاحب الطلب: من جلسته، أو المالك الوحيد
 log = logging.getLogger("padel")
+DOUBT = ("الخطوط ما طابقت خطوط الملعب في الصورة. تأكد إن الخط البعيد على الأرض ورا الشبكة، مو على الشريط الأبيض فوقها. "
+         "عدّل النقاط، أو كمّل ونكتب أرقام التمركز تقريبية.")
 HANDLES = ["far_left", "far_right", "near_service_right", "near_service_left"]
 KIND_CHOICES = {k: v for k, v in LABELS.items() if k != "overhead"} | {"not_a_shot": "مو ضربة"}
 OUTCOMES = {"winner": {"us": "إحنا", "them": "هم", "unknown": "ما أدري"},
@@ -72,6 +75,13 @@ class Setup(BaseModel):
     sure: bool = False          # نبهناه إن الخطوط ما طابقت، واختار يكمل
     more: bool = False          # بيجاوب باقي الأسئلة قبل ما نعيد التحليل
     tap: Tap
+
+
+class CourtOnly(BaseModel):
+    court_points: dict[str, tuple[float, float]] = {}
+    no_court: bool = False
+    court_ok: bool = False
+    sure: bool = False
 
 
 class Fix(BaseModel):
@@ -556,6 +566,15 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         v = f.read_json("view.json")
         if not v:
             return RedirectResponse(f"/m/{mid}", 303)
+        data, state, known = court_data(m, v, t)
+        w, h = v["size"]
+        g = grade(v["duration"], v["fixed"], known, (w, h)) if known or not v["fixed"] or v["duration"] < MIN_MATCH_S else None
+        left = open_asks(m, f.read_json("report.json")) if t is not None else []
+        data |= dict(ask=t if any(a["t"] == t for a in left) else None)
+        return page("setup.html", m=m, v=v, data=data, state=state, grade=g, left=len(left) if data["ask"] is not None else 0)
+
+    def court_data(m: dict, v: dict, t: float | None = None) -> tuple[dict, str, Court | None]:
+        """كل اللي تحتاجه صفحة الخطوط: (بياناتها، حالة الاقتراح، الملعب إذا عرفناه)."""
         w, h = v["size"]
         old, auto, conf = m["setup"].get("court_points") or {}, Court.from_dict(v["court"]) if v["court"] else None, auto_conf(v)
         if old:
@@ -569,13 +588,50 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         out = max([0.0] + [max(-p[0], p[0] - w) / w for p in pts.values()])
         pad = round(min(max(0.05, out + 0.04), 0.3), 3)
         pts = {k: [min(max(p[0], (0.01 - pad) * w), (0.99 + pad) * w), min(max(p[1], 0.01 * h), 0.99 * h)] for k, p in pts.items()}
-        data = dict(id=mid, size=[w, h], duration=v["duration"], t=t if t is not None else v["pick_time"], points=pts, labels=i18n.lang.deep(POINT_LABELS), model=POINTS, lines=LINES, edges=EDGES,
-                    pad=pad, bend=bend, ok=bool(m["setup"].get("court_ok")), fixed=v["fixed"], again=bool(m["setup"]), no_court=bool(m["setup"].get("no_court")) or not v["fixed"])
+        data = dict(id=m["id"], size=[w, h], duration=v["duration"], t=t if t is not None else v.get("pick_time", v["duration"] / 2), points=pts, labels=i18n.lang.deep(POINT_LABELS), model=POINTS, lines=LINES, edges=EDGES,
+                    pad=pad, bend=bend, ok=bool(m["setup"].get("court_ok")), fixed=v["fixed"], auto=state == "sure" and v.get("court_by") == "ai", again=bool(m["setup"]), no_court=bool(m["setup"].get("no_court")) or not v["fixed"])
         known = fit(old, (w, h), bend) if len(old) >= 4 else auto if state == "sure" else None
-        g = grade(v["duration"], v["fixed"], known, (w, h)) if known or not v["fixed"] or v["duration"] < MIN_MATCH_S else None
-        left = open_asks(m, f.read_json("report.json")) if t is not None else []
-        data |= dict(ask=t if any(a["t"] == t for a in left) else None)
-        return page("setup.html", m=m, v=v, data=data, state=state, grade=g, left=len(left) if data["ask"] is not None else 0)
+        return data, state, known
+
+    def keep_fix(mid: str, v: dict, court: Court, pts: dict, bend: float) -> None:
+        """نحفظ تصحيح الخطوط عشان نحسّن النموذج. إذا وافق على اقتراحنا الواثق كما هو، ما فيه تصحيح."""
+        auto = Court.from_dict(v["court"]) if v.get("court") else None
+        off = round(apart(court, auto), 3) if auto else None
+        if auto and auto_conf(v) >= COURT_SURE and off < 0.1:
+            return
+        db.add_court_fix(me(), mid, "ai" if v.get("court_by") == "ai" else "lines", v.get("court"), float(v.get("court_conf") or 0), pts, bend, tuple(v["size"]), off)
+
+    @app.get("/c/{cid}/court")
+    def clip_court(cid: str):
+        m, f = need(cid)
+        v = f.read_json("view.json")
+        if m["context"].get("kind") != "clip" or not v or "court_by" not in v or not f.has("video.mp4"):
+            return RedirectResponse(f"/c/{cid}", 303)
+        data, state, _ = court_data(m, v)
+        return page("setup.html", m=m, v=v | dict(notes=[]), data=data | dict(only=True, auto=False, ask=None), state=state, grade=None, left=0)
+
+    @app.post("/c/{cid}/court")
+    def clip_court_save(cid: str, s: CourtOnly):
+        m, f = need(cid)
+        v = f.read_json("view.json")
+        if m["context"].get("kind") != "clip" or m["status"] not in ("setup", "done", "failed") or not v or "court_by" not in v:
+            raise HTTPException(409, "المقطع مو جاهز لهالخطوة")
+        su = {k: x for k, x in m["setup"].items() if k not in ("court_points", "court_bend")}
+        if not s.no_court:
+            pts, bend = {k: list(p) for k, p in s.court_points.items()}, float((v.get("court") or {}).get("k1") or 0.0)
+            try:
+                court = fit(s.court_points, tuple(v["size"]), bend)
+            except ValueError as e:
+                raise HTTPException(422, str(e))
+            if not s.court_ok:
+                raise HTTPException(422, "قارن الخطوط بخطوط الملعب، وعلّم إنك تأكدت.")
+            conf = check_court(f.path("court.jpg"), court, v)
+            if conf is not None and conf < COURT_SURE and not s.sure:
+                return JSONResponse(dict(doubt=True, error=i18n.t(DOUBT)), 422)
+            keep_fix(cid, v, court, pts, bend)
+            su |= dict(court_points=pts, court_bend=bend)
+        db.update_match(me(), cid, setup=su)
+        return {"next": f"/c/{cid}?edit=1"}
 
     @app.post("/m/{mid}/setup")
     def setup_save(mid: str, s: Setup):
@@ -600,8 +656,9 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             if conf is None:
                 conf = check_court(f.path("court.jpg"), court, v)
             if not same and conf is not None and conf < COURT_SURE and not s.sure:
-                return JSONResponse(dict(doubt=True, error=i18n.t("الخطوط ما طابقت خطوط الملعب في الصورة. تأكد إن الخط البعيد على الأرض ورا الشبكة، مو على الشريط الأبيض فوقها. "
-                                         "عدّل النقاط، أو كمّل ونكتب أرقام التمركز تقريبية.")), 422)
+                return JSONResponse(dict(doubt=True, error=i18n.t(DOUBT)), 422)
+            if not same:
+                keep_fix(mid, v, court, pts, bend)
         taps = [t for t in (was.get("taps") or []) if abs(t["t"] - s.tap.t) > 1.0] + [s.tap.model_dump()]
         db.update_match(me(), mid, setup=dict(court_points=pts, court_bend=bend, no_court=s.no_court, court_ok=not s.no_court, court_conf=conf, taps=taps))
         if not same:
