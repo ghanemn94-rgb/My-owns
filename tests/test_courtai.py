@@ -81,3 +81,16 @@ def test_clip_lines_are_fixed_by_finger_and_kept(ctx, raw, monkeypatch, conf):
 
 def test_switch_is_off_until_it_is_approved():
     assert config.COURT_AI is False
+
+
+def test_a_wall_behind_a_walkway_is_not_ours():
+    """لون الأرضية لازم يوصل للجدار. ممر برتقالي قدامه يعني جدار الملعب اللي ورا."""
+    good = dict(near=1.0, mid_near=1.0, net=1.0, far=1.0, left=0.9, right=0.9, wall=1.0, foot=1.0, net_up=0.0, err=0.03, foot_map=0.3)
+    assert courtai.trust({**good, "carpet": 8.0}) >= courtai.SURE
+    assert courtai.trust({**good, "carpet": 60.0}) < courtai.SURE
+
+
+def test_net_foot_off_in_the_picture_is_not_sure():
+    """الأرقام من مباراة حقيقية طلع فيها الملعب غلط وقال إنه متأكد."""
+    wrong = dict(near=1.0, mid_near=0.984, net=0.656, far=1.0, left=0.732, right=0.707, wall=1.0, foot=0.188, net_up=0.076, err=0.071, foot_map=0.875)
+    assert courtai.trust(wrong) < 0.4

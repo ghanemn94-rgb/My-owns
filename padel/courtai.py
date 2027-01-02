@@ -21,7 +21,7 @@ SIDE = 512                  # أطول ضلع يشوفه النموذج
 CELL = 2                    # كل خانة في الخريطة = بكسلين من صورة النموذج
 NAMES = ("near", "mid_near", "net", "mid_far", "far", "left", "right", "wall", "floor", "foot")
 OF = np.array([0, 1, 2, 3, 4, -1, 5, 6, 7, 8])         # رقم الخط في _model إلى خريطته
-SIDE_INFO = ("err", "open", "net_up", "foot_map")        # معلومات عن القياس، مو نسبة خط
+SIDE_INFO = ("err", "open", "net_up", "foot_map", "foot_seen", "carpet")        # معلومات عن القياس، مو نسبة خط
 SURE = 0.55                 # أقل من كذا نطلب من اللاعب يصحح بإصبعه
 
 
@@ -242,6 +242,9 @@ def _sharpen(img: np.ndarray, q: np.ndarray, size: tuple[int, int], first: int =
         m = (kind == i) & ok
         if name and name != "mid_far":
             sup[name] = float((seen & (np.abs(r) < np.maximum(1.5 * px, 1.6 * wide)))[m].mean()) if m.sum() >= 12 else None
+    m = (kind == 9) & ok
+    sup["foot_seen"] = float(seen[m].mean()) if m.sum() >= 12 else None
+    sup["carpet"] = _carpet(im, court, s)
     # الخطوط كلها بنفس الدهان: خط قريب أبهت بكثير من خط النص يعني لحام سجاد مو خط
     a, b = (np.median(high[seen & (kind == i)]) if (seen & (kind == i)).sum() > 8 else 0.0 for i in (0, 1))
     if sup.get("near") is not None and b > 0:
@@ -356,6 +359,21 @@ def _settle(img: np.ndarray, sn: Seen, q: np.ndarray, c: np.ndarray, first: Cour
     return best, first or C[at[0]]
 
 
+def _carpet(im: np.ndarray, c: Court, s: float) -> float | None:
+    """فرق لون الأرضية قدام الجدار البعيد عن لونها عند الشبكة من جهتنا، بوحدات Lab بدون الإضاءة. كبير: بينهم ممر، يعني هذا جدار ملعب ثاني."""
+    lab = cv2.cvtColor(np.clip(im, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)[..., 1:]
+
+    def tone(y0, y1):
+        g = np.stack(np.meshgrid(np.linspace(1, W - 1, 24), np.linspace(y0, y1, 8)), 2).reshape(-1, 2)
+        u = np.rint(c.to_px(g) * s)
+        u = u[np.isfinite(u).all(1)]
+        u = u[((u >= 0) & (u < [im.shape[1], im.shape[0]])).all(1)].astype(int)
+        return lab[u[:, 1], u[:, 0]] if len(u) >= 40 else None
+
+    a, b = tone(0.25, 1.5), tone(NET + 1.5, NET + 6)
+    return None if a is None or b is None else float(np.linalg.norm(np.median(a, 0) - np.median(b, 0)))
+
+
 def _foot_gap(sn: Seen, c: Court, size: tuple[int, int]) -> float | None:
     """كم خانة بين أسفل الشبكة عندنا وبين مكانه عند النموذج. نحتاجه لما الحافة ما تنقاس في الصورة."""
     if not sn.has[8]:
@@ -386,10 +404,11 @@ def trust(s: dict) -> float:
     a = ramp(float(np.mean(rest)), 0.55, 0.85) * ramp(s["net"], 0.4, 0.8) * ramp(max(far, wall), 0.4, 0.8) * ramp(0.5 - s["err"], 0.0, 0.3)
     lines = min([s[k] for k in ("near", "mid_near") if s.get(k) is not None] or [0.0])      # خط لازم يبان وما لقيناه أبد: الملعب مو هنا
     a *= ramp(0.12 - s.get("net_up", 0.0), 0.0, 0.06)         # ما طابق إلا بشبكة أعلى من أي شبكة حقيقية: غالبًا الملعب مزحلق
-    # أسفل الشبكة: يا نقيسه في الصورة، يا على الأقل يطابق اللي شافه النموذج. ما شفناه أبد: لازم كل شي ثاني يكون مضبوط
+    # أسفل الشبكة: يا نقيسه في الصورة، يا على الأقل يطابق اللي شافه النموذج (بثقة أقل، لأن خريطته خشنة). ما شفناه أبد: لازم كل شي ثاني يكون مضبوط
     gap = s.get("foot_map")
-    seen = [ramp(s["foot"], 0.15, 0.5)] * (s.get("foot") is not None) + [ramp(-gap, -2.2, -0.9)] * (gap is not None)
+    seen = [ramp(s["foot"], 0.15, 0.5)] * (s.get("foot") is not None) + [0.7 * ramp(-gap, -2.2, -0.9)] * (gap is not None)
     a *= max(seen) if seen else 0.6
+    a *= ramp(-(s.get("carpet") or 0.0), -35, -22)            # أرضية الملعب لازم توصل لجداره. ممر بلون ثاني يعني جدار الملعب اللي وراه
     side = [s[k] for k in ("left", "right") if s.get(k) is not None]
     a *= ramp(float(np.mean(side)), 0.4, 0.65) if side else 0.5         # الخطوط الجانبية هي اللي تثبت المسافة في الكاميرا المنخفضة
     return round(a * ramp(lines, 0.1, 0.45) * ramp(s["wall"] if s.get("wall") is not None else 1.0, 0.1, 0.45) * (0.7 + 0.3 * ramp(far, 0.3, 0.8)), 3)

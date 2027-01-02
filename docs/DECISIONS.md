@@ -50,7 +50,7 @@ Pieces of 1 MB, four at a time, any order; 20 s of silence ends a piece and it i
 - CourtSense (`courtsense/calibrate`, MIT) was read as a reference for the idea of fitting a court model. None of its code or weights is used.
 - The model only says which pixel belongs to which line. A real camera and lens are then fitted to a 10 x 20 m court, and each line is measured on the picture itself. Confidence comes from that measurement, not from the model.
 - Nets: the tape may be white or dark, and up to 12 cm off the official height. A court that only fits with a higher net is refused.
-- After the first blind match failed: the bottom of the net is a tenth map. Its height off the floor (0 to 8 cm) is solved, not assumed. Low support on the side lines, or a net foot away from where the model saw it, lowers confidence. A sure answer is repeated on a slightly smaller picture and has to agree.
+- After the first blind match failed: the bottom of the net is a tenth map. Its height off the floor (0 to 8 cm) is solved, not assumed. Low support on the side lines, or a net foot away from where the model saw it, lowers confidence. The far wall has to be reached by our own floor colour; a walkway in another colour means it is the next court's wall. A sure answer is repeated on a slightly smaller picture and has to agree.
 - Under 0.55 confidence the player is asked to correct the points. Every correction is kept in `court_fix` with the old guess, for later training with separate consent.
 - Off by default (`PADEL_COURT_AI=1`).
 - Positions behind the walls mean the side was not measured. Those numbers are left out with a reason instead of being shown as approximate.
