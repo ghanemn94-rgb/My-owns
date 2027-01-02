@@ -46,14 +46,14 @@ def net():
     for n, s in zip(WIDTHS[-2::-1], skip[-2::-1]):
         x = K.UpSampling2D(2, interpolation="nearest")(conv(x, n, k=1))
         x = conv(K.Add()([x, s]), n)
-    return keras.Model(i, K.Conv2D(9, 1)(x))
+    return keras.Model(i, K.Conv2D(10, 1)(x))
 
 
 def prepare(f: Path) -> None:
     """خرائط الخطوط نحسبها مرة وحدة ونحفظها مضغوطة."""
     import court_draw as d
     cv2.setNumThreads(1)
-    c = f.with_suffix(".lab.npy")
+    c = f.with_suffix(".lab10.npy")
     if not c.exists():
         size = d.SIZE[::-1] if "tall" in f.name else d.SIZE
         np.save(c, np.packbits(np.stack([d.truth(q, size) for q in np.load(f, allow_pickle=True)["q"]]) > 96, axis=2))
@@ -61,7 +61,7 @@ def prepare(f: Path) -> None:
 
 @functools.lru_cache(200)
 def load(f: Path):
-    return list(np.load(f, allow_pickle=True)["x"]), np.load(f.with_suffix(".lab.npy"), mmap_mode="r")
+    return list(np.load(f, allow_pickle=True)["x"]), np.load(f.with_suffix(".lab10.npy"), mmap_mode="r")
 
 
 def images(X: list, i) -> np.ndarray:
@@ -73,7 +73,7 @@ def loss(y, p):
     y = tf.cast(y, tf.float32)
     b = tf.nn.sigmoid_cross_entropy_with_logits(y, p)
     s = tf.sigmoid(p)
-    w = tf.constant([6.0] * 8 + [1.0])
+    w = tf.constant([6.0] * 8 + [1.0, 6.0])
     ce = tf.reduce_mean(b * (1 + (w - 1) * y) * tf.abs(y - s) ** 1.0) * 4
     i, u = tf.reduce_sum(y * s, (1, 2)), tf.reduce_sum(y + s, (1, 2))
     seen = tf.cast(tf.reduce_sum(y, (1, 2)) > 5, tf.float32)
@@ -92,6 +92,16 @@ def train(data: Path, to: Path, minutes: float) -> None:
     opt.build(m.trainable_variables)
     ck = tf.train.Checkpoint(m=m, opt=opt, step=step)
     man = tf.train.CheckpointManager(ck, str(to / "ck"), 2)
+    if man.latest_checkpoint is None and (to / "from.npz").exists():        # نكمل من نموذج خرائطه أقل
+        old, new = np.load(to / "from.npz"), []
+        for i, v in enumerate(m.get_weights()):
+            o = old[f"w{i}"]
+            if o.shape != v.shape:
+                v[..., : o.shape[-1]] = o
+                o = v
+            new.append(o)
+        m.set_weights(new)
+        step.assign(int(old["step"]))
     ck.restore(man.latest_checkpoint)
     total = int((to / "total.txt").read_text()) if (to / "total.txt").exists() else 9000
     g = np.random.default_rng(int(step.numpy()) + 1)
@@ -108,8 +118,8 @@ def train(data: Path, to: Path, minutes: float) -> None:
         list(ex.map(prepare, files))
     held, files = [f for f in files if "wide" in f.name][-HELD:], files
     files = [f for f in files if f not in held]
-    # الرسومات الأحدث (30000 وفوق) فيها لحام الأرضية وأسفل الشبكة، فنعطيها وزن أكبر
-    p = np.array([5.0 if f.stem.split("_")[1] >= "0030000" else 1.0 for f in files])
+    # الرسومات الأصعب وزنها أكبر: 30000 لحام الأرضية وأسفل الشبكة، و50000 الجوال المنخفض
+    p = np.array([5.0 if (n := f.stem.split("_")[1]) >= "0050000" else 3.0 if n >= "0030000" else 1.0 for f in files])
     p /= p.sum()
     L, t0, n0, B = [], time.time(), int(step.numpy()), 12
     saved = time.time()
@@ -121,7 +131,7 @@ def train(data: Path, to: Path, minutes: float) -> None:
             x, y = images(X, i), None
             y = unpack(Y[i], x.shape[2] // 2)
             flip = g.random(B) < 0.5
-            x[flip], y[flip] = x[flip, :, ::-1], y[flip, :, ::-1][..., [0, 1, 2, 3, 4, 6, 5, 7, 8]]
+            x[flip], y[flip] = x[flip, :, ::-1], y[flip, :, ::-1][..., [0, 1, 2, 3, 4, 6, 5, 7, 8, 9]]
             s = int(step.numpy())
             opt.learning_rate.assign(2e-3 * min(1, (s + 1) / 300) * (0.5 + 0.5 * np.cos(np.pi * min(1, s / total))) + 2e-5)
             L.append(float(go(tf.constant(x), tf.constant(y))))
@@ -181,7 +191,7 @@ def export(to: Path, out: Path) -> None:
         else:
             raise ValueError(kind)
     N += [helper.make_node("Sigmoid", [o], ["lines"])]
-    G = helper.make_graph(N, "court_lines", [helper.make_tensor_value_info("image", TensorProto.UINT8, [None, None, None, 3])], [helper.make_tensor_value_info("lines", TensorProto.FLOAT, [None, 9, None, None])], I)
+    G = helper.make_graph(N, "court_lines", [helper.make_tensor_value_info("image", TensorProto.UINT8, [None, None, None, 3])], [helper.make_tensor_value_info("lines", TensorProto.FLOAT, [None, 10, None, None])], I)
     M = helper.make_model(G, opset_imports=[helper.make_opsetid("", 17)], ir_version=9)
     M.metadata_props.add(key="about", value="Grow padel court lines. Trained from scratch on computer-drawn courts only.")
     onnx.checker.check_model(M)

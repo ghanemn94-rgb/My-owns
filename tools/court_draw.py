@@ -1,7 +1,7 @@
 """يرسم ملاعب بادل متنوعة لتدريب نموذج الخطوط. كل شيء مرسوم بالكود: ما فيه ولا صورة لأحد.
 
 كل صورة معها خريطة الخطوط الصحيحة بالضبط، لأننا نعرف الكاميرا اللي رسمنا منها.
-  python tools/court_draw.py <مجلد> <عدد> [بداية]        # يكتب قطع npz. من 20000 وفوق كلها بالطول، ومن 30000 فيها حديد الجدار القريب
+  python tools/court_draw.py <مجلد> <عدد> [بداية]        # يكتب قطع npz. من 20000 وفوق كلها بالطول، ومن 30000 فيها حديد الجدار القريب، ومن 50000 جوال منخفض
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from padel.findcourt import bend, cameras, tape
 SIZE = (768, 432)           # نرسم أكبر ثم نصغر
 IN, OUT = (512, 288), (256, 144)
 FAR, NEAR = NET - SERVICE, NET + SERVICE
-KINDS = ("near", "mid_near", "net", "mid_far", "far", "left", "right", "wall", "floor")
+KINDS = ("near", "mid_near", "net", "mid_far", "far", "left", "right", "wall", "floor", "foot")
 
 
 def line3d(a, b, n=40):
@@ -89,6 +89,18 @@ def wire(im, cam, A, col, t=1, a=1.0, mask=None):
 
 def cloud(g, shape, cells, lo=-1.0, hi=1.0):
     return cv2.resize(g.uniform(lo, hi, (max(2, cells * shape[0] // shape[1]), cells)).astype(np.float32), (shape[1], shape[0]), interpolation=cv2.INTER_CUBIC)
+
+
+def low_phone(g, size) -> np.ndarray:
+    """جوال لاصق في الزجاج بالطول أو بالعرض، مستوي تقريبًا وعدسته واسعة. شريط الشبكة يغطي الجهة البعيدة، وأصعب وضع عندنا."""
+    while True:
+        hh, back, fov = g.uniform(1.0, 2.3), g.uniform(-0.2, 0.7), g.uniform(68, 112)
+        q = np.array([hh, back, g.normal(5, 0.9), fov, g.normal(1.5, 4), g.normal(0, 5), g.normal(0, 1.2), 0.0 if g.random() < 0.6 else g.uniform(0, 0.35)])
+        cam = Cam(q, size)
+        X = np.array([[5, FAR, 0], [5, NET, 0.9], [5, NEAR, 0], [0.3, 0, 0], [W - 0.3, 0, 0], [1.5, NET, 0], [W - 1.5, NET, 0]])
+        u = cam.px(X) / size
+        if (cam.depth(X) > 0.3).all() and ((u > 0.02) & (u < 0.98)).all():
+            return q
 
 
 def camera(g, size) -> np.ndarray:
@@ -195,7 +207,8 @@ def person(im, cam, g, x, y, hsv, a):
 def scene(seed: int, size=SIZE) -> tuple[np.ndarray, np.ndarray]:
     """(الصورة، وصف الكاميرا)"""
     g = np.random.default_rng(seed)
-    q = camera(g, size)
+    low = seed >= 50000
+    q = low_phone(g, size) if low else camera(g, size)
     cam, (w, h) = Cam(q, size), size
     f, outc, hsv = colours(g)
     im = backdrop(g, size, hsv)
@@ -212,10 +225,15 @@ def scene(seed: int, size=SIZE) -> tuple[np.ndarray, np.ndarray]:
             d, e = s * g.uniform(11, 15), g.choice([0, 0, g.uniform(-4, 4)])
             grounds(im, cam, g, f * g.uniform(0.8, 1.1), lines, lc * 0.95, lw, lambda X: X + [d, e, 0])
             fill(im, cam, [(d, NET + e, 0.9), (d + W, NET + e, 0.9), (d + W, NET + e, 0.84), (d, NET + e, 0.84)], lc * 0.9)
-    if yes(0.45):
-        e = -g.uniform(21, 26)
+    if yes(0.85 if low else 0.45):
+        e = -g.uniform(20.3, 23) if low else -g.uniform(21, 26)
         grounds(im, cam, g, f * g.uniform(0.8, 1.1), lines, lc * 0.95, lw, lambda X: X + [0, e, 0])
         fill(im, cam, [(0, NET + e, 0.9), (W, NET + e, 0.9), (W, NET + e, 0.84), (0, NET + e, 0.84)], lc * 0.9)
+        if low:                                 # جداره القريب: قاعدته خط واضح يشبه أسفل جدارنا
+            b, c = L + e, hsv(0, 0, g.uniform(5, 110))
+            fill(im, cam, [(0, b, 0), (W, b, 0), (W, b, z := g.uniform(0.04, 0.2)), (0, b, z)], c, g.uniform(0.5, 1))
+            for x in np.arange(0, W + 0.1, 2):
+                fill(im, cam, [(x - 0.04, b, 0), (x + 0.04, b, 0), (x + 0.04, b, 4), (x - 0.04, b, 4)], c)
     if seed >= 30000 and yes(0.5):              # فواصل السجاد: خطوط باهتة ما هي خطوط ملعب
         for _ in range(g.integers(1, 5)):
             y, x, c = g.uniform(0, L), g.uniform(0, W), f + g.choice([-1, 1]) * g.uniform(6, 45)
@@ -225,7 +243,7 @@ def scene(seed: int, size=SIZE) -> tuple[np.ndarray, np.ndarray]:
 
     # الجدران: زجاج يعكس، أو جدار مصمت، أو ستارة. والسياج فوقه وفي الجوانب
     steel = hsv(g.uniform(90, 130), g.uniform(0, 200), g.uniform(5, 130)) if yes(0.85) else hsv(0, 0, g.uniform(150, 250))
-    kind = g.choice(["glass", "wall", "cloth"], p=[0.68, 0.17, 0.15])
+    kind = g.choice(["glass", "wall", "cloth"], p=[0.85, 0.1, 0.05] if low else [0.68, 0.17, 0.15])
     G = [dict(X=[(0, 0, 0), (W, 0, 0), (W, 0, 3), (0, 0, 3)], f=lambda X: X * [1, -1, 1])]
     for x in (0, W):
         for y0, y1, z in ((0, 2, 3), (2, 4, 2), (L - 2, L, 3), (L - 4, L - 2, 2)):
@@ -291,7 +309,7 @@ def scene(seed: int, size=SIZE) -> tuple[np.ndarray, np.ndarray]:
             fill(im, cam, [(0, NET, 0), (W, NET, 0), *sag(0)[::-1]], hsv(0, 0, g.uniform(0, 70)), g.uniform(0.08, 0.6))
             if yes(0.6):
                 wire(im, cam, [[(x, NET, 0), (x, NET, 0.86)] for x in np.arange(0, W, 0.12)] + [line3d((0, NET, z), (W, NET, z), 10) for z in np.arange(0.05, 0.85, 0.1)], hsv(0, 0, g.uniform(0, 70)), 1, g.uniform(0.1, 0.6))
-            tc = lc * g.uniform(0.85, 1.0) if yes(0.8) else hsv(g.uniform(0, 180), g.uniform(0, 220), g.uniform(5, 120))
+            tc = lc * g.uniform(0.85, 1.0) if yes(0.9 if low else 0.8) else hsv(g.uniform(0, 180), g.uniform(0, 220), g.uniform(5, 120))
             tw = g.uniform(0.02, 0.05)
             if seed >= 30000 and yes(0.7):      # أسفل الشبكة: شريط أو حبل أو ظل على الأرض، مو الشريط اللي فوق
                 z, e = g.uniform(0.0, 0.1), g.uniform(0.01, 0.06)
@@ -348,14 +366,17 @@ def scene(seed: int, size=SIZE) -> tuple[np.ndarray, np.ndarray]:
 
 
 def truth(q: np.ndarray, size=SIZE) -> np.ndarray:
-    """خرائط الخطوط الصحيحة: (ارتفاع، عرض، 9). تشمل اللي غطاه لاعب."""
+    """خرائط الخطوط الصحيحة: (ارتفاع، عرض، 10). تشمل اللي غطاه لاعب."""
     cam, to = Cam(q, size), OUT if size[0] > size[1] else OUT[::-1]
     k = to[0] / size[0]
     m = W / 2
     S = dict(near=[line3d((0, NEAR, 0), (W, NEAR, 0))], mid_near=[line3d((m, NET, 0), (m, NEAR, 0))], net=[np.c_[x := np.linspace(0, W, 40), np.full(40, NET), tape(x)]],
              mid_far=[line3d((m, FAR, 0), (m, NET, 0))], far=[line3d((0, FAR, 0), (W, FAR, 0))], left=[line3d((0, 0, 0), (0, L, 0), 60)], right=[line3d((W, 0, 0), (W, L, 0), 60)], wall=[line3d((0, 0, 0), (W, 0, 0))])
-    out = np.zeros((to[1], to[0], 9), np.uint8)
-    for i, n in enumerate(KINDS[:8]):
+    S["foot"] = [line3d((0, NET, 0), (W, NET, 0))]             # أسفل الشبكة على الأرض
+    out = np.zeros((to[1], to[0], 10), np.uint8)
+    for i, n in enumerate(KINDS):
+        if n == "floor":
+            continue
         a = np.zeros((to[1], to[0]), np.uint8)
         for X in S[n]:
             u = cam.ring(X, False)
@@ -380,7 +401,7 @@ def chunk(job):
 if __name__ == "__main__":
     to, n, a = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 0
     to.mkdir(parents=True, exist_ok=True)
-    jobs = [(to, i, min(i + 200, a + n), (i // 200) % 3 == 0 if a >= 30000 else (i // 200) % 8 == 7 or a >= 20000) for i in range(a, a + n, 200)]
+    jobs = [(to, i, min(i + 200, a + n), (i // 200) % 4 != 3 if a >= 50000 else (i // 200) % 3 == 0 if a >= 30000 else (i // 200) % 8 == 7 or a >= 20000) for i in range(a, a + n, 200)]
     jobs = [j for j in jobs if not (to / f"{'tall' if j[3] else 'wide'}_{j[1]:07d}.npz").exists()]
     with ProcessPoolExecutor(4) as ex:
         list(ex.map(chunk, jobs))

@@ -29,7 +29,7 @@ def test_right_maps_give_the_right_court(seed, tall):
 
 
 def test_no_lines_means_no_court(monkeypatch):
-    monkeypatch.setattr(courtai, "look", lambda im: np.zeros((9, 144, 256), np.float32))
+    monkeypatch.setattr(courtai, "look", lambda im: np.zeros((10, 144, 256), np.float32))
     assert courtai.find(np.zeros((720, 1280, 3), np.uint8)) == (None, 0.0)
 
 
