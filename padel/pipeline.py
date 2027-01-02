@@ -239,6 +239,7 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
         raise ingest.BadVideo("ما قدرنا نحدد مكانك من الضغطة. اختر لقطة ثانية تكون فيها واضح واضغط على نفسك مرة ثانية.")
     who = find_me(cuts, side, marks) if court is not None else smooth_me_no_court(cuts, marks)
 
+    off = metrics.off_ends([w for s, w in zip(segs, cuts) if s["rally"]]) if court is not None else []
     R, all_r, unsure = [], [], {}
     shutil.rmtree(files.path("rallies"), ignore_errors=True)
     files.path("rallies").mkdir()
@@ -257,18 +258,22 @@ def analyze(files: MatchFiles, profile: dict, context: dict, setup: dict, vision
                 r.shots = S
         r.id = f"r{int(r.shots[0].t):05d}"   # من الوقت مو الترتيب، فتصحيحاتك ما تروح لنقطة ثانية لو أعدنا التحليل
         mate = None if me is None else me ^ 1
+        for s in r.shots:
+            if ("far" if s.player >= 2 else "near") in off:      # مكان مستحيل: ما نعرف، ونوع الضربة ما نبنيه عليه
+                s.net_dist = s.x = None
+                s.kind = s.kind.replace("_volley", "")
         all_r.append(dict(r.as_dict(), me=me, mate=mate, me_conf=m["conf"], end=None if me is None else ("far" if me >= 2 else "near")))
         if m["conf"] < SURE_ME:
             unsure.setdefault(m.get("block", 0), []).append(dict(rally=r.id, t=round(r.shots[0].t, 1)))
         if me is not None and len(w.tracks.t) > 5:
             w.save(files.path(f"rallies/{r.id}.npz"))
-            R.append(dict(tracks=w.tracks, player=me, mate=mate, shots=r.shots, t0=r.shots[0].t, t1=r.shots[-1].t, conf=m["conf"], blind=blind if me < 2 else None))
+            R.append(dict(tracks=w.tracks, player=me, mate=mate, shots=r.shots, t0=r.shots[0].t, t1=r.shots[-1].t, conf=m["conf"], blind=blind if me < 2 else None, off=("far" if me >= 2 else "near") in off))
             if court is not None:
                 all_r[-1]["pos"] = metrics.rally_pos(R[-1])
     use = court is not None and grade in ("A", "B")
     known = [r for r in R if r["conf"] >= SURE_ME]      # نقطة ممكن فيها خصمك ما تدخل في أرقامك
     M = metrics.compute(known, use)
-    Q = quality.assess(known, [r["shots"] for r in R], M, use, grade, trust, vw.get("nudged", (vw.get("moved_pct") or 0) > 8), 1 - len(known) / max(len(R), 1))
+    Q = quality.assess(known, [r["shots"] for r in R], M, use, grade, trust, vw.get("nudged", (vw.get("moved_pct") or 0) > 8), 1 - len(known) / max(len(R), 1), off)
     mine = [s for r in known for s in r["shots"] if s.player == r["player"]]
     # سؤال واحد لكل مجموعة نقاط بين وقفتين، والأكبر أول
     ask = [max(v, key=lambda x: len(next(r for r in all_r if r["id"] == x["rally"])["shots"])) for v in sorted(unsure.values(), key=len, reverse=True)][:6]

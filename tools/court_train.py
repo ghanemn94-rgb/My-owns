@@ -108,10 +108,13 @@ def train(data: Path, to: Path, minutes: float) -> None:
         list(ex.map(prepare, files))
     held, files = [f for f in files if "wide" in f.name][-HELD:], files
     files = [f for f in files if f not in held]
+    # الرسومات الأحدث (30000 وفوق) فيها لحام الأرضية وأسفل الشبكة، فنعطيها وزن أكبر
+    p = np.array([5.0 if f.stem.split("_")[1] >= "0030000" else 1.0 for f in files])
+    p /= p.sum()
     L, t0, n0, B = [], time.time(), int(step.numpy()), 12
     saved = time.time()
     while time.time() < end and int(step.numpy()) < total:
-        f = files[g.integers(len(files))]
+        f = files[g.choice(len(files), p=p)]
         X, Y = load(f)
         for _ in range(6):
             i = np.sort(g.choice(len(X), B, replace=False))

@@ -1,7 +1,7 @@
 """يرسم ملاعب بادل متنوعة لتدريب نموذج الخطوط. كل شيء مرسوم بالكود: ما فيه ولا صورة لأحد.
 
 كل صورة معها خريطة الخطوط الصحيحة بالضبط، لأننا نعرف الكاميرا اللي رسمنا منها.
-  python tools/court_draw.py <مجلد> <عدد> [بداية]        # يكتب قطع npz. من 20000 وفوق كلها بالطول
+  python tools/court_draw.py <مجلد> <عدد> [بداية]        # يكتب قطع npz. من 20000 وفوق كلها بالطول، ومن 30000 فيها حديد الجدار القريب
 """
 
 from __future__ import annotations
@@ -216,6 +216,11 @@ def scene(seed: int, size=SIZE) -> tuple[np.ndarray, np.ndarray]:
         e = -g.uniform(21, 26)
         grounds(im, cam, g, f * g.uniform(0.8, 1.1), lines, lc * 0.95, lw, lambda X: X + [0, e, 0])
         fill(im, cam, [(0, NET + e, 0.9), (W, NET + e, 0.9), (W, NET + e, 0.84), (0, NET + e, 0.84)], lc * 0.9)
+    if seed >= 30000 and yes(0.5):              # فواصل السجاد: خطوط باهتة ما هي خطوط ملعب
+        for _ in range(g.integers(1, 5)):
+            y, x, c = g.uniform(0, L), g.uniform(0, W), f + g.choice([-1, 1]) * g.uniform(6, 45)
+            a = g.uniform(0.01, 0.05)
+            fill(im, cam, [(0, y - a, 0), (W, y - a, 0), (W, y + a, 0), (0, y + a, 0)] if yes(0.6) else [(x - a, 0, 0), (x + a, 0, 0), (x + a, L, 0), (x - a, L, 0)], c, g.uniform(0.3, 1))
     grounds(im, cam, g, f, lines, lc, lw, la=la)
 
     # الجدران: زجاج يعكس، أو جدار مصمت، أو ستارة. والسياج فوقه وفي الجوانب
@@ -288,6 +293,11 @@ def scene(seed: int, size=SIZE) -> tuple[np.ndarray, np.ndarray]:
                 wire(im, cam, [[(x, NET, 0), (x, NET, 0.86)] for x in np.arange(0, W, 0.12)] + [line3d((0, NET, z), (W, NET, z), 10) for z in np.arange(0.05, 0.85, 0.1)], hsv(0, 0, g.uniform(0, 70)), 1, g.uniform(0.1, 0.6))
             tc = lc * g.uniform(0.85, 1.0) if yes(0.8) else hsv(g.uniform(0, 180), g.uniform(0, 220), g.uniform(5, 120))
             tw = g.uniform(0.02, 0.05)
+            if seed >= 30000 and yes(0.7):      # أسفل الشبكة: شريط أو حبل أو ظل على الأرض، مو الشريط اللي فوق
+                z, e = g.uniform(0.0, 0.1), g.uniform(0.01, 0.06)
+                fill(im, cam, [(0, NET, z), (W, NET, z), (W, NET, z + e), (0, NET, z + e)], hsv(0, 0, g.uniform(0, 60)) if yes(0.6) else lc * g.uniform(0.5, 1), g.uniform(0.4, 1))
+                if yes(0.5):
+                    fill(im, cam, [(0, NET, 0), (W, NET, 0), (W, NET + (d := g.uniform(0.1, 0.9)), 0), (0, NET + d, 0)], (0, 0, 0), g.uniform(0.1, 0.45))
             fill(im, cam, [*sag(tw), *sag(-tw)[::-1]], tc)
             if yes(0.6):
                 fill(im, cam, [(W / 2 - 0.03, NET, 0), (W / 2 + 0.03, NET, 0), (W / 2 + 0.03, NET, 0.88), (W / 2 - 0.03, NET, 0.88)], tc)
@@ -295,6 +305,16 @@ def scene(seed: int, size=SIZE) -> tuple[np.ndarray, np.ndarray]:
                 fill(im, cam, [(x - 0.06, NET, 0), (x + 0.06, NET, 0), (x + 0.06, NET, 1), (x - 0.06, NET, 1)], steel if yes(0.6) else hsv(0, 0, 220))
         if x is not None:
             person(im, cam, g, x, y, hsv, ghost)
+
+    # الجدار القريب نفسه لما الكاميرا وراه: أعمدته وحديدته العرضية وشبكه. حديدته تشبه شريط الشبكة، فلازم يتعلم الفرق
+    if seed >= 30000 and q[1] > 0.08 and yes(0.85):
+        e = g.uniform(0.02, 0.05)
+        if yes(0.8):
+            wire(im, cam, [[(x, L, 3), (x, L, 4)] for x in np.arange(0, W, sp)] + [line3d((0, L, z), (W, L, z), 20) for z in np.arange(3, 4, sp)], steel, 1, g.uniform(0.3, 0.9))
+        for x in np.arange(0, W + 0.1, g.choice([2.0, 2.5, 3.33, 5.0])):
+            fill(im, cam, [(x - e, L, 0), (x + e, L, 0), (x + e, L, 4), (x - e, L, 4)], steel * g.uniform(0.7, 1.3))
+        for z in (3.0, 4.0, *([g.uniform(0.9, 2.2)] if yes(0.2) else [])):
+            fill(im, cam, [(0, L, z - e), (W, L, z - e), (W, L, z + e), (0, L, z + e)], steel * g.uniform(0.7, 1.3) if yes(0.8) else hsv(0, 0, g.uniform(120, 230)))
 
     # اللي بين الكاميرا والملعب: سياج قريب ووسخ الزجاج وشعار البث
     if yes(0.3):
@@ -360,7 +380,7 @@ def chunk(job):
 if __name__ == "__main__":
     to, n, a = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 0
     to.mkdir(parents=True, exist_ok=True)
-    jobs = [(to, i, min(i + 200, a + n), (i // 200) % 8 == 7 or a >= 20000) for i in range(a, a + n, 200)]
+    jobs = [(to, i, min(i + 200, a + n), (i // 200) % 3 == 0 if a >= 30000 else (i // 200) % 8 == 7 or a >= 20000) for i in range(a, a + n, 200)]
     jobs = [j for j in jobs if not (to / f"{'tall' if j[3] else 'wide'}_{j[1]:07d}.npz").exists()]
     with ProcessPoolExecutor(4) as ex:
         list(ex.map(chunk, jobs))

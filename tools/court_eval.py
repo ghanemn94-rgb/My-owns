@@ -117,7 +117,7 @@ def see(to: Path, files: list[str]) -> None:
         im = cv2.imread(f)
         t = time.time()
         c, conf, d = courtai.find(im, debug=True)
-        print(Path(f).stem, "conf", conf, {k: v for k, v in d.items() if k != "maps"}, f"{time.time() - t:.1f} s", flush=True)
+        print(Path(f).stem, "conf", conf, {k: round(v, 2) for k, v in d.get("sup", {}).items() if k != "open" and v is not None}, "rival", d.get("rival"), f"{time.time() - t:.1f} s", flush=True)
         if d:
             cv2.imwrite(str(to / f"maps_{Path(f).stem}.jpg"), np.hstack([(np.clip(m, 0, 1) * 255).astype(np.uint8) for m in (d["maps"][:5].max(0), d["maps"][5:8].max(0), d["maps"][8])]))
         cv2.imwrite(str(to / f"lines_{Path(f).stem}.jpg"), label(paint(im, c) if c else im, f"conf {conf:.2f}", conf >= courtai.SURE))

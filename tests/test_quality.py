@@ -178,3 +178,22 @@ def test_clip_scores_count_wrong_quiet_and_missed_apart():
     f = r["faults"]
     assert (f["false_corrections"], f["said_ok_but_wrong"], f["said_unknown"], f["precision"]["n"], f["precision"]["of"]) == (1, 1, 1, 1, 2)
     assert r["type"]["rate"] is None          # عدد قليل، فما نقول نسبة
+
+
+def test_positions_behind_the_wall_are_not_measured():
+    """كاميرا منخفضة: الجهة البعيدة تطلع أماكنها ورا الزجاج. ما نكتب أرقامها، والجهة القريبة تبقى."""
+    near, far = [rally(t0=i * 30.0) for i in range(10)], [rally(t0=300 + i * 30.0, player=2) for i in range(10)]
+    assert metrics.off_ends([r["tracks"] for r in near + far]) == []
+    for r in near + far:
+        r["tracks"].xy[::4, 2, 1] = -1.2        # ربع الوقت ورا الجدار البعيد
+        r["tracks"].xy[:, 2:, 1] -= 4.0
+    off = metrics.off_ends([r["tracks"] for r in near + far])
+    assert off == ["far"]
+    far = [r | dict(off=True) for r in far]
+    M, only = metrics.compute(near + far), metrics.compute(near)
+    place = [k for k in metrics.METRICS if metrics.METRICS[k][3]]
+    assert {k: M.get(k) for k in place} == {k: only.get(k) for k in place} and M["shots_per_rally"]["n"] == 20
+    assert quality.assess(near + far, [r["shots"] for r in near + far], M, True, "A", 1.0, False, 0.0, off)["why"][0] == quality.WHY["far"]
+    M = metrics.compute(far)
+    assert not set(place) & set(M) and "rally_s" in M and metrics.heatmap(far) == [] and metrics.rally_pos(far[0]) == {}
+    assert quality.assess(far, [r["shots"] for r in far], M, True, "A", 1.0, False, 0.0, ["near", "far"])["why"][0] == quality.WHY["off"]

@@ -27,6 +27,9 @@ EN = {
     "كنت برا الصورة جزء من وقت اللعب، فأرقام مكانك تقريبية. ميّل الجوال للأرض أكثر المرة الجاية.": "You were out of the picture for part of the play, so your position numbers are approximate. Tilt the phone further down next time.",
     "ما تأكدنا أي واحد أنت في نقاط كثيرة، فأرقامك تقريبية.": "We were not sure which player is you in many points, so your numbers are approximate.",
     "عدد الضربات طلع أكثر من المعقول. ممكن فيه شبك قدام الكاميرا أو ملاعب جنبكم، فأرقامك تقريبية. خل قدام الجوال زجاج مو شبك.": "We counted more shots than is likely. There may be a fence in front of the camera or courts beside you, so your numbers are approximate. Film through glass, not fence.",
+    "ما قدرنا نقيس مكانك في الجهتين، لأن الأماكن طلعت برا الملعب. غالبًا الكاميرا منخفضة. ارفع الجوال المرة الجاية.": "We could not measure your position on either side, because the positions came out off the court. The camera is probably low. Put the phone higher next time.",
+    "ما قدرنا نقيس مكانك وأنت في الجهة البعيدة، لأن الكاميرا منخفضة. أرقام مكانك من الجهة القريبة بس.": "We could not measure your position on the far side, because the camera is low. Your position numbers come from the near side only.",
+    "ما قدرنا نقيس مكانك وأنت في الجهة القريبة. أرقام مكانك من الجهة البعيدة بس.": "We could not measure your position on the near side. Your position numbers come from the far side only.",
     "بعض الأرقام تقريبية لأن اللعب أو الضربات اللي شفناها قليلة.": "Some numbers are approximate because we saw little play or few shots.",
     # المراحل
     "نجهز الفيديو": "Preparing the video", "ننزّل الفيديو من Drive": "Downloading the video from Drive", "نسمع صوت الضربات": "Listening for shots", "نحدد وقت اللعب": "Finding the playing time", "نقص التوقفات": "Cutting the stops", "نتابع حركة اللاعبين": "Following the players",
