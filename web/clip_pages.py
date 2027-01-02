@@ -113,8 +113,8 @@ def add(app: FastAPI, k: Kit) -> None:
         if v and (m["status"] == "setup" or edit and m["status"] in ("done", "failed") and f.has("video.mp4")):
             su = m["setup"]
             data = dict(id=cid, size=v["size"], duration=v["duration"], fps=v["fps"], long=v["long"], tap=(su.get("taps") or [None])[-1], key=su.get("key"), max=run.MAX_S, min=run.MIN_S)
-            court = None if "court_by" not in v else "mine" if su.get("court_points") else "sure" if auto_conf(v) >= COURT_SURE else "ask"
-            return page("clip_setup.html", m=m, p=p, v=v, court=court, data=data, W=W, tips=[camera.TIPS[c["key"]] for c in v["checks"] if not c["ok"]])
+            lines = None if "court_by" not in v else "mine" if su.get("court_points") else "sure" if auto_conf(v) >= COURT_SURE else "ask"
+            return page("clip_setup.html", m=m, p=p, v=v, lines=lines, data=data, W=W, tips=[camera.TIPS[c["key"]] for c in v["checks"] if not c["ok"]])
         r = f.read_json("report.json")
         if m["status"] == "done" and r:
             r["shot_t"] = {s["id"]: s["t"] for s in r["shots"]}

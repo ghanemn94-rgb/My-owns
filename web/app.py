@@ -606,11 +606,11 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
 
     def keep_fix(mid: str, v: dict, court: Court, pts: dict, bend: float) -> None:
         """نحفظ تصحيح الخطوط عشان نحسّن النموذج. إذا وافق على اقتراحنا الواثق كما هو، ما فيه تصحيح."""
-        auto = Court.from_dict(v["court"]) if v.get("court") else None
+        auto = Court.from_dict(v["court"]) if v.get("court") and auto_conf(v) > 0 else None
         off = round(apart(court, auto), 3) if auto else None
         if auto and auto_conf(v) >= COURT_SURE and off < 0.1:
             return
-        db.add_court_fix(me(), mid, "ai" if v.get("court_by") == "ai" else "lines", v.get("court"), float(v.get("court_conf") or 0), pts, bend, tuple(v["size"]), off)
+        db.add_court_fix(me(), mid, "ai" if v.get("court_by") == "ai" else "lines", v["court"] if auto else None, float(v.get("court_conf") or 0), pts, bend, tuple(v["size"]), off)
 
     @app.get("/c/{cid}/court")
     def clip_court(cid: str):
