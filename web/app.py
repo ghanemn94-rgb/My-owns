@@ -52,6 +52,7 @@ COOKIE = "padel"
 WHO: ContextVar[str] = ContextVar("who", default=config.DEFAULT_OWNER)      # صاحب الطلب: من جلسته، أو المالك الوحيد
 log = logging.getLogger("padel")
 HANDLES = ["far_left", "far_right", "near_service_right", "near_service_left"]
+CROSS = ["far_service_mid", "net_right", "near_service_mid", "net_left"]       # كلها تبان حتى لو الصورة بالطول
 KIND_CHOICES = {k: v for k, v in LABELS.items() if k != "overhead"} | {"not_a_shot": "مو ضربة"}
 OUTCOMES = {"winner": {"us": "إحنا", "them": "هم", "unknown": "ما أدري"},
             "ended_by": {"me": "أنا", "partner": "شريكي", "opponent": "الخصم", "unknown": "ما أدري"},
@@ -63,6 +64,14 @@ class Tap(BaseModel):
     x: float = Field(ge=0, le=1)
     y: float = Field(ge=0, le=1)
     ask: float | None = None    # السؤال اللي يجاوبه (وقت النقطة)
+
+
+def handles(court: Court, w: int, h: int) -> dict[str, list[float]]:
+    """النقاط اللي يسحبها اللاعب. لو طرف خط الإرسال القريب بعيد برا الصورة، نقربه للصورة تنعوج كل الخطوط، فنختار نقاط تبان كلها."""
+    at = lambda names: {k: court.to_px([POINTS[k]])[0].tolist() for k in names}
+    fits = lambda p: all(-0.25 * w <= x <= 1.25 * w and 0.01 * h <= y <= 0.99 * h for x, y in p.values())
+    p, q = at(HANDLES), at(CROSS)
+    return q if not fits(p) and fits(q) else p
 
 
 class Setup(BaseModel):
@@ -558,10 +567,12 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             return RedirectResponse(f"/m/{mid}", 303)
         w, h = v["size"]
         old, auto, conf = m["setup"].get("court_points") or {}, Court.from_dict(v["court"]) if v["court"] else None, auto_conf(v)
+        if old and m["setup"].get("no_court") and auto:       # قال الملعب مو واضح، فنقطه القديمة مو تأكيد. نرجع لاقتراحنا
+            old = {}
         if old:
             pts, state = old, "mine"
         elif auto and conf >= 0.1:
-            pts, state = {k: auto.to_px([POINTS[k]])[0].tolist() for k in HANDLES}, "sure" if conf >= COURT_SURE else "guess"
+            pts, state = handles(auto, w, h), "sure" if conf >= COURT_SURE else "guess"
         else:
             pts, state = dict(zip(HANDLES, [[0.3 * w, 0.3 * h], [0.7 * w, 0.3 * h], [0.88 * w, 0.75 * h], [0.12 * w, 0.75 * h]])), "none"
         # العدسة الواسعة تقص أطراف خط الإرسال القريب، فنترك حول الصورة مكان للنقاط اللي برا
