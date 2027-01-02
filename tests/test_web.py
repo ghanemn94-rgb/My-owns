@@ -271,6 +271,30 @@ def test_lines_stay_in_place_when_the_near_line_leaves_the_picture(ctx, tmp_path
         assert all(0 <= x <= w and 0 <= y <= h for x, y in data["points"].values())
 
 
+def test_untouched_model_lines_are_used_as_they_are(ctx, tmp_path):
+    """النموذج يعرف وسط العدسة الصحيح، والنقاط لحالها ما تحمله. إذا ما حرك اللاعب شي نأخذ ملعب النموذج نفسه."""
+    from padel.court import Court
+    from padel.findcourt import apart, cameras
+    from padel.pipeline import court_from_setup
+    c, db, *_ = ctx
+    mid = match(c, player(c))
+    f = MatchFiles("local", mid, tmp_path)
+    w, h = 1280, 720
+    P = cameras(np.array([[3.0, 2.0, 5, 75, 20, 0, 0.5]]), (w, h))[0]
+    true = Court(np.linalg.inv(P[:, [0, 1, 3]]), 0.3, (w / 2 + 40, h / 2), w / 2)
+    f.write_json("view.json", dict(size=[w, h], duration=600, fixed=True, court=true.as_dict(), court_conf=0.9, court_by="ai", court_v=2, notes=[], pick_time=10))
+    db.update_match("local", mid, status="setup")
+    pts = json.loads(re.search(r'id="data">(.*?)</script>', c.get(f"/m/{mid}/setup").text, re.S).group(1))["points"]
+    body = dict(court_points=pts, court_ok=True, no_court=False, sure=True, tap=dict(t=10, x=0.3, y=0.6))
+    assert c.post(f"/m/{mid}/setup", json=body).status_code == 200
+    su = db.match("local", mid)["setup"]
+    assert apart(court_from_setup(su, (w, h)), true) < 1e-9 and su["court_points"]
+    db.update_match("local", mid, status="setup", setup={})
+    body["court_points"] = {k: [x + 9, y] if k == list(pts)[0] else [x, y] for k, (x, y) in pts.items()}
+    assert c.post(f"/m/{mid}/setup", json=body).status_code == 200
+    assert "court_exact" not in db.match("local", mid)["setup"]
+
+
 def test_guide_renders():
     h = str(md.render("# عنوان\n- **أ** <script>\n- ب\n\n| س | ص |\n|---|---|\n| 1 | 2 |\n"))
     assert "<h1>عنوان</h1>" in h and "<b>أ</b> &lt;script&gt;" in h and h.count("<tr>") == 2 and "<th>س</th>" in h and "<td>1</td>" in h

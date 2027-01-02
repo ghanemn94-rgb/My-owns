@@ -43,3 +43,13 @@
 ## Upload over an unreliable path (2027-01-01)
 
 Pieces of 1 MB, four at a time, any order; 20 s of silence ends a piece and it is sent again. The page names the real reason (no reach, offline, server error) and only after 12 s without progress. Checked with forced drops (`tools/slow_net.py`): 2.2 GB in Chromium and 5.84 GB in macOS WebKit (`tools/webkit_upload.swift`), synthetic files, received identical. Not proven on an iPhone. Videos of 500 MB or more that land in `PADEL_INBOX` are offered on the upload page (single-owner mode only).
+
+## Court lines by our own model (2027-01-02)
+
+- Ghanem's rule: only code and weights that may be sold, no AGPL, no non-commercial, no unlicensed. We found no court model that fits, so we trained a small one from scratch (2.4 M weights, 10 MB) on courts drawn by code (`tools/court_draw.py`, `tools/court_train.py`). No footage of anyone was used for training.
+- CourtSense (`courtsense/calibrate`, MIT) was read as a reference for the idea of fitting a court model. None of its code or weights is used.
+- The model only says which pixel belongs to which line. A real camera and lens are then fitted to a 10 x 20 m court, and each line is measured on the picture itself. Confidence comes from that measurement, not from the model.
+- Nets: the tape may be white or dark, and up to 12 cm off the official height. A court that only fits with a higher net is refused.
+- Under 0.55 confidence the player is asked to correct the points. Every correction is kept in `court_fix` with the old guess, for later training with separate consent.
+- Off by default (`PADEL_COURT_AI=1`).
+- Positions behind the walls mean the side was not measured. Those numbers are left out with a reason instead of being shown as approximate.

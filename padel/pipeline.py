@@ -51,6 +51,8 @@ def prepare(files: MatchFiles, src: Path, tick: Tick = lambda s, p: None) -> dic
 
 
 def court_from_setup(setup: dict, size: tuple[int, int]) -> Court | None:
+    if setup.get("court_exact"):        # وافق على خطوط النموذج بدون ما يحرك شي: نأخذها كما هي
+        return Court.from_dict(setup["court_exact"])
     pts = {k: tuple(v) for k, v in (setup.get("court_points") or {}).items()}
     return fit(pts, size, setup.get("court_bend") or 0.0) if len(pts) >= 4 else None
 

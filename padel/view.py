@@ -73,7 +73,7 @@ def inspect(video: Path, info: Info, n: int = 24, bg_to: Path | None = None) -> 
         cv2.imwrite(str(bg_to), bg, [cv2.IMWRITE_JPEG_QUALITY, 93])
     court, conf, finder = propose(bg)
     if court is not None:
-        court = Court(court.H @ np.diag([k, k, 1.0]), court.k1, (fr[0][1].shape[1] / 2, fr[0][1].shape[0] / 2), fr[0][1].shape[1] / 2)
+        court = Court(court.H @ np.diag([k, k, 1.0]), court.k1, (court.center[0] / k, court.center[1] / k), court.scale / k)
     notes = []
     if bright < 55:
         notes.append("الإضاءة ضعيفة، فممكن نفوّت ضربات في الجهة البعيدة.")

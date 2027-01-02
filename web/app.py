@@ -657,11 +657,17 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
         pts = was.get("court_points") or {} if same else pts
         conf = was.get("court_conf") if same else None
         bend = was.get("court_bend") or 0.0 if was.get("court_points") else float(v["court"].get("k1") or 0.0) if auto_conf(v) >= 0.1 else 0.0      # نفس اللي انرسم له
+        exact = was.get("court_exact") if same else None
         if not s.no_court:
             try:
                 court = fit(s.court_points, tuple(v["size"]), bend)
             except ValueError as e:
                 raise HTTPException(422, str(e))
+            if not same and v.get("court_by") == "ai" and auto_conf(v) >= COURT_SURE:
+                auto = Court.from_dict(v["court"])
+                mine = handles(auto, *v["size"])
+                if mine.keys() == pts.keys() and all(abs(a - b) < 1 for k in pts for a, b in zip(mine[k], pts[k])):
+                    court, exact = auto, v["court"]
             if not (s.court_ok or same and was.get("court_ok")):
                 raise HTTPException(422, "قارن الخطوط بخطوط الملعب، وعلّم إنك تأكدت.")
             if conf is None:
@@ -671,7 +677,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             if not same:
                 keep_fix(mid, v, court, pts, bend)
         taps = [t for t in (was.get("taps") or []) if abs(t["t"] - s.tap.t) > 1.0] + [s.tap.model_dump()]
-        db.update_match(me(), mid, setup=dict(court_points=pts, court_bend=bend, no_court=s.no_court, court_ok=not s.no_court, court_conf=conf, taps=taps))
+        db.update_match(me(), mid, setup=dict(court_points=pts, court_bend=bend, no_court=s.no_court, court_ok=not s.no_court, court_conf=conf, taps=taps) | (dict(court_exact=exact) if exact else {}))
         if not same:
             for q in f.path("tracks").glob("*.npz") if f.path("tracks").exists() else []:
                 q.unlink()
