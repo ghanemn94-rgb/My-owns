@@ -165,16 +165,16 @@ def export(to: Path, out: Path) -> None:
             s, d, k = l.strides[0], l.dilation_rate[0], l.kernel_size[0]
             e = (k - 1) * d
             pad = [e // 2, e // 2, e - e // 2, e - e // 2] if s == 1 else [(e - 1) // 2] * 2 + [e - 1 - (e - 1) // 2] * 2       # نفس حشو same في Keras
-            N.append(helper.make_node("Conv", [src[0], c(o + "_w", w[0].transpose(3, 2, 0, 1)), *([c(o + "_b", w[1])] if len(w) > 1 else [])], [o], strides=[s, s], dilations=[d, d], pads=pad))
+            N.append(helper.make_node("Conv", [src[0], c(o + ".w", w[0].transpose(3, 2, 0, 1)), *([c(o + ".b", w[1])] if len(w) > 1 else [])], [o], strides=[s, s], dilations=[d, d], pads=pad))
         elif kind == "BatchNormalization":
             w = l.get_weights()
-            N.append(helper.make_node("BatchNormalization", [src[0]] + [c(f"{o}_{i}", v) for i, v in enumerate(w)], [o], epsilon=l.epsilon))
+            N.append(helper.make_node("BatchNormalization", [src[0]] + [c(f"{o}.{i}", v) for i, v in enumerate(w)], [o], epsilon=l.epsilon))
         elif kind == "ReLU":
             N.append(helper.make_node("Relu", src, [o]))
         elif kind == "Add":
             N.append(helper.make_node("Add", src, [o]))
         elif kind == "UpSampling2D":
-            N.append(helper.make_node("Resize", [src[0], "", c(o + "_s", np.array([1, 1, 2, 2], np.float32))], [o], mode="nearest", coordinate_transformation_mode="asymmetric", nearest_mode="floor"))
+            N.append(helper.make_node("Resize", [src[0], "", c(o + ".s", np.array([1, 1, 2, 2], np.float32))], [o], mode="nearest", coordinate_transformation_mode="asymmetric", nearest_mode="floor"))
         else:
             raise ValueError(kind)
     N += [helper.make_node("Sigmoid", [o], ["lines"])]
