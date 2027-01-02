@@ -120,7 +120,7 @@ def _net_up(sn: Seen, q: np.ndarray) -> float:
     """كم متر شريط الشبكة أعلى من الارتفاع الرسمي في الخريطة."""
     X = np.linspace([0.3, NET, 0], [W - 0.3, NET, 0], 50)
     X[:, 2] = tape(X[:, 0])
-    Z = np.linspace(-0.08, 0.3, 39)
+    Z = np.linspace(-0.06, 0.12, 19)
     u = bend(np.clip(_project(cameras(q[None, :7], (sn.w, sn.h)), np.concatenate([X + [0, 0, z] for z in Z]))[0], -9e3, 9e3), q[7:8], (sn.w, sn.h))[0]
     i, j = np.rint(np.clip(u, 0, [sn.w - 1, sn.h - 1])).astype(int).T
     return float(Z[np.minimum(sn.dt[2][j, i], 6).reshape(len(Z), -1).mean(1).argmin()])
@@ -129,8 +129,9 @@ def _net_up(sn: Seen, q: np.ndarray) -> float:
 def _court(q: np.ndarray, size: tuple[int, int], to: tuple[int, int]) -> Court:
     """كاميرا على صورة مقاسها size إلى ملعب على الصورة الأصلية."""
     s = size[0] / to[0]
-    H = np.linalg.inv(cameras(q[None, :7], size)[0][:, [0, 1, 3]]) @ np.diag([s, s, 1.0])
-    return Court(H / H[2, 2], float(q[7]), (to[0] / 2, to[1] / 2), to[0] / 2)
+    dx, dy = q[9:11] * to[0] if len(q) > 9 else (0.0, 0.0)
+    H = np.linalg.inv(cameras(q[None, :7], size)[0][:, [0, 1, 3]]) @ np.diag([s, s, 1.0]) @ np.array([[1, 0, -dx], [0, 1, -dy], [0, 0, 1.0]])
+    return Court(H / H[2, 2], float(q[7]), (to[0] / 2 + dx, to[1] / 2 + dy), to[0] / 2)
 
 
 def _match(sn: Seen, q: np.ndarray) -> dict:
@@ -164,6 +165,13 @@ def _profiles(im: np.ndarray, u: np.ndarray, n: np.ndarray, far: int) -> np.ndar
     return cv2.remap(im, at[..., 0], at[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
 
 
+def _hat(g: np.ndarray, m: int) -> np.ndarray:
+    """كم وسط الخط أفتح من جنبيه، عند كل عينة. m: نص عرض الخط بالعينات."""
+    e = np.pad(g, 3 * m, mode="edge")
+    box = np.convolve(e, np.ones(2 * m + 1) / (2 * m + 1), "same")
+    return (box - np.maximum(np.roll(box, 2 * m + 2), np.roll(box, -2 * m - 2)))[3 * m: 3 * m + len(g)]
+
+
 def _sharpen(img: np.ndarray, q: np.ndarray, size: tuple[int, int], first: int = 14, net_up: float = 0.0) -> tuple[Court | None, dict]:
     """نقيس مكان كل خط في الصورة نفسها بأجزاء البكسل، ونحرك الكاميرا لين تطابقها. يرجع معها كم متر ممكن نغلط."""
     h, w = img.shape[:2]
@@ -177,18 +185,18 @@ def _sharpen(img: np.ndarray, q: np.ndarray, size: tuple[int, int], first: int =
     N = np.where(np.abs(D[:, 1:2]) > 0, [[0.025, 0, 0]], [[0, 0.025, 0]])
     N[kind == 2] = [0, 0, 0.025]                    # شريط الشبكة واقف
     # الرقم التاسع: شبكات النوادي مو كلها على الارتفاع الرسمي، فنقيس فرقها بدل ما نميّل الملعب عشانها
-    lo, hi, step = np.r_[LOW, LENS[0], -0.08], np.r_[HIGH, LENS[1], 0.3], np.array([0.01, 0.02, 0.01, 0.05, 0.02, 0.02, 0.02, 0.002, 0.005])
-    loose = np.array([0.35, 0.8, 0.3, 5.0, 2.5, 2.5, 1.0, 0.15, 0.12])        # كم نسمح تبعد عن اللي قاله النموذج
+    lo, hi, step = np.r_[LOW, LENS[0], -0.06, -0.05, -0.05], np.r_[HIGH, LENS[1], 0.12, 0.05, 0.05], np.array([0.01, 0.02, 0.01, 0.05, 0.02, 0.02, 0.02, 0.002, 0.005, 0.001, 0.001])
+    loose = np.array([0.35, 0.8, 0.3, 5.0, 2.5, 2.5, 1.0, 0.15, 0.05, 0.01, 0.01])        # كم نسمح تبعد عن اللي قاله النموذج
     up = (kind == 2)[:, None] * np.array([0.0, 0.0, 1.0])
 
     def put(q, Y):
         u, ok = _project(cameras(q[None, :7], full), Y + up * q[8])
-        return bend(np.clip(u, -9e3, 9e3), q[7:8], full)[0], ok[0]
+        return bend(np.clip(u, -9e3, 9e3), q[7:8], full)[0] + q[9:11] * full[0], ok[0]
 
-    q = np.r_[q[:8], net_up]
+    q = np.r_[q[:8], net_up, 0.0, 0.0]          # العاشر والحادي عشر: وسط العدسة مو دايم وسط الصورة، خصوصًا إذا الفيديو مقصوص
     q0 = q.copy()
     got = None
-    for far in [f for f in (14, 9, 6, 4, 3, 3) if f <= first]:
+    for far in [f for f in (14, 9, 6, 6, 6) if f <= first]:
         far = max(3, round(far * px))
         (u, ok), v, a, b = put(q, X), put(q, X + D)[0], put(q, X - N)[0], put(q, X + N)[0]
         ok = ok & (u >= 2).all(1) & (u < np.array(full) - 3).all(1)
@@ -200,16 +208,15 @@ def _sharpen(img: np.ndarray, q: np.ndarray, size: tuple[int, int], first: int =
         reach = np.clip(0.55 * room, 1.5, far)
         C = _profiles(im, u, n, far)
         o = np.arange(-far, far + 0.25, 0.5)
-        off, seen = np.zeros(len(u)), np.zeros(len(u), bool)
+        off, seen, high = np.zeros(len(u)), np.zeros(len(u), bool), np.zeros(len(u))
+        m = ok & (kind == 2)        # شريط الشبكة أبيض في أغلب النوادي وغامق في بعضها
+        top = [float(np.median([_hat(g, max(1, round(k)))[np.abs(o) <= e].max() for g, k, e in zip(G[m], wide[m], reach[m])] or [0.0])) for G in (C.min(2), 255 - C.max(2))]
+        dark = top[1] > 1.3 * top[0]
         for i in np.flatnonzero(ok):
             can = np.abs(o) <= reach[i]
             if kind[i] < 5:         # خط فاتح: وسط اللي أفتح من جنبيه
-                g = C[i].min(1)     # الأبيض عالي في كل الألوان
-                m = max(1, round(wide[i]))
-                k = np.ones(2 * m + 1) / (2 * m + 1)
-                e = np.pad(g, 3 * m, mode="edge")
-                box = np.convolve(e, k, "same")
-                hat = (box - np.maximum(np.roll(box, 2 * m + 2), np.roll(box, -2 * m - 2)))[3 * m: 3 * m + len(g)]
+                g = C[i].min(1) if kind[i] != 2 or not dark else 255 - C[i].max(1)      # الأبيض عالي في كل الألوان
+                hat = _hat(g, max(1, round(wide[i])))
                 hat = np.where(can, hat, -1)
                 j = int(hat.argmax())
                 if hat[j] < 6 or j in (0, len(o) - 1):
@@ -222,6 +229,7 @@ def _sharpen(img: np.ndarray, q: np.ndarray, size: tuple[int, int], first: int =
                     continue
             y0, y1, y2 = hat[j - 1], hat[j], hat[j + 1]
             d = 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2) if min(y0, y2) >= 0 and y0 - 2 * y1 + y2 < 0 else 0.0
+            high[i] = hat[j]
             off[i], seen[i] = o[j] + 0.5 * float(np.clip(d, -1, 1)), True
         if seen.sum() < 60:
             return None, {}
@@ -229,24 +237,32 @@ def _sharpen(img: np.ndarray, q: np.ndarray, size: tuple[int, int], first: int =
         base = np.where(kind >= 6, 0.5, 1.0)
         for _ in range(8):
             r = (put(q, X)[0] * n).sum(1) - aim
-            J = np.stack([((put(q + step * e, X)[0] * n).sum(1) - aim - r) / step[i] for i, e in enumerate(np.eye(9))], 1)
+            J = np.stack([((put(q + step * e, X)[0] * n).sum(1) - aim - r) / step[i] for i, e in enumerate(np.eye(11))], 1)
             wt = seen * base / np.maximum(1.0, np.abs(r) / (0.8 * px)) / np.maximum(1, np.bincount(kind[seen], minlength=9)[kind]) * 8      # كل خط يعد ثمان قياسات مستقلة، مو ستين
             A = (J * wt[:, None]).T @ J + np.diag(1 / loose ** 2)
             q = np.clip(q - np.linalg.solve(A, (J * wt[:, None]).T @ r + (q - q0) / loose ** 2), lo, hi)
         if got is None:
             wide_open = A
-        got = (A, r, seen, ok, wide)
-    A, r, seen, ok, wide = got
+        got = (A, r, seen, ok, wide, high, u)
+    A, r, seen, ok, wide, high, u = got
     court = _court(q, full, (w, h))
     sup = {}
     for i, name in enumerate(("near", "mid_near", "net", "mid_far", "far", None, "left", "right", "wall")):
         m = (kind == i) & ok
         if name and name != "mid_far":
             sup[name] = float((seen & (np.abs(r) < np.maximum(1.5 * px, 1.6 * wide)))[m].mean()) if m.sum() >= 12 else None
+    # الخطوط كلها بنفس الدهان: خط قريب أبهت بكثير من خط النص يعني لحام سجاد مو خط
+    a, b = (np.median(high[seen & (kind == i)]) if (seen & (kind == i)).sum() > 8 else 0.0 for i in (0, 1))
+    if sup.get("near") is not None and b > 0:
+        sup["near"] *= float(np.clip((a / b - 0.15) / 0.3, 0, 1))
+    # خط الإرسال البعيد ورا شريط الشبكة: اللي نشوفه الشريط، فما يثبت شي
+    a, b = u[ok & (kind == 4)], u[ok & (kind == 2)]
+    if len(a) and len(b) and np.median(np.linalg.norm(a[:, None] - b[None], axis=2).min(1)) < 1.2 * np.median(wide[ok & (kind == 2)]) + px:
+        sup["far"] = None
     # كم يتحرك الملعب لو قسنا كل خط غلط ببكسل تقريبًا
     noise = max(0.6 * px, float(np.median(np.abs(r[seen])) * 1.5))
     V = np.linalg.inv(A) * noise ** 2
-    move = np.stack([(court.to_m(_court(np.clip(q + step * e, lo - 1, hi + 1), full, (w, h)).to_px(GRID)) - GRID) / step[i] for i, e in enumerate(np.eye(9))], 2)
+    move = np.stack([(court.to_m(_court(np.clip(q + step * e, lo - 1, hi + 1), full, (w, h)).to_px(GRID)) - GRID) / step[i] for i, e in enumerate(np.eye(11))], 2)
     sup["open"] = np.linalg.inv(wide_open)[:8, :8]          # في أي اتجاه الكاميرا أقل ثبات
     sup["net_up"] = float(q[8])
     sup["err"] = float(np.median(np.sqrt(np.einsum("gai,ij,gaj->g", move, V, move))))
@@ -255,7 +271,8 @@ def _sharpen(img: np.ndarray, q: np.ndarray, size: tuple[int, int], first: int =
 
 def _others(maps: np.ndarray) -> list[np.ndarray]:
     """لو طلع لخط واحد أكثر من قطعة متوازية (فاصل سجاد، أو أسفل الشبكة)، نجرب كل قطعة لحالها."""
-    out = []
+    out = [maps.copy()]
+    out[0][4] = 0           # خط الإرسال البعيد أكثر واحد ينخلط بشريط الشبكة، فنجرب بدونه
     for i in (0, 2, 4):
         n, lab, st, _ = cv2.connectedComponentsWithStats((maps[i] > 0.5).astype(np.uint8), connectivity=8)
         big = [j for j in range(1, n) if st[j, 2] > 0.06 * maps.shape[2]]
@@ -268,7 +285,7 @@ def _others(maps: np.ndarray) -> list[np.ndarray]:
                 m = maps.copy()
                 m[i] = np.where(np.isin(lab, same), maps[i], 0)
                 out.append(m)
-    return out[:5]
+    return out[:6]
 
 
 def find(img: np.ndarray, debug: bool = False, maps: np.ndarray | None = None):
@@ -331,4 +348,6 @@ def trust(s: dict) -> float:
     if len(rest) < 4 or s.get("net") is None:
         return 0.0
     a = ramp(float(np.mean(rest)), 0.55, 0.85) * ramp(s["net"], 0.4, 0.8) * ramp(max(far, wall), 0.4, 0.8) * ramp(0.5 - s["err"], 0.0, 0.3)
-    return round(a * (0.7 + 0.3 * ramp(far, 0.3, 0.8)), 3)
+    lines = min([s[k] for k in ("near", "mid_near") if s.get(k) is not None] or [0.0])      # خط لازم يبان وما لقيناه أبد: الملعب مو هنا
+    a *= ramp(0.12 - s.get("net_up", 0.0), 0.0, 0.06)         # ما طابق إلا بشبكة أعلى من أي شبكة حقيقية: غالبًا الملعب مزحلق
+    return round(a * ramp(lines, 0.1, 0.45) * ramp(s["wall"] if s.get("wall") is not None else 1.0, 0.1, 0.45) * (0.7 + 0.3 * ramp(far, 0.3, 0.8)), 3)
