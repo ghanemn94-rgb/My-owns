@@ -114,6 +114,9 @@ INBOX_MIN = 500_000_000       # مباراة، مو أي مقطع صغير في 
 TRACE = ("hidden", "shown", "left", "crash", "read", "dim", "start", "back", "stall", "net", "offline", "server", "speed", "nolock")
 
 
+NO_TABS = {"login.html", "account_in.html", "reset.html", "upload.html", "clip_upload.html", "setup.html", "clip_setup.html"}
+
+
 def create_app(worker_args: dict | None = None, start_worker: bool = True, with_accounts: bool | None = None) -> FastAPI:
     many_users = config.ACCOUNTS if with_accounts is None else with_accounts
     db, me = DB(), WHO.get
@@ -141,8 +144,17 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
     env.filters["day"] = i18n.day
     env.globals.update(METRICS=METRICS, GRADES=GRADES, LABELS=LABELS, ai=available, t=i18n.t, num=i18n.num, both=i18n.both, lang=i18n.LANG.get, LANGS=i18n.LANGS, official=level.official, many_users=many_users)
 
+    def tabs(name: str, ctx: dict) -> dict | None:
+        """شريط التنقل تحت. ما يطلع قبل أول لاعب، ولا في الدخول والرفع والتحديد: هناك خطوة وحدة لازم تكمل."""
+        if name in NO_TABS:
+            return None
+        pid = (ctx.get("p") or {}).get("id") or (ctx.get("m") or {}).get("player_id")
+        if not pid and (P := db.players(me())):
+            pid = P[0]["id"] if len(P) == 1 else next((m["player_id"] for m in db.matches(me(), kind="all")), P[0]["id"])
+        return dict(pid=pid, on=name.removesuffix(".html")) if pid else None
+
     def page(name: str, status: int = 200, **ctx) -> HTMLResponse:
-        return HTMLResponse(env.get_template(name).render(base="/static", **ctx), status)
+        return HTMLResponse(env.get_template(name).render(base="/static", tabs=tabs(name, ctx), **ctx), status)
 
     @app.middleware("http")
     async def guard(req: Request, nxt):
@@ -551,7 +563,7 @@ def create_app(worker_args: dict | None = None, start_worker: bool = True, with_
             r["ask"] = [] if gone else open_asks(m, r)
             if gone:        # انحذف بعد المدة: التقرير يبقى بدون أزرار "شوفها"
                 r |= dict(clips=[], spans={})
-            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, gone=gone, short=f.has("play.mp4") and not gone, can_fix=f.has("reviews_final.json") and not gone, ai_on=available() and not gone, talk=None if gone else worker.talk_state(me(), mid), chat=chat.pack(r) if available() else None))
+            return HTMLResponse(render.html(r, base="/static", media=f"/m/{mid}", e=env, m=m, tabs=tabs("report.html", dict(m=m)), gone=gone, short=f.has("play.mp4") and not gone, can_fix=f.has("reviews_final.json") and not gone, ai_on=available() and not gone, talk=None if gone else worker.talk_state(me(), mid), chat=chat.pack(r) if available() else None))
         return page("wait.html", m=m, p=p, has_video=f.has("video.mp4"))
 
     @app.get("/m/{mid}/status")

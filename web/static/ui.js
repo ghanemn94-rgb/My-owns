@@ -25,3 +25,5 @@ if (wrist) {
   document.querySelectorAll('input[name=watch_type]').forEach(i => i.addEventListener('change', sync));
   sync();
 }
+// رابط لسطر مقفول يفتحه
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => { const e = document.getElementById(a.hash.slice(1)); if (e?.tagName === 'DETAILS') e.open = true; }));

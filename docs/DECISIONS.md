@@ -53,3 +53,11 @@ Pieces of 1 MB, four at a time, any order; 20 s of silence ends a piece and it i
 - Under 0.55 confidence the player is asked to correct the points. Every correction is kept in `court_fix` with the old guess, for later training with separate consent.
 - Off by default (`PADEL_COURT_AI=1`).
 - Positions behind the walls mean the side was not measured. Those numbers are left out with a reason instead of being shown as approximate.
+
+## Five layout fixes after the design review (2027-01-02)
+
+- Ghanem approved these five as an exception to "keep the current design". Colours, type, photos and logo did not change.
+- Bottom bar (`web/templates/tabs.html`): home, profile, plan, coach. Hidden before the first player and on sign-in, upload and marking pages, where one step has to be finished (`NO_TABS` in `web/app.py`). With several players and no player in the page, it follows the player of the newest video.
+- Shot report: the first fault is open, the others are rows. What we could not judge is the first row under "More detail", so the limits stay easy to find.
+- Plan: sessions first, settings at the bottom. The line under the title says which settings the plan used.
+- Marking page: the text above the start button says what is missing.

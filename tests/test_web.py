@@ -804,3 +804,20 @@ def test_no_space_is_said_before_the_first_piece(ctx, monkeypatch):
     r = begin(12654279545)
     assert r.status_code == 413 and "المساحة" in r.json()["error"] and r.json()["most"] < r.json()["need"] == 12654279545
     assert len(begin(5000000000).json()["todo"]) == 4769
+
+
+def test_the_bottom_bar_is_there_except_where_one_step_must_be_finished(ctx):
+    c, db, _ = ctx
+    assert 'class="tabs"' not in c.get("/").text          # ما فيه لاعب للحين
+    pid = player(c)
+    for u, on in (("/", "/"), (f"/players/{pid}/dna", f"/players/{pid}/dna"), (f"/players/{pid}/plan", f"/players/{pid}/plan"), ("/library", None)):
+        h = c.get(u).text
+        assert 'class="tabs"' in h and f'href="/players/{pid}/coach"' in h
+        assert re.findall(r'href="([^"]+)" aria-current="page"', h) == ([on] if on else []), u
+    assert 'class="tabs"' not in c.get(f"/m/{match(c, pid)}").text       # الرفع
+
+
+def test_report_has_the_bar_and_the_pdf_does_not(done):
+    c, _, _, pid, mid, f, _ = done
+    assert 'class="tabs"' in c.get(f"/m/{mid}").text and f'href="/players/{pid}/plan"' in c.get(f"/m/{mid}").text
+    assert 'class="tabs"' not in render.html(f.read_json("report.json"), pdf=True)

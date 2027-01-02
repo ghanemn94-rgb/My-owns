@@ -6,9 +6,10 @@
 {% include "head.html" %}<link rel="stylesheet" href="{{ base }}/app.css">
 </head>
 {% macro court() %}<picture><source media="(min-width:760px)" srcset="{{ base }}/brand/court-wide.webp"><img src="{{ base }}/brand/court.webp" width="1080" height="1828" alt=""></picture>{% endmacro %}
-<body class="{% block body_cls %}{% endblock %}">
+<body class="{% block body_cls %}{% endblock %}{{ ' tabbed' if tabs }}">
 {% if self.body_cls() %}{{ court() }}{% endif %}
 {% block nav %}{% include "nav.html" %}{% endblock %}
 <main class="{% block cls %}{% endblock %}">{% block body %}{% endblock %}</main>
+{% if tabs %}{% include "tabs.html" %}{% endif %}
 {% block js %}{% endblock %}
 </body></html>

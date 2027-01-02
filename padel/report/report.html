@@ -26,7 +26,7 @@
 {% if not pdf %}<meta name="theme-color" content="{{ brand.NIGHT }}"><script src="{{ base }}/cover.js"></script><script src="{{ base }}/report.js"></script>{% if chat %}<script src="{{ base }}/chat.js"></script>{% endif %}{% endif %}
 </head>
 {% set T = r.text %}{% set first = T.priorities[0] if T.priorities %}{% set O = ' open' if pdf else '' %}{% set cm = '، ' if lang() == 'ar' else ', ' %}{% set L = shown(r.level) %}{% set lvl = lvtext(L) if L.ok %}{% set head = T.headline or t('تقرير مباراتك', 'Your match report') %}
-<body{{ ' class="print"'|safe if pdf }}{% if m %} data-mid="{{ m.id }}"{% endif %}>
+<body{{ ' class="print"'|safe if pdf else ' class="tabbed"'|safe if tabs }}{% if m %} data-mid="{{ m.id }}"{% endif %}>
 <header class="hero{{ ' dark shot' if not pdf }}{{ ' alone' if not talk }}">
 {{ photo('coach-tall.webp', 'coach-wide.webp', 768, 1392) if talk else photo('court.webp', 'court-wide.webp', 1080, 1828) }}
 <nav class="top">{% if static %}<span class="brand" role="img" aria-label="{{ brand.NAME }}">{{ brand.MARK }}</span>{% else %}<a class="brand" href="/" aria-label="{{ brand.NAME }}{{ cm }}{{ t('الرئيسية', 'Home') }}">{{ brand.MARK }}</a>{% endif %}{% if not pdf and not static %}<span><a href="/">{{ t('مبارياتي', 'My matches') }}</a><a href="{{ media }}/pdf">PDF</a></span>{% endif %}</nav>
@@ -121,6 +121,7 @@
 <form method="post" action="{{ media }}/delete" data-confirm="{{ t('نحذف المباراة والفيديو والتقرير نهائيًا. متأكد؟', 'This deletes the match, video and report for good. Are you sure?') }}"><button class="btn bad">{{ t('احذف المباراة وكل بياناتها', 'Delete the match and all its data') }}</button></form></div></details>{% endif %}</div></div></section>
 {% if not pdf and (static or m) %}<footer class="dark shot last">{{ photo('court.webp', 'court-wide.webp', 1080, 1828) }}<div class="w"><p class="next">{{ t('مباراتك الجاية، نقارنها بهذي', 'We compare your next match with this one') }}</p>{% if static %}<button type="button" class="btn hot only-in" data-go="send">{{ t('أرسل مقطعك', 'Send your clip') }}</button>{% else %}<a class="btn hot" href="/new?player={{ m.player_id }}">{{ t('مباراة جديدة', 'New match') }}</a>{% endif %}</div></footer>{% endif %}
 </main>
+{% if tabs and not pdf and not static %}{% include "tabs.html" %}{% endif %}
 {% if not pdf %}<dialog id="vd" aria-label="{{ t('مقطعك', 'Your clip') }}"><video controls playsinline preload="none" data-src="{{ 'play.mp4' if static else media ~ '/video' }}"></video><p class="actions"><button type="button" class="btn">{{ t('إغلاق', 'Close') }}</button></p></dialog><div id="tip" hidden></div>
 {% if talk %}<dialog id="cd" aria-label="{{ t('فيديو الكوتش', 'Coach video') }}"><video controls playsinline preload="none"></video><p class="actions">{% if not static %}<a class="btn cshare" href="{{ media }}/coach?dl=1" download>{{ t('شارك الفيديو', 'Share the video') }}</a>{% endif %}<button type="button" class="btn">{{ t('إغلاق', 'Close') }}</button></p></dialog>{% endif %}
 {% if chat %}<dialog id="chat" aria-label="{{ t('محادثة الكوتش', 'Coach chat') }}"{% if not static %} data-url="{{ media }}"{% endif %}><template>{{ tri() }}</template>

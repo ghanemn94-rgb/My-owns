@@ -16,7 +16,7 @@ document.querySelectorAll('[data-by]').forEach(b => b.onclick = () => { v.pause(
 const ring = (x, y, w, c) => { const e = document.createElementNS(NS, 'circle'), r = Math.max(W, H) * 0.022; for (const [k, q] of Object.entries({ cx: x * W, cy: y * H, r, fill: 'none', stroke: c, 'stroke-width': w })) e.setAttribute(k, q); svg.append(e); };
 function draw() { svg.replaceChildren(); if (tap && Math.abs(tap.t - (want ?? 0)) < 0.12) { const s = Math.max(W, H); ring(tap.x, tap.y, s / 130, '#190321'); ring(tap.x, tap.y, s / 260, '#DDF23F'); } }
 const net = () => document.querySelector('input[name=net]:checked')?.value;
-const ready = () => { if (go) go.disabled = !(tap && net()); };
+const ready = () => { if (!go) return; const left = tap ? net() ? '' : D.say.net : D.say.tap; go.disabled = !!left; $('left').textContent = left; };
 const send = async (url, body, btn) => {
   btn.disabled = true; err.textContent = '';
   const r = await fetch(url, { method: 'POST', body, headers: typeof body === 'string' ? { 'Content-Type': 'application/json' } : {} }).catch(() => null), j = r && await r.json().catch(() => ({}));
